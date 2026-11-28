@@ -4332,23 +4332,63 @@ main.principal-leitura {
 }
 
 .comparar-matriz-bloco {
-  margin-top: 1.25rem;
+  margin-top: var(--esp-6);
 }
 
-/* A dica de rolagem só aparece no celular (abaixo de 40 rem), onde a matriz
-   não cabe; no desktop a comparação inteira fica visível. */
+/* O aviso de rolagem vive dentro do contêiner: assim `scroll()` mede a matriz,
+   não a página, e o texto some depois dos primeiros 24 px de deslocamento. No
+   desktop a comparação inteira cabe e ele não existe. */
 .comparar-dica {
   display: none;
-  margin: 0 0 0.5rem;
-  color: var(--texto-suave);
-  font-size: 0.85rem;
+  position: sticky;
+  left: 0;
+  width: max-content;
+  margin: 0;
+  padding: var(--esp-3) var(--esp-4) var(--esp-3) 0;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  letter-spacing: var(--tracking-unidade);
+  line-height: var(--entrelinha-rotulo);
+}
+
+/* Sem JavaScript: onde há animação dirigida por rolagem, a pista se retira
+   depois da primeira rolagem; onde não há, ela permanece. */
+@supports (animation-timeline: scroll()) {
+  .comparar-dica {
+    animation-name: comparar-dica-rolagem;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(nearest inline);
+    animation-range: 0 24px;
+  }
+
+  @keyframes comparar-dica-rolagem {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
 }
 
 .comparar-matriz-rolagem {
+  --col-atributo: 9rem;
+
+  position: relative;
   overflow-x: auto;
-  border: 1px solid var(--borda);
-  border-radius: 0.75rem;
-  background: var(--superficie);
+  overscroll-behavior-x: contain;
+  scrollbar-color: var(--linha) transparent;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--giz);
+}
+
+/* `overflow-y: clip` evita que o `overflow-x: auto` crie um scrollport
+   vertical, mantendo o `<thead>` grudado no topo da página. */
+@supports (overflow-y: clip) {
+  .comparar-matriz-rolagem {
+    overflow-y: clip;
+  }
 }
 
 .comparar-matriz {
@@ -4356,6 +4396,9 @@ main.principal-leitura {
   min-width: 34rem;
   border-collapse: separate;
   border-spacing: 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
 }
 
 /* Com um modelo só não há o que rolar: a coluna ocupa a largura disponível. */
@@ -4365,8 +4408,8 @@ main.principal-leitura {
 
 .comparar-matriz th,
 .comparar-matriz td {
-  padding: 0.7rem 0.85rem;
-  border-bottom: 1px solid var(--borda);
+  padding: var(--esp-3) var(--esp-4);
+  border-bottom: 1px solid var(--linha);
   text-align: left;
   vertical-align: top;
 }
@@ -4376,92 +4419,156 @@ main.principal-leitura {
   border-bottom: 0;
 }
 
+/* O grupo é que gruda de fato no Chrome; manter o sticky nas células cobre os
+   motores que só colam `th`. Papel opaco e a célula de atributo uma camada
+   acima para o canto não se sobrepor quando as duas direções rolam. */
+.comparar-matriz thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
 .comparar-matriz thead th {
-  background: var(--fundo);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--papel);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  line-height: var(--entrelinha-rotulo);
+  text-transform: uppercase;
+  box-shadow: inset 0 -1px 0 var(--linha);
+}
+
+.comparar-matriz thead .comparar-atributo {
+  z-index: 3;
 }
 
 /* Coluna de atributos fixa: no celular ela fica à vista enquanto as colunas
-   dos modelos rolam na horizontal. */
+   dos modelos rolam. Papel opaco e mono, sem cor de dado "melhor". */
 .comparar-matriz .comparar-atributo {
   position: sticky;
   left: 0;
   z-index: 1;
-  min-width: 9rem;
-  background: var(--fundo);
-  color: var(--texto-suave);
-  font-size: 0.8rem;
-  font-weight: 600;
+  width: var(--col-atributo);
+  min-width: var(--col-atributo);
+  border-right: 1px solid var(--linha);
+  background: var(--papel);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-unidade);
+  line-height: var(--entrelinha-rotulo);
+  text-transform: uppercase;
+}
+
+.comparar-matriz tbody td {
+  background: var(--giz);
+}
+
+/* Hairlines entre as colunas de modelos, sem zebra e sem tom de vitória. */
+.comparar-matriz thead th + th,
+.comparar-matriz td + td {
+  border-left: 1px solid var(--linha);
+}
+
+.comparar-matriz td {
+  color: var(--tinta);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  font-variant-numeric: tabular-nums;
 }
 
 .comparar-coluna-marca {
   display: block;
-  color: var(--texto-suave);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
   text-transform: uppercase;
 }
 
 .comparar-coluna-modelo {
   display: block;
-  font-weight: 700;
+  margin-top: var(--esp-1);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--tracking-apertado);
+  line-height: var(--entrelinha-apertada);
+  text-transform: none;
   overflow-wrap: anywhere;
+}
+
+.comparar-ficha,
+.comparar-selo {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
 }
 
 .comparar-ficha {
   display: inline-block;
-  margin-top: 0.25rem;
-  font-size: 0.8rem;
+  margin-top: var(--esp-2);
 }
 
 .comparar-selo {
   display: inline-block;
-  margin-left: 0.4rem;
-  padding: 0.05rem 0.4rem;
-  border: 1px solid var(--primaria);
-  border-radius: 0.25rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  margin-left: var(--esp-2);
+  padding: var(--esp-1) var(--esp-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-xs);
+  color: var(--foco-texto);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
   text-decoration: none;
   text-transform: uppercase;
 }
 
-.comparar-matriz td {
-  font-variant-numeric: tabular-nums;
-}
-
 .comparar-nota {
-  margin-top: 0.75rem;
-  color: var(--texto-suave);
-  font-size: 0.85rem;
+  margin: var(--esp-4) 0 0;
+  color: var(--mudo);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
 }
 
-/* Custo estimado na comparação (ticket 56): um painel único no topo, acima dos
-   cartões e dos campos de busca, com os mesmos quatro campos da ficha. */
+/* Custo estimado (ticket 56, instrumento no 80): um painel único no topo,
+   acima dos cartões e dos campos de busca, com os mesmos quatro campos da
+   ficha. */
 .comparar-painel-custo {
-  margin-bottom: 1.25rem;
-  padding: 1rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.75rem;
-  background: var(--superficie);
+  margin: 0 0 var(--esp-6);
+  padding: var(--esp-5);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--giz);
 }
 
 .comparar-painel-custo h2 {
-  margin: 0 0 0.25rem;
-  font-size: 1.1rem;
+  margin: 0 0 var(--esp-2);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-bloco);
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--tracking-apertado);
+  line-height: var(--entrelinha-apertada);
 }
 
 .comparar-painel-intro {
-  margin: 0 0 0.75rem;
-  color: var(--texto-suave);
-  font-size: 0.85rem;
+  margin: 0 0 var(--esp-4);
+  color: var(--grafite);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
 }
 
 .comparar-painel-custo .calculadora-campos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 16rem));
-  gap: 0.3rem 1rem;
+  gap: var(--esp-2) var(--esp-5);
 }
 
 .comparar-painel-custo .calculadora-referencia {
@@ -4469,9 +4576,13 @@ main.principal-leitura {
 }
 
 .comparar-painel-metodo {
-  margin: 0.6rem 0 0;
-  color: var(--texto-suave);
-  font-size: 0.8rem;
+  margin: var(--esp-3) 0 0;
+  padding-top: var(--esp-3);
+  border-top: 1px solid var(--linha);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  line-height: var(--entrelinha-pequena);
 }
 
 .comparar-cartao-custo {
@@ -4503,20 +4614,41 @@ main.principal-leitura {
   font-size: var(--texto-rotulo);
 }
 
-.comparar-secao {
-  background: var(--fundo);
-  color: var(--texto);
-  font-size: 0.85rem;
-  font-weight: 700;
+/* Linha de seção: tinta com giz, sem qualquer tom de "melhor". O rótulo é
+   fixo à esquerda para continuar legível depois da rolagem horizontal. */
+.comparar-matriz .comparar-secao {
+  padding: 0;
+  border-bottom: 1px solid var(--linha-escura);
+  background: var(--tinta);
+  color: var(--giz);
+}
+
+.comparar-secao-rotulo {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: block;
+  width: max-content;
+  padding: var(--esp-3) var(--esp-4);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  line-height: var(--entrelinha-rotulo);
+  text-transform: uppercase;
 }
 
 .comparar-tbody-custo .comparar-atributo {
-  color: var(--texto);
+  color: var(--mudo);
 }
 
+/* A frase é prosa corrida: interface, sem mono, com números tabulares. */
 .comparar-diferenca {
-  margin: 0.75rem 0 0;
-  font-size: 0.9rem;
+  margin: var(--esp-4) 0 0;
+  color: var(--tinta);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  font-variant-numeric: tabular-nums;
 }
 
 .comparar-aviso-capacidade {

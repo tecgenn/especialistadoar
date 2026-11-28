@@ -530,7 +530,7 @@ A ordem detalhada e as arestas estão nos tickets.
   - `#70`/`#71` — `.home-cartao-destaque`, `.home-links a`: `#e0f2fe`, `999px`.
   - `#73` — `.consulta .chip-filtro`, `.consulta .chips button`, `.consulta .classes-chips button[data-classe]`, `.consulta .classe-selo`: `#16a34a`, `#2563eb`, `#ca8a04`, `#ea580c`, `#dc2626`, `999px`.
   - `#75` — `.ficha-etiqueta`, `.ficha-comparar`: `999px`.
-  - `#80` — `.comparar-aviso`, `.comparar-convite`, `.comparar-aviso-capacidade`: `#fffbeb`, `#e0f2fe`, `0.5rem`.
+  - `#80` — `.comparar-aviso`, `.comparar-convite`, `.comparar-aviso-capacidade`: `#fffbeb`, `#e0f2fe`, `0.5rem` — resolvido no próprio ticket: o aviso usa o primitivo `Aviso` em ciano, o convite usa `aviso-frio` e a matriz/painel não têm mais valores legados.
   - `#81` — `.assistente-progresso-trilha`, `.assistente-formas button`, `.assistente-confianca`, `.assistente-analisado-selo`: `999px`.
 
 ### Questões abertas (não bloqueiam o início)

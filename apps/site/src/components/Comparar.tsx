@@ -528,13 +528,13 @@ export default function Comparar({
           ) : null}
 
           <div className="comparar-matriz-bloco">
-            <p className="comparar-dica" id={ID_DICA}>
-              Deslize a matriz para o lado para ver as outras colunas.
-            </p>
             <section
               className="comparar-matriz-rolagem"
               aria-labelledby={ID_DICA}
             >
+              <p className="comparar-dica" id={ID_DICA}>
+                Deslize a matriz para o lado para ver as outras colunas.
+              </p>
               <table
                 className="comparar-matriz"
                 data-colunas={selecionados.length}
@@ -598,7 +598,9 @@ export default function Comparar({
                         className="comparar-secao"
                         colSpan={selecionados.length + 1}
                       >
-                        Custo estimado (seu uso)
+                        <span className="comparar-secao-rotulo">
+                          Custo estimado (seu uso)
+                        </span>
                       </td>
                     </tr>
                     {linhasCusto.map((linha) => (
