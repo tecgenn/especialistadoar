@@ -307,189 +307,222 @@ export default function Comparar({
         </section>
       ) : null}
 
-      <div className="comparar-campos">
+      <ol className="comparar-slots" aria-label="Modelos em comparação">
         {ROTULOS_CAMPOS.map((rotulo, slot) => {
           const item = selecionados[slot];
           if (item !== undefined && editando !== slot) {
             const resumo = resumoDaSugestao(item);
             return (
-              <article className="comparar-cartao" key={`cartao-${item.id}`}>
-                <p className="comparar-cartao-marca">{item.marcaCatalogo}</p>
-                <p className="comparar-cartao-modelo">{item.modelo}</p>
-                <p className="comparar-cartao-resumo">
-                  {resumo.capacidade}
-                  <span aria-hidden="true"> · </span>
-                  {resumo.tipo}
-                </p>
-                {mostrarCusto ? (
-                  <>
-                    <dl className="comparar-cartao-custo">
-                      {linhasCusto.map((linha) => (
-                        <div key={linha.campo}>
-                          <dt>{linha.rotulo}</dt>
-                          <dd>{linha.valores[slot] ?? "—"}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                    {custos[slot] === null ? (
-                      <p className="comparar-cartao-sem-custo">
-                        Sem consumo declarado no INMETRO.
-                      </p>
-                    ) : null}
-                  </>
-                ) : null}
-                <div className="comparar-cartao-acoes">
-                  {(ofertasPorAparelho.get(item.id) ?? []).map((oferta) => (
-                    // Mesmo cartão da ficha e da home (tickets 106 e 108): o
-                    // nome da loja vira logotipo e o aviso fica no tooltip.
-                    <OfertaCartaoIsla
-                      key={`${oferta.aparelhoId}-${oferta.url}`}
-                      oferta={ofertaExibida(oferta)}
-                    />
-                  ))}
-                  <button
-                    type="button"
-                    aria-label={`Trocar ${item.marcaCatalogo} ${item.modelo}`}
-                    onClick={() => trocar(slot)}
-                  >
-                    Trocar
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Remover ${item.marcaCatalogo} ${item.modelo}`}
-                    onClick={() => remover(slot)}
-                  >
-                    Remover
-                  </button>
-                </div>
-              </article>
+              <li className="comparar-slot" key={rotulo}>
+                <span className="comparar-slot-indice" aria-hidden="true">
+                  0{slot + 1}
+                </span>
+                <article className="comparar-cartao">
+                  <p className="comparar-cartao-marca leitura-rotulo">
+                    {item.marcaCatalogo}
+                  </p>
+                  <p className="comparar-cartao-modelo">{item.modelo}</p>
+                  <p className="comparar-cartao-resumo">
+                    {resumo.capacidade}
+                    <span aria-hidden="true"> · </span>
+                    {resumo.tipo}
+                  </p>
+                  {mostrarCusto ? (
+                    <>
+                      <dl className="comparar-cartao-custo leitura">
+                        {linhasCusto.map((linha) => (
+                          <div key={linha.campo}>
+                            <dt className="leitura-rotulo">{linha.rotulo}</dt>
+                            <dd>{linha.valores[slot] ?? "—"}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      {custos[slot] === null ? (
+                        <p className="comparar-cartao-sem-custo">
+                          Sem consumo declarado no INMETRO.
+                        </p>
+                      ) : null}
+                    </>
+                  ) : null}
+                  <div className="comparar-cartao-acoes">
+                    {(ofertasPorAparelho.get(item.id) ?? []).map((oferta) => (
+                      // Mesmo cartão da ficha e da home (tickets 106 e 108): o
+                      // nome da loja vira logotipo e o aviso fica no tooltip.
+                      <OfertaCartaoIsla
+                        key={`${oferta.aparelhoId}-${oferta.url}`}
+                        oferta={ofertaExibida(oferta)}
+                      />
+                    ))}
+                    <button
+                      type="button"
+                      className="comparar-acao botao botao-secundario"
+                      aria-label={`Trocar ${item.marcaCatalogo} ${item.modelo}`}
+                      onClick={() => trocar(slot)}
+                    >
+                      Trocar
+                    </button>
+                    <button
+                      type="button"
+                      className="comparar-acao botao botao-texto"
+                      aria-label={`Remover ${item.marcaCatalogo} ${item.modelo}`}
+                      onClick={() => remover(slot)}
+                    >
+                      Remover
+                    </button>
+                  </div>
+                </article>
+              </li>
             );
           }
 
           const ativoNesteCampo = campoAtivo === slot;
           const idCampo = `comparar-campo-${slot}`;
           return (
-            <div className="comparar-campo" key={rotulo}>
-              <label htmlFor={idCampo}>{rotulo}</label>
-              <input
-                id={idCampo}
-                ref={(elemento) => {
-                  camposRef.current[slot] = elemento;
-                }}
-                type="text"
-                role="combobox"
-                autoComplete="off"
-                aria-autocomplete="list"
-                aria-expanded={ativoNesteCampo && listaAberta}
-                aria-controls={
-                  ativoNesteCampo && listaAberta ? idLista : undefined
-                }
-                aria-activedescendant={
-                  ativoNesteCampo && listaAberta && ativo >= 0
-                    ? `comparar-opcao-${slot}-${ativo}`
-                    : undefined
-                }
-                placeholder="Buscar marca, modelo ou tipo"
-                value={textos[slot] ?? ""}
-                onChange={(evento) => {
-                  setCampoAtivo(slot);
-                  definirTexto(slot, evento.target.value);
-                }}
-                onFocus={() => setCampoAtivo(slot)}
-                onBlur={() => {
-                  if (campoAtivo === slot) {
-                    setCampoAtivo(null);
-                    setAtivo(-1);
+            <li className="comparar-slot" key={rotulo}>
+              <span className="comparar-slot-indice" aria-hidden="true">
+                0{slot + 1}
+              </span>
+              <div className="comparar-campo campo">
+                <label className="campo-rotulo" htmlFor={idCampo}>
+                  {rotulo}
+                </label>
+                <input
+                  id={idCampo}
+                  className="campo-entrada"
+                  ref={(elemento) => {
+                    camposRef.current[slot] = elemento;
+                  }}
+                  type="text"
+                  role="combobox"
+                  autoComplete="off"
+                  aria-autocomplete="list"
+                  aria-expanded={ativoNesteCampo && listaAberta}
+                  aria-controls={
+                    ativoNesteCampo && listaAberta ? idLista : undefined
                   }
-                }}
-                onKeyDown={(evento) => aoTeclar(evento, slot)}
-              />
-              {ativoNesteCampo && listaAberta ? (
-                <div className="comparar-sugestoes" role="listbox" id={idLista}>
-                  {sugestoes.map((sugestao, indice) => {
-                    const resumo = resumoDaSugestao(sugestao);
-                    return (
-                      <div
-                        key={sugestao.id}
-                        id={`comparar-opcao-${slot}-${indice}`}
-                        role="option"
-                        aria-selected={ativo === indice}
-                        tabIndex={-1}
-                        className={
-                          ativo === indice ? "comparar-opcao-ativa" : undefined
-                        }
-                        onMouseDown={(evento) => evento.preventDefault()}
-                        onClick={() => escolher(sugestao)}
-                        onKeyDown={(evento) => {
-                          if (evento.key === "Enter" || evento.key === " ") {
-                            evento.preventDefault();
-                            escolher(sugestao);
+                  aria-activedescendant={
+                    ativoNesteCampo && listaAberta && ativo >= 0
+                      ? `comparar-opcao-${slot}-${ativo}`
+                      : undefined
+                  }
+                  placeholder="Buscar marca, modelo ou tipo"
+                  value={textos[slot] ?? ""}
+                  onChange={(evento) => {
+                    setCampoAtivo(slot);
+                    definirTexto(slot, evento.target.value);
+                  }}
+                  onFocus={() => setCampoAtivo(slot)}
+                  onBlur={() => {
+                    if (campoAtivo === slot) {
+                      setCampoAtivo(null);
+                      setAtivo(-1);
+                    }
+                  }}
+                  onKeyDown={(evento) => aoTeclar(evento, slot)}
+                />
+                {ativoNesteCampo && listaAberta ? (
+                  <div
+                    className="comparar-sugestoes"
+                    role="listbox"
+                    id={idLista}
+                  >
+                    {sugestoes.map((sugestao, indice) => {
+                      const resumo = resumoDaSugestao(sugestao);
+                      return (
+                        <div
+                          key={sugestao.id}
+                          id={`comparar-opcao-${slot}-${indice}`}
+                          role="option"
+                          aria-selected={ativo === indice}
+                          tabIndex={-1}
+                          className={
+                            ativo === indice
+                              ? "comparar-opcao-ativa"
+                              : undefined
                           }
-                        }}
-                      >
-                        <span className="comparar-sugestao-marca">
-                          {resumo.marca}
-                        </span>
-                        <span className="comparar-sugestao-modelo">
-                          {resumo.modelo}
-                        </span>
-                        <span className="comparar-sugestao-meta">
-                          {resumo.capacidade}
-                          <span aria-hidden="true"> · </span>
-                          {resumo.tipo}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : null}
-              {ativoNesteCampo &&
-              textoAtivo.trim() !== "" &&
-              sugestoes.length === 0 ? (
-                <p className="comparar-sem-resultado" role="status">
-                  Nenhum modelo encontrado.
-                </p>
-              ) : null}
-            </div>
+                          onMouseDown={(evento) => evento.preventDefault()}
+                          onClick={() => escolher(sugestao)}
+                          onKeyDown={(evento) => {
+                            if (evento.key === "Enter" || evento.key === " ") {
+                              evento.preventDefault();
+                              escolher(sugestao);
+                            }
+                          }}
+                        >
+                          <span className="comparar-sugestao-marca">
+                            {resumo.marca}
+                          </span>
+                          <span className="comparar-sugestao-modelo">
+                            {resumo.modelo}
+                          </span>
+                          <span className="comparar-sugestao-meta">
+                            {resumo.capacidade}
+                            <span aria-hidden="true"> · </span>
+                            {resumo.tipo}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : null}
+                {ativoNesteCampo &&
+                textoAtivo.trim() !== "" &&
+                sugestoes.length === 0 ? (
+                  <p className="comparar-sem-resultado" role="status">
+                    Nenhum modelo encontrado.
+                  </p>
+                ) : null}
+              </div>
+            </li>
           );
         })}
-      </div>
+      </ol>
 
       {descartados > 0 ? (
-        <p className="comparar-aviso" role="status">
+        <p className="comparar-aviso aviso" role="status">
           {textoDescartes(descartados)}
         </p>
       ) : null}
 
       {ids.length > 0 ? (
         <p className="comparar-limpar">
-          <button type="button" onClick={limpar}>
+          <button
+            type="button"
+            className="comparar-acao botao botao-texto"
+            onClick={limpar}
+          >
             Limpar comparação
           </button>
         </p>
       ) : null}
 
       {erro !== null ? (
-        <p role="alert">Não foi possível carregar a base: {erro}.</p>
+        <p className="aviso" role="alert">
+          Não foi possível carregar a base: {erro}.
+        </p>
       ) : itens === null ? (
         <p role="status">Carregando a base…</p>
       ) : selecionados.length === 0 ? (
-        <div className="comparar-vazio">
-          <h2>Ainda não há nada para comparar</h2>
-          <p>
+        <div className="comparar-vazio estado-vazio">
+          <h2 className="estado-vazio-titulo">
+            Ainda não há nada para comparar
+          </h2>
+          <p className="estado-vazio-frase">
             Escolha até três modelos nos campos acima — ou marque aparelhos na
             tabela — para ver capacidade, consumo, IDRS e Classe lado a lado. A
             seleção fica na URL, então o link abre a mesma comparação em outro
             navegador.
           </p>
-          <p>
-            <a href="/aparelhos/">Ver todos os aparelhos</a>
+          <p className="estado-vazio-acao">
+            <a className="botao botao-secundario" href="/aparelhos/">
+              Ver todos os aparelhos
+            </a>
           </p>
         </div>
       ) : (
         <>
           {selecionados.length === 1 ? (
-            <p className="comparar-convite">
+            <p className="comparar-convite aviso aviso-frio">
               Adicione um segundo modelo para comparar os valores lado a lado.
             </p>
           ) : null}
@@ -595,7 +628,7 @@ export default function Comparar({
             </p>
           )}
           {capacidadesDiferentes ? (
-            <p className="comparar-aviso-capacidade">
+            <p className="comparar-aviso-capacidade aviso">
               Os modelos comparados têm capacidades diferentes. Um custo mais
               baixo não significa maior eficiência: o IDRS é a medida de
               eficiência — compare o de cada modelo.

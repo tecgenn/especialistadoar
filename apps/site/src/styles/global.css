@@ -4175,205 +4175,160 @@ main.principal-leitura {
   }
 }
 
-/* Comparação de Aparelhos (ticket 49): três campos posicionais que viram
-   cartões e uma matriz neutra, com uma coluna por modelo. A seleção vive na
-   URL (`?ids=`), separada dos filtros da tabela (ADR-0021). */
-.comparar-campos {
+/* Comparação (ticket 79): três slots de instrumento, numerados e alinhados na
+   mesma grade. Cada slot é uma superfície giz com hairline; o campo vazio usa
+   os primitivos de campo e as sugestões ficam no fluxo, nunca sobre o campo
+   seguinte. A seleção continua no `?ids=` (ADR-0021). */
+.comparar-slots {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+  gap: var(--esp-4);
   align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comparar-slot {
+  display: grid;
+  align-content: start;
+  gap: var(--esp-3);
+  min-width: 0;
+  padding: var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--giz);
+}
+
+.comparar-slot-indice {
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  line-height: var(--entrelinha-rotulo);
+  font-variant-numeric: tabular-nums;
 }
 
 .comparar-campo {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+  display: grid;
+  gap: var(--esp-2);
+  min-width: 0;
 }
 
-.comparar-campo > label {
-  color: var(--texto-suave);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
-.comparar-campo input {
-  width: 100%;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.375rem;
-  background: var(--superficie);
-  font: inherit;
-}
-
-.comparar-campo input:focus-visible {
-  outline: 2px solid var(--foco);
-  outline-offset: 1px;
-}
-
-/* As sugestões abrem sobre o conteúdo, sem empurrar os campos seguintes. */
+/* No fluxo: a lista empurra o conteúdo abaixo em vez de cobrir o próximo slot. */
 .comparar-sugestoes {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  z-index: 5;
+  position: static;
+  display: grid;
+  gap: var(--esp-1);
   max-height: 18rem;
   overflow-y: auto;
-  margin: 0.25rem 0 0;
-  padding: 0.25rem;
+  margin: 0;
+  padding: var(--esp-1);
   list-style: none;
-  border: 1px solid var(--borda);
-  border-radius: 0.5rem;
-  background: var(--superficie);
-  box-shadow: 0 10px 24px rgb(15 23 42 / 12%);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-xs);
+  background: var(--giz);
 }
 
 .comparar-sugestoes [role="option"] {
   display: grid;
-  gap: 0.1rem;
-  padding: 0.5rem 0.6rem;
-  border-radius: 0.375rem;
+  gap: var(--esp-1);
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--raio-xs);
   cursor: pointer;
 }
 
 .comparar-sugestoes [role="option"]:hover,
 .comparar-sugestoes .comparar-opcao-ativa {
-  background: color-mix(in srgb, var(--primaria) 10%, var(--superficie));
+  background: var(--foco-lavado);
 }
 
-.comparar-sugestao-marca {
-  color: var(--texto-suave);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+.comparar-sugestao-marca,
+.comparar-sugestao-meta {
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  letter-spacing: var(--tracking-unidade);
 }
 
 .comparar-sugestao-modelo {
-  font-weight: 600;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-medio);
   overflow-wrap: anywhere;
 }
 
-.comparar-sugestao-meta {
-  color: var(--texto-suave);
-  font-size: 0.82rem;
-}
-
 .comparar-sem-resultado {
-  margin: 0.25rem 0 0;
-  color: var(--texto-suave);
-  font-size: 0.85rem;
+  margin: 0;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
 }
 
 .comparar-cartao {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.7rem 0.85rem;
-  border: 1px solid var(--primaria);
-  border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--primaria) 5%, var(--superficie));
+  display: grid;
+  align-content: start;
+  gap: var(--esp-2);
+  min-width: 0;
 }
 
 .comparar-cartao-marca {
-  margin: 0;
-  color: var(--texto-suave);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .comparar-cartao-modelo {
   margin: 0;
-  font-weight: 600;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-bloco);
+  font-weight: var(--peso-semi);
+  line-height: var(--entrelinha-apertada);
   overflow-wrap: anywhere;
 }
 
 .comparar-cartao-resumo {
   margin: 0;
-  color: var(--texto-suave);
-  font-size: 0.85rem;
+  color: var(--grafite);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  font-variant-numeric: tabular-nums;
 }
 
 .comparar-cartao-acoes {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.4rem;
+  gap: var(--esp-2);
+  margin-top: var(--esp-3);
 }
 
 /* O CTA de Oferta no cartão (ticket 59) entra na área de ações, antes de
    "Trocar", e fala a mesma língua da ficha (ticket 69). A matriz continua sem
    qualquer elemento comercial. */
 .comparar-cartao-acoes .oferta-cartao {
-  display: inline-flex;
   margin-inline-end: auto;
-  padding-block: var(--esp-2);
   font-size: var(--texto-pequeno);
 }
 
-.comparar-cartao-acoes button,
-.comparar-limpar button {
-  padding: 0.3rem 0.65rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.375rem;
-  background: var(--superficie);
-  color: var(--primaria);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.comparar-cartao-acoes button:hover,
-.comparar-limpar button:hover {
-  border-color: var(--primaria);
+.comparar-acao {
+  min-height: 44px;
+  padding-block: var(--esp-2);
 }
 
 .comparar-aviso {
-  padding: 0.5rem 0.75rem;
-  margin: 0.75rem 0 0;
-  border: 1px solid #fbbf24;
-  border-radius: 0.5rem;
-  background: #fffbeb;
-  color: #92400e;
-  font-size: 0.85rem;
+  margin-block: var(--esp-5);
 }
 
 .comparar-limpar {
-  margin: 0.75rem 0 0;
+  margin-block: var(--esp-5) 0;
 }
 
 .comparar-vazio {
-  margin-top: 1.5rem;
-  padding: 1.5rem;
-  border: 1px dashed var(--borda);
-  border-radius: 0.75rem;
-  background: var(--superficie);
-}
-
-.comparar-vazio h2 {
-  margin: 0 0 0.5rem;
-  font-size: 1.1rem;
-}
-
-.comparar-vazio p {
-  margin: 0 0 0.5rem;
-  color: var(--texto-suave);
+  margin-top: var(--esp-8);
 }
 
 .comparar-convite {
-  padding: 0.6rem 0.85rem;
-  margin: 1.25rem 0 0;
-  border-radius: 0.5rem;
-  background: var(--azul-frio-lavado);
-  font-size: 0.9rem;
+  margin-block: var(--esp-5);
 }
 
 .comparar-matriz-bloco {
@@ -4521,33 +4476,31 @@ main.principal-leitura {
 
 .comparar-cartao-custo {
   display: grid;
-  gap: 0.1rem;
-  margin: 0.45rem 0 0;
-  padding-top: 0.45rem;
-  border-top: 1px solid var(--borda);
-  font-size: 0.8rem;
+  gap: var(--esp-1);
+  margin: var(--esp-3) 0 0;
+  padding-block-start: var(--esp-3);
+  border-top: 1px solid var(--linha);
 }
 
 .comparar-cartao-custo > div {
   display: flex;
   justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.comparar-cartao-custo dt {
-  color: var(--texto-suave);
+  gap: var(--esp-3);
 }
 
 .comparar-cartao-custo dd {
   margin: 0;
-  font-weight: 600;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-medio);
   font-variant-numeric: tabular-nums;
 }
 
 .comparar-cartao-sem-custo {
-  margin: 0.25rem 0 0;
-  color: var(--texto-suave);
-  font-size: 0.75rem;
+  margin: 0;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
 }
 
 .comparar-secao {
@@ -4567,20 +4520,18 @@ main.principal-leitura {
 }
 
 .comparar-aviso-capacidade {
-  margin: 0.75rem 0 0;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #fbbf24;
-  border-radius: 0.5rem;
-  background: #fffbeb;
-  color: #92400e;
-  font-size: 0.85rem;
+  margin-block: var(--esp-5);
+}
+
+/* Abaixo de 900 px os três slots empilham; cada um mantém a própria hairline
+   e as ações o alvo de 44 px. */
+@media (width < 56.25rem) {
+  .comparar-slots {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 40rem) {
-  .comparar-campos {
-    grid-template-columns: 1fr;
-  }
-
   .comparar-painel-custo .calculadora-campos {
     grid-template-columns: 1fr;
   }

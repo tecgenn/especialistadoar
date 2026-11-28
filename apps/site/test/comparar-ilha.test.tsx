@@ -331,6 +331,60 @@ describe("combobox de modelos", () => {
   });
 });
 
+describe("slots de instrumento (ticket 79)", () => {
+  it("mostra três slots posicionais e numerados antes de qualquer escolha", async () => {
+    await montar();
+
+    const slots = within(
+      screen.getByRole("list", { name: "Modelos em comparação" }),
+    ).getAllByRole("listitem");
+    expect(slots).toHaveLength(3);
+    for (const [indice, slot] of slots.entries()) {
+      expect(slot.textContent).toContain(`0${indice + 1}`);
+      expect(within(slot).getByRole("combobox")).toBeDefined();
+    }
+  });
+
+  it("preenche as posições na ordem e deixa o último slot livre", async () => {
+    await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
+
+    const slots = within(
+      screen.getByRole("list", { name: "Modelos em comparação" }),
+    ).getAllByRole("listitem");
+    expect(slots).toHaveLength(3);
+    expect(
+      slots.map((slot) => within(slot).queryAllByRole("article").length),
+    ).toEqual([1, 1, 0]);
+    expect(
+      within(slots[2] as HTMLElement).getByRole("combobox", {
+        name: "Modelo 3",
+      }),
+    ).toBeDefined();
+    for (const rotulo of ["Consumo mensal", "Custo mensal", "Custo anual"]) {
+      expect(within(slots[0] as HTMLElement).getByText(rotulo)).toBeDefined();
+    }
+  });
+
+  it("liga as sugestões ao campo, marca a ativa e fecha com Esc", async () => {
+    await montar();
+
+    const campo = campos()[0] as HTMLInputElement;
+    fireEvent.change(campo, { target: { value: "gree" } });
+    const opcao = await screen.findByRole("option", { name: /G-Top Inverter/ });
+    const lista = screen.getByRole("listbox");
+    expect(campo.getAttribute("aria-controls")).toBe(lista.id);
+
+    fireEvent.keyDown(campo, { key: "ArrowDown" });
+    expect(campo.getAttribute("aria-activedescendant")).toBe(opcao.id);
+    expect(opcao.getAttribute("aria-selected")).toBe("true");
+
+    fireEvent.keyDown(campo, { key: "Escape" });
+    expect(campo.getAttribute("aria-expanded")).toBe("false");
+    expect(campo.getAttribute("aria-activedescendant")).toBeNull();
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+});
+
 describe("estados de 2 e 3 modelos", () => {
   it("com 2 ou 3 ids abre a matriz lado a lado, na ordem da URL", async () => {
     await montar("/comparar/?ids=ap-bbbbbbbbbbbb,ap-aaaaaaaaaaaa");

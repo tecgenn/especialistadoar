@@ -6,13 +6,13 @@
 
 **Skills:** `design-taste-frontend` — `SKILL.md` + `references/cards.md`, `references/copy.md`. `ui-ux-pro-max` — `"combobox autocomplete keyboard" --domain ux`.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Três slots visíveis, com o modelo preenchido mostrando marca em mono, modelo em grotesca, capacidade/tipo, custo (quando houver painel), Oferta, "Trocar" e "Remover".
-- [ ] Slot vazio é um campo de busca com `role="combobox"`, sugestões, `aria-expanded`, navegação por setas e `Esc`.
-- [ ] O contrato `?ids=` é preservado em todas as operações, com ordem, limite de 3 e descarte de ids inválidos com aviso.
-- [ ] O CTA de Oferta aparece só quando há Oferta publicada e mantém o marcador de afiliado; nenhum espaço reservado para modelo sem Oferta.
-- [ ] Estados: vazio, um modelo (convite), carregando, erro de rede e ids descartados.
-- [ ] No celular, os slots empilham, as ações mantêm 44 px e o combobox abre sem cobrir o campo.
-- [ ] Nenhuma linguagem de "melhor", vencedor ou recomendação é introduzida.
-- [ ] Testes de ilha da comparação continuam verdes e cobrem teclado, limite e remoção.
+- [x] Três slots visíveis, com o modelo preenchido mostrando marca em mono, modelo em grotesca, capacidade/tipo, custo (quando houver painel), Oferta, "Trocar" e "Remover".
+- [x] Slot vazio é um campo de busca com `role="combobox"`, sugestões, `aria-expanded`, navegação por setas e `Esc`.
+- [x] O contrato `?ids=` é preservado em todas as operações, com ordem, limite de 3 e descarte de ids inválidos com aviso.
+- [x] O CTA de Oferta aparece só quando há Oferta publicada e mantém o marcador de afiliado; nenhum espaço reservado para modelo sem Oferta.
+- [x] Estados: vazio, um modelo (convite), carregando, erro de rede e ids descartados.
+- [x] No celular, os slots empilham, as ações mantêm 44 px e o combobox abre sem cobrir o campo.
+- [x] Nenhuma linguagem de "melhor", vencedor ou recomendação é introduzida.
+- [x] Testes de ilha da comparação continuam verdes e cobrem teclado, limite e remoção.

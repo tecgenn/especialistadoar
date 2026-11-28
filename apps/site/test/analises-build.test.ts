@@ -1556,6 +1556,24 @@ describe("build com uma Análise de fixture", () => {
     }
     expect(htmlComparar).not.toContain("ofertas.json");
 
+    // Os três slots de instrumento (ticket 79) já saem do SSR como uma lista
+    // rotulada; as sugestões ficam no fluxo, sem cobrir o campo seguinte.
+    const cssComparar = cssDaPagina(htmlComparar);
+    expect(htmlComparar).toContain('aria-label="Modelos em comparação"');
+    expect(cssComparar).toMatch(
+      /\.comparar-slots\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/,
+    );
+    expect(cssComparar).toMatch(
+      /\.comparar-slot\{[^}]*border:1px solid var\(--linha\)/,
+    );
+    expect(cssComparar).toMatch(/\.comparar-sugestoes\{[^}]*position:static/);
+    expect(cssComparar).toMatch(/\.comparar-cartao-custo\{[^}]*display:grid/);
+    expect(cssComparar).toMatch(/\.comparar-acao\{[^}]*min-height:44px/);
+    expect(cssComparar).toMatch(
+      /@media \(width<56\.25rem\)\{[^@]*\.comparar-slots\{grid-template-columns:minmax\(0,1fr\)\}/,
+    );
+    expect(cssComparar).not.toMatch(/\.comparar-aviso\{[^}]*#fffbeb/);
+
     // O Pagefind saiu (ticket 30): nem o índice nem a página /busca/ são gerados,
     // e os links antigos são redirecionados para a tabela de Aparelhos.
     esperarSemBuscaAntiga();
