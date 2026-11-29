@@ -1481,7 +1481,7 @@ describe("build com uma Análise de fixture", () => {
     expect(posicoes[0]).toBeLessThan(posicoes[1] as number);
     expect(posicoes[1]).toBeLessThan(posicoes[2] as number);
     // Duas Análises com imagem real abrem pelo cartão de imagem (a primeira
-    // eager, a segunda lazy); a terceira, sem imagem, abre pela data e título.
+    // eager, a segunda lazy); a terceira, sem imagem, abre pelo título.
     expect(destaquesHtml.match(/analises-cartao-imagem/g) ?? []).toHaveLength(
       2,
     );
@@ -1491,8 +1491,8 @@ describe("build com uma Análise de fixture", () => {
     );
     expect(destaquesHtml).toContain('loading="eager"');
     expect(destaquesHtml).toContain('loading="lazy"');
-    // A terceira Análise não tem imagem: o cartão abre pela data e pelo
-    // título, sem fotografia inventada nem bloco decorativo.
+    // A terceira Análise não tem imagem: o cartão abre pelo título, sem
+    // fotografia inventada nem bloco decorativo.
     const cartoesDestaque = [
       ...destaquesHtml.matchAll(
         /<article class="analises-cartao">[\s\S]*?<\/article>/g,
@@ -1501,13 +1501,14 @@ describe("build com uma Análise de fixture", () => {
     expect(cartoesDestaque).toHaveLength(3);
     const cartaoSemImagem = cartoesDestaque[2] ?? "";
     expect(cartaoSemImagem).not.toContain("analises-cartao-imagem");
-    const dataNoCartao = `<time datetime="${semOferta.data}">${semOferta.data}</time>`;
-    const tituloNoCartao = `>${semOferta.titulo}</a>`;
-    expect(cartaoSemImagem).toContain(dataNoCartao);
-    expect(cartaoSemImagem).toContain(tituloNoCartao);
-    expect(cartaoSemImagem.indexOf(dataNoCartao)).toBeLessThan(
-      cartaoSemImagem.indexOf(tituloNoCartao),
-    );
+    expect(cartaoSemImagem).toContain(`>${semOferta.titulo}</a>`);
+    // Nenhum cartão publica a data de publicação: ela só ordena o build.
+    expect(destaquesHtml).not.toContain("<time");
+    expect(destaquesHtml).not.toContain("datetime=");
+    expect(destaquesHtml).not.toContain("analises-destaque-data");
+    for (const analise of [valida, ausente, semOferta]) {
+      expect(destaquesHtml).not.toContain(analise.data);
+    }
     // A Oferta é uma linha por loja, com o aviso no tooltip do logo; o título
     // “Onde comprar” e o parágrafo de divulgação não existem mais no cartão.
     expect(destaquesHtml).toContain('title="link de afiliado"');

@@ -14,9 +14,10 @@ import OfertaCartao from "./primitivos/OfertaCartao.astro";
  *
  * Desde o #108 a seção é uma grade estática: no máximo as três Análises mais
  * recentes, cada uma num cartão com a imagem de abertura real quando existe.
- * Sem imagem, o cartão abre pela data e pelo título — nunca por uma fotografia
- * inventada nem por um ícone de imagem quebrada. Sem JavaScript a grade é o que
- * já está no HTML; a seção não carrega script nem some quando há uma Análise só.
+ * Sem imagem, o cartão abre pelo título — nunca por uma fotografia inventada
+ * nem por um ícone de imagem quebrada. A data de publicação não é publicada no
+ * cartão: ela só ordena a lista no build. Sem JavaScript a grade é o que já
+ * está no HTML; a seção não carrega script nem some quando há uma Análise só.
  *
  * A Análise pode comparar dois Aparelhos: o cartão mostra as Ofertas de todos
  * eles (o `ofertas` já vem somado do build), uma linha por loja.
@@ -75,9 +76,6 @@ function imagemDe(caminho: string | undefined): ImageMetadata | undefined {
                   </div>
                 ) : null}
                 <div class="analises-cartao-texto">
-                  <p class="analises-destaque-data">
-                    <time datetime={analise.data}>{analise.data}</time>
-                  </p>
                   <h3>
                     <a href={analise.url}>{analise.titulo}</a>
                   </h3>

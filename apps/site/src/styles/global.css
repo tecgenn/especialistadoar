@@ -2695,9 +2695,9 @@ main.principal-leitura {
 
 /* Análises em destaque na home (tickets 71 e 108): grade estática com as três
    Análises mais recentes. Cada cartão é imagem real (16:10) quando existe,
-   data em mono, título, resumo e uma linha de Oferta por loja. Sem imagem, o
-   cartão abre pela data — nunca por uma fotografia inventada. Sem carrossel,
-   sem controles e sem script: a seção é HTML puro. */
+   título, resumo e uma linha de Oferta por loja. A data de publicação não é
+   exibida. Sem imagem, o cartão abre pelo título — nunca por uma fotografia
+   inventada. Sem carrossel, sem controles e sem script: HTML puro. */
 .analises-destaque {
   padding-block: var(--esp-6);
   margin-block: 0;
@@ -2791,16 +2791,6 @@ main.principal-leitura {
   flex-direction: column;
   gap: var(--esp-2);
   padding: var(--esp-6);
-}
-
-.analises-destaque-data {
-  margin: 0;
-  color: var(--mudo);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-  letter-spacing: var(--tracking-rotulo);
-  line-height: var(--entrelinha-rotulo);
-  text-transform: uppercase;
 }
 
 .analises-cartao h3 {
