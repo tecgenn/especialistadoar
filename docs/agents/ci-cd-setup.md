@@ -368,6 +368,10 @@ Pages**, não no GitHub: não há credencial nova no Actions.
 2. **API Keys → Create API Key**, com permissão de envio. A chave aparece uma
    única vez; copie.
 
+> **Nada de aprovação de subdomínio:** diferente de serviços que bloqueiam
+> subdomínios gratuitos, o Resend entrega no modo de teste sem pedir domínio nem
+> aprovação — o `.com.br` só é necessário para enviar de um endereço próprio.
+
 **Gravar os valores no Pages:** Dashboard → **Workers & Pages** → projeto →
 **Settings** → **Variables and Secrets** → **Add**, em **Production** e em
 **Preview**:
@@ -387,22 +391,43 @@ continua precisando só de `Cloudflare Pages · Edit` (§2.4). Functions no Page
 exigem deploy por Wrangler (é o caso) ou por integração com o Git — *Direct
 Upload* pelo dashboard não as carrega.
 
-**Verificar:** abra `/contato/`, envie uma mensagem e confira
+**Testar antes do merge (local).** O `astro dev` não executa Functions e o secret
+do Pages **não** alcança o wrangler local: aqui a chave vem de
+`apps/site/.dev.vars`, coberto pelo `.gitignore`. O valor tem de sair do painel do
+Resend — o secret do Pages é write-only, não dá para lê-lo de volta; se a chave se
+perdeu, crie outra e atualize o secret também.
+
+```bash
+pnpm build && pnpm build:site            # o dist/ precisa existir
+cd apps/site
+printf 'RESEND_API_KEY=re_sua_chave\n' > .dev.vars
+pnpm exec wrangler pages dev dist        # http://127.0.0.1:8788
+```
+
+Abra `http://127.0.0.1:8788/contato/` e envie; cada envio aparece no terminal como
+`POST /api/contato <status>`. Para exercitar a Function sem preencher o formulário:
+
+```bash
+curl -s -X POST http://127.0.0.1:8788/api/contato \
+  -H 'content-type: application/json' \
+  -d '{"nome":"Teste","email":"teste@exemplo.com","assunto":"duvida","mensagem":"Mensagem de teste local."}'
+```
+
+**Verificar em produção:** abra `/contato/`, envie uma mensagem e confira
 `tecgenn@gmail.com`. Para logs, abra o deployment atual em **Workers & Pages →
 projeto → Deployments** e use **View logs** (ou `cd apps/site && npx wrangler
 pages deployment tail`). O `public/_routes.json` limita a Function a `/api/*`,
-então as páginas continuam estáticas e não gastam invocação. O significado de
-cada status devolvido pela Function (`200`, `400`, `502`, `503` e o `404` de
-Function não publicada) está na tabela do README, seção "Formulário de contato".
+então as páginas continuam estáticas e não gastam invocação.
 
-**Antes do merge:** para exercitar o envio de verdade sem publicar, rode o site
-localmente com `apps/site/.dev.vars` e `wrangler pages dev dist` — o secret do
-Pages **não** alcança o wrangler local, a chave precisa estar no arquivo (passo a
-passo no README, seção "Formulário de contato → Testar localmente").
+**O que cada status significa:**
 
-**Nada de aprovação de subdomínio:** diferente de serviços que bloqueiam
-subdomínios gratuitos, o Resend entrega no modo de teste sem pedir domínio nem
-aprovação — o `.com.br` só é necessário para enviar de um endereço próprio.
+| Status | Significado |
+|---|---|
+| `200` | aceito pelo Resend — o e-mail está a caminho |
+| `400` | campos inválidos; o formulário mostra o erro no campo |
+| `502` | o Resend recusou — `401` chave inválida; `403` remetente/destinatário fora do permitido sem domínio verificado (o modo de teste só entrega para o e-mail dono da conta) |
+| `503` | `RESEND_API_KEY` ausente no ambiente |
+| `404` | a Function não subiu (diretório `functions/` fora do deploy) — problema de publicação, não de chave |
 
 ---
 
@@ -462,4 +487,4 @@ aprovação — o `.com.br` só é necessário para enviar de um endereço próp
 | 2026-10-19 | Trilha dupla de CI/CD (ADR-0012): o job `report` só anexa o Relatório de revisão quando o PR adiciona `data/raw/*.csv` (novo job `changes`); nova §1.4. | ticket #14 |
 | 2026-10-19 | Verificação de links passa a ser **manual** (`pnpm verificar-links`, ADR-0014): removido o workflow agendado `verificar-links.yml` (criado no ticket #12). Nova §2.7 habilita o Web Analytics (tráfego humano); acesso do Agente segue adiado. | ticket #15 |
 | 2026-11-12 | Repositório torna-se **público**; nova §1.5 documenta a visibilidade, o **secret scanning** e a **push protection** (gratuitos só em repo público) e a varredura do histórico antes de publicar. **Executado no mesmo dia:** repo público, os dois controles em `enabled`, histórico limpo no `gitleaks` (102 commits, 0 segredos) e proteção de branch de `main` reaplicada (§1.2). | — |
-| 2026-11-29 | Nova §2.8: formulário de contato em Pages Function + Resend (ADR-0024) — secret `RESEND_API_KEY` e variable opcional `CONTATO_REMETENTE` no projeto Pages (não no GitHub); `publish.yml` passa a rodar `wrangler pages deploy dist` de `apps/site` para carregar `functions/`; duas linhas de troubleshooting (`503`/`502`). O teste local com `.dev.vars` e o significado de cada status ficam no README, seção "Formulário de contato"; §2.8 aponta para lá. | ticket #84 |
+| 2026-11-29 | Nova §2.8: formulário de contato em Pages Function + Resend (ADR-0024) — secret `RESEND_API_KEY` e variable opcional `CONTATO_REMETENTE` no projeto Pages (não no GitHub); `publish.yml` passa a rodar `wrangler pages deploy dist` de `apps/site` para carregar `functions/`; duas linhas de troubleshooting (`503`/`502`). O teste local com `.dev.vars`, a verificação em produção e o significado de cada status ficam na §2.8. | ticket #84 |
