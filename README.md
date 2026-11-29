@@ -233,17 +233,52 @@ secret `RESEND_API_KEY` do projeto Pages, e o remetente padrão é o de teste do
 Resend (`onboarding@resend.dev`), trocado por `CONTATO_REMETENTE` quando o domínio
 próprio existir.
 
-O `astro dev` não executa Functions. Para testar o envio de verdade:
+### Testar localmente
+
+O `astro dev` não executa Functions, e o secret do projeto Pages **não** chega no
+wrangler local: aqui a chave vem de `apps/site/.dev.vars`, que o `.gitignore` cobre.
 
 ```bash
-pnpm build && pnpm build:site
+pnpm build && pnpm build:site            # o dist/ precisa existir
 cd apps/site
-printf 'RESEND_API_KEY=re_sua_chave\n' > .dev.vars   # ignorado pelo git
-pnpm exec wrangler pages dev dist
+printf 'RESEND_API_KEY=re_sua_chave\n' > .dev.vars   # valor do painel do Resend
+pnpm exec wrangler pages dev dist                    # http://127.0.0.1:8788
 ```
 
-Setup manual do secret no dashboard e verificação pós-deploy em
-`docs/agents/ci-cd-setup.md` §2.8.
+Abra `http://127.0.0.1:8788/contato/` e envie uma mensagem: cada envio aparece no
+terminal como `POST /api/contato <status>`. Para exercitar a Function sem preencher
+o formulário:
+
+```bash
+curl -s -X POST http://127.0.0.1:8788/api/contato \
+  -H 'content-type: application/json' \
+  -d '{"nome":"Teste","email":"teste@exemplo.com","assunto":"duvida","mensagem":"Mensagem de teste local."}'
+```
+
+O secret do Pages é **write-only** — não dá para lê-lo de volta. O valor do
+`.dev.vars` tem de vir do painel do Resend; se a chave se perdeu, crie outra e
+atualize também o secret do Pages. Enquanto o `.dev.vars` não existir, nada quebra:
+a Function responde `503`.
+
+### Testar em produção
+
+O envio real só existe no deployment publicado (merge em `main` → `publish.yml`),
+com `RESEND_API_KEY` gravado como secret do projeto Pages em **Production** — e em
+**Preview**, para os deploys de preview. Abra
+`https://especialista-do-ar.pages.dev/contato/`, envie e confira a caixa de entrada;
+logs em **Workers & Pages → projeto → Deployments → View logs**.
+
+### O que cada resposta significa
+
+| Status | Significado |
+|---|---|
+| `200` | aceito pelo Resend — o e-mail está a caminho |
+| `400` | campos inválidos; o formulário mostra o erro no campo |
+| `502` | o Resend recusou — `401` chave inválida; `403` remetente/destinatário fora do permitido sem domínio verificado (o modo de teste só entrega para o e-mail dono da conta) |
+| `503` | `RESEND_API_KEY` ausente no ambiente |
+| `404` | a Function não subiu (diretório `functions/` fora do deploy) — problema de publicação, não de chave |
+
+Setup manual do secret no dashboard em `docs/agents/ci-cd-setup.md` §2.8.
 
 ## ⚠️ Antes de dar push
 
