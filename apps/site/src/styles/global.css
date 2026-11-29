@@ -2568,49 +2568,179 @@ main.principal-leitura {
   text-underline-offset: 0.2em;
 }
 
-.analise-corpo {
-  margin-block: 1.5rem;
+/* Análise editorial (ticket 83): o `main` já limita a coluna a 68ch; aqui a
+   tipografia faz o resto. A serifa explica, a grotesca opera os subtítulos e o
+   mono mede a data, o tempo de leitura e as legendas. */
+.analise-artigo {
+  padding-block: var(--esp-8) var(--esp-10);
 }
 
-/* Corpo editorial: figuras, legendas e tabelas de dados. As imagens vêm do
-   `astro:assets` já com largura/altura; o CSS só as encaixa na coluna. */
+.analise-trilha {
+  margin-block-end: var(--esp-6);
+}
+
+.analise-cabecalho {
+  margin-block-end: var(--esp-7);
+}
+
+.analise-titulo {
+  margin: 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-display);
+  font-weight: var(--peso-medio);
+  line-height: var(--entrelinha-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+.analise-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--esp-3);
+  margin: var(--esp-5) 0 0;
+  color: var(--texto-suave);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--entrelinha-rotulo);
+}
+
+/* Aviso de transparência (ticket 47): bloco de nota com hairline ciano à
+   esquerda. Sem raio, sem ícone e sem cor de alerta — é uma nota, não um selo. */
+.analise-nota {
+  margin-block: 0 var(--esp-7);
+  padding: var(--esp-4) var(--esp-5);
+  border: 0;
+  border-left: 2px solid var(--foco);
+  border-radius: 0;
+  background: var(--superficie);
+}
+
+.analise-nota p {
+  margin: 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
+}
+
+.analise-nota p + p {
+  margin-top: var(--esp-2);
+}
+
+.analise-nota strong {
+  font-weight: var(--peso-semi);
+}
+
+.analise-corpo {
+  margin-block: var(--esp-6);
+  color: var(--texto);
+  font-family: var(--fonte-leitura);
+  font-size: var(--texto-corpo);
+  line-height: var(--entrelinha-corpo);
+}
+
+.analise-corpo p {
+  margin: 0 0 var(--esp-5);
+  text-wrap: pretty;
+}
+
+.analise-corpo h2,
+.analise-corpo h3 {
+  color: var(--texto);
+  font-family: var(--fonte-interface);
+  font-weight: var(--peso-semi);
+  line-height: var(--entrelinha-apertada);
+  letter-spacing: var(--tracking-apertado);
+}
+
 .analise-corpo h2 {
-  margin-top: 2rem;
+  margin: var(--esp-8) 0 var(--esp-4);
+  font-size: var(--texto-secao);
 }
 
 .analise-corpo h3 {
-  margin-top: 1.5rem;
+  margin: var(--esp-7) 0 var(--esp-3);
+  font-size: var(--texto-bloco);
+}
+
+.analise-corpo ul,
+.analise-corpo ol {
+  margin: 0 0 var(--esp-5);
+  padding-inline-start: var(--esp-6);
+}
+
+.analise-corpo ul {
+  list-style: none;
+}
+
+/* Marcador de 1 px: um quadrado de tinta, não um disco colorido. */
+.analise-corpo ul > li {
+  position: relative;
+}
+
+.analise-corpo ul > li::before {
+  content: "";
+  position: absolute;
+  top: 0.75em;
+  left: calc(-1 * var(--esp-5));
+  width: 1px;
+  height: 1px;
+  background: var(--texto);
+}
+
+.analise-corpo li + li {
+  margin-top: var(--esp-2);
+}
+
+.analise-corpo li {
+  text-wrap: pretty;
+}
+
+.analise-corpo li::marker {
+  color: var(--texto-suave);
+  font-family: var(--fonte-mono);
+}
+
+.analise-corpo a {
+  color: var(--texto);
+  text-decoration: underline;
+  text-decoration-color: var(--foco);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.analise-corpo blockquote {
+  margin: var(--esp-6) 0;
+  padding-inline-start: var(--esp-5);
+  border-left: 1px solid var(--linha);
+  color: var(--texto-suave);
+  font-family: var(--fonte-leitura);
+  font-style: italic;
 }
 
 .analise-figura {
-  margin: 1.5rem 0;
+  margin: var(--esp-7) 0;
 }
 
+/* As imagens vêm do `astro:assets` com largura/altura; o CSS só as encaixa. */
 .analise-figura img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 0.5rem;
+  border-radius: var(--raio-xs);
 }
 
 .analise-figura figcaption {
-  margin-top: 0.5rem;
+  margin-top: var(--esp-3);
   color: var(--texto-suave);
-  font-size: 0.85rem;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  line-height: var(--entrelinha-pequena);
 }
 
 .analise-figura figcaption p {
   margin: 0;
-}
-
-/* Banner de transparência de afiliados (ticket 47): fica no topo do conteúdo,
-   antes do corpo do artigo. */
-.analise-transparencia {
-  margin-block: 1.25rem;
-  padding: 0.75rem 1rem;
-  border-left: 2px solid var(--foco);
-  border-radius: 0.5rem;
-  background: var(--superficie);
 }
 
 /* CTAs da Análise (ticket 47): sempre um cartão no sistema, nunca um link
@@ -2650,6 +2780,35 @@ main.principal-leitura {
   gap: var(--esp-3);
 }
 
+/* No celular a coluna já é única; as figuras ocupam a largura e as ações dos
+   cartões empilham na ordem do HTML (ticket 83). */
+@media (max-width: 40rem) {
+  .analise-meta,
+  .analise-figura,
+  .analise-figura img {
+    width: 100%;
+  }
+
+  .analise-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--esp-1);
+  }
+
+  .analise-meta [aria-hidden="true"] {
+    display: none;
+  }
+
+  .cta-cartao-acoes {
+    flex-direction: column;
+  }
+
+  .cta-cartao-acoes .botao,
+  .cta-ofertas .oferta-cartao {
+    width: 100%;
+  }
+}
+
 .cta-ofertas {
   display: grid;
   gap: var(--esp-3);
@@ -2681,16 +2840,34 @@ main.principal-leitura {
   background: var(--papel);
 }
 
-.analise-aviso {
-  margin-block: 1.5rem 1rem;
-  padding: 1rem;
-  border: 1px dashed var(--borda);
-  border-radius: 0.5rem;
-  background: var(--superficie);
+/* Bloco de dados oficiais (ou de modelo ausente): hairline em cima e embaixo,
+   sem caixa, para não competir com os cartões de CTA. */
+.analise-aviso,
+.analise-ficha {
+  margin-block: var(--esp-6);
+  padding-block: var(--esp-5);
+  border: 0;
+  border-top: 1px solid var(--linha);
+  border-bottom: 1px solid var(--linha);
+  border-radius: 0;
+  background: transparent;
 }
 
-.analise-aviso h2 {
-  margin-top: 0;
+.analise-aviso h2,
+.analise-ficha h2 {
+  margin: 0 0 var(--esp-3);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-bloco);
+  line-height: var(--entrelinha-apertada);
+}
+
+.analise-aviso p,
+.analise-ficha p {
+  max-width: 68ch;
+  margin: 0 0 var(--esp-3);
+  font-family: var(--fonte-leitura);
+  font-size: var(--texto-corpo);
+  line-height: var(--entrelinha-corpo);
 }
 
 /* Análises em destaque na home (tickets 71 e 108): grade estática com as três

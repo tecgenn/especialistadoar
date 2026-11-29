@@ -1084,6 +1084,114 @@ ${corpo}
 `;
 }
 
+/**
+ * Template editorial da Análise (ticket 83): o `<article>` publica a trilha, o
+ * H1 display, a linha mono, a nota, o corpo e os CTAs nessa ordem — sem
+ * `BreadcrumbList` estruturado (fica para o ticket de SEO).
+ */
+function conferirTemplateEditorial(html: string): void {
+  const inicio = html.indexOf('<article class="analise-artigo">');
+  expect(inicio, "artigo editorial ausente").toBeGreaterThan(-1);
+  const artigo = html.slice(inicio, html.indexOf("</article>", inicio));
+  const css = cssDaPagina(html);
+
+  // Trilha visual antes do título; o JSON-LD continua sendo só `Article`.
+  expect(artigo).toContain('<nav class="trilha analise-trilha"');
+  expect(artigo).toContain('aria-label="Trilha de navegação"');
+  expect(artigo).toContain('href="/analises/">Análises</a>');
+  expect(artigo).toContain('aria-current="page"');
+  expect(artigo.indexOf("analise-trilha")).toBeLessThan(
+    artigo.indexOf("analise-titulo"),
+  );
+  expect(jsonLdsDaPagina(html)).toHaveLength(1);
+
+  expect(artigo).toContain('<h1 class="analise-titulo">');
+  expect(artigo).toContain('<p class="analise-meta">');
+  expect(artigo).toMatch(/<time datetime="\d{4}-\d{2}-\d{2}">/);
+  expect(artigo).toMatch(/\d+ min de leitura/);
+  expect(jsonLdDaPagina(html)["@type"]).toBe("Article");
+
+  // A nota de transparência é a mesma de sempre, agora como bloco de nota.
+  const nota = /<aside class="analise-nota"[\s\S]*?<\/aside>/.exec(artigo);
+  expect(nota).not.toBeNull();
+  expect(textoDaPagina(nota?.[0] ?? "")).toContain("Aviso de transparência");
+  expect(textoDaPagina(nota?.[0] ?? "")).toContain(
+    "Este artigo contém links de afiliados. Podemos receber uma comissão pelas compras realizadas através desses links, sem custo adicional para você.",
+  );
+  expect(artigo.indexOf("analise-nota")).toBeLessThan(
+    artigo.indexOf("analise-corpo"),
+  );
+
+  // Estrutura do corpo: subtítulos, lista, link e citação saem no HTML.
+  expect(artigo).toContain('<div class="analise-corpo">');
+  expect(artigo).toMatch(/<h2[^>]*>Uma seção<\/h2>/);
+  expect(artigo).toMatch(/<h3[^>]*>Um detalhe<\/h3>/);
+  expect(artigo).toContain("<li>primeiro item</li>");
+  expect(artigo).toContain('href="/aparelhos/"');
+  expect(artigo).toContain("<blockquote>");
+
+  // Figura real (a da fixture), com dimensões inferidas e atributos explícitos.
+  const figura = /<figure class="analise-figura">[\s\S]*?<\/figure>/.exec(
+    artigo,
+  );
+  expect(figura, "figura da Análise ausente").not.toBeNull();
+  const imagem = /<img[^>]+>/.exec(figura?.[0] ?? "");
+  expect(imagem).not.toBeNull();
+  for (const atributo of [
+    'width="2736"',
+    'height="2188"',
+    'loading="eager"',
+    'decoding="async"',
+    'alt="Foto real da abertura"',
+  ]) {
+    expect(imagem?.[0]).toContain(atributo);
+  }
+  expect(figura?.[0]).toContain("Legenda da figura");
+
+  // Contrato visual publicado no CSS (o minificador remove os espaços).
+  conterDeclaracoes(css, ".analise-titulo", [
+    "font-family:var(--fonte-interface)",
+    "font-size:var(--texto-display)",
+    "font-weight:var(--peso-medio)",
+    "line-height:var(--entrelinha-display)",
+  ]);
+  conterDeclaracoes(css, ".analise-meta", [
+    "font-family:var(--fonte-mono)",
+    "font-variant-numeric:tabular-nums",
+  ]);
+  conterDeclaracoes(css, ".analise-nota", [
+    "border-left:2px solid var(--foco)",
+    "border-radius:0",
+  ]);
+  conterDeclaracoes(css, ".analise-corpo", [
+    "font-family:var(--fonte-leitura)",
+    "font-size:var(--texto-corpo)",
+    "line-height:var(--entrelinha-corpo)",
+  ]);
+  // O minificador agrupa as duas regras de título numa só.
+  conterDeclaracoes(css, ".analise-corpo h2,.analise-corpo h3", [
+    "font-family:var(--fonte-interface)",
+  ]);
+  expect(css).toMatch(
+    /\.analise-corpo ul>li:before\{[^}]*width:1px;height:1px/,
+  );
+  expect(css).toMatch(
+    /\.analise-corpo a\{[^}]*text-decoration(?:-line)?:underline/,
+  );
+  conterDeclaracoes(css, ".analise-corpo blockquote", [
+    "font-family:var(--fonte-leitura)",
+    "font-style:italic",
+  ]);
+  conterDeclaracoes(css, ".analise-figura figcaption", [
+    "font-family:var(--fonte-mono)",
+  ]);
+  // CTAs seguem cartões de hairline e empilham no celular.
+  conterDeclaracoes(css, ".cta-cartao", ["border:1px solid var(--linha)"]);
+  expect(css).toMatch(
+    /@media \(width<=40rem\)\{[^@]*\.cta-cartao-acoes\{[^}]*flex-direction:column/,
+  );
+}
+
 function buildarSite(analisesBase?: string, ofertasJson?: string): void {
   const env: NodeJS.ProcessEnv = { ...process.env };
   delete env.ANALISES_BASE;
@@ -1269,9 +1377,35 @@ describe("build com uma Análise de fixture", () => {
       mdx(
         valida,
         [
+          'import { Image } from "astro:assets";',
+          'import abertura from "../src/assets/analises/samsung-windfree-ai-pro-12000/abertura.webp";',
+          "",
           // O MDX não repete o CTA de Oferta: os cartões são garantidos pelo
           // template da Análise (ticket 47).
           "Corpo editorial da fixture, com números próprios.",
+          "",
+          "## Uma seção",
+          "",
+          "Texto com [link](/aparelhos/) e mais palavras.",
+          "",
+          "### Um detalhe",
+          "",
+          "- primeiro item",
+          "- segundo item",
+          "",
+          "> Uma citação editorial.",
+          "",
+          '<figure class="analise-figura">',
+          "  <Image",
+          "    src={abertura}",
+          '    alt="Foto real da abertura"',
+          "    widths={[480, 720, 1080]}",
+          '    sizes="(min-width: 68rem) 60rem, 100vw"',
+          '    loading="eager"',
+          '    decoding="async"',
+          "  />",
+          "  <figcaption>Legenda da figura</figcaption>",
+          "</figure>",
         ].join("\n"),
       ),
     );
@@ -1288,7 +1422,10 @@ describe("build com uma Análise de fixture", () => {
 
     const htmlValida = lerHtml("analises", valida.slug);
     conferirShell(htmlValida, { ativo: "Análises", largura: "leitura" });
-    expect(htmlValida).toContain(`<h1>${valida.titulo}</h1>`);
+    conferirTemplateEditorial(htmlValida);
+    expect(htmlValida).toContain(
+      `<h1 class="analise-titulo">${valida.titulo}</h1>`,
+    );
     expect(htmlValida).toContain("Corpo editorial da fixture");
     expect(htmlValida).toContain(`datetime="${valida.data}"`);
     expect(htmlValida).toContain(`href="/aparelhos/${aparelho.id}/"`);
@@ -1321,6 +1458,17 @@ describe("build com uma Análise de fixture", () => {
     expect(htmlValida).toContain("Calcular os BTUs do meu ambiente");
     expect(htmlValida).toContain('href="/assistente/"');
     expect(htmlValida).toContain("Onde comprar");
+    // Ordem do template (ticket 83): Oferta no topo, Assistente, dados
+    // oficiais, Oferta no fim e a ação final de pesquisa.
+    const posicoesCta = [
+      htmlValida.indexOf("Ver oferta"),
+      htmlValida.indexOf("Calcular os BTUs do meu ambiente"),
+      htmlValida.indexOf("Dados oficiais do INMETRO"),
+      htmlValida.indexOf("Onde comprar"),
+      htmlValida.indexOf("Continue a pesquisa"),
+    ];
+    expect(posicoesCta.every((posicao) => posicao > -1)).toBe(true);
+    expect(posicoesCta).toEqual([...posicoesCta].sort((a, b) => a - b));
     for (const ofertaPublicada of ofertasFixture) {
       expect(htmlValida).toContain(`href="${ofertaPublicada.url}"`);
     }

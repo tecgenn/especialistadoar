@@ -17,6 +17,7 @@ import {
   montarVitrine,
   ofertasDoDestaque,
   secaoVisivel,
+  tempoDeLeituraMinutos,
   VITRINE_MAXIMO,
   validarAnalises,
 } from "../src/lib/analises.ts";
@@ -40,6 +41,25 @@ function montada(over: Partial<AnaliseFrontmatter> = {}): Analise {
   }
   return primeira;
 }
+
+describe("tempoDeLeituraMinutos", () => {
+  it("arredonda para cima e nunca devolve zero", () => {
+    expect(tempoDeLeituraMinutos("palavra".repeat(1))).toBe(1);
+    expect(tempoDeLeituraMinutos("palavra ".repeat(220))).toBe(1);
+    expect(tempoDeLeituraMinutos("palavra ".repeat(221))).toBe(2);
+  });
+
+  it("não conta imports, tags nem pontuação do MDX como palavras", () => {
+    const mdx = [
+      'import { Image } from "astro:assets";',
+      'import foto from "../../assets/foto.webp";',
+      '<figure><Image src={foto} alt="Foto" /><figcaption>Legenda</figcaption></figure>',
+      `${"palavra ".repeat(218)}única`,
+    ].join("\n");
+    expect(tempoDeLeituraMinutos(mdx)).toBe(1);
+    expect(tempoDeLeituraMinutos(`${mdx} mais`)).toBe(2);
+  });
+});
 
 describe("linksDaTabelaPorCapacidade", () => {
   it("liga uma capacidade à tabela filtrada, com separador de milhar", () => {

@@ -12,6 +12,7 @@ import { versaoAtualDo } from "@especialista-do-ar/pipeline";
 import CtaCartao from "../../components/CtaCartao.astro";
 import OfertaCta from "../../components/OfertaCta.astro";
 import Botao from "../../components/primitivos/Botao.astro";
+import Trilha from "../../components/primitivos/Trilha.astro";
 import {
   carregarAnalises,
   type EntradaAnalise,
@@ -19,7 +20,10 @@ import {
 import { ofertasDoAparelho } from "../../conteudo/ofertas.ts";
 import Base from "../../layouts/Base.astro";
 import type { Analise } from "../../lib/analises.ts";
-import { linksDaTabelaPorCapacidade } from "../../lib/analises.ts";
+import {
+  linksDaTabelaPorCapacidade,
+  tempoDeLeituraMinutos,
+} from "../../lib/analises.ts";
 import { EXPLICACAO_DO_RECORTE } from "../../lib/home.ts";
 import type { Oferta } from "../../lib/ofertas.ts";
 import { ROTULO_OFERTA_PADRAO } from "../../lib/ofertas.ts";
@@ -62,6 +66,15 @@ const versao = versaoAtualDo(manifestJson as Manifest);
 const ofertas: Oferta[] =
   aparelho === undefined ? [] : ofertasDoAparelho(aparelho.id);
 const linksTabela = linksDaTabelaPorCapacidade(capacidadesBtu);
+
+// A linha mono mede o texto publicado, não uma estimativa escrita à mão.
+// `BreadcrumbList` estruturado fica para o ticket de SEO; aqui a trilha é visual.
+const minutosDeLeitura = tempoDeLeituraMinutos(entrada.body ?? "");
+const trilha = [
+  { rotulo: "Início", href: "/" },
+  { rotulo: "Análises", href: "/analises/" },
+  { rotulo: analise.titulo },
+];
 
 const url = new URL(analise.url, Astro.site).href;
 
@@ -108,15 +121,20 @@ const jsonLd: Record<string, unknown> = {
   jsonLd={jsonLd}
   largura="leitura"
 >
-  <article class="analise">
-    <p><a href="/analises/">← Todas as análises</a></p>
-    <h1>{analise.titulo}</h1>
-    <p class="intro">
-      <time datetime={analise.data}>{analise.data}</time>
-    </p>
+  <article class="analise-artigo">
+    <Trilha itens={trilha} class="analise-trilha" />
+
+    <header class="analise-cabecalho">
+      <h1 class="analise-titulo">{analise.titulo}</h1>
+      <p class="analise-meta">
+        <time datetime={analise.data}>{analise.data}</time>
+        <span aria-hidden="true">·</span>
+        <span>{minutosDeLeitura} min de leitura</span>
+      </p>
+    </header>
 
     <aside
-      class="analise-transparencia"
+      class="analise-nota"
       role="note"
       aria-label="Aviso de transparência"
     >
