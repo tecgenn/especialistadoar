@@ -41,7 +41,7 @@ Analyze what was just built and update the file:
 
 **Frontier** — rewrite this section entirely. Derive it from the issue tracker per `docs/agents/issue-tracker.md`: open tickets with no open blocker and no assignee. Don't reconstruct it from memory of this session — the tracker is the source of truth for ticket status.
 
-**Completed** — append a new entry (never edit past entries):
+**Completed** — append a new entry at the end of the log (never edit past entries):
 
 ```
 ### NN — Ticket title (YYYY-MM-DD)
