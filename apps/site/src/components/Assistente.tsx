@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnalisadoNaCapacidade } from "../lib/analises.ts";
 import {
   AMBIENTES,
@@ -27,6 +27,7 @@ import {
   SOL_RESPOSTAS,
   type SolResposta,
 } from "../lib/assistente.ts";
+import { caminhosDoIcone, type NomeDeIcone } from "../lib/icones.ts";
 
 /**
  * A ilha do Assistente (ticket 41). Ela **não calcula**: coleta respostas,
@@ -35,6 +36,7 @@ import {
  * compartilhar preservam o resultado (mesmo contrato da consulta, ADR-0008/0019).
  */
 const TOTAL_ETAPAS = 5;
+const SEGMENTOS = [0, 1, 2, 3, 4] as const;
 
 const TITULOS: Record<number, string> = {
   0: "Onde você vai usar o ar-condicionado?",
@@ -45,14 +47,74 @@ const TITULOS: Record<number, string> = {
   5: "Sua capacidade recomendada",
 };
 
+/** Ícone de linha decorativo: a geometria vem do conjunto do ticket 68. */
+function Icone({ nome }: { nome: NomeDeIcone }) {
+  return (
+    <svg
+      className="icone"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {caminhosDoIcone(nome).map((caminho) => (
+        <path key={caminho} d={caminho} />
+      ))}
+    </svg>
+  );
+}
+
+const MENOS = caminhosDoIcone("menos");
+const MAIS = caminhosDoIcone("mais");
+const VOLTAR = caminhosDoIcone("seta-esquerda");
+const AVANCAR = caminhosDoIcone("seta-direita");
+const ALERTA = caminhosDoIcone("alerta");
+
+function Seta({
+  caminhos,
+  nome,
+}: {
+  caminhos: readonly string[];
+  nome: string;
+}) {
+  return (
+    <svg
+      className="icone"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      data-seta={nome}
+    >
+      {caminhos.map((caminho) => (
+        <path key={caminho} d={caminho} />
+      ))}
+    </svg>
+  );
+}
+
 function CartaoEscolha({
   titulo,
   descricao,
+  icone,
   ativo,
   aoEscolher,
 }: {
   titulo: string;
   descricao?: string;
+  icone: NomeDeIcone;
   ativo: boolean;
   aoEscolher: () => void;
 }) {
@@ -63,45 +125,57 @@ function CartaoEscolha({
       aria-pressed={ativo}
       onClick={aoEscolher}
     >
-      <span className="assistente-cartao-titulo">{titulo}</span>
-      {descricao === undefined ? null : (
-        <span className="assistente-cartao-descricao">{descricao}</span>
-      )}
+      <span className="assistente-cartao-icone">
+        <Icone nome={icone} />
+      </span>
+      <span className="assistente-cartao-corpo">
+        <span className="assistente-cartao-titulo">{titulo}</span>
+        {descricao === undefined ? null : (
+          <span className="assistente-cartao-descricao">{descricao}</span>
+        )}
+      </span>
     </button>
   );
 }
 
 function Contador({
   rotulo,
+  icone,
   valor,
   aoMenos,
   aoMais,
 }: {
   rotulo: string;
+  icone: NomeDeIcone;
   valor: number;
   aoMenos: () => void;
   aoMais: () => void;
 }) {
   return (
     <div className="assistente-contador">
-      <span className="assistente-contador-rotulo">{rotulo}</span>
+      <span className="assistente-contador-rotulo">
+        <Icone nome={icone} />
+        {rotulo}
+      </span>
       <div className="assistente-contador-botoes">
         <button
           type="button"
+          className="assistente-contador-botao"
           aria-label={`Menos ${rotulo.toLowerCase()}`}
           onClick={aoMenos}
         >
-          −
+          <Seta caminhos={MENOS} nome="menos" />
         </button>
         <span className="assistente-contador-valor" aria-live="polite">
           {valor}
         </span>
         <button
           type="button"
+          className="assistente-contador-botao"
           aria-label={`Mais ${rotulo.toLowerCase()}`}
           onClick={aoMais}
         >
-          +
+          <Seta caminhos={MAIS} nome="mais" />
         </button>
       </div>
     </div>
@@ -178,6 +252,11 @@ function numeroDoTexto(texto: string): number | undefined {
   return Number.isFinite(valor) ? valor : undefined;
 }
 
+function numeroMaiorQueZero(texto: string): boolean {
+  const valor = numeroDoTexto(texto);
+  return valor !== undefined && valor > 0;
+}
+
 /** Mapa build-time de analisados por capacidade, vindo da página Astro. */
 interface AssistenteProps {
   analisados?: ReadonlyMap<number, readonly AnalisadoNaCapacidade[]>;
@@ -193,8 +272,19 @@ export default function Assistente({
   const [larguraTexto, setLarguraTexto] = useState("");
   const [comprimentoTexto, setComprimentoTexto] = useState("");
   const [erroArea, setErroArea] = useState<string | null>(null);
+  const [erroLargura, setErroLargura] = useState<string | null>(null);
+  const [erroComprimento, setErroComprimento] = useState<string | null>(null);
   const tituloRef = useRef<HTMLHeadingElement>(null);
+  const areaRef = useRef<HTMLInputElement>(null);
+  const larguraRef = useRef<HTMLInputElement>(null);
+  const comprimentoRef = useRef<HTMLInputElement>(null);
   const primeiraRenderizacao = useRef(true);
+
+  const limparErros = useCallback(() => {
+    setErroArea(null);
+    setErroLargura(null);
+    setErroComprimento(null);
+  }, []);
 
   useEffect(() => {
     const lerDaUrl = () => {
@@ -209,12 +299,12 @@ export default function Assistente({
       setComprimentoTexto(
         lido.comprimento === undefined ? "" : String(lido.comprimento),
       );
-      setErroArea(null);
+      limparErros();
     };
     lerDaUrl();
     window.addEventListener("popstate", lerDaUrl);
     return () => window.removeEventListener("popstate", lerDaUrl);
-  }, []);
+  }, [limparErros]);
 
   // O foco precisa acompanhar a troca de tela, mesmo sem ler `tela` no corpo.
   // Na primeira renderização não roubamos o foco de quem acabou de abrir a página.
@@ -243,13 +333,14 @@ export default function Assistente({
   }
 
   function continuarArea() {
+    limparErros();
     if (formArea === "metros") {
       const area = numeroDoTexto(areaTexto);
       if (area === undefined || area <= 0) {
         setErroArea("Informe uma área maior que zero.");
+        areaRef.current?.focus();
         return;
       }
-      setErroArea(null);
       atualizar({
         forma: "metros",
         area,
@@ -264,16 +355,18 @@ export default function Assistente({
     if (formArea === "dimensoes") {
       const largura = numeroDoTexto(larguraTexto);
       const comprimento = numeroDoTexto(comprimentoTexto);
-      if (
-        largura === undefined ||
-        largura <= 0 ||
-        comprimento === undefined ||
-        comprimento <= 0
-      ) {
-        setErroArea("Informe largura e comprimento maiores que zero.");
+      const larguraInvalida = largura === undefined || largura <= 0;
+      const comprimentoInvalido = comprimento === undefined || comprimento <= 0;
+      if (larguraInvalida || comprimentoInvalido) {
+        if (larguraInvalida) {
+          setErroLargura("Informe a largura maior que zero.");
+        }
+        if (comprimentoInvalido) {
+          setErroComprimento("Informe o comprimento maior que zero.");
+        }
+        (larguraInvalida ? larguraRef : comprimentoRef).current?.focus();
         return;
       }
-      setErroArea(null);
       atualizar({
         forma: "dimensoes",
         largura,
@@ -286,7 +379,7 @@ export default function Assistente({
   }
 
   function escolherReferencia(referencia: ReferenciaArea) {
-    setErroArea(null);
+    limparErros();
     atualizar({
       forma: "referencia",
       referencia,
@@ -341,7 +434,7 @@ export default function Assistente({
     setAreaTexto("");
     setLarguraTexto("");
     setComprimentoTexto("");
-    setErroArea(null);
+    limparErros();
     window.history.replaceState(null, "", window.location.pathname);
   }
 
@@ -349,7 +442,15 @@ export default function Assistente({
   const recomendacao =
     respostas === null ? null : calcularAssistente(respostas);
   const etapa = tela === TOTAL_ETAPAS ? TOTAL_ETAPAS : tela + 1;
-  const percentual = (etapa / TOTAL_ETAPAS) * 100;
+  const segmentoAtual = Math.min(tela, TOTAL_ETAPAS - 1);
+  const bloqueioArea =
+    formArea === "metros" && !numeroMaiorQueZero(areaTexto)
+      ? "Preencha a área em m² para continuar."
+      : formArea === "dimensoes" &&
+          (!numeroMaiorQueZero(larguraTexto) ||
+            !numeroMaiorQueZero(comprimentoTexto))
+        ? "Preencha largura e comprimento para continuar."
+        : null;
 
   return (
     <section className="assistente">
@@ -365,7 +466,15 @@ export default function Assistente({
           }
           aria-labelledby="assistente-progresso-rotulo"
         >
-          <span style={{ width: `${percentual}%` }} />
+          {SEGMENTOS.map((segmento) => (
+            <span
+              key={segmento}
+              className="assistente-progresso-segmento"
+              data-preenchido={segmento < etapa ? "true" : "false"}
+              data-atual={segmento === segmentoAtual ? "true" : "false"}
+              aria-hidden="true"
+            />
+          ))}
         </div>
         <p
           id="assistente-progresso-rotulo"
@@ -386,6 +495,7 @@ export default function Assistente({
               key={ambiente}
               titulo={ROTULOS_AMBIENTE[ambiente]}
               descricao={DESCRICOES_AMBIENTE[ambiente]}
+              icone="casa"
               ativo={estado.ambiente === ambiente}
               aoEscolher={() => escolherAmbiente(ambiente)}
             />
@@ -395,15 +505,17 @@ export default function Assistente({
 
       {tela === 1 ? (
         <div className="assistente-area">
-          <div className="assistente-formas">
+          <fieldset className="assistente-formas">
+            <legend className="sr-only">Como informar a área</legend>
             {FORMAS_AREA.map((forma) => (
               <button
                 key={forma}
                 type="button"
+                className="botao botao-secundario assistente-forma"
                 aria-pressed={formArea === forma}
                 onClick={() => {
                   setFormArea(forma);
-                  setErroArea(null);
+                  limparErros();
                 }}
               >
                 {forma === "metros"
@@ -413,47 +525,139 @@ export default function Assistente({
                     : "Não sei as medidas"}
               </button>
             ))}
+          </fieldset>
+
+          <div className="assistente-campos">
+            {formArea === "metros" ? (
+              <div
+                className="campo assistente-campo"
+                data-estado={erroArea === null ? undefined : "erro"}
+              >
+                <label className="campo-rotulo" htmlFor="assistente-area">
+                  Área em metros quadrados
+                </label>
+                <div className="campo-controle">
+                  <input
+                    ref={areaRef}
+                    id="assistente-area"
+                    className="campo-entrada"
+                    type="number"
+                    inputMode="decimal"
+                    min="1"
+                    step="0.5"
+                    value={areaTexto}
+                    aria-describedby={
+                      erroArea === null ? undefined : "assistente-area-erro"
+                    }
+                    onChange={(evento) => setAreaTexto(evento.target.value)}
+                  />
+                  <span className="campo-sufixo" aria-hidden="true">
+                    m²
+                  </span>
+                </div>
+                {erroArea === null ? null : (
+                  <p
+                    id="assistente-area-erro"
+                    className="campo-erro assistente-erro"
+                    role="alert"
+                  >
+                    <Seta caminhos={ALERTA} nome="alerta" />
+                    {erroArea}
+                  </p>
+                )}
+              </div>
+            ) : null}
+
+            {formArea === "dimensoes" ? (
+              <div className="assistente-dimensoes">
+                <div
+                  className="campo assistente-campo"
+                  data-estado={erroLargura === null ? undefined : "erro"}
+                >
+                  <label className="campo-rotulo" htmlFor="assistente-largura">
+                    Largura (m)
+                  </label>
+                  <div className="campo-controle">
+                    <input
+                      ref={larguraRef}
+                      id="assistente-largura"
+                      className="campo-entrada"
+                      type="number"
+                      inputMode="decimal"
+                      min="1"
+                      step="0.5"
+                      value={larguraTexto}
+                      aria-describedby={
+                        erroLargura === null
+                          ? undefined
+                          : "assistente-largura-erro"
+                      }
+                      onChange={(evento) =>
+                        setLarguraTexto(evento.target.value)
+                      }
+                    />
+                    <span className="campo-sufixo" aria-hidden="true">
+                      m
+                    </span>
+                  </div>
+                  {erroLargura === null ? null : (
+                    <p
+                      id="assistente-largura-erro"
+                      className="campo-erro assistente-erro"
+                      role="alert"
+                    >
+                      <Seta caminhos={ALERTA} nome="alerta" />
+                      {erroLargura}
+                    </p>
+                  )}
+                </div>
+                <div
+                  className="campo assistente-campo"
+                  data-estado={erroComprimento === null ? undefined : "erro"}
+                >
+                  <label
+                    className="campo-rotulo"
+                    htmlFor="assistente-comprimento"
+                  >
+                    Comprimento (m)
+                  </label>
+                  <div className="campo-controle">
+                    <input
+                      ref={comprimentoRef}
+                      id="assistente-comprimento"
+                      className="campo-entrada"
+                      type="number"
+                      inputMode="decimal"
+                      min="1"
+                      step="0.5"
+                      value={comprimentoTexto}
+                      aria-describedby={
+                        erroComprimento === null
+                          ? undefined
+                          : "assistente-comprimento-erro"
+                      }
+                      onChange={(evento) =>
+                        setComprimentoTexto(evento.target.value)
+                      }
+                    />
+                    <span className="campo-sufixo" aria-hidden="true">
+                      m
+                    </span>
+                  </div>
+                  {erroComprimento === null ? null : (
+                    <p
+                      id="assistente-comprimento-erro"
+                      className="campo-erro assistente-erro"
+                      role="alert"
+                    >
+                      <Seta caminhos={ALERTA} nome="alerta" />
+                      {erroComprimento}
+                    </p>
+                  )}
+                </div>
+              </div>
+            ) : null}
           </div>
-
-          {formArea === "metros" ? (
-            <label className="assistente-campo">
-              <span>Área em metros quadrados</span>
-              <input
-                type="number"
-                min="1"
-                step="0.5"
-                value={areaTexto}
-                onChange={(evento) => setAreaTexto(evento.target.value)}
-              />
-            </label>
-          ) : null}
-
-          {formArea === "dimensoes" ? (
-            <div className="assistente-dimensoes">
-              <label className="assistente-campo">
-                <span>Largura (m)</span>
-                <input
-                  type="number"
-                  min="1"
-                  step="0.5"
-                  value={larguraTexto}
-                  onChange={(evento) => setLarguraTexto(evento.target.value)}
-                />
-              </label>
-              <label className="assistente-campo">
-                <span>Comprimento (m)</span>
-                <input
-                  type="number"
-                  min="1"
-                  step="0.5"
-                  value={comprimentoTexto}
-                  onChange={(evento) =>
-                    setComprimentoTexto(evento.target.value)
-                  }
-                />
-              </label>
-            </div>
-          ) : null}
 
           {formArea === "referencia" ? (
             <div className="assistente-cartoes">
@@ -462,6 +666,7 @@ export default function Assistente({
                   key={referencia}
                   titulo={ROTULOS_REFERENCIA[referencia]}
                   descricao={`Cerca de ${AREA_POR_REFERENCIA[referencia]} m² — estimativa visual.`}
+                  icone="camadas"
                   ativo={estado.referencia === referencia}
                   aoEscolher={() => escolherReferencia(referencia)}
                 />
@@ -469,24 +674,35 @@ export default function Assistente({
             </div>
           ) : null}
 
-          {erroArea === null ? null : (
-            <p className="assistente-erro" role="alert">
-              {erroArea}
-            </p>
-          )}
-
           <div className="assistente-acoes">
-            <button type="button" onClick={voltar}>
+            <button
+              type="button"
+              className="botao botao-texto"
+              onClick={voltar}
+            >
+              <Seta caminhos={VOLTAR} nome="voltar" />
               Voltar
             </button>
             {formArea === "referencia" ? null : (
-              <button
-                type="button"
-                className="assistente-avancar"
-                onClick={continuarArea}
-              >
-                Continuar
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="botao botao-primario assistente-avancar"
+                  aria-disabled={bloqueioArea === null ? undefined : true}
+                  aria-describedby={
+                    bloqueioArea === null ? undefined : "assistente-bloqueio"
+                  }
+                  onClick={continuarArea}
+                >
+                  Continuar
+                  <Seta caminhos={AVANCAR} nome="avancar" />
+                </button>
+                {bloqueioArea === null ? null : (
+                  <p id="assistente-bloqueio" className="assistente-bloqueio">
+                    {bloqueioArea}
+                  </p>
+                )}
+              </>
             )}
           </div>
         </div>
@@ -504,13 +720,19 @@ export default function Assistente({
                     ? "Assumimos sol à tarde, a opção conservadora."
                     : undefined
                 }
+                icone="sol"
                 ativo={estado.sol === sol}
                 aoEscolher={() => escolherSol(sol)}
               />
             ))}
           </div>
           <div className="assistente-acoes">
-            <button type="button" onClick={voltar}>
+            <button
+              type="button"
+              className="botao botao-texto"
+              onClick={voltar}
+            >
+              <Seta caminhos={VOLTAR} nome="voltar" />
               Voltar
             </button>
           </div>
@@ -524,13 +746,19 @@ export default function Assistente({
               <CartaoEscolha
                 key={faixa}
                 titulo={ROTULOS_PESSOAS[faixa]}
+                icone="pessoas"
                 ativo={estado.pessoas === faixa}
                 aoEscolher={() => escolherPessoas(faixa)}
               />
             ))}
           </div>
           <div className="assistente-acoes">
-            <button type="button" onClick={voltar}>
+            <button
+              type="button"
+              className="botao botao-texto"
+              onClick={voltar}
+            >
+              <Seta caminhos={VOLTAR} nome="voltar" />
               Voltar
             </button>
           </div>
@@ -545,32 +773,41 @@ export default function Assistente({
           </p>
           <Contador
             rotulo="Eletrônicos"
+            icone="info"
             valor={estado.eletronicos ?? 0}
             aoMenos={() => ajustarContagem("eletronicos", -1)}
             aoMais={() => ajustarContagem("eletronicos", 1)}
           />
           <Contador
             rotulo="Lâmpadas"
+            icone="lampada"
             valor={estado.lampadas ?? 0}
             aoMenos={() => ajustarContagem("lampadas", -1)}
             aoMais={() => ajustarContagem("lampadas", 1)}
           />
           <Contador
             rotulo="Janelas"
+            icone="janela"
             valor={estado.janelas ?? 0}
             aoMenos={() => ajustarContagem("janelas", -1)}
             aoMais={() => ajustarContagem("janelas", 1)}
           />
           <div className="assistente-acoes">
-            <button type="button" onClick={voltar}>
+            <button
+              type="button"
+              className="botao botao-texto"
+              onClick={voltar}
+            >
+              <Seta caminhos={VOLTAR} nome="voltar" />
               Voltar
             </button>
             <button
               type="button"
-              className="assistente-avancar"
+              className="botao botao-primario assistente-avancar"
               onClick={verResultado}
             >
               Ver resultado
+              <Seta caminhos={AVANCAR} nome="avancar" />
             </button>
           </div>
         </div>
@@ -592,7 +829,8 @@ export default function Assistente({
               </p>
 
               <p
-                className={`assistente-confianca assistente-confianca-${recomendacao.confianca}`}
+                className="assistente-confianca"
+                data-confianca={recomendacao.confianca}
               >
                 {ROTULOS_CONFIANCA[recomendacao.confianca]}
               </p>
@@ -627,31 +865,6 @@ export default function Assistente({
                 </p>
               </div>
 
-              {recomendacao.capacidadeRecomendadaBtu === null ? null : (
-                <>
-                  <CartoesAnalisados
-                    capacidadeBtu={recomendacao.capacidadeRecomendadaBtu}
-                    analisados={
-                      analisados.get(recomendacao.capacidadeRecomendadaBtu) ??
-                      []
-                    }
-                  />
-                  {recomendacao.alternativaDividida === null ? null : (
-                    <CartoesAnalisados
-                      capacidadeBtu={
-                        recomendacao.alternativaDividida.capacidadeBtu
-                      }
-                      analisados={
-                        analisados.get(
-                          recomendacao.alternativaDividida.capacidadeBtu,
-                        ) ?? []
-                      }
-                      alternativa
-                    />
-                  )}
-                </>
-              )}
-
               {recomendacao.suposicoes.length === 0 ? null : (
                 <div className="assistente-suposicoes">
                   <h3>O que assumimos</h3>
@@ -683,19 +896,56 @@ export default function Assistente({
                 Janela e portátil não são recomendados como primeira escolha.
               </p>
 
-              <p className="assistente-aviso">
-                Esta é uma estimativa calculada por uma heurística de mercado,
-                não um dado oficial do INMETRO nem um cálculo de carga térmica.
-                {recomendacao.avaliacaoTecnica
-                  ? " Pelas características do ambiente, procure uma avaliação técnica antes de comprar."
-                  : ""}
-              </p>
+              <div className="aviso assistente-aviso">
+                <p className="aviso-texto">
+                  Esta é uma estimativa calculada por uma heurística de mercado,
+                  não um dado oficial do INMETRO nem um cálculo de carga
+                  térmica.
+                  {recomendacao.avaliacaoTecnica
+                    ? " Pelas características do ambiente, procure uma avaliação técnica antes de comprar."
+                    : ""}
+                </p>
+              </div>
+
+              {recomendacao.capacidadeRecomendadaBtu === null ? null : (
+                <>
+                  <CartoesAnalisados
+                    capacidadeBtu={recomendacao.capacidadeRecomendadaBtu}
+                    analisados={
+                      analisados.get(recomendacao.capacidadeRecomendadaBtu) ??
+                      []
+                    }
+                  />
+                  {recomendacao.alternativaDividida === null ? null : (
+                    <CartoesAnalisados
+                      capacidadeBtu={
+                        recomendacao.alternativaDividida.capacidadeBtu
+                      }
+                      analisados={
+                        analisados.get(
+                          recomendacao.alternativaDividida.capacidadeBtu,
+                        ) ?? []
+                      }
+                      alternativa
+                    />
+                  )}
+                </>
+              )}
 
               <div className="assistente-acoes">
-                <button type="button" onClick={voltar}>
+                <button
+                  type="button"
+                  className="botao botao-texto"
+                  onClick={voltar}
+                >
+                  <Seta caminhos={VOLTAR} nome="voltar" />
                   Voltar
                 </button>
-                <button type="button" onClick={recomecar}>
+                <button
+                  type="button"
+                  className="botao botao-secundario"
+                  onClick={recomecar}
+                >
                   Recomeçar
                 </button>
               </div>

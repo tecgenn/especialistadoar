@@ -1789,6 +1789,90 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     );
     expect(htmlAssistente).toContain("Onde você vai usar o ar-condicionado?");
     expect(htmlAssistente).toContain("Etapa 1 de 5");
+
+    // Ticket 81: o trilho vem no HTML (sem JS) com cinco segmentos e valores
+    // acessíveis; o CSS publicado confirma o traço de cinco colunas, os alvos
+    // de toque e a coluna única no celular — sem pills/hex do visual antigo.
+    const trilhaHtml =
+      htmlAssistente.match(/role="progressbar"[^>]*>/)?.[0] ?? "";
+    expect(trilhaHtml).toMatch(/aria-valuemin="1"/);
+    expect(trilhaHtml).toMatch(/aria-valuemax="5"/);
+    expect(trilhaHtml).toMatch(/aria-valuenow="1"/);
+    expect(trilhaHtml).toMatch(/aria-valuetext="Etapa 1 de 5"/);
+    expect(
+      htmlAssistente.match(/assistente-progresso-segmento/g) ?? [],
+    ).toHaveLength(5);
+    expect(htmlAssistente).toContain('data-atual="true"');
+
+    const cssAssistente = cssDaPagina(htmlAssistente);
+    conterDeclaracoes(cssAssistente, ".assistente-progresso-trilha", [
+      "grid-template-columns:repeat(5,minmax(0,1fr))",
+    ]);
+    conterDeclaracoes(
+      cssAssistente,
+      ".assistente-progresso-segmento[data-atual=true]",
+      ["background:var(--foco)"],
+    );
+    for (const seletor of [
+      ".assistente-cartao",
+      ".assistente-forma",
+      ".assistente .campo-entrada",
+    ]) {
+      conterDeclaracoes(cssAssistente, seletor, ["min-height:56px"]);
+    }
+    conterDeclaracoes(cssAssistente, ".assistente-contador-botao", [
+      "width:44px",
+      "height:44px",
+    ]);
+    expect(cssAssistente).toMatch(
+      /@media \(width<=40rem\)\{[^@]*\.assistente-cartoes[^}]*grid-template-columns:minmax\(0,1fr\)/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(prefers-reduced-motion:reduce\)\{[^@]*\.assistente-progresso-segmento\{transition:none\}/,
+    );
+    for (const seletor of [
+      ".assistente-progresso-trilha",
+      ".assistente-cartao",
+      ".assistente-contador-botao",
+    ]) {
+      expect(regraCss(cssAssistente, seletor).join(";")).not.toMatch(
+        /999px|box-shadow|#[0-9a-f]{3,8}/i,
+      );
+    }
+
+    // Pós-revisão: a confiança é hairline; o botão bloqueado preserva o
+    // contraste do texto (sem opacidade) e o clique continua abrindo o erro.
+    conterDeclaracoes(cssAssistente, ".assistente-confianca", [
+      "border-inline-start:1px solid var(--cor-confianca)",
+    ]);
+    const avancarBloqueado = regraCss(
+      cssAssistente,
+      ".assistente-avancar[aria-disabled=true]",
+    );
+    for (const declaracao of [
+      "border-color:var(--linha-escura)",
+      "background:var(--giz)",
+      "color:var(--tinta)",
+      "cursor:not-allowed",
+    ]) {
+      expect(avancarBloqueado).toContain(declaracao);
+    }
+    expect(avancarBloqueado.join(";")).not.toMatch(/opacity:/);
+    // Hover e press só com ponteiro fino; o passo de 1 px e o press ficam
+    // além disso sob prefers-reduced-motion: no-preference.
+    expect(cssAssistente).toMatch(
+      /@media \(hover:hover\) and \(pointer:fine\)\{[^@]*\.assistente-cartao:hover/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(hover:hover\) and \(pointer:fine\) and \(prefers-reduced-motion:no-preference\)\{[^@]*\.assistente-cartao:hover\{transform:translateY\(-1px\)\}/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(hover:hover\) and \(pointer:fine\) and \(prefers-reduced-motion:no-preference\)\{[^@]*\.assistente-contador-botao:hover\{transform:translateY\(-1px\)\}/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(prefers-reduced-motion:reduce\)\{[^@]*\.assistente-cartao,.assistente-contador-botao,.assistente-analisado\{transition-property:background-color,border-color\}/,
+    );
+
     const jsonLdAssistente = jsonLdDaPagina(htmlAssistente);
     expect(jsonLdAssistente["@type"]).toBe("WebApplication");
     expect(jsonLdAssistente.name).toBe("Calculadora de BTUs");

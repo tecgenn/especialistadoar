@@ -323,7 +323,7 @@ Primitivos já entregues em `components/primitivos/` (Astro, sem hidratação): 
 
 **SEO:** `WebApplication` preservado; o H1 e a explicação do método continuam no HTML.
 
-**Aceite:** cinco etapas, voltar/avançar sem perder respostas, foco movido para o título da etapa, resultado determinístico igual ao motor atual.
+**Aceite:** cinco etapas, voltar/avançar sem perder respostas, foco movido para o título da etapa, resultado determinístico igual ao motor atual. Entregue no ticket 81 com trilho `role="progressbar"` (`aria-valuetext` por etapa), erros por campo com `aria-describedby` e "Continuar" com `aria-disabled` + motivo visível; CSS publicado verificado nos seams de build (5 colunas, alvos de 56/44 px, uma coluna e `prefers-reduced-motion`) e página validada no navegador em 320/390/768/1024/1440 px. Revisão pós-entrega: a confiança usa hairline de 1 px, o botão bloqueado troca a opacidade por giz/tinta (texto em AA, clique mantido para revelar o erro) e hover/press existem só com ponteiro fino, com passo de 1 px nos controles e 2 px no cartão de analisado, ambos sob `prefers-reduced-motion: no-preference`.
 
 ### 7. Índice de Análises (`/analises/`)
 

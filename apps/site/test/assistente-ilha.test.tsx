@@ -380,6 +380,145 @@ describe("CTAs do resultado com Aparelhos analisados (ticket 42)", () => {
   });
 });
 
+describe("trilho, foco e erro de campo (ticket 81)", () => {
+  function segmentos(): HTMLElement[] {
+    return Array.from(
+      progresso().querySelectorAll<HTMLElement>(
+        ".assistente-progresso-segmento",
+      ),
+    );
+  }
+
+  function indiceAtual(): number {
+    return segmentos().findIndex(
+      (segmento) => segmento.getAttribute("data-atual") === "true",
+    );
+  }
+
+  it("mostra cinco segmentos e marca o atual em cada etapa", async () => {
+    iniciar();
+
+    expect(segmentos()).toHaveLength(5);
+    expect(indiceAtual()).toBe(0);
+    expect(screen.getByText("Etapa 1 de 5")).toBeDefined();
+
+    await avancarParaArea();
+    expect(indiceAtual()).toBe(1);
+
+    await preencherArea();
+    expect(indiceAtual()).toBe(2);
+
+    fireEvent.click(botao(/^Sol à tarde/));
+    await screen.findByText("Quantas pessoas usam o ambiente?");
+    expect(indiceAtual()).toBe(3);
+
+    fireEvent.click(botao(/^1 pessoa$/));
+    await screen.findByText("O que mais gera calor no ambiente?");
+    expect(indiceAtual()).toBe(4);
+
+    fireEvent.click(botao("Ver resultado"));
+    await screen.findByRole("status");
+    expect(indiceAtual()).toBe(4);
+    expect(progresso().getAttribute("aria-valuetext")).toBe("Resultado");
+  });
+
+  it("move o foco para o título em todas as etapas", async () => {
+    iniciar();
+    const titulo = () => screen.getByRole("heading", { level: 2 });
+
+    await avancarParaArea();
+    expect(document.activeElement).toBe(titulo());
+
+    await preencherArea();
+    expect(document.activeElement).toBe(titulo());
+
+    fireEvent.click(botao(/^Sol à tarde/));
+    await screen.findByText("Quantas pessoas usam o ambiente?");
+    expect(document.activeElement).toBe(titulo());
+
+    fireEvent.click(botao(/^1 pessoa$/));
+    await screen.findByText("O que mais gera calor no ambiente?");
+    expect(document.activeElement).toBe(titulo());
+
+    fireEvent.click(botao("Ver resultado"));
+    await screen.findByRole("status");
+    expect(document.activeElement).toBe(titulo());
+  });
+
+  it("explica o bloqueio e liga o erro ao campo, com foco nele", async () => {
+    iniciar();
+    await avancarParaArea();
+
+    const continuar = botao("Continuar");
+    expect(continuar.getAttribute("aria-disabled")).toBe("true");
+    const motivo = document.getElementById(
+      continuar.getAttribute("aria-describedby") ?? "",
+    );
+    expect(motivo?.textContent).toContain("Preencha a área");
+
+    fireEvent.click(continuar);
+
+    const campo = screen.getByLabelText("Área em metros quadrados");
+    expect(campo.getAttribute("aria-describedby")).toBe("assistente-area-erro");
+    expect(screen.getByRole("alert").textContent).toContain(
+      "Informe uma área maior que zero.",
+    );
+    expect(document.activeElement).toBe(campo);
+  });
+
+  it("mostra um erro por dimensão e foca o primeiro campo inválido", async () => {
+    iniciar();
+    await avancarParaArea();
+    fireEvent.click(botao("Tenho largura × comprimento"));
+    fireEvent.click(botao("Continuar"));
+
+    const largura = screen.getByLabelText("Largura (m)");
+    const comprimento = screen.getByLabelText("Comprimento (m)");
+    expect(largura.getAttribute("aria-describedby")).toBe(
+      "assistente-largura-erro",
+    );
+    expect(comprimento.getAttribute("aria-describedby")).toBe(
+      "assistente-comprimento-erro",
+    );
+    expect(document.activeElement).toBe(largura);
+    expect(screen.getAllByRole("alert")).toHaveLength(2);
+  });
+
+  it("usa o teclado numérico nos campos de medida", async () => {
+    iniciar();
+    await avancarParaArea();
+
+    expect(
+      screen
+        .getByLabelText("Área em metros quadrados")
+        .getAttribute("inputmode"),
+    ).toBe("decimal");
+
+    fireEvent.click(botao("Tenho largura × comprimento"));
+    for (const rotulo of ["Largura (m)", "Comprimento (m)"]) {
+      expect(screen.getByLabelText(rotulo).getAttribute("inputmode")).toBe(
+        "decimal",
+      );
+    }
+  });
+
+  it("deixa o resultado completo antes dos cartões de Aparelhos analisados", async () => {
+    iniciar();
+    await verResultado();
+
+    const html = screen.getByRole("status").innerHTML;
+    expect(html.indexOf("assistente-fatores-bloco")).toBeLessThan(
+      html.indexOf("assistente-analisados"),
+    );
+    expect(html.indexOf("assistente-suposicoes")).toBeLessThan(
+      html.indexOf("assistente-analisados"),
+    );
+    expect(html.indexOf("assistente-orientacoes")).toBeLessThan(
+      html.indexOf("assistente-analisados"),
+    );
+  });
+});
+
 describe("estado do Assistente na URL", () => {
   it("grava as respostas na URL enquanto o wizard avança", async () => {
     iniciar();

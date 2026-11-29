@@ -320,9 +320,11 @@ O layout é uma grade de 12 colunas com uma régua visível no topo de cada seç
 - O painel de custo fica acima dos slots e usa os mesmos campos da ficha. Abaixo de 900 px os slots empilham em uma coluna e mantêm o alvo de 44 px nas ações; estados de vazio, um modelo, carregamento, erro de rede e ids descartados são explícitos, sem linguagem de "melhor", vencedor ou recomendação.
 
 ### Assistente
-- Uma pergunta por tela, com trilho de progresso de 5 segmentos e o número da etapa em mono.
-- Cartões de opção grandes (alvo mínimo de 56 px), com ícone de linha e descrição curta; borda de 1 px sobre fundo giz, seleção por contorno ciano de 2 px.
-- O resultado é uma leitura grande em mono, seguida dos fatores, das suposições e das orientações.
+- Uma pergunta por tela, com trilho de progresso de 5 segmentos e o número da etapa em mono. O trilho é um `role="progressbar"` com `aria-valuemin=1`, `aria-valuemax=5`, `aria-valuenow` e `aria-valuetext` (`Etapa N de 5`, ou `Resultado`); os segmentos são spans decorativos com `data-preenchido`/`data-atual`, o atual em `--foco` e os anteriores em `--azul-frio`. A transição de cor é de 120 ms e some sob `prefers-reduced-motion: reduce`, com o estado final já no HTML.
+- Cartões de opção grandes (alvo mínimo de 56 px), com ícone de linha e descrição curta; borda de 1 px sobre fundo giz, seleção por contorno ciano de 2 px. Campos e formas de área também têm 56 px; contadores +/− têm 44 px, `aria-label` e valor com `aria-live="polite"`. Entradas numéricas usam `inputMode="decimal"` e mostram a unidade como sufixo decorativo.
+- Erros ficam junto ao campo, com `aria-describedby` e foco no inválido; "Continuar" usa `aria-disabled` e um texto visível com o motivo, mas continua ativável para revelar o erro. O bloqueio troca o azul-frio por fundo giz, texto tinta e cursor `not-allowed` — sem opacidade, para preservar o contraste AA do texto. Ao avançar ou voltar, o foco vai para o `h2` da etapa e as respostas permanecem na URL.
+- Hover e press só com `(hover: hover) and (pointer: fine)`: cartões e botões de contador sobem 1 px no hover e descem 1 px com `scale(.985)` no press; o cartão de analisado sobe 2 px. Sem ponteiro fino ou sob `prefers-reduced-motion`, restam só as trocas de cor e de borda.
+- O resultado é uma leitura grande em mono, seguida do rótulo de estimativa, da confiança (`data-confianca` com cor e texto, marcada por hairline de 1 px na cor da confiança), dos fatores em lista mono com BTU/h e da soma. Suposições e orientações vêm depois; o bloco de aviso usa o primitivo `Aviso`. CTA e cartões de analisados vêm por último, e estes só existem quando há Análise na capacidade. No celular, tudo empilha em uma coluna e a leitura do resultado antecede os cartões.
 
 ### Breakpoints
 `480px` (celular grande), `640px` (tablet retrato), `768px` (tablet), `1024px` (desktop), `1280px` (desktop largo), `1536px` (shell máximo).
@@ -347,7 +349,7 @@ Regras:
 
 - Raio padrão: **2 px** para botões, campos, chips, etiquetas e células.
 - **4 px** para painéis e cartões.
-- **8 px** apenas para o dock de seleção, menus e a caixa de resultado do Assistente.
+- **8 px** apenas para o dock de seleção e menus. O resultado do Assistente é uma faixa de leitura com hairline superior, sem caixa, fundo ou raio próprio.
 - **Nenhum pill em componente novo**. Nenhum raio maior que 8 px. Nenhum círculo, exceto o marcador de rádio/checkbox e ícones circulares de 32 px. As 999 px legadas em `global.css` estão inventariadas na spec da fase.
 - Bordas sempre de 1 px; a única borda de 2 px é a seleção ativa e o foco.
 - Ícones de linha, 1,5 px de traço, 16/20/24 px, desenhados para a grade. Sem ícones preenchidos, coloridos ou ilustrativos. A exceção é o CTA de Oferta (tickets 106 e 108): cada loja tem um badge de 2 px de raio com a cor oficial — amarelo `#f7d032` do Mercado Livre e fundo `#221f1f` da Amazon — e o SVG da marca em 16 px de altura, proporção preservada. Os traçados vivem em `apps/site/src/assets/lojas/`; loja desconhecida cai para o nome em texto, sem badge. Nenhuma requisição externa ou pacote de logos, e nenhuma marca é redesenhada em código.
@@ -452,7 +454,7 @@ Decisão dos tickets 55 e 77: painel de instrumento dentro da ficha, nunca um fo
 - **Aviso:** grotesca de 0,875 rem em `--grafite`, em 68ch, declarando que o valor é estimativa, que não é um Valor oficial e que não é promessa de economia. O "Como calculamos" abaixo do painel é nota de datasheet — hairline superior, sem caixa, fundo ou raio.
 
 ### Assistente
-Trilho de progresso de 5 segmentos com o segmento atual em ciano e o texto `Etapa 2 de 5` em mono. Uma pergunta por tela, cartões de opção com ícone de linha, título e descrição. Botão "Voltar" em texto e "Continuar" primário. O resultado usa a leitura grande, os fatores em lista mono com valores à direita e as suposições em bloco de nota. Esta experiência mora em `/assistente/`; desde o ticket 98 a home não tem uma versão resumida dela — só o simulador do hero e o link na nota dele.
+Trilho de progresso de 5 segmentos com o segmento atual em ciano e o texto `Etapa 2 de 5` em mono dentro de `role="progressbar"`; no resultado, o valor acessível é `Resultado`. Uma pergunta por tela, cartões de opção com ícone de linha, título e descrição. "Voltar" é botão de texto e "Continuar" é primário; quando faltam dados, o botão recebe `aria-disabled` e o motivo aparece em texto mono logo abaixo, sem esconder o erro do campo. O resultado usa a leitura grande, o rótulo "Capacidade comercial estimada", confiança com `data-confianca`, fatores em lista mono com BTU/h à direita, soma, suposições em bloco de nota, orientações em `<dl>` e o aviso do primitivo `Aviso`. O CTA `/aparelhos/?btu=<capacidade>` e os cartões de analisados fecham o bloco; sem Análise na capacidade, só o CTA aparece. Esta experiência mora em `/assistente/`; desde o ticket 98 a home não tem uma versão resumida dela — só o simulador do hero e o link na nota dele.
 
 ### Análise editorial
 Coluna de leitura de 68ch, título em display, data e tempo de leitura em mono, aviso de transparência em bloco de nota com borda esquerda ciano de 2 px, figuras com legenda em mono, citações em serifa itálica e subtítulos em grotesca. O CTA comercial é um bloco separado por hairline que reusa o mesmo cartão de Oferta da ficha, da home e da Comparação — badge oficial da loja no lugar do nome, “Ver oferta →” fora dele e aviso no `title` do logo. O banner de transparência no topo do artigo continua sendo o aviso escrito; a explicação longa vive no rodapé e nos Termos.
