@@ -327,16 +327,16 @@ Primitivos já entregues em `components/primitivos/` (Astro, sem hidratação): 
 
 ### 7. Índice de Análises (`/analises/`)
 
-**Objetivo:** uma mesa editorial, não uma lista de cards.
+**Objetivo:** uma mesa de pranchas — todas as Análises em cartões iguais, com imagem, sem manchete.
 
 - H1 “Análises”, lead curto.
-- Lista em régua: data em mono, título em serifa/grotesca, marca/modelo, capacidade, link.
-- Primeiro item em destaque com imagem real e resumo; demais em linhas.
+- Uma prancha por Análise: imagem real 16:10, legenda em mono (`01` · Marca · capacidade), título em grotesca, resumo em serifa e ações `Ler análise` + `Ficha técnica`.
+- Nenhuma data de publicação na rota; o dado continua no frontmatter, no `analises.json` e na ordenação.
 - Estado vazio: se não há Análise publicada, a rota não existe (comportamento atual preservado).
 
-**Mobile:** uma coluna, imagem com proporção fixa, metadata em mono.
+**Mobile:** uma coluna, imagem com proporção fixa, alvos de 44 px.
 
-**Aceite:** a rota continua condicional; nenhuma Análise inventada; links para ficha e capacidade preservados.
+**Aceite:** a rota continua condicional; nenhuma Análise inventada nem foto inventada; links para ficha e capacidade preservados. Entregue no ticket 82 com pranchas giz em hairline e raio de 4 px, divisão vertical no desktop e empilhamento abaixo de 40 rem, legenda de prancha em mono com numerais tabulares, ausência de `<time>`/`datetime` no índice, e CSS publicado verificado no seam de build; validado no navegador em 1440/390 px, com axe sem violações.
 
 ### 8. Artigo de Análise (`/analises/[slug]/`)
 

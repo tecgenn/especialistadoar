@@ -1,4 +1,10 @@
 ---
+import { Image } from "astro:assets";
+import aparelhosJson from "@dados/aparelhos.json";
+import consultaJson from "@dados/consulta.json";
+import type { Aparelho, ItemConsulta } from "@especialista-do-ar/pipeline";
+import type { ImageMetadata } from "astro";
+import Icone from "../../components/primitivos/Icone.astro";
 import { carregarAnalises } from "../../conteudo/analises.ts";
 import Base from "../../layouts/Base.astro";
 import { type Analise, secaoVisivel } from "../../lib/analises.ts";
@@ -20,6 +26,50 @@ interface Props {
 }
 
 const { analises } = Astro.props;
+
+// A identidade do Aparelho e as capacidades vêm da mesma base publicada que a
+// ficha usa. Um Aparelho ausente não ganha ficha, marca chutada nem BTU.
+const aparelhos = aparelhosJson as Aparelho[];
+const porId = new Map(aparelhos.map((aparelho) => [aparelho.id, aparelho]));
+const capacidadesPorId = new Map(
+  (consultaJson as ItemConsulta[]).map((item) => [
+    item.id,
+    item.capacidadesBtu,
+  ]),
+);
+
+// As imagens de abertura vivem em `src/assets`; o frontmatter aponta o caminho
+// relativo a essa pasta e o glob resolve o arquivo (e as larguras) no build.
+const imagens = import.meta.glob<ImageMetadata>(
+  "../../assets/**/*.{avif,jpeg,jpg,png,webp}",
+  { eager: true, import: "default" },
+);
+
+function imagemDe(caminho: string | undefined): ImageMetadata | undefined {
+  if (caminho === undefined) {
+    return undefined;
+  }
+  return imagens[`../../assets/${caminho}`];
+}
+
+const numero = new Intl.NumberFormat("pt-BR");
+
+function capacidadesDe(aparelhoId: string): string[] {
+  return [...new Set(capacidadesPorId.get(aparelhoId) ?? [])]
+    .sort((a, b) => a - b)
+    .map((btu) => `${numero.format(btu)} BTU/h`);
+}
+
+// A data de publicação é ordenação e dado de consulta, nunca texto da rota
+// (ticket 82). As pranchas são iguais entre si: a ordem do carregador é a única
+// hierarquia e não é anunciada.
+const pranchas = analises.map((analise, indice) => ({
+  analise,
+  ordinal: String(indice + 1).padStart(2, "0"),
+  aparelho: porId.get(analise.aparelhoId),
+  capacidades: capacidadesDe(analise.aparelhoId),
+  imagem: imagemDe(analise.imagem),
+}));
 ---
 
 <Base
@@ -32,15 +82,79 @@ const { analises } = Astro.props;
     Leituras editoriais para decidir a compra, sempre com link para os dados
     oficiais do INMETRO de cada Aparelho.
   </p>
-  <ul class="analises-lista">
-    {
-      analises.map((analise) => (
-        <li>
-          <a href={analise.url}>{analise.titulo}</a>
-          <p class="intro">{analise.descricao}</p>
-          <time datetime={analise.data}>{analise.data}</time>
-        </li>
-      ))
-    }
-  </ul>
+  <div class="indice-analises">
+    <ol class="indice-analises-lista">
+      {
+        pranchas.map(({ analise, ordinal, aparelho, capacidades, imagem }) => (
+          <li class="indice-analises-item">
+            <article
+              class:list={[
+                "indice-prancha",
+                imagem ? null : "indice-prancha--sem-imagem",
+              ]}
+            >
+              {imagem ? (
+                <div class="indice-prancha-visual">
+                  <a
+                    class="indice-prancha-imagem"
+                    href={analise.url}
+                    tabindex="-1"
+                    aria-hidden="true"
+                  >
+                    <Image
+                      src={imagem}
+                      alt={analise.imagemAlt ?? ""}
+                      widths={[320, 480, 720]}
+                      sizes="(min-width: 56.25rem) 19rem, 100vw"
+                    />
+                  </a>
+                </div>
+              ) : null}
+              <div class="indice-prancha-texto">
+                <p class="indice-prancha-legenda">
+                  <span class="indice-prancha-numero" aria-hidden="true">
+                    {ordinal}
+                  </span>
+                  {aparelho ? (
+                    <>
+                      <span class="indice-prancha-marca">
+                        {aparelho.marca}
+                      </span>
+                      {capacidades.length > 0 ? (
+                        <span class="indice-prancha-capacidade">
+                          {capacidades.join(" · ")}
+                        </span>
+                      ) : null}
+                    </>
+                  ) : (
+                    <span class="indice-prancha-fora">
+                      Fora da tabela atual
+                    </span>
+                  )}
+                </p>
+                <h2 class="indice-prancha-titulo">
+                  <a href={analise.url}>{analise.titulo}</a>
+                </h2>
+                <p class="indice-prancha-resumo">{analise.descricao}</p>
+                <p class="indice-prancha-acoes">
+                  <a class="indice-prancha-ler" href={analise.url}>
+                    Ler análise
+                    <Icone nome="seta-direita" tamanho={16} />
+                  </a>
+                  {aparelho ? (
+                    <a
+                      class="indice-prancha-ficha"
+                      href={`/aparelhos/${aparelho.id}/`}
+                    >
+                      Ficha técnica
+                    </a>
+                  ) : null}
+                </p>
+              </div>
+            </article>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
 </Base>

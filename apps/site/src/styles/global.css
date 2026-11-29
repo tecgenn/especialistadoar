@@ -1384,6 +1384,177 @@ main.principal-leitura {
   overflow-wrap: anywhere;
 }
 
+/* Índice de Análises (ticket 82, refeito): mesa de pranchas na coluna de
+   leitura. Todas as Análises são cartões iguais — nada de manchete, nada de
+   data —, cada um com a imagem real 16:10 à esquerda, a legenda de prancha em
+   mono (`01` · Marca · capacidade) e, à direita, título, resumo e ações. Uma
+   coluna de pranchas largas diferencia esta rota da grade de três colunas da
+   home. O bloco fica antes das regras da tabela para não introduzir avisos de
+   especificidade decrescente no seletor de links. */
+.indice-analises {
+  margin-top: var(--esp-6);
+}
+
+.indice-analises-lista {
+  display: grid;
+  gap: var(--esp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.indice-analises-item {
+  margin: 0;
+}
+
+.indice-prancha {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--giz);
+  transition: border-color var(--mov-hover) var(--curva);
+}
+
+/* Sem imagem, a prancha fica só com texto: a moldura e o ordinal permanecem,
+   nenhum bloco finge ser fotografia. */
+.indice-prancha--sem-imagem {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.indice-prancha-visual {
+  border-right: 1px solid var(--linha);
+  background: var(--mineral);
+}
+
+/* A foto preenche a coluna no desktop (com corte central) e mantém 16:10 no
+   celular, onde a altura da prancha é a da própria imagem. */
+.indice-prancha-imagem {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+}
+
+.indice-prancha-imagem img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center;
+}
+
+.indice-prancha-texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  padding: var(--esp-5) var(--esp-6);
+}
+
+.indice-prancha-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--esp-1) var(--esp-3);
+  margin: 0;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-unidade);
+  line-height: var(--entrelinha-rotulo);
+}
+
+.indice-prancha-numero {
+  color: var(--tinta);
+  letter-spacing: var(--tracking-rotulo);
+}
+
+.indice-prancha-marca {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.indice-prancha-titulo {
+  margin: 0;
+  font-size: var(--texto-bloco);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-apertado);
+  line-height: var(--entrelinha-apertada);
+}
+
+.indice-prancha-titulo a {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 0.15em;
+}
+
+.indice-prancha-resumo {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.indice-prancha-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-5);
+  margin: auto 0 0;
+  padding-top: var(--esp-3);
+  border-top: 1px solid var(--linha);
+}
+
+.indice-prancha-acoes a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: 44px;
+  font-size: var(--texto-pequeno);
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
+
+.indice-prancha-ler {
+  color: var(--tinta);
+  font-weight: var(--peso-medio);
+}
+
+.indice-prancha-ficha {
+  color: var(--azul-frio-texto);
+}
+
+.indice-prancha:hover {
+  border-color: var(--tinta);
+}
+
+.indice-prancha:hover .indice-prancha-titulo a,
+.indice-prancha-titulo a:focus-visible,
+.indice-prancha-acoes a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--foco);
+}
+
+.indice-prancha-acoes a:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+@media (max-width: 40rem) {
+  .indice-prancha {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .indice-prancha-visual {
+    border-right: 0;
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .indice-prancha-texto {
+    padding: var(--esp-4) var(--esp-5);
+  }
+}
+
 .consulta .tabela-aparelhos td[data-campo="modelo"] a {
   color: var(--tinta);
   font-weight: var(--peso-medio);
@@ -2520,22 +2691,6 @@ main.principal-leitura {
 
 .analise-aviso h2 {
   margin-top: 0;
-}
-
-.analises-lista {
-  list-style: none;
-  margin: 1.5rem 0 0;
-  padding: 0;
-}
-
-.analises-lista li {
-  padding: 1rem 0;
-  border-bottom: 1px solid var(--borda);
-}
-
-.analises-lista time {
-  color: var(--texto-suave);
-  font-size: 0.9rem;
 }
 
 /* Análises em destaque na home (tickets 71 e 108): grade estática com as três

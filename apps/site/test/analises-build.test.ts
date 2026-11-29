@@ -960,6 +960,113 @@ function conferirHomeHub(html: string): void {
   expect(html).not.toContain("ofertas.json");
 }
 
+/**
+ * Índice editorial (ticket 82, refeito): todas as Análises em pranchas iguais,
+ * com a imagem real e a legenda em mono, e nenhuma data de publicação na rota.
+ * A prova lê só o HTML e o CSS publicados — nenhum dado ou foto é inventado.
+ */
+function conferirIndiceEditorial(
+  html: string,
+  analises: readonly AnaliseFixture[],
+): void {
+  const urlDe = (analise: AnaliseFixture): string =>
+    `/analises/${analise.slug}/`;
+  expect(analises.length).toBeGreaterThan(0);
+
+  conferirShell(html, { ativo: "Análises", largura: "leitura" });
+  expect(html).toContain("<h1>Análises</h1>");
+  expect(textoDaPagina(html)).toContain(
+    "Leituras editoriais para decidir a compra, sempre com link para os dados oficiais do INMETRO de cada Aparelho.",
+  );
+  expect(html).toContain('class="indice-analises"');
+  expect(html).not.toContain("analises-cartao");
+
+  // Nem manchete nem régua: todas as Análises estão na mesma lista de pranchas.
+  expect(html).not.toContain("indice-destaque");
+  expect(html).not.toContain("indice-analises-linhas");
+  expect(html.match(/class="indice-prancha(?: |")/g) ?? []).toHaveLength(
+    analises.length,
+  );
+
+  // A data não aparece na rota — nem como `<time>`, nem como atributo, nem como
+  // texto —, mas continua no frontmatter e na ordenação do carregador.
+  expect(html).not.toContain("<time");
+  expect(html).not.toContain("datetime=");
+  for (const analise of analises) {
+    expect(html).not.toContain(analise.data);
+  }
+
+  analises.forEach((analise, indice) => {
+    expect(html).toContain(`href="${urlDe(analise)}"`);
+    // O ordinal da prancha vem da posição e não é conteúdo para leitor de tela.
+    const ordinal = String(indice + 1).padStart(2, "0");
+    expect(html).toContain(
+      `<span class="indice-prancha-numero" aria-hidden="true">${ordinal}</span>`,
+    );
+
+    const dados = dadosDoAparelhoNaBase(analise.aparelhoId);
+    if (dados === undefined) {
+      expect(html).not.toContain(`href="/aparelhos/${analise.aparelhoId}/"`);
+      expect(html).toContain("Fora da tabela atual");
+    } else {
+      expect(html).toContain(`href="/aparelhos/${analise.aparelhoId}/"`);
+      expect(textoDaPagina(html)).toContain(dados.marca);
+      for (const capacidade of dados.capacidades) {
+        expect(textoDaPagina(html)).toContain(capacidade);
+      }
+    }
+
+    // A imagem de abertura é a real, com o alt do frontmatter; sem imagem, a
+    // prancha fica só com texto (nada de foto inventada).
+    if (analise.imagem !== undefined) {
+      expect(html).toMatch(
+        new RegExp(
+          `<img[^>]+alt="${(analise.imagemAlt ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`,
+        ),
+      );
+    }
+  });
+
+  // A Análise sem imagem publica a prancha sem a coluna visual.
+  const semImagem = analises.find((analise) => analise.imagem === undefined);
+  if (semImagem !== undefined) {
+    expect(html).toContain("indice-prancha--sem-imagem");
+  }
+
+  // A ordem é a do carregador: a mais recente primeiro, sem destaque de posição.
+  const posicoes = analises.map((analise) =>
+    html.indexOf(`href="${urlDe(analise)}"`),
+  );
+  expect(posicoes.every((posicao) => posicao >= 0)).toBe(true);
+  for (let indice = 1; indice < posicoes.length; indice += 1) {
+    expect(posicoes[indice]).toBeGreaterThan(posicoes[indice - 1] as number);
+  }
+
+  const css = cssDaPagina(html);
+  expect(css).not.toMatch(/\.indice-destaque|\.indice-linha/);
+  // A foto preenche a coluna no desktop e mantém 16:10 no celular.
+  conterDeclaracoes(css, ".indice-prancha-imagem img", [
+    "aspect-ratio:16/10",
+    "height:100%",
+    "object-fit:cover",
+  ]);
+  // A prancha tem duas colunas (imagem e texto) e vira uma só sem imagem.
+  conterDeclaracoes(css, ".indice-prancha", [
+    "grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)",
+  ]);
+  conterDeclaracoes(css, ".indice-prancha--sem-imagem", [
+    "grid-template-columns:minmax(0,1fr)",
+  ]);
+  conterDeclaracoes(css, ".indice-prancha-legenda", [
+    "font-family:var(--fonte-mono)",
+    "font-variant-numeric:tabular-nums",
+  ]);
+  conterDeclaracoes(css, ".indice-prancha-acoes a", ["min-height:44px"]);
+  expect(css).toMatch(
+    /@media \(width<=40rem\)\{[^@]*\.indice-prancha\{[^}]*grid-template-columns:minmax\(0,1fr\)/,
+  );
+}
+
 function mdx(analise: AnaliseFixture, corpo: string): string {
   const imagem =
     analise.imagem === undefined
@@ -1024,6 +1131,32 @@ function capacidadeDoAparelho(id: string): number | undefined {
     readFileSync(join(dataBuildDir, "consulta.json"), "utf8"),
   ) as Array<{ id: string; capacidadesBtu: number[] }>;
   return itens.find((item) => item.id === id)?.capacidadesBtu[0];
+}
+
+/**
+ * Identidade e capacidades publicadas do Aparelho, lidas da base — o índice
+ * editorial não pode inventar marca, modelo nem BTU para um Aparelho Ausente.
+ */
+function dadosDoAparelhoNaBase(
+  id: string,
+): { marca: string; modelo: string; capacidades: string[] } | undefined {
+  const aparelho = aparelhosDaBase().find((item) => item.id === id);
+  if (aparelho === undefined) {
+    return undefined;
+  }
+  const itens = JSON.parse(
+    readFileSync(join(dataBuildDir, "consulta.json"), "utf8"),
+  ) as Array<{ id: string; capacidadesBtu: number[] }>;
+  const numero = new Intl.NumberFormat("pt-BR");
+  return {
+    marca: aparelho.marca,
+    modelo: aparelho.modelo,
+    capacidades: [
+      ...new Set(itens.find((item) => item.id === id)?.capacidadesBtu ?? []),
+    ]
+      .sort((a, b) => a - b)
+      .map((btu) => `${numero.format(btu)} BTU/h`),
+  };
 }
 
 /**
@@ -1287,7 +1420,7 @@ describe("build com uma Análise de fixture", () => {
       "Não fazem parte dos dados técnicos do INMETRO",
     );
 
-    expect(lerHtml("analises")).toContain(`href="/analises/${valida.slug}/"`);
+    conferirIndiceEditorial(lerHtml("analises"), [valida, ausente, semOferta]);
 
     // A home exibe a grade estática de Análises em destaque (ticket 108): as
     // três Análises mais recentes, cada uma num cartão, todos no HTML do build.
