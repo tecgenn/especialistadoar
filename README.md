@@ -216,11 +216,34 @@ Variantes de consumo divergente mostra **faixa** (mínimo–máximo).
 
 `/contato/`, `/politica-de-privacidade/` e `/termos-de-uso/` ficam no rodapé de todas
 as páginas e no sitemap. O e-mail é uma constante única (`EMAIL_CONTATO`, em
-`apps/site/src/lib/institucionais.ts`), a política descreve só o que existe hoje
-(sem cadastro, login, cookies próprios ou formulário; Cloudflare Web Analytics sem
+`apps/site/src/lib/institucionais.ts`) e é o destino do formulário de contato; a
+política descreve só o que existe hoje (sem cadastro, login ou cookies próprios; o
+formulário de contato como único ponto que pede dados; Cloudflare Web Analytics sem
 cookies; calculadora e Assistente no navegador) e os termos separam Valores oficiais
 de Valores calculados e explicam as Ofertas de afiliado. O site não vende, não
 exibe preços e não processa pedidos.
+
+## Formulário de contato (Pages Function + Resend)
+
+`/contato/` posta em **`POST /api/contato`**, uma Pages Function
+(`apps/site/functions/api/contato.ts`) que entrega a mensagem pelo Resend na caixa
+de entrada do site — decisão no ADR-0024. A regra (validação, armadilha anti-spam e
+montagem do e-mail) é pura e vive em `apps/site/src/lib/contato.ts`; a chave fica no
+secret `RESEND_API_KEY` do projeto Pages, e o remetente padrão é o de teste do
+Resend (`onboarding@resend.dev`), trocado por `CONTATO_REMETENTE` quando o domínio
+próprio existir.
+
+O `astro dev` não executa Functions. Para testar o envio de verdade:
+
+```bash
+pnpm build && pnpm build:site
+cd apps/site
+printf 'RESEND_API_KEY=re_sua_chave\n' > .dev.vars   # ignorado pelo git
+pnpm exec wrangler pages dev dist
+```
+
+Setup manual do secret no dashboard e verificação pós-deploy em
+`docs/agents/ci-cd-setup.md` §2.8.
 
 ## ⚠️ Antes de dar push
 

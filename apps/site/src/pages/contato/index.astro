@@ -1,7 +1,9 @@
 ---
 import Base from "../../layouts/Base.astro";
 import {
+  ASSUNTOS_CONTATO,
   canonicalInstitucional,
+  EMAIL_CONTATO,
   PAGINAS_INSTITUCIONAIS,
 } from "../../lib/institucionais.ts";
 
@@ -18,11 +20,22 @@ const canonical = canonicalInstitucional(pagina, Astro.site);
   <article class="pagina-institucional">
     <h1>Fale com o Especialista do Ar</h1>
     <p class="lead">
-      Use o formulário para enviar uma mensagem. A equipe do Especialista do Ar
-      responde pelo e-mail que você informar.
+      Use o formulário para enviar uma mensagem. O Especialista do Ar responde
+      pelo e-mail que você informar.
     </p>
 
     <form id="form-contato" class="form-contato" novalidate>
+      <div class="campo-armadilha" aria-hidden="true">
+        <label for="botcheck-contato">Não preencha este campo</label>
+        <input
+          id="botcheck-contato"
+          name="botcheck"
+          type="text"
+          tabindex="-1"
+          autocomplete="off"
+        />
+      </div>
+
       <section>
         <h2>Seu contato</h2>
         <label for="nome-contato">Nome</label>
@@ -32,6 +45,8 @@ const canonical = canonicalInstitucional(pagina, Astro.site);
           type="text"
           required
           minlength="2"
+          maxlength="120"
+          autocomplete="name"
           placeholder="Seu nome"
           aria-required="true"
         />
@@ -43,6 +58,8 @@ const canonical = canonicalInstitucional(pagina, Astro.site);
           name="email"
           type="email"
           required
+          maxlength="254"
+          autocomplete="email"
           placeholder="seu@email.com"
           aria-required="true"
         />
@@ -54,8 +71,9 @@ const canonical = canonicalInstitucional(pagina, Astro.site);
         <label for="assunto-contato">Assunto</label>
         <select id="assunto-contato" name="assunto" required aria-required="true">
           <option value="">Escolha uma opção</option>
-          <option value="parceria">Quero propor uma parceria</option>
-          <option value="erro-dados">Quero comunicar um erro nos dados</option>
+          {ASSUNTOS_CONTATO.map((assunto) => (
+            <option value={assunto.chave}>{assunto.rotulo}</option>
+          ))}
         </select>
         <span class="erro-campo" id="erro-assunto" aria-live="polite"></span>
       </section>
@@ -68,136 +86,185 @@ const canonical = canonicalInstitucional(pagina, Astro.site);
           name="mensagem"
           required
           minlength="10"
+          maxlength="4000"
           rows="5"
           placeholder="Escreva aqui o que deseja nos dizer"
-          aria-required="true"
-        ></textarea>
+          aria-required="true"></textarea>
         <span class="erro-campo" id="erro-mensagem" aria-live="polite"></span>
       </section>
 
       <button type="submit" class="botao botao-primario" id="botao-enviar">
         Enviar mensagem
       </button>
-      <p class="sucesso" id="sucesso-contato" hidden></p>
+      <p class="sucesso" id="sucesso-contato" role="status" tabindex="-1" hidden>
+      </p>
+      <p class="erro-envio" id="falha-contato" role="alert" hidden></p>
+      <p class="nota-form">
+        O nome, o e-mail e a mensagem são usados apenas para responder a este
+        contato. Nada é guardado no site.
+      </p>
     </form>
 
-    <section>
-      <h2>Antes de escrever</h2>
-      <p>
-        Os dados técnicos publicados no site vêm da exportação oficial de
-        produtos do INMETRO, e o Especialista do Ar é independente do INMETRO.
-        Alguns links podem levar a lojas parceiras: eles são identificados como
-        links de afiliado, e a compra acontece na loja.
+    <noscript>
+      <p class="nota-form">
+        O formulário precisa de JavaScript para enviar. Se preferir, escreva
+        para {EMAIL_CONTATO}.
       </p>
-    </section>
+    </noscript>
   </article>
 
   <script>
     const form = document.getElementById("form-contato");
     const sucesso = document.getElementById("sucesso-contato");
+    const falha = document.getElementById("falha-contato");
     const botao = document.getElementById("botao-enviar");
 
-    const campos = {
-      nome: document.getElementById("nome-contato"),
-      email: document.getElementById("email-contato"),
-      assunto: document.getElementById("assunto-contato"),
-      mensagem: document.getElementById("mensagem-contato"),
-    };
+    if (form && sucesso && falha && botao) {
+      const campos = {
+        nome: document.getElementById("nome-contato"),
+        email: document.getElementById("email-contato"),
+        assunto: document.getElementById("assunto-contato"),
+        mensagem: document.getElementById("mensagem-contato"),
+        botcheck: document.getElementById("botcheck-contato"),
+      };
 
-    const erros = {
-      nome: document.getElementById("erro-nome"),
-      email: document.getElementById("erro-email"),
-      assunto: document.getElementById("erro-assunto"),
-      mensagem: document.getElementById("erro-mensagem"),
-    };
+      const erros = {
+        nome: document.getElementById("erro-nome"),
+        email: document.getElementById("erro-email"),
+        assunto: document.getElementById("erro-assunto"),
+        mensagem: document.getElementById("erro-mensagem"),
+      };
 
-    const rotuloAssunto = {
-      parceria: "Proposta de parceria",
-      "erro-dados": "Comunicação de erro nos dados",
-    };
+      const chaves = ["nome", "email", "assunto", "mensagem"];
 
-    const DESTINATARIO = "tecgenn@gmail.com";
-
-    function limparErros() {
-      for (const chave of Object.keys(erros)) {
-        erros[chave].textContent = "";
-        campos[chave].setAttribute("aria-invalid", "false");
-      }
-      sucesso.hidden = true;
-    }
-
-    function mostrarErro(chave, mensagem) {
-      erros[chave].textContent = mensagem;
-      campos[chave].setAttribute("aria-invalid", "true");
-      campos[chave].focus();
-    }
-
-    function validarEmail(valor) {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor);
-    }
-
-    function validar() {
-      limparErros();
-      let valido = true;
-
-      if (!campos.nome.value.trim() || campos.nome.value.trim().length < 2) {
-        mostrarErro("nome", "Informe seu nome completo.");
-        valido = false;
+      function limparErros() {
+        for (const chave of chaves) {
+          erros[chave].textContent = "";
+          campos[chave].setAttribute("aria-invalid", "false");
+        }
+        sucesso.hidden = true;
+        falha.hidden = true;
+        falha.textContent = "";
       }
 
-      if (!validarEmail(campos.email.value.trim())) {
-        mostrarErro("email", "Informe um endereço de e-mail válido.");
-        valido = false;
+      function mostrarErro(chave, mensagem) {
+        erros[chave].textContent = mensagem;
+        campos[chave].setAttribute("aria-invalid", "true");
       }
 
-      if (!campos.assunto.value) {
-        mostrarErro("assunto", "Escolha uma opção de assunto.");
-        valido = false;
+      function validarEmail(valor) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor);
       }
 
-      if (!campos.mensagem.value.trim() || campos.mensagem.value.trim().length < 10) {
-        mostrarErro(
-          "mensagem",
-          "Escreva pelo menos 10 caracteres na sua mensagem.",
-        );
-        valido = false;
+      function validar() {
+        limparErros();
+        let primeiroInvalido = null;
+
+        if (campos.nome.value.trim().length < 2) {
+          mostrarErro("nome", "Informe seu nome completo.");
+          primeiroInvalido = primeiroInvalido || campos.nome;
+        }
+
+        if (!validarEmail(campos.email.value.trim())) {
+          mostrarErro("email", "Informe um endereço de e-mail válido.");
+          primeiroInvalido = primeiroInvalido || campos.email;
+        }
+
+        if (!campos.assunto.value) {
+          mostrarErro("assunto", "Escolha uma opção de assunto.");
+          primeiroInvalido = primeiroInvalido || campos.assunto;
+        }
+
+        if (campos.mensagem.value.trim().length < 10) {
+          mostrarErro(
+            "mensagem",
+            "Escreva pelo menos 10 caracteres na sua mensagem.",
+          );
+          primeiroInvalido = primeiroInvalido || campos.mensagem;
+        }
+
+        if (primeiroInvalido) {
+          primeiroInvalido.focus();
+          return false;
+        }
+
+        return true;
       }
 
-      return valido;
+      function mostrarErrosDoServidor(lista) {
+        let primeiroInvalido = null;
+        for (const chave of chaves) {
+          const mensagem = lista[chave];
+          if (typeof mensagem === "string" && mensagem) {
+            mostrarErro(chave, mensagem);
+            primeiroInvalido = primeiroInvalido || campos[chave];
+          }
+        }
+        if (primeiroInvalido) {
+          primeiroInvalido.focus();
+        }
+      }
+
+      function ocupado(estado) {
+        botao.disabled = estado;
+        botao.textContent = estado ? "Enviando…" : "Enviar mensagem";
+        form.setAttribute("aria-busy", estado ? "true" : "false");
+      }
+
+      form.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+
+        if (!validar()) {
+          return;
+        }
+
+        ocupado(true);
+
+        try {
+          const resposta = await fetch("/api/contato", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              nome: campos.nome.value.trim(),
+              email: campos.email.value.trim(),
+              assunto: campos.assunto.value,
+              mensagem: campos.mensagem.value.trim(),
+              botcheck: campos.botcheck ? campos.botcheck.value : "",
+            }),
+          });
+
+          const dados = await resposta.json().catch(() => ({}));
+
+          if (resposta.ok && dados.ok) {
+            form.reset();
+            for (const chave of chaves) {
+              campos[chave].setAttribute("aria-invalid", "false");
+              erros[chave].textContent = "";
+            }
+            sucesso.textContent =
+              "Mensagem enviada. Respondemos no e-mail que você informou.";
+            sucesso.hidden = false;
+            sucesso.focus();
+            return;
+          }
+
+          if (resposta.status === 400 && dados.erros) {
+            mostrarErrosDoServidor(dados.erros);
+            return;
+          }
+
+          falha.textContent =
+            dados.erro ||
+            "Não foi possível enviar agora. Tente de novo em instantes.";
+          falha.hidden = false;
+        } catch {
+          falha.textContent =
+            "Não foi possível enviar agora. Verifique sua conexão e tente de novo.";
+          falha.hidden = false;
+        } finally {
+          ocupado(false);
+        }
+      });
     }
-
-    form.addEventListener("submit", (evento) => {
-      evento.preventDefault();
-
-      if (!validar()) {
-        return;
-    }
-
-      botao.disabled = true;
-      botao.textContent = "Enviando…";
-
-      const assuntoTexto = rotuloAssunto[campos.assunto.value] || campos.assunto.value;
-      const corpo =
-        `Nome: ${campos.nome.value.trim()}%0A%0A` +
-        `E-mail: ${campos.email.value.trim()}%0A%0A` +
-        `Assunto: ${assuntoTexto}%0A%0A` +
-        `Mensagem:%0A${encodeURIComponent(campos.mensagem.value.trim())}`;
-
-      const link = document.createElement("a");
-      link.href = `mailto:${DESTINATARIO}?subject=${encodeURIComponent(
-        `Especialista do Ar — ${assuntoTexto}`
-      )}&body=${corpo}`;
-      link.style.display = "none";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      botao.disabled = false;
-      botao.textContent = "Enviar mensagem";
-      sucesso.hidden = false;
-      sucesso.textContent =
-        "Seu aplicativo de e-mail foi aberto com a mensagem preenchida. Revise e envie.";
-      form.reset();
-    });
   </script>
 </Base>

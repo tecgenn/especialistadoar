@@ -5260,7 +5260,9 @@ main.principal-leitura {
 
 /* ticket 84: formulário de contato no modo leitura do instrumento.
    Campos com alvo de 44 px, rótulos visíveis, validação inline e CTA
-   primário. Sem exibir o e-mail de destino em nenhum lugar da página. */
+   primário. O envio vai para a Pages Function `/api/contato`, que fala com
+   o provedor de e-mail: nenhum destinatário ou chave aparece na página.
+   ADR-0024. */
 
 .form-contato {
   display: grid;
@@ -5383,6 +5385,36 @@ main.principal-leitura {
   font-size: var(--texto-ui);
   line-height: 1.55;
   color: var(--classe-a);
+}
+
+/* Falha de envio: mesmo tom vermelho da validação inline, em parágrafo. */
+.erro-envio {
+  margin: 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  line-height: 1.55;
+  color: var(--classe-f);
+}
+
+/* Nota de uso dos dados e de JavaScript desligado, em texto secundário. */
+.nota-form {
+  margin: 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: 1.5;
+  color: var(--mudo);
+}
+
+/* Armadilha anti-spam: existe no HTML, invisível e fora do foco. Nada de
+   `display: none`, que robôs costumam pular. */
+.campo-armadilha {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Mantém os estilos compartilhados das páginas institucionais (H1, lead,

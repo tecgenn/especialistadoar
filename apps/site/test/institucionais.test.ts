@@ -3,7 +3,6 @@ import {
   ASSUNTOS_CONTATO,
   canonicalInstitucional,
   EMAIL_CONTATO,
-  linkMailto,
   PAGINAS_INSTITUCIONAIS,
 } from "../src/lib/institucionais.ts";
 
@@ -26,16 +25,17 @@ describe("contato", () => {
     ]);
   });
 
-  it("preenche o assunto do mailto com o endereço único e codificação pt-BR", () => {
-    expect(linkMailto(ASSUNTOS_CONTATO[0]?.assunto ?? "")).toBe(
-      "mailto:tecgenn@gmail.com?subject=D%C3%BAvida",
-    );
-    expect(linkMailto(ASSUNTOS_CONTATO[1]?.assunto ?? "")).toBe(
-      "mailto:tecgenn@gmail.com?subject=Corre%C3%A7%C3%A3o%20de%20dado%20do%20INMETRO",
-    );
-    expect(linkMailto(ASSUNTOS_CONTATO[2]?.assunto ?? "")).toBe(
-      "mailto:tecgenn@gmail.com?subject=Parceria",
-    );
+  it("dá a cada assunto uma chave estável e o assunto do e-mail", () => {
+    expect(ASSUNTOS_CONTATO.map((assunto) => assunto.chave)).toEqual([
+      "duvida",
+      "correcao",
+      "parceria",
+    ]);
+    expect(ASSUNTOS_CONTATO.map((assunto) => assunto.assunto)).toEqual([
+      "Dúvida",
+      "Correção de dado do INMETRO",
+      "Parceria",
+    ]);
   });
 });
 
@@ -45,14 +45,15 @@ describe("metadados das três páginas", () => {
       href: "/contato/",
       titulo: "Contato — Especialista do Ar",
       rotuloRodape: "Contato",
-      descricao: `Fale com o Especialista do Ar: dúvidas, correção de dado do INMETRO e parcerias pelo e-mail ${EMAIL_CONTATO}.`,
+      descricao:
+        "Fale com o Especialista do Ar pelo formulário de contato: dúvidas, correção de dado do INMETRO e propostas de parceria.",
     });
     expect(PAGINAS_INSTITUCIONAIS.privacidade).toEqual({
       href: "/politica-de-privacidade/",
       titulo: "Política de Privacidade — Especialista do Ar",
       rotuloRodape: "Política de Privacidade",
       descricao:
-        "Como o Especialista do Ar trata dados: sem cadastro, sem cookies próprios, métricas do Cloudflare Web Analytics e direitos da LGPD.",
+        "Como o Especialista do Ar trata dados: sem cadastro, sem cookies próprios, formulário de contato usado só para responder, métricas do Cloudflare Web Analytics e direitos da LGPD.",
     });
     expect(PAGINAS_INSTITUCIONAIS.termos).toEqual({
       href: "/termos-de-uso/",

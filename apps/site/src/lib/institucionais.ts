@@ -1,17 +1,20 @@
 /**
  * Definições compartilhadas das páginas institucionais (ticket 57). O e-mail é
- * uma constante única do site; a mesma lista de assuntos alimenta os links
- * `mailto:` da página de contato, e os metadados alimentam o `<head>` de cada
- * página e os links do rodapé. Módulo puro: sem Astro, sem I/O.
+ * uma constante única do site e o destino do formulário de contato; a mesma
+ * lista de assuntos alimenta as opções do formulário, e os metadados alimentam
+ * o `<head>` de cada página e os links do rodapé. Módulo puro: sem Astro, sem
+ * I/O.
  */
 
 /** Endereço único de contato do site, usado por todos os assuntos. */
 export const EMAIL_CONTATO = "tecgenn@gmail.com";
 
 export interface AssuntoContato {
+  /** Valor estável enviado pelo formulário (nunca o texto do rótulo). */
+  chave: string;
   /** Texto visível na página. */
   rotulo: string;
-  /** Assunto pré-preenchido no e-mail. */
+  /** Assunto que o e-mail leva ao chegar na caixa de entrada. */
   assunto: string;
   /** O que cabe naquele assunto. */
   descricao: string;
@@ -19,27 +22,25 @@ export interface AssuntoContato {
 
 export const ASSUNTOS_CONTATO: readonly AssuntoContato[] = [
   {
+    chave: "duvida",
     rotulo: "Dúvida",
     assunto: "Dúvida",
     descricao: "Perguntas sobre o site, os dados ou a calculadora.",
   },
   {
+    chave: "correcao",
     rotulo: "Correção de dado do INMETRO",
     assunto: "Correção de dado do INMETRO",
     descricao:
       "Um valor que parece errado na ficha de um aparelho. Inclua o modelo e a fonte da correção.",
   },
   {
+    chave: "parceria",
     rotulo: "Parceria",
     assunto: "Parceria",
     descricao: "Propostas de trabalho em conjunto com o site.",
   },
 ];
-
-/** Link de e-mail com o assunto pré-preenchido e codificado para a URL. */
-export function linkMailto(assunto: string): string {
-  return `mailto:${EMAIL_CONTATO}?subject=${encodeURIComponent(assunto)}`;
-}
 
 export interface PaginaInstitucional {
   href: string;
@@ -58,14 +59,15 @@ export const PAGINAS_INSTITUCIONAIS: Record<
     href: "/contato/",
     titulo: "Contato — Especialista do Ar",
     rotuloRodape: "Contato",
-    descricao: `Fale com o Especialista do Ar: dúvidas, correção de dado do INMETRO e parcerias pelo e-mail ${EMAIL_CONTATO}.`,
+    descricao:
+      "Fale com o Especialista do Ar pelo formulário de contato: dúvidas, correção de dado do INMETRO e propostas de parceria.",
   },
   privacidade: {
     href: "/politica-de-privacidade/",
     titulo: "Política de Privacidade — Especialista do Ar",
     rotuloRodape: "Política de Privacidade",
     descricao:
-      "Como o Especialista do Ar trata dados: sem cadastro, sem cookies próprios, métricas do Cloudflare Web Analytics e direitos da LGPD.",
+      "Como o Especialista do Ar trata dados: sem cadastro, sem cookies próprios, formulário de contato usado só para responder, métricas do Cloudflare Web Analytics e direitos da LGPD.",
   },
   termos: {
     href: "/termos-de-uso/",

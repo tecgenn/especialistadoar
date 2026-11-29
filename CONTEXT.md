@@ -142,3 +142,7 @@ _Avoid_: Log de importação, diff
 **Relatório de links quebrados**:
 O resultado da verificação **manual** das Ofertas (`pnpm verificar-links`), impresso no terminal, com URL, loja e motivo de cada link que deixou de responder. É onde se vê qual link quebrou; não há job agendado, e-mail, PR nem issue.
 _Avoid_: Alerta de link, monitor de links
+
+**Mensagem de contato**:
+O que o formulário de `/contato/` envia — nome, e-mail, assunto e mensagem — para o endereço único do site, sem cadastro. Sai da página por uma Pages Function e chega à caixa de entrada pelo provedor de e-mail; não é publicada, não entra na base e não vira Análise. Os assuntos são as três opções do site (dúvida, correção de dado do INMETRO e parceria). Ver ADR-0024.
+_Avoid_: Ticket, solicitação, "e-mail de contato" (o endereço é o destino, não a mensagem)

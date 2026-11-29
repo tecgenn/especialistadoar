@@ -36,11 +36,25 @@ const canonical = canonicalInstitucional(pagina, Astro.site);
     <section>
       <h2>O que não coletamos</h2>
       <p>
-        O site funciona sem cadastro, sem login, sem cookies próprios e sem
-        formulário: você consulta e compara aparelhos sem informar quem é. Não
-        coletamos nome, e-mail, CPF, endereço, localização nem dados de
-        pagamento. Se você escolher escrever para nós, a mensagem fica no seu
-        aplicativo de e-mail, fora do site.
+        O site funciona sem cadastro, sem login e sem cookies próprios: você
+        consulta e compara aparelhos sem informar quem é. Fora do formulário de
+        contato, não coletamos nome, e-mail, CPF, endereço, localização nem
+        dados de pagamento.
+      </p>
+    </section>
+
+    <section>
+      <h2>Formulário de contato</h2>
+      <p>
+        O formulário de contato é o único lugar do site que pede dados
+        pessoais: nome, e-mail, assunto e mensagem. Usamos esses dados apenas
+        para ler e responder à sua mensagem — não para divulgação, não para
+        perfil de visitante e não para nenhuma outra finalidade. O envio sai do
+        próprio site por uma Pages Function do Cloudflare Pages até o Resend,
+        que entrega o e-mail na nossa caixa de entrada. O Resend processa os
+        dados somente como operador do envio, e a mensagem não fica guardada no
+        site nem em banco de dados: ela existe na caixa de e-mail pelo tempo
+        necessário para responder e encerrar o assunto.
       </p>
     </section>
 
@@ -79,9 +93,10 @@ const canonical = canonicalInstitucional(pagina, Astro.site);
       <p>
         A Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018) garante
         direitos como acesso, correção, anonimização, bloqueio e eliminação de
-        dados pessoais, além de informação sobre seu tratamento. Como o site
-        não coleta dados pessoais, não guardamos nada sobre você. Para dúvidas
-        sobre privacidade ou para exercer seus direitos, escreva para{" "}
+        dados pessoais, além de informação sobre seu tratamento. O que você
+        escreve no formulário pode ser corrigido ou eliminado a qualquer
+        momento: basta pedir. Para dúvidas sobre privacidade ou para exercer
+        seus direitos, escreva para{" "}
         <a href={`mailto:${EMAIL_CONTATO}`}>{EMAIL_CONTATO}</a> — o mesmo
         endereço está na página de contato.
       </p>

@@ -12,7 +12,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import type { AnaliseFrontmatter } from "../src/lib/analises.ts";
-import { PAGINAS_INSTITUCIONAIS } from "../src/lib/institucionais.ts";
+import {
+  ASSUNTOS_CONTATO,
+  PAGINAS_INSTITUCIONAIS,
+} from "../src/lib/institucionais.ts";
 import type { Oferta } from "../src/lib/ofertas.ts";
 
 /**
@@ -290,11 +293,20 @@ function conferirPaginasInstitucionais(): void {
   expect(contato).toContain('id="mensagem-contato"');
   expect(contato).toContain('id="botao-enviar"');
   expect(contato).toContain("Enviar mensagem");
-  // O e-mail de destino vive apenas no script do formulário (não é exibido na
-  // página): não aparece como link mailto no HTML.
+  // Os três assuntos do site viram opções do select (chave → rótulo).
+  for (const assunto of ASSUNTOS_CONTATO) {
+    expect(contato).toContain(`<option value="${assunto.chave}">`);
+    expect(contato).toContain(assunto.rotulo);
+  }
+  // A armadilha anti-spam existe no HTML, invisível, e o envio vai para a
+  // Pages Function: nenhum destinatário nem chave fica na página.
+  expect(contato).toContain('id="botcheck-contato"');
+  expect(contato).toContain("/api/contato");
+  expect(contato).not.toContain("onboarding@resend.dev");
+  expect(contato).not.toContain("RESEND_API_KEY");
   expect(contato).not.toContain('href="mailto:"');
-  expect(contato).toContain("INMETRO");
-  expect(contato).toContain("lojas parceiras");
+  expect(contato).toContain("usados apenas para responder");
+  expect(contato).not.toContain("Antes de escrever");
 
   const privacidade = textoDaPagina(lerHtml("politica-de-privacidade"));
   for (const trecho of [

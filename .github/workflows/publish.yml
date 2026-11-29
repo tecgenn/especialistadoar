@@ -49,10 +49,13 @@ jobs:
             echo "::warning::CLOUDFLARE_API_TOKEN e/ou CLOUDFLARE_ACCOUNT_ID não configurados — deploy ignorado."
           fi
 
+      # Roda de `apps/site` para o wrangler achar `functions/` (a Pages Function
+      # de /api/contato) ao lado de `dist/`. Ver ADR-0024.
       - name: Deploy to Cloudflare Pages
         if: steps.cloudflare.outputs.enabled == 'true'
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy apps/site/dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'especialista-do-ar' }} --branch=main
+          workingDirectory: apps/site
+          command: pages deploy dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'especialista-do-ar' }} --branch=main

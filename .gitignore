@@ -5,6 +5,8 @@ coverage/
 .DS_Store
 .wrangler/
 .astro/
+.dev.vars
+.dev.vars.*
 .analises-fixture-*
 .worktree
 __pycache__/
