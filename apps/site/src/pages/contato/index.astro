@@ -1,10 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import {
-  ASSUNTOS_CONTATO,
   canonicalInstitucional,
-  EMAIL_CONTATO,
-  linkMailto,
   PAGINAS_INSTITUCIONAIS,
 } from "../../lib/institucionais.ts";
 
@@ -19,30 +16,70 @@ const canonical = canonicalInstitucional(pagina, Astro.site);
   largura="leitura"
 >
   <article class="pagina-institucional">
-    <h1>Contato</h1>
-    <p class="intro">
-      O Especialista do Ar é mantido por uma pessoa. Para falar com a gente,
-      escolha um dos assuntos abaixo: seu aplicativo de e-mail abre com o
-      assunto já preenchido.
+    <h1>Fale com o Especialista do Ar</h1>
+    <p class="lead">
+      Use o formulário para enviar uma mensagem. A equipe do Especialista do Ar
+      responde pelo e-mail que você informar.
     </p>
 
-    <section aria-labelledby="assuntos-contato">
-      <h2 id="assuntos-contato">Escolha um assunto</h2>
-      <ul class="assuntos-contato">
-        {
-          ASSUNTOS_CONTATO.map((assunto) => (
-            <li>
-              <a href={linkMailto(assunto.assunto)}>{assunto.rotulo}</a>
-              <p>{assunto.descricao}</p>
-            </li>
-          ))
-        }
-      </ul>
-      <p>
-        Se preferir, escreva diretamente para
-        <a href={`mailto:${EMAIL_CONTATO}`}>{EMAIL_CONTATO}</a>.
-      </p>
-    </section>
+    <form id="form-contato" class="form-contato" novalidate>
+      <section>
+        <h2>Seu contato</h2>
+        <label for="nome-contato">Nome</label>
+        <input
+          id="nome-contato"
+          name="nome"
+          type="text"
+          required
+          minlength="2"
+          placeholder="Seu nome"
+          aria-required="true"
+        />
+        <span class="erro-campo" id="erro-nome" aria-live="polite"></span>
+
+        <label for="email-contato">E-mail</label>
+        <input
+          id="email-contato"
+          name="email"
+          type="email"
+          required
+          placeholder="seu@email.com"
+          aria-required="true"
+        />
+        <span class="erro-campo" id="erro-email" aria-live="polite"></span>
+      </section>
+
+      <section>
+        <h2>O que deseja tratar</h2>
+        <label for="assunto-contato">Assunto</label>
+        <select id="assunto-contato" name="assunto" required aria-required="true">
+          <option value="">Escolha uma opção</option>
+          <option value="parceria">Quero propor uma parceria</option>
+          <option value="erro-dados">Quero comunicar um erro nos dados</option>
+        </select>
+        <span class="erro-campo" id="erro-assunto" aria-live="polite"></span>
+      </section>
+
+      <section>
+        <h2>Sua mensagem</h2>
+        <label for="mensagem-contato">Mensagem</label>
+        <textarea
+          id="mensagem-contato"
+          name="mensagem"
+          required
+          minlength="10"
+          rows="5"
+          placeholder="Escreva aqui o que deseja nos dizer"
+          aria-required="true"
+        ></textarea>
+        <span class="erro-campo" id="erro-mensagem" aria-live="polite"></span>
+      </section>
+
+      <button type="submit" class="botao botao-primario" id="botao-enviar">
+        Enviar mensagem
+      </button>
+      <p class="sucesso" id="sucesso-contato" hidden></p>
+    </form>
 
     <section>
       <h2>Antes de escrever</h2>
@@ -54,4 +91,113 @@ const canonical = canonicalInstitucional(pagina, Astro.site);
       </p>
     </section>
   </article>
+
+  <script>
+    const form = document.getElementById("form-contato");
+    const sucesso = document.getElementById("sucesso-contato");
+    const botao = document.getElementById("botao-enviar");
+
+    const campos = {
+      nome: document.getElementById("nome-contato"),
+      email: document.getElementById("email-contato"),
+      assunto: document.getElementById("assunto-contato"),
+      mensagem: document.getElementById("mensagem-contato"),
+    };
+
+    const erros = {
+      nome: document.getElementById("erro-nome"),
+      email: document.getElementById("erro-email"),
+      assunto: document.getElementById("erro-assunto"),
+      mensagem: document.getElementById("erro-mensagem"),
+    };
+
+    const rotuloAssunto = {
+      parceria: "Proposta de parceria",
+      "erro-dados": "Comunicação de erro nos dados",
+    };
+
+    const DESTINATARIO = "tecgenn@gmail.com";
+
+    function limparErros() {
+      for (const chave of Object.keys(erros)) {
+        erros[chave].textContent = "";
+        campos[chave].setAttribute("aria-invalid", "false");
+      }
+      sucesso.hidden = true;
+    }
+
+    function mostrarErro(chave, mensagem) {
+      erros[chave].textContent = mensagem;
+      campos[chave].setAttribute("aria-invalid", "true");
+      campos[chave].focus();
+    }
+
+    function validarEmail(valor) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor);
+    }
+
+    function validar() {
+      limparErros();
+      let valido = true;
+
+      if (!campos.nome.value.trim() || campos.nome.value.trim().length < 2) {
+        mostrarErro("nome", "Informe seu nome completo.");
+        valido = false;
+      }
+
+      if (!validarEmail(campos.email.value.trim())) {
+        mostrarErro("email", "Informe um endereço de e-mail válido.");
+        valido = false;
+      }
+
+      if (!campos.assunto.value) {
+        mostrarErro("assunto", "Escolha uma opção de assunto.");
+        valido = false;
+      }
+
+      if (!campos.mensagem.value.trim() || campos.mensagem.value.trim().length < 10) {
+        mostrarErro(
+          "mensagem",
+          "Escreva pelo menos 10 caracteres na sua mensagem.",
+        );
+        valido = false;
+      }
+
+      return valido;
+    }
+
+    form.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+
+      if (!validar()) {
+        return;
+    }
+
+      botao.disabled = true;
+      botao.textContent = "Enviando…";
+
+      const assuntoTexto = rotuloAssunto[campos.assunto.value] || campos.assunto.value;
+      const corpo =
+        `Nome: ${campos.nome.value.trim()}%0A%0A` +
+        `E-mail: ${campos.email.value.trim()}%0A%0A` +
+        `Assunto: ${assuntoTexto}%0A%0A` +
+        `Mensagem:%0A${encodeURIComponent(campos.mensagem.value.trim())}`;
+
+      const link = document.createElement("a");
+      link.href = `mailto:${DESTINATARIO}?subject=${encodeURIComponent(
+        `Especialista do Ar — ${assuntoTexto}`
+      )}&body=${corpo}`;
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      botao.disabled = false;
+      botao.textContent = "Enviar mensagem";
+      sucesso.hidden = false;
+      sucesso.textContent =
+        "Seu aplicativo de e-mail foi aberto com a mensagem preenchida. Revise e envie.";
+      form.reset();
+    });
+  </script>
 </Base>

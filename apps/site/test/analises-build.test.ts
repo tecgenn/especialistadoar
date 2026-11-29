@@ -283,12 +283,16 @@ function conferirPaginasInstitucionais(): void {
   }
 
   const contato = textoDaPagina(lerHtml("contato"));
-  expect(contato).toContain("tecgenn@gmail.com");
-  expect(contato).toContain("mailto:tecgenn@gmail.com?subject=D%C3%BAvida");
-  expect(contato).toContain(
-    "mailto:tecgenn@gmail.com?subject=Corre%C3%A7%C3%A3o%20de%20dado%20do%20INMETRO",
-  );
-  expect(contato).toContain("mailto:tecgenn@gmail.com?subject=Parceria");
+  expect(contato).toContain('<form id="form-contato"');
+  expect(contato).toContain('id="nome-contato"');
+  expect(contato).toContain('id="email-contato"');
+  expect(contato).toContain('id="assunto-contato"');
+  expect(contato).toContain('id="mensagem-contato"');
+  expect(contato).toContain('id="botao-enviar"');
+  expect(contato).toContain("Enviar mensagem");
+  // O e-mail de destino vive apenas no script do formulário (não é exibido na
+  // página): não aparece como link mailto no HTML.
+  expect(contato).not.toContain('href="mailto:"');
   expect(contato).toContain("INMETRO");
   expect(contato).toContain("lojas parceiras");
 

@@ -5196,38 +5196,198 @@ main.principal-leitura {
   }
 }
 
-/* ticket 57: páginas institucionais no layout de leitura. */
-.pagina-institucional {
-  max-width: 46rem;
+/* ticket 84: páginas institucionais no modo leitura do instrumento.
+   Coluna de 68 ch (vindade do Base, largura="leitura"), H1 em grotesca
+   display, lead em serifa, H2 em grotesca com hairline acima, links
+   sublinhados, nenhuma caixa decorativa. DESIGN.md, seção Institucionais. */
+
+/* H1 display: grotesca, grande, rastreamento apertado. */
+.pagina-institucional > h1 {
+  margin: 0 0 var(--esp-5) 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-display);
+  font-weight: var(--peso-medio);
+  line-height: var(--entrelinha-display);
+  letter-spacing: var(--tracking-display);
+  color: var(--tinta);
 }
 
+/* Lead em serifa de leitura. */
+.pagina-institucional .lead {
+  margin: 0 0 var(--esp-7) 0;
+  font-family: var(--fonte-leitura);
+  font-size: var(--texto-corpo);
+  line-height: var(--entrelinha-corpo);
+  color: var(--tinta);
+}
+
+/* Seções com hairline acima e H2 em grotesca. A primeira não tem hairline. */
 .pagina-institucional section {
-  margin-top: 2rem;
+  margin-top: 0;
+  padding-top: var(--esp-7);
+  border-top: 1px solid var(--linha);
+}
+
+.pagina-institucional section:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.pagina-institucional section h2 {
+  margin: 0 0 var(--esp-4) 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-secao);
+  font-weight: var(--peso-medio);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-apertado);
+  color: var(--tinta);
 }
 
 .pagina-institucional section p {
-  color: var(--texto-suave);
+  color: var(--tinta);
 }
 
-.assuntos-contato {
+/* Links sublinhados (herdados do base) com foco visível. */
+.pagina-institucional a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+  text-decoration-color: var(--linha);
+}
+
+.pagina-institucional a:hover {
+  text-decoration-color: var(--foco);
+}
+
+/* ticket 84: formulário de contato no modo leitura do instrumento.
+   Campos com alvo de 44 px, rótulos visíveis, validação inline e CTA
+   primário. Sem exibir o e-mail de destino em nenhum lugar da página. */
+
+.form-contato {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--esp-7);
   margin: 0;
   padding: 0;
-  list-style: none;
 }
 
-.assuntos-contato li {
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.375rem;
-  background: var(--superficie);
+.form-contato section {
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-.assuntos-contato li p {
-  margin: 0.25rem 0 0;
-  font-size: 0.9rem;
+.form-contato section h2 {
+  margin: 0 0 var(--esp-4) 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-secao);
+  font-weight: var(--peso-medio);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-apertado);
+  color: var(--tinta);
 }
+
+.form-contato label {
+  display: block;
+  margin: 0 0 var(--esp-2) 0;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  text-transform: uppercase;
+  color: var(--mudo);
+}
+
+.form-contato input,
+.form-contato select,
+.form-contato textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--esp-3) var(--esp-5);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-xs);
+  background: var(--giz);
+  color: var(--tinta);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  line-height: 1.55;
+  box-sizing: border-box;
+}
+
+.form-contato input:focus,
+.form-contato select:focus,
+.form-contato textarea:focus {
+  border-color: var(--tinta);
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.form-contato textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.form-contato select {
+  cursor: pointer;
+}
+
+.erro-campo {
+  display: block;
+  margin: var(--esp-2) 0 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: 1.4;
+  color: var(--classe-f);
+}
+
+.erro-campo[aria-live="polite"] {
+  min-height: 1.4em;
+}
+
+[aria-invalid="true"] {
+  border-color: var(--classe-f);
+}
+
+.botao-primario {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--esp-3) var(--esp-5);
+  border: 0;
+  border-radius: var(--raio-xs);
+  background: var(--azul-frio);
+  color: var(--giz);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-medio);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--mov-hover) var(--curva),
+    border-color var(--mov-hover) var(--curva),
+    color var(--mov-hover) var(--curva);
+}
+
+.botao-primario:hover {
+  background: var(--azul-frio-hover);
+  color: var(--giz);
+}
+
+.botao-primario:disabled {
+  background: var(--mudo);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.sucesso {
+  margin: 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  line-height: 1.55;
+  color: var(--classe-a);
+}
+
+/* Mantém os estilos compartilhados das páginas institucionais (H1, lead,
+   seções com hairline, H2 grotesca, links sublinhados). O bloco anterior
+   de assuntos-contato e email-direto foi substituído pelo formulário acima. */
 
 /* ==========================================================================
    Impressão da ficha (ticket 78). A ficha é o único documento do site feito

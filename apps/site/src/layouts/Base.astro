@@ -139,7 +139,12 @@ const navegacao = [
             {
               Object.values(PAGINAS_INSTITUCIONAIS).map((pagina) => (
                 <li>
-                  <a href={pagina.href}>{pagina.rotuloRodape}</a>
+                  <a
+                    href={pagina.href}
+                    aria-current={caminho === pagina.href ? "page" : undefined}
+                  >
+                    {pagina.rotuloRodape}
+                  </a>
                 </li>
               ))
             }
