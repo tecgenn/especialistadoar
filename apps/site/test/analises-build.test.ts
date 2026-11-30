@@ -1850,8 +1850,9 @@ describe("build com uma Análise de fixture", () => {
     expect(posicoes.every((posicao) => posicao >= 0)).toBe(true);
     expect(posicoes[0]).toBeLessThan(posicoes[1] as number);
     expect(posicoes[1]).toBeLessThan(posicoes[2] as number);
-    // Duas Análises com imagem real abrem pelo cartão de imagem (a primeira
-    // eager, a segunda lazy); a terceira, sem imagem, abre pelo título.
+    // Duas Análises com imagem real abrem pelo cartão de imagem; a seção fica
+    // abaixo da dobra, então as duas carregam de forma lazy (ticket 88). A
+    // terceira, sem imagem, abre pelo título.
     expect(destaquesHtml.match(/analises-cartao-imagem/g) ?? []).toHaveLength(
       2,
     );
@@ -1859,7 +1860,7 @@ describe("build com uma Análise de fixture", () => {
     expect(destaquesHtml).toContain(
       'alt="Abertura da segunda análise de fixture"',
     );
-    expect(destaquesHtml).toContain('loading="eager"');
+    expect(destaquesHtml).not.toContain('loading="eager"');
     expect(destaquesHtml).toContain('loading="lazy"');
     // A terceira Análise não tem imagem: o cartão abre pelo título, sem
     // fotografia inventada nem bloco decorativo.

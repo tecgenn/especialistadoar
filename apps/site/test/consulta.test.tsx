@@ -2270,7 +2270,7 @@ describe("tabela de instrumento (ticket 72)", () => {
     render(<Consulta opcoes={opcoesDe(itens)} />);
 
     expect(await screen.findByText("Carregando a base…")).toBeDefined();
-    expect(document.querySelectorAll(".esqueleto-linha").length).toBe(8);
+    expect(document.querySelectorAll(".esqueleto-linha").length).toBe(50);
     expect(
       document
         .querySelector(".consulta-esqueleto")

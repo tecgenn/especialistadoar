@@ -230,8 +230,8 @@ nova exportação CSV
   `overflow-y: clip` para o `<thead>` seguir a rolagem vertical), com seleção e
   Modelo `sticky` à esquerda e o aviso "Deslize para ver as colunas" que some
   depois da primeira rolagem via `animation-timeline`. O carregamento é um
-  esqueleto de linhas, o erro de rede tem "Tentar de novo" e o recorte vazio
-  tem ação; um botão ao lado de "Ordenar por" inverte a direção. A página usa a
+  esqueleto com a altura da primeira página (50 linhas, como a tabela real), o
+  erro de rede tem "Tentar de novo" e o recorte vazio tem ação; um botão ao lado de "Ordenar por" inverte a direção. A página usa a
   variante **ampla** do shell (ticket 67), sem barra
   lateral: a **barra de ferramentas** (ticket 73) é sticky (`top: 0`, `--z-barra`,
   fundo giz e hairline inferior) e junta a busca, o botão de **Pesquisa

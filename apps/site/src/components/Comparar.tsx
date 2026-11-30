@@ -500,25 +500,33 @@ export default function Comparar({
         <p className="aviso" role="alert">
           Não foi possível carregar a base: {erro}.
         </p>
-      ) : itens === null ? (
-        <p role="status">Carregando a base…</p>
       ) : selecionados.length === 0 ? (
-        <div className="comparar-vazio estado-vazio">
-          <h2 className="estado-vazio-titulo">
-            Ainda não há nada para comparar
-          </h2>
-          <p className="estado-vazio-frase">
-            Escolha até três modelos nos campos acima — ou marque aparelhos na
-            tabela — para ver capacidade, consumo, IDRS e Classe lado a lado. A
-            seleção fica na URL, então o link abre a mesma comparação em outro
-            navegador.
-          </p>
-          <p className="estado-vazio-acao">
-            <a className="botao botao-secundario" href="/aparelhos/">
-              Ver todos os aparelhos
-            </a>
-          </p>
-        </div>
+        <>
+          {/* O estado vazio é o mesmo antes e depois do `consulta.json` chegar:
+              assim a altura da página não muda quando a base carrega (CLS). O
+              anúncio de carregamento fica só no leitor de telas. */}
+          {itens === null ? (
+            <p className="sr-only" role="status">
+              Carregando a base…
+            </p>
+          ) : null}
+          <div className="comparar-vazio estado-vazio">
+            <h2 className="estado-vazio-titulo">
+              Ainda não há nada para comparar
+            </h2>
+            <p className="estado-vazio-frase">
+              Escolha até três modelos nos campos acima — ou marque aparelhos na
+              tabela — para ver capacidade, consumo, IDRS e Classe lado a lado.
+              A seleção fica na URL, então o link abre a mesma comparação em
+              outro navegador.
+            </p>
+            <p className="estado-vazio-acao">
+              <a className="botao botao-secundario" href="/aparelhos/">
+                Ver todos os aparelhos
+              </a>
+            </p>
+          </div>
+        </>
       ) : (
         <>
           {selecionados.length === 1 ? (

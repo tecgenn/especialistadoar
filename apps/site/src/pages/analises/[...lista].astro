@@ -92,6 +92,8 @@ const pranchas = analises.map((analise, indice) => ({
                       alt={analise.imagemAlt ?? ""}
                       widths={[320, 480, 720]}
                       sizes="(min-width: 56.25rem) 19rem, 100vw"
+                      loading="lazy"
+                      decoding="async"
                     />
                   </a>
                 </div>

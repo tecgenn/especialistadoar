@@ -88,13 +88,22 @@ export interface PropsConsulta {
    * ticket 74).
    */
   analisados?: Map<string, AnalisadoDaTabela>;
+  /** Total de Aparelhos do estado inicial, conhecido no build: o cabeçalho da
+   *  tabela já nasce com a contagem, então a barra não muda de largura quando
+   *  o `consulta.json` chega. Sem o total, a contagem só aparece após a carga. */
+  totalInicial?: number;
 }
 
 /** Quantas linhas aparecem por vez na tabela. */
 const TAMANHO_PAGINA = 50;
 
-/** As linhas do esqueleto de carregamento — chaves estáveis, sem índice. */
-const LINHAS_ESQUELETO = ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8"];
+/** As linhas do esqueleto de carregamento — chaves estáveis, sem índice. O
+ *  número espelha a primeira página da tabela, para a altura reservada não
+ *  mudar quando os resultados chegam (CLS). */
+const LINHAS_ESQUELETO = Array.from(
+  { length: TAMANHO_PAGINA },
+  (_, indice) => `l${indice + 1}`,
+);
 
 /** Os campos que a tabela sabe ordenar (as colunas ordenáveis do ticket 31). */
 const CAMPOS_ORDENAVEIS = new Set<string>(ORDENS_CONSULTA);
@@ -414,6 +423,7 @@ export default function Consulta({
   opcoes,
   consultaUrl = "/consulta.json",
   analisados = new Map(),
+  totalInicial,
 }: PropsConsulta) {
   const [motor, setMotor] = useState<MotorConsulta | null>(null);
   /** O dataset como veio do `consulta.json`, para o bloco "Com análise". */
@@ -1070,9 +1080,10 @@ export default function Consulta({
         </fieldset>
 
         <div className="linha-ordenacao">
-          {motor === null ? null : (
+          {motor === null && totalInicial === undefined ? null : (
             <p role="status">
-              {resultados.length} aparelho(s) com Dados declarados.
+              {motor === null ? totalInicial : resultados.length} aparelho(s)
+              com Dados declarados.
             </p>
           )}
           <label className="campo-ordenar">

@@ -3120,11 +3120,14 @@ main.principal-leitura {
   border-top: 1px solid var(--linha);
 }
 
+/* A altura reservada acompanha a linha real da tabela (44 px de conteúdo + o
+   padding vertical das células + a hairline), para a troca do esqueleto pelos
+   resultados não deslocar a página. */
 .consulta .esqueleto-linha {
   display: flex;
   align-items: center;
   gap: var(--esp-4);
-  min-height: 52px;
+  min-height: calc(44px + 0.9rem + 1px);
   padding: 0 0.4rem;
   border-bottom: 1px solid var(--linha);
 }

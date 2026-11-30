@@ -74,6 +74,11 @@ const jsonLd: Record<string, unknown> = {
       oficial de produtos do INMETRO. Ordene por qualquer coluna e filtre por
       marca, capacidade, função, tipo, Classe e tensão.
     </p>
-    <Consulta client:load opcoes={opcoes} analisados={analisados} />
+    <Consulta
+      client:load
+      opcoes={opcoes}
+      analisados={analisados}
+      totalInicial={dataset.length}
+    />
   </div>
 </Base>
