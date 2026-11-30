@@ -1,0 +1,56 @@
+---
+import Base from "../layouts/Base.astro";
+
+/** Os quatro caminhos de volta, na ordem do ticket 85. Cada nota diz só o que
+ *  a ferramenta faz — sem promessa, sem humor e sem segunda leitura de escala. */
+const destinos = [
+  {
+    href: "/aparelhos/",
+    rotulo: "Aparelhos",
+    nota: "Consulte a tabela de modelos.",
+  },
+  {
+    href: "/assistente/",
+    rotulo: "Assistente",
+    nota: "Estime a capacidade para o seu ambiente.",
+  },
+  {
+    href: "/comparar/",
+    rotulo: "Comparar",
+    nota: "Veja modelos lado a lado.",
+  },
+  {
+    href: "/",
+    rotulo: "Home",
+    nota: "Volte ao início.",
+  },
+];
+---
+
+<Base
+  titulo="Fora da escala"
+  descricao="Esta página não está neste endereço. Escolha um destino para continuar."
+  largura="leitura"
+  noindex
+>
+  <section class="pagina-404" aria-labelledby="pagina-404-titulo">
+    <h1 id="pagina-404-titulo">Fora da escala</h1>
+    <p class="pagina-404-frase">
+      Esta página não está neste endereço. Escolha um destino para continuar.
+    </p>
+    <nav class="pagina-404-recuperacao" aria-label="Caminhos de volta">
+      <ul class="pagina-404-links">
+        {
+          destinos.map((destino) => (
+            <li>
+              <a class="pagina-404-link" href={destino.href}>
+                <span class="pagina-404-rotulo">{destino.rotulo}</span>
+                <span class="pagina-404-nota">{destino.nota}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </section>
+</Base>

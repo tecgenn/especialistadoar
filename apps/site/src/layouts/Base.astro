@@ -23,9 +23,18 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** Largura da moldura: shell (padrão), leitura ou ampla. */
   largura?: Largura;
+  /** Página de erro que não deve ser indexada (ticket 85). */
+  noindex?: boolean;
 }
 
-const { titulo, descricao, canonical, jsonLd, largura = "shell" } = Astro.props;
+const {
+  titulo,
+  descricao,
+  canonical,
+  jsonLd,
+  largura = "shell",
+  noindex = false,
+} = Astro.props;
 const blocosJsonLd =
   jsonLd === undefined ? [] : Array.isArray(jsonLd) ? jsonLd : [jsonLd];
 const versao = versaoAtualDo(manifestJson as Manifest);
@@ -57,6 +66,7 @@ const navegacao = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
+    {noindex ? <meta name="robots" content="noindex" /> : null}
     {descricao ? <meta name="description" content={descricao} /> : null}
     <link rel="canonical" href={canonical ?? Astro.url.href} />
     <meta name="theme-color" content={TEMA_COR} />

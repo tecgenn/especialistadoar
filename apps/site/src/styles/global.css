@@ -5422,6 +5422,87 @@ main.principal-leitura {
    de assuntos-contato e email-direto foi substituído pelo formulário acima. */
 
 /* ==========================================================================
+   404 (ticket 85). A mesma moldura de leitura das institucionais: H1 em
+   grotesca display, frase em serifa e uma lista de destinos separada por
+   hairlines. Não há régua, gráfico, ilustração ou cartão decorativo — o
+   caminho de volta é texto. DESIGN.md, seção 404, é o contrato.
+   ========================================================================== */
+
+.pagina-404 > h1 {
+  margin: 0 0 var(--esp-5) 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-display);
+  font-weight: var(--peso-medio);
+  line-height: var(--entrelinha-display);
+  letter-spacing: var(--tracking-display);
+  color: var(--tinta);
+  text-wrap: balance;
+}
+
+.pagina-404-frase {
+  margin: 0;
+  font-family: var(--fonte-leitura);
+  font-size: var(--texto-corpo);
+  line-height: var(--entrelinha-corpo);
+  color: var(--tinta);
+}
+
+.pagina-404-recuperacao {
+  margin-top: var(--esp-8);
+}
+
+/* Coluna única em qualquer largura: `minmax(0, …)` e `overflow-wrap` mantêm
+   os destinos dentro da viewport em 320 e 390 px. */
+.pagina-404-links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.pagina-404-links li {
+  border-top: 1px solid var(--linha);
+}
+
+.pagina-404-links li:last-child {
+  border-bottom: 1px solid var(--linha);
+}
+
+.pagina-404-link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--esp-1);
+  min-height: 44px;
+  padding: var(--esp-3) var(--esp-4);
+  color: var(--tinta);
+  text-decoration: none;
+  white-space: normal;
+}
+
+.pagina-404-rotulo {
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-medio);
+  line-height: var(--entrelinha-ui);
+}
+
+.pagina-404-nota {
+  font-family: var(--fonte-leitura);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
+  color: var(--mudo);
+}
+
+.pagina-404-link:hover .pagina-404-rotulo {
+  text-decoration: underline;
+  text-decoration-color: var(--foco);
+  text-underline-offset: 0.15em;
+}
+
+/* ==========================================================================
    Impressão da ficha (ticket 78). A ficha é o único documento do site feito
    para sair da tela: no papel ela leva marca, modelo, Versão da tabela e
    origem, as leituras, o resumo, a calculadora com os valores do visitante, as

@@ -80,12 +80,12 @@ function lerHtmlInstitucional(href: string): string {
 /**
  * Páginas do site sem nenhuma Análise: uma ficha por Aparelho com Dados
  * declarados na Versão atual + `/` + `/aparelhos/` + `/assistente/` (ticket 41)
- * + `/comparar/` (ticket 49) + as três institucionais (ticket 57). Derivado da
- * base publicada para que uma nova exportação não deixe o número parado; a
- * curadoria de Análises pode apontar para um id fora da base, então o build sem
- * Análise é o que o teste conta.
+ * + `/comparar/` (ticket 49) + as três institucionais (ticket 57) + o 404
+ * (ticket 85). Derivado da base publicada para que uma nova exportação não
+ * deixe o número parado; a curadoria de Análises pode apontar para um id fora
+ * da base, então o build sem Análise é o que o teste conta.
  */
-const PAGINAS_BASE = aparelhosDaBase().length + 7;
+const PAGINAS_BASE = aparelhosDaBase().length + 8;
 
 /**
  * O build não gera mais o Pagefind nem a página `/busca/` (ticket 30) e publica
@@ -355,6 +355,64 @@ function conferirPaginasInstitucionais(): void {
     expect(html).not.toContain("economize");
     expect(html).not.toContain("recomendamos");
   }
+}
+
+/** O `<main>` de uma página — o 404 não segue o padrão `.../index.html`. */
+function mainDaPagina(html: string): string {
+  const inicio = html.indexOf("<main");
+  expect(inicio).toBeGreaterThan(-1);
+  const fim = html.indexOf("</main>", inicio);
+  expect(fim).toBeGreaterThan(inicio);
+  return html.slice(inicio, fim);
+}
+
+/**
+ * Seam de build do 404 (ticket 85): a mesma moldura das outras rotas, uma lista
+ * de destinos no lugar de qualquer leitura de escala, `noindex` e ausência no
+ * sitemap. A página sai em `dist/404.html`, não em `dist/404/index.html`.
+ */
+function conferirPagina404(): void {
+  const html = readFileSync(join(distDir, "404.html"), "utf8");
+  expect(html).toContain("<title>Fora da escala</title>");
+  expect(html).toContain('<meta name="robots" content="noindex">');
+  conferirShell(html, { ativo: null, largura: "leitura" });
+
+  const main = mainDaPagina(html);
+  expect(main).toContain('<h1 id="pagina-404-titulo">Fora da escala</h1>');
+  const texto = textoVisivel(main);
+  expect(texto).toContain("Esta página não está neste endereço.");
+  expect(texto).toContain("Escolha um destino para continuar.");
+  // A régua saiu do site no ticket 94: o 404 não recria a escala em miniatura.
+  expect(main).not.toMatch(/regua|escala-/i);
+  expect(cssDaPagina(html)).not.toMatch(/regua-capacidade|home-escala/);
+
+  const destinos = [
+    { href: "/aparelhos/", rotulo: "Aparelhos" },
+    { href: "/assistente/", rotulo: "Assistente" },
+    { href: "/comparar/", rotulo: "Comparar" },
+    { href: "/", rotulo: "Home" },
+  ];
+  const links = [
+    ...main.matchAll(/<a class="pagina-404-link" href="([^"]+)">/g),
+  ].map((achado) => achado[1]);
+  expect(links).toEqual(destinos.map((destino) => destino.href));
+  for (const destino of destinos) {
+    expect(texto).toContain(destino.rotulo);
+  }
+
+  // Uma coluna só, sem palavra que force rolagem horizontal em 320/390 px, e
+  // alvo de 44 px em cada destino.
+  const css = cssDaPagina(html);
+  const regraLinks = /\.pagina-404-links\{[^}]*\}/.exec(css)?.[0] ?? "";
+  expect(regraLinks).toContain("grid-template-columns:minmax(0,1fr)");
+  expect(regraLinks).toContain("overflow-wrap:anywhere");
+  conterDeclaracoes(css, ".pagina-404-link", [
+    "min-height:44px",
+    "white-space:normal",
+  ]);
+
+  const sitemap = readFileSync(join(distDir, "sitemap-0.xml"), "utf8");
+  expect(sitemap).not.toContain("/404");
 }
 
 /**
@@ -1979,6 +2037,7 @@ describe("build com uma Análise de fixture", () => {
     // O Pagefind saiu (ticket 30): nem o índice nem a página /busca/ são gerados,
     // e os links antigos são redirecionados para a tabela de Aparelhos.
     esperarSemBuscaAntiga();
+    conferirPagina404();
     // As páginas base mais as 3 Análises da fixture e o índice `/analises/`.
     expect(contarHtml(distDir)).toBe(PAGINAS_BASE + 3 + 1);
   }, 600_000);
@@ -2013,6 +2072,7 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     buildarSite(criarDiretorioTemporario());
 
     conferirPaginasInstitucionais();
+    conferirPagina404();
     expect(contarHtml(distDir)).toBe(PAGINAS_BASE);
     expect(existsSync(join(distDir, "analises"))).toBe(false);
     expect(existsSync(join(distDir, "analises.json"))).toBe(false);
