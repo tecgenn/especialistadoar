@@ -193,6 +193,7 @@ const jsonLd = jsonLdDaTrilha(trilha, Astro.url.href, Astro.site);
         <a
           class="botao botao-secundario"
           href={`/comparar/?ids=${encodeURIComponent(aparelho.id)}`}
+          data-astro-prefetch
         >
           Comparar este modelo
         </a>
@@ -422,7 +423,7 @@ const jsonLd = jsonLdDaTrilha(trilha, Astro.url.href, Astro.site);
           <h2>Leia a análise</h2>
           <p>{analise.descricao}</p>
           <p>
-            <a class="ficha-analise-link" href={analise.url}>
+            <a class="ficha-analise-link" href={analise.url} data-astro-prefetch>
               {analise.titulo}
             </a>
           </p>
@@ -433,7 +434,10 @@ const jsonLd = jsonLdDaTrilha(trilha, Astro.url.href, Astro.site);
     <OfertaFaixa ofertas={ofertas} id="ofertas" />
 
     <p class="ficha-outros">
-      <a href={`/aparelhos/?marca=${encodeURIComponent(marcaCatalogo)}`}>
+      <a
+        href={`/aparelhos/?marca=${encodeURIComponent(marcaCatalogo)}`}
+        data-astro-prefetch
+      >
         Ver outros aparelhos da marca {marcaCatalogo}
       </a>
     </p>

@@ -240,7 +240,9 @@ const jsonLd: Record<string, unknown> = {
             Valores oficiais — capacidade, consumo, IDRS e tensão.
           </p>
           <p>
-            <a href={`/aparelhos/${aparelho.id}/`}>Ver ficha técnica</a>
+            <a href={`/aparelhos/${aparelho.id}/`} data-astro-prefetch>
+              Ver ficha técnica
+            </a>
           </p>
         </section>
       )

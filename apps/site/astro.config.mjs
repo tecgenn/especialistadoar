@@ -35,6 +35,13 @@ function artefatosEstaticos() {
 export default defineConfig({
   site: "https://especialista-do-ar.pages.dev",
   output: "static",
+  // Prefetch seletivo (ticket 90): o site continua MPA, sem router de cliente.
+  // `defaultStrategy: "hover"` pré-carrega no hover/foco os links marcados com
+  // `data-astro-prefetch`; `prefetchAll` fica no padrão `false`, então a tabela
+  // do catálogo, as Ofertas e os demais links não disparam requisição.
+  prefetch: {
+    defaultStrategy: "hover",
+  },
   integrations: [react(), mdx(), sitemap(), artefatosEstaticos()],
   vite: {
     resolve: {

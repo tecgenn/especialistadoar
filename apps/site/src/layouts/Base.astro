@@ -148,7 +148,7 @@ const navegacao = [
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <header class="site-header">
       <div class="shell site-header-inner">
-        <a class="marca" href="/">{NOME_DO_SITE}</a>
+        <a class="marca" href="/" data-astro-prefetch>{NOME_DO_SITE}</a>
         <nav class="site-nav" aria-label="Navegação principal">
           <ul>
             {
@@ -156,6 +156,7 @@ const navegacao = [
                 <li>
                   <a
                     href={item.href}
+                    data-astro-prefetch
                     aria-current={estaAtivo(item.href) ? "page" : undefined}
                   >
                     {item.rotulo}
@@ -206,6 +207,7 @@ const navegacao = [
                 <li>
                   <a
                     href={pagina.href}
+                    data-astro-prefetch
                     aria-current={caminho === pagina.href ? "page" : undefined}
                   >
                     {pagina.rotuloRodape}
@@ -226,7 +228,7 @@ const navegacao = [
             Acompanhamos preços em lojas parceiras e podemos receber comissão de
             afiliado quando alguém compra por um link deste site, sem custo
             adicional para o visitante. Alguns links deste site são de afiliado —{" "}
-            <a href={PAGINAS_INSTITUCIONAIS.termos.href}>
+            <a href={PAGINAS_INSTITUCIONAIS.termos.href} data-astro-prefetch>
               saiba mais nos Termos de Uso
             </a>
             .

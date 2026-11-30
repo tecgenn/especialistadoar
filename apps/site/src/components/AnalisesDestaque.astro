@@ -39,7 +39,7 @@ const { destaques } = Astro.props;
         lead="Leituras editoriais sobre modelos da base INMETRO."
         class="analises-destaque-cabecalho"
       >
-        <a class="analises-destaque-todas" href="/analises/" slot="acoes">
+        <a class="analises-destaque-todas" href="/analises/" data-astro-prefetch slot="acoes">
           Todas as análises
           <Icone nome="seta-direita" tamanho={16} />
         </a>
@@ -64,7 +64,7 @@ const { destaques } = Astro.props;
                 ) : null}
                 <div class="analises-cartao-texto">
                   <h3>
-                    <a href={analise.url}>{analise.titulo}</a>
+                    <a href={analise.url} data-astro-prefetch>{analise.titulo}</a>
                   </h3>
                   <p class="analises-cartao-resumo">{analise.descricao}</p>
                   {ofertas.length > 0 ? (

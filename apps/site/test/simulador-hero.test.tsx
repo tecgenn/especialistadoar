@@ -47,9 +47,19 @@ describe("simulador do hero", () => {
     ).toBe("/assistente/?forma=metros&area=20&sol=tarde");
     expect(
       screen
+        .getByRole("link", { name: /Continuar no Assistente/ })
+        .getAttribute("data-astro-prefetch"),
+    ).toBe("");
+    expect(
+      screen
         .getByRole("link", { name: /Ver aparelhos de 18.000 BTU\/h/ })
         .getAttribute("href"),
     ).toBe("/aparelhos/?btu=18000");
+    expect(
+      screen
+        .getByRole("link", { name: /Ver aparelhos de 18.000 BTU\/h/ })
+        .getAttribute("data-astro-prefetch"),
+    ).toBe("");
   });
 
   it("anuncia só a capacidade recomendada, sem reler a conta inteira", () => {

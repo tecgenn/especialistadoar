@@ -86,6 +86,7 @@ const pranchas = analises.map((analise, indice) => ({
                     href={analise.url}
                     tabindex="-1"
                     aria-hidden="true"
+                    data-astro-prefetch
                   >
                     <Image
                       src={imagem}
@@ -121,11 +122,11 @@ const pranchas = analises.map((analise, indice) => ({
                   )}
                 </p>
                 <h2 class="indice-prancha-titulo">
-                  <a href={analise.url}>{analise.titulo}</a>
+                  <a href={analise.url} data-astro-prefetch>{analise.titulo}</a>
                 </h2>
                 <p class="indice-prancha-resumo">{analise.descricao}</p>
                 <p class="indice-prancha-acoes">
-                  <a class="indice-prancha-ler" href={analise.url}>
+                  <a class="indice-prancha-ler" href={analise.url} data-astro-prefetch>
                     Ler análise
                     <Icone nome="seta-direita" tamanho={16} />
                   </a>
@@ -133,6 +134,7 @@ const pranchas = analises.map((analise, indice) => ({
                     <a
                       class="indice-prancha-ficha"
                       href={`/aparelhos/${aparelho.id}/`}
+                      data-astro-prefetch
                     >
                       Ficha técnica
                     </a>

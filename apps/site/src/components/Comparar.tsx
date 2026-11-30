@@ -521,7 +521,11 @@ export default function Comparar({
               outro navegador.
             </p>
             <p className="estado-vazio-acao">
-              <a className="botao botao-secundario" href="/aparelhos/">
+              <a
+                className="botao botao-secundario"
+                href="/aparelhos/"
+                data-astro-prefetch=""
+              >
                 Ver todos os aparelhos
               </a>
             </p>
@@ -573,6 +577,7 @@ export default function Comparar({
                           <a
                             className="comparar-ficha"
                             href={`/aparelhos/${item.id}`}
+                            data-astro-prefetch=""
                           >
                             Ver ficha
                           </a>
@@ -581,6 +586,7 @@ export default function Comparar({
                               className="comparar-selo"
                               href={analise.url}
                               title={analise.titulo}
+                              data-astro-prefetch=""
                             >
                               Análise
                             </a>

@@ -321,6 +321,12 @@ describe("ilha de consulta (ADR-0008)", () => {
     expect(primeira?.textContent).toContain("Classe F");
   });
 
+  it("marca a linha da tabela para nunca pré-carregar a ficha (ticket 90)", async () => {
+    await montar();
+    const link = screen.getByRole("link", { name: "Classe F" });
+    expect(link.getAttribute("data-astro-prefetch")).toBe("false");
+  });
+
   it("renderiza uma célula por coluna, na ordem do cabeçalho", async () => {
     await montar();
     const [primeira] = screen.getAllByRole("row").slice(1);
@@ -1566,6 +1572,7 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
     expect(links).toHaveLength(2);
     // O texto "Análise" está dentro do <a> da etiqueta de contorno.
     expect(links[0]?.getAttribute("href")).toBe("/analises/lg-dual-inverter/");
+    expect(links[0]?.getAttribute("data-astro-prefetch")).toBe("false");
     expect(links[0]?.classList.contains("analisado-etiqueta")).toBe(true);
     // O selo tem coluna própria, depois de Tipo (ticket 72).
     const linha = links[0]?.closest("tr") as HTMLElement;
@@ -1963,6 +1970,7 @@ describe("seleção para comparar (ticket 51)", () => {
     expect(comparar.getAttribute("href")).toBe(
       "/comparar/?ids=daikin-f%2Chitachi-e",
     );
+    expect(comparar.getAttribute("data-astro-prefetch")).toBe("");
   });
 
   it("mostra os modelos escolhidos em mono, na ordem da seleção", async () => {

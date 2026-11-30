@@ -208,7 +208,9 @@ function conferirShell(
 
   // Header: marca, navegação e exatamente um item ativo.
   expect(html).toContain('<header class="site-header">');
-  expect(html).toContain('<a class="marca" href="/">Especialista do Ar</a>');
+  expect(html).toContain(
+    '<a class="marca" href="/" data-astro-prefetch>Especialista do Ar</a>',
+  );
   const inicioNav = html.indexOf('<nav class="site-nav"');
   const nav = html.slice(inicioNav, html.indexOf("</nav>", inicioNav));
   const ativos = [
@@ -618,7 +620,7 @@ function conferirHomeHub(html: string): void {
   // A ação primária leva ao Assistente com área e sol já preenchidos; a
   // secundária abre o recorte exato da capacidade.
   expect(simulador).toMatch(
-    /<a class="botao botao-primario" href="\/assistente\/\?forma=metros&amp;area=20&amp;sol=tarde">/,
+    /<a class="botao botao-primario" href="\/assistente\/\?forma=metros&amp;area=20&amp;sol=tarde" data-astro-prefetch="">/,
   );
   expect(simulador).toContain("Continuar no Assistente");
   expect(simulador).toContain('href="/aparelhos/?btu=18000"');
@@ -840,7 +842,7 @@ function conferirHomeHub(html: string): void {
     /\.home-assistente|\.home-passos|\.home-passo-numero/,
   );
   expect(html).toContain(
-    '<a href="/assistente/">Ajustar os outros fatores no Assistente</a>',
+    '<a href="/assistente/" data-astro-prefetch="">Ajustar os outros fatores no Assistente</a>',
   );
 
   // 8. FAQ visível e o mesmo conteúdo no JSON-LD FAQPage. WebSite e canonical
@@ -1223,7 +1225,9 @@ function conferirTemplateEditorial(
   // dos mesmos itens: Início / Análises / título, em URL absoluta.
   expect(artigo).toContain('<nav class="trilha analise-trilha"');
   expect(artigo).toContain('aria-label="Trilha de navegação"');
-  expect(artigo).toContain('href="/analises/">Análises</a>');
+  expect(artigo).toContain(
+    'href="/analises/" data-astro-prefetch>Análises</a>',
+  );
   expect(artigo).toContain('aria-current="page"');
   expect(artigo.indexOf("analise-trilha")).toBeLessThan(
     artigo.indexOf("analise-titulo"),
@@ -2199,6 +2203,76 @@ describe("build com uma Análise de fixture", () => {
     // As páginas base mais as 3 Análises da fixture e o índice `/analises/`.
     expect(contarHtml(distDir)).toBe(PAGINAS_BASE + 3 + 1);
   }, 600_000);
+
+  it("pré-carrega só a navegação deliberada, nunca a tabela nem a Oferta (ticket 90)", () => {
+    const home = lerHtml();
+
+    // Header e rodapé: todo link de navegação carrega o atributo.
+    const inicioMenu = home.indexOf('<nav class="site-nav"');
+    const menu = home.slice(inicioMenu, home.indexOf("</nav>", inicioMenu));
+    const linksDoMenu = [...menu.matchAll(/<a\b[^>]*>/g)];
+    expect(linksDoMenu.length).toBeGreaterThan(0);
+    for (const [link] of linksDoMenu) {
+      expect(link).toContain("data-astro-prefetch");
+    }
+    const inicioRodape = home.indexOf('<footer class="site-footer"');
+    const rodape = home.slice(
+      inicioRodape,
+      home.indexOf("</footer>", inicioRodape),
+    );
+    for (const pagina of Object.values(PAGINAS_INSTITUCIONAIS)) {
+      expect(rodape).toContain(`href="${pagina.href}" data-astro-prefetch`);
+    }
+
+    // CTAs do hero (ilha React), cartões de Aparelho e cartões de Análise.
+    expect(home).toMatch(
+      /class="botao botao-primario" href="\/assistente\/\?[^"]*" data-astro-prefetch=""/,
+    );
+    expect(home).toMatch(
+      /class="botao botao-secundario" href="\/aparelhos\/\?btu=\d+" data-astro-prefetch=""/,
+    );
+    expect(home).toMatch(
+      /<a href="\/aparelhos\/ap-[^"]+\/" data-astro-prefetch>/,
+    );
+    expect(home).toContain(
+      '<a class="analises-destaque-todas" href="/analises/" data-astro-prefetch',
+    );
+    expect(home).toMatch(/<a href="\/analises\/[^"]+" data-astro-prefetch>/);
+
+    // Cartões do índice: a foto também navega para a Análise.
+    const indice = lerHtml("analises");
+    expect(indice).toMatch(
+      /<a class="indice-prancha-imagem"[^>]*data-astro-prefetch>/,
+    );
+
+    // Ficha: trilha, “Comparar este modelo”, “Leia a análise” e a marca.
+    const ficha = lerHtml("aparelhos", aparelho.id);
+    expect(ficha).toContain(
+      '<a href="/aparelhos/" data-astro-prefetch>Aparelhos</a>',
+    );
+    expect(ficha).toContain(
+      `href="/comparar/?ids=${aparelho.id}" data-astro-prefetch`,
+    );
+    expect(ficha).toMatch(
+      /class="ficha-analise-link" href="[^"]+" data-astro-prefetch>/,
+    );
+    expect(ficha).toMatch(
+      /<a href="\/aparelhos\/\?marca=[^"]+" data-astro-prefetch>/,
+    );
+    // A Oferta é um link externo/comercial: prefetch desligado explicitamente.
+    expect(ficha).toMatch(
+      /<a class="oferta-cartao[^>]*href="https:\/\/[^"]+"[^>]*data-astro-prefetch="false"/,
+    );
+
+    // Análise: “Ver ficha técnica” é navegação; a Oferta continua de fora.
+    const analise = lerHtml("analises", valida.slug);
+    expect(analise).toContain(
+      `<a href="/aparelhos/${aparelho.id}/" data-astro-prefetch>`,
+    );
+    expect(analise).toMatch(
+      /<a class="oferta-cartao[^>]*href="https:\/\/[^"]+"[^>]*data-astro-prefetch="false"/,
+    );
+  }, 600_000);
 });
 
 describe("build com Análise inválida", () => {
@@ -2451,9 +2525,11 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       `https://especialista-do-ar.pages.dev/aparelhos/${springer?.id}/`,
     ]);
     // O mesmo caminho aparece na trilha visível, na mesma ordem.
-    expect(htmlSpringer).toContain('<a href="/aparelhos/">Aparelhos</a>');
     expect(htmlSpringer).toContain(
-      '<a href="/aparelhos/?marca=MIDEA">MIDEA</a>',
+      '<a href="/aparelhos/" data-astro-prefetch>Aparelhos</a>',
+    );
+    expect(htmlSpringer).toContain(
+      '<a href="/aparelhos/?marca=MIDEA" data-astro-prefetch>MIDEA</a>',
     );
     expect(htmlSpringer).toContain(
       `<span aria-current="page">${springer?.modelo}</span>`,
@@ -2645,7 +2721,9 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       htmlGree.indexOf("</nav>", inicioTrilha),
     );
     expect(trilha).toContain('aria-label="Trilha de navegação"');
-    expect(trilha).toContain('<a href="/aparelhos/">Aparelhos</a>');
+    expect(trilha).toContain(
+      '<a href="/aparelhos/" data-astro-prefetch>Aparelhos</a>',
+    );
     expect(trilha).toContain('href="/aparelhos/?marca=');
     expect(trilha).toContain(
       `<span aria-current="page">${gree?.modelo as string}</span>`,

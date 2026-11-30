@@ -278,6 +278,7 @@ O layout é uma grade de 12 colunas com uma régua visível no topo de cada seç
 - Marca à esquerda em grotesca 600; navegação à direita em grotesca 500. O item ativo tem uma barra de 2 px ciano embaixo, não um pill.
 - No celular, a navegação é uma faixa horizontal com rolagem, sem menu hambúrguer escondido: as quatro seções cabem.
 - Skip link visível no foco, primeiro elemento do DOM.
+- **Prefetch seletivo (ticket 90):** só a navegação deliberada — header, rodapé, CTAs da home, trilha, cartões de Análise, "Comparar" e "Ver ficha" — leva `data-astro-prefetch`; o Astro usa `defaultStrategy: 'hover'` e `prefetchAll` fica `false`. A tabela do catálogo, links externos, `mailto:` e Ofertas de afiliado nunca pré-carregam; onde a composição pode herdar o atributo, ele vira `data-astro-prefetch="false"` explícito.
 
 ### Barra de ferramentas do catálogo
 - `position: sticky; top: 0`, fundo giz, hairline inferior, `z-index: 20` (`--z-barra`).

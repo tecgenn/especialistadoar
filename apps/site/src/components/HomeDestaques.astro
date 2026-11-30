@@ -81,7 +81,7 @@ const idDoPainel = (capacidadeBtu: number) => `capacidade-${capacidadeBtu}`;
                 <p class="home-destaque-identidade">
                   <span class="home-destaque-marca">{cartao.marca}</span>
                   <strong class="home-destaque-modelo">
-                    <a href={`/aparelhos/${cartao.aparelhoId}/`}>
+                    <a href={`/aparelhos/${cartao.aparelhoId}/`} data-astro-prefetch>
                       {cartao.modelo}
                     </a>
                   </strong>
@@ -102,7 +102,7 @@ const idDoPainel = (capacidadeBtu: number) => `capacidade-${capacidadeBtu}`;
                 </dl>
                 <div class="home-destaque-acoes">
                   {cartao.analise ? (
-                    <a class="home-destaque-analise" href={cartao.analise.url}>
+                    <a class="home-destaque-analise" href={cartao.analise.url} data-astro-prefetch>
                       Ler análise
                     </a>
                   ) : null}

@@ -263,6 +263,11 @@ describe("Comparação vazia", () => {
     expect(
       screen.getByRole("link", { name: "Ver todos os aparelhos" }),
     ).toBeDefined();
+    expect(
+      screen
+        .getByRole("link", { name: "Ver todos os aparelhos" })
+        .getAttribute("data-astro-prefetch"),
+    ).toBe("");
     expect(screen.queryByRole("table")).toBeNull();
     expect(
       screen.queryByRole("button", { name: "Limpar comparação" }),
@@ -588,11 +593,12 @@ describe("estados de 2 e 3 modelos", () => {
       "/aparelhos/ap-aaaaaaaaaaaa",
       "/aparelhos/ap-bbbbbbbbbbbb",
     ]);
-    expect(
-      within(tabela())
-        .getByRole("link", { name: "Análise" })
-        .getAttribute("href"),
-    ).toBe("/analises/windfree/");
+    for (const ficha of fichas) {
+      expect(ficha.getAttribute("data-astro-prefetch")).toBe("");
+    }
+    const selo = within(tabela()).getByRole("link", { name: "Análise" });
+    expect(selo.getAttribute("href")).toBe("/analises/windfree/");
+    expect(selo.getAttribute("data-astro-prefetch")).toBe("");
   });
 
   it("dá a dica de rolagem da matriz no celular", async () => {

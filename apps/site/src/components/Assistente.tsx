@@ -220,7 +220,11 @@ function CartoesAnalisados({
         <ul className="assistente-analisados-lista">
           {analisados.map((item) => (
             <li key={item.aparelhoId}>
-              <a className="assistente-analisado" href={item.url}>
+              <a
+                className="assistente-analisado"
+                href={item.url}
+                data-astro-prefetch=""
+              >
                 <span className="assistente-analisado-selo">Análise</span>
                 <span className="assistente-analisado-titulo">
                   {item.titulo}
@@ -236,6 +240,7 @@ function CartoesAnalisados({
       <a
         className="botao assistente-analisados-tabela"
         href={`/aparelhos/?btu=${capacidadeBtu}`}
+        data-astro-prefetch=""
       >
         Ver todos os aparelhos de {capacidade} BTU/h
       </a>

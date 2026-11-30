@@ -342,6 +342,7 @@ function SeloAnalise({
         href={analise.url}
         className="analisado-link analisado-etiqueta"
         aria-describedby={tooltipId}
+        data-astro-prefetch="false"
       >
         Análise
       </a>
@@ -990,7 +991,7 @@ export default function Consulta({
                 Comparar
               </button>
             ) : (
-              <a className="botao" href={hrefComparar}>
+              <a className="botao" href={hrefComparar} data-astro-prefetch="">
                 Comparar
               </a>
             )}
@@ -1322,7 +1323,11 @@ export default function Consulta({
                       const imagem = analisados.get(cartao.item.id)?.imagem;
                       return (
                         <li key={cartao.item.id}>
-                          <a className="com-analise-item" href={cartao.url}>
+                          <a
+                            className="com-analise-item"
+                            href={cartao.url}
+                            data-astro-prefetch=""
+                          >
                             {imagem === undefined ? null : (
                               <span className="com-analise-imagem">
                                 <img
@@ -1483,7 +1488,10 @@ export default function Consulta({
                               >
                                 {campo === "modelo" ? (
                                   <span className="celula-modelo">
-                                    <a href={`/aparelhos/${item.id}`}>
+                                    <a
+                                      href={`/aparelhos/${item.id}`}
+                                      data-astro-prefetch="false"
+                                    >
                                       {valor}
                                     </a>
                                     {detalhe === null ? null : (

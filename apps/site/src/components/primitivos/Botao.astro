@@ -33,6 +33,11 @@ const {
 } = Astro.props;
 
 const classes = ["botao", `botao-${variante}`, classe];
+
+/** Link de navegação do próprio site: recebe o prefetch seletivo (ticket 90).
+ *  Âncoras de página, `mailto:` e destinos externos ficam de fora. */
+const prefetch =
+  href?.startsWith("/") && !href.startsWith("//") ? "" : undefined;
 ---
 
 {
@@ -42,7 +47,7 @@ const classes = ["botao", `botao-${variante}`, classe];
       {icone ? <Icone nome={icone} tamanho={16} /> : null}
     </span>
   ) : href ? (
-    <a class:list={classes} href={href}>
+    <a class:list={classes} href={href} data-astro-prefetch={prefetch}>
       <slot />
       {icone ? <Icone nome={icone} tamanho={16} /> : null}
     </a>

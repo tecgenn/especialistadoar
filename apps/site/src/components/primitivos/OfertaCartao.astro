@@ -19,6 +19,7 @@ const nomeDaLoja = nomeDaLojaParaLeitura(oferta.loja);
   class:list={["oferta-cartao", "oferta-cta", "oferta-cta--com-logo"]}
   href={oferta.url}
   {...ATRIBUTOS_OFERTA}
+  data-astro-prefetch="false"
   aria-label={`${oferta.rotulo} — ${nomeDaLoja} — ${MARCADOR_OFERTA}`}
 >
   <span class="oferta-cta-conteudo">
