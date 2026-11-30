@@ -311,13 +311,34 @@ function conferirPaginasInstitucionais(): void {
     expect(home).toContain(`href="${pagina.href}"`);
   }
 
-  const contato = textoDaPagina(lerHtml("contato"));
+  const htmlContato = lerHtml("contato");
+  const contato = textoDaPagina(htmlContato);
   expect(contato).toContain('<form id="form-contato"');
   expect(contato).toContain('id="nome-contato"');
   expect(contato).toContain('id="email-contato"');
   expect(contato).toContain('id="assunto-contato"');
   expect(contato).toContain('id="mensagem-contato"');
   expect(contato).toContain('id="botao-enviar"');
+
+  // Cada erro é descrição do campo que o provou (ticket 87): o anúncio
+  // `aria-live` sozinho não diz ao leitor de tela qual controle está inválido.
+  // A nota de uso também é descrição de todos os campos.
+  for (const [campo, erro] of [
+    ["nome-contato", "erro-nome"],
+    ["email-contato", "erro-email"],
+    ["assunto-contato", "erro-assunto"],
+    ["mensagem-contato", "erro-mensagem"],
+  ]) {
+    const abertura = new RegExp(
+      `<(?:input|select|textarea)[^>]*id="${campo}"[^>]*>`,
+    ).exec(htmlContato)?.[0];
+    expect(abertura, `campo ${campo} ausente`).toBeTruthy();
+    expect(abertura, `campo ${campo} sem descrição do erro`).toContain(
+      `aria-describedby="${erro} nota-contato"`,
+    );
+    expect(htmlContato).toContain(`id="${erro}"`);
+    expect(htmlContato).toContain('id="nota-contato"');
+  }
   expect(contato).toContain("Enviar mensagem");
   // Os três assuntos do site viram opções do select (chave → rótulo).
   for (const assunto of ASSUNTOS_CONTATO) {
@@ -1258,6 +1279,29 @@ function conferirTemplateEditorial(
   expect(artigo).toContain('href="/aparelhos/"');
   expect(artigo).toContain("<blockquote>");
 
+  // A tabela do corpo continua tabela, com cabeçalhos escopados e uma região
+  // de rolagem rotulada e focável no celular (ticket 87).
+  const tabelaCorpo = /<section class="analise-tabela"[\s\S]*?<\/section>/.exec(
+    artigo,
+  );
+  expect(tabelaCorpo, "tabela da Análise ausente").not.toBeNull();
+  const htmlTabela = tabelaCorpo?.[0] ?? "";
+  expect(htmlTabela).toContain('tabindex="0"');
+  expect(htmlTabela).toContain(
+    'aria-label="Dados oficiais e fabricante; role horizontalmente para ver todas as colunas"',
+  );
+  expect(htmlTabela).toContain(
+    "<caption>Dado, INMETRO e fabricante da fixture</caption>",
+  );
+  for (const cabecalho of [
+    '<th scope="col">Dado</th>',
+    '<th scope="col">INMETRO</th>',
+    '<th scope="col">Fabricante</th>',
+    '<th scope="row">Capacidade</th>',
+  ]) {
+    expect(htmlTabela).toContain(cabecalho);
+  }
+
   // Figura real (a da fixture), com dimensões inferidas e atributos explícitos.
   const figura = /<figure class="analise-figura">[\s\S]*?<\/figure>/.exec(
     artigo,
@@ -1310,6 +1354,10 @@ function conferirTemplateEditorial(
     "font-family:var(--fonte-leitura)",
     "font-style:italic",
   ]);
+  // A rolagem sai da `<table>` (que mantém a semântica de tabela) e passa para
+  // o contêiner, que também recebe o contorno de foco global (ticket 87).
+  conterDeclaracoes(css, ".analise-tabela", ["overflow-x:auto"]);
+  expect(regraCss(css, ".analise-corpo table")).not.toContain("display:block");
   conterDeclaracoes(css, ".analise-figura figcaption", [
     "font-family:var(--fonte-mono)",
   ]);
@@ -1515,6 +1563,26 @@ describe("build com uma Análise de fixture", () => {
           "## Uma seção",
           "",
           "Texto com [link](/aparelhos/) e mais palavras.",
+          "",
+          '<section class="analise-tabela" tabindex="0" aria-label="Dados oficiais e fabricante; role horizontalmente para ver todas as colunas">',
+          "  <table>",
+          "    <caption>Dado, INMETRO e fabricante da fixture</caption>",
+          "    <thead>",
+          "      <tr>",
+          '        <th scope="col">Dado</th>',
+          '        <th scope="col">INMETRO</th>',
+          '        <th scope="col">Fabricante</th>',
+          "      </tr>",
+          "    </thead>",
+          "    <tbody>",
+          "      <tr>",
+          '        <th scope="row">Capacidade</th>',
+          "        <td>9.000 BTU/h</td>",
+          "        <td>9.000 BTU/h</td>",
+          "      </tr>",
+          "    </tbody>",
+          "  </table>",
+          "</section>",
           "",
           "### Um detalhe",
           "",

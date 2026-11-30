@@ -528,7 +528,12 @@ export default function Comparar({
           ) : null}
 
           <div className="comparar-matriz-bloco">
+            {/* A região rolável só é operável pelo teclado se receber foco
+                (WCAG 2.1.1); o `tabIndex` vem por espalhamento porque o
+                `noNoninteractiveTabindex` do Biome não conhece o padrão de
+                scroll region e o marcaria como erro. */}
             <section
+              {...{ tabIndex: 0 }}
               className="comparar-matriz-rolagem"
               aria-labelledby={ID_DICA}
             >

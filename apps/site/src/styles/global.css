@@ -743,6 +743,7 @@ main.principal-leitura {
   .consulta .chip-filtro,
   .consulta .chips button {
     min-height: 44px;
+    min-width: 44px;
   }
 
   /* O dock ocupa a largura toda e mantém 44 px: contagem + ações na primeira
@@ -1094,13 +1095,19 @@ main.principal-leitura {
 }
 
 /* Tabela de dados da Análise: mesma leitura da tabela de Aparelhos, sem
-   depender do layout da consulta. */
-.analise-corpo table {
-  display: block;
-  width: 100%;
-  margin: 1rem 0;
-  border-collapse: collapse;
+   depender do layout da consulta. A rolagem fica no contêiner focável, para que
+   a `<table>` continue sendo uma tabela na árvore de acessibilidade. */
+.analise-tabela {
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  margin: 1rem 0;
+  scrollbar-color: var(--linha) transparent;
+}
+
+.analise-corpo table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
   font-size: 0.95rem;
 }
 

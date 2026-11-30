@@ -484,6 +484,9 @@ describe("matriz e painel de instrumento (ticket 80)", () => {
     ) as HTMLElement | null;
     expect(rolagem).not.toBeNull();
     expect(rolagem?.getAttribute("aria-labelledby")).toBe(dica.id);
+    // A região que rola precisa entrar na ordem de tabulação: sem `tabindex`
+    // o teclado não alcança as colunas fora da viewport (ticket 87).
+    expect(rolagem?.getAttribute("tabindex")).toBe("0");
     expect(within(rolagem as HTMLElement).getByRole("table")).toBeDefined();
 
     const css = cssFonte();

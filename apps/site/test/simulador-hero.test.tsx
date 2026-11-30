@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import SimuladorHero from "../src/components/SimuladorHero.tsx";
 
@@ -50,6 +50,26 @@ describe("simulador do hero", () => {
         .getByRole("link", { name: /Ver aparelhos de 18.000 BTU\/h/ })
         .getAttribute("href"),
     ).toBe("/aparelhos/?btu=18000");
+  });
+
+  it("anuncia só a capacidade recomendada, sem reler a conta inteira", () => {
+    abrir();
+
+    const anuncio = document.querySelector(
+      ".hero-simulador-anuncio",
+    ) as HTMLElement;
+    expect(anuncio.getAttribute("role")).toBe("status");
+    expect(anuncio.textContent).toBe("Capacidade recomendada: 18.000 BTU/h");
+    const resultado = document.querySelector(".hero-simulador-resultado");
+    expect(resultado?.contains(anuncio)).toBe(true);
+    expect(resultado?.getAttribute("aria-live")).toBeNull();
+
+    // Mover a área muda só a capacidade anunciada; a conta aberta com
+    // "m²" e "BTU/h/m²" continua fora da região viva (ticket 87).
+    fireEvent.change(area(), { target: { value: "30" } });
+    expect(anuncio.textContent).toBe("Capacidade recomendada: 24.000 BTU/h");
+    expect(anuncio.textContent).not.toContain("m²");
+    expect(resultado?.textContent).toContain("22.500 BTU/h");
   });
 
   it("leva o foco ao controle de área quando o CTA abre #simulador", () => {

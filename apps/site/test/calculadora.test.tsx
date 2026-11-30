@@ -37,7 +37,7 @@ function abrir(consumos: number[] = UM_CONSUMO, url = "/aparelhos/ap-123/") {
 }
 
 function resultado(): HTMLElement {
-  return screen.getByRole("status");
+  return document.querySelector(".calculadora-resultado") as HTMLElement;
 }
 
 function busca(): URLSearchParams {
@@ -74,11 +74,25 @@ describe("padrões da calculadora", () => {
     expect(window.location.search).toBe("");
   });
 
-  it("anuncia o resultado como região viva, com rótulos associados aos campos", () => {
+  it("anuncia só o custo mensal na região viva, com rótulos associados aos campos", () => {
     abrir();
 
-    expect(resultado().getAttribute("aria-live")).toBe("polite");
-    expect(resultado().getAttribute("aria-atomic")).toBe("true");
+    const anuncio = screen.getByRole("status");
+    expect(anuncio.getAttribute("aria-live")).toBe("polite");
+    expect(anuncio.getAttribute("aria-atomic")).toBe("true");
+    // A conta aberta fica fora da região viva: mudar um campo não relê seis
+    // linhas de uma vez (ticket 87).
+    expect(anuncio.textContent).toBe("Custo estimado por mês: R$ 40,80");
+    expect(resultado().contains(anuncio)).toBe(true);
+
+    // Mudar um campo atualiza só a frase curta: a conta aberta continua fora
+    // da região viva, mesmo depois da interação (ticket 87).
+    fireEvent.change(campo("Horas por dia"), { target: { value: "4" } });
+    expect(anuncio.textContent).toBe("Custo estimado por mês: R$ 20,40");
+    expect(anuncio.textContent).not.toContain("kWh");
+    expect(resultado().textContent).toContain("24,00 kWh");
+    expect(resultado().contains(anuncio)).toBe(true);
+
     for (const rotulo of [
       "Estado (UF)",
       "Tarifa (R$/kWh)",

@@ -182,7 +182,17 @@ export default function SimuladorHero({ resumos }: Props) {
         </fieldset>
       </div>
 
-      <div className="hero-simulador-resultado" aria-live="polite">
+      <div className="hero-simulador-resultado">
+        {/* A capacidade é o único dado que muda com o controle; a conta
+            aberta fica fora da região viva para não ser relida a cada passo. */}
+        <p
+          className="hero-simulador-anuncio sr-only"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {`Capacidade recomendada: ${formatarBtu(capacidade)} BTU/h`}
+        </p>
         <p className="hero-simulador-etiqueta">Capacidade recomendada</p>
         <p className="hero-simulador-leitura">
           <strong key={capacidade} className="hero-simulador-numero">

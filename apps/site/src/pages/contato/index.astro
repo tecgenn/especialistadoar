@@ -49,6 +49,7 @@ const canonical = canonicalInstitucional(pagina, Astro.site);
           autocomplete="name"
           placeholder="Seu nome"
           aria-required="true"
+          aria-describedby="erro-nome nota-contato"
         />
         <span class="erro-campo" id="erro-nome" aria-live="polite"></span>
 
@@ -62,6 +63,7 @@ const canonical = canonicalInstitucional(pagina, Astro.site);
           autocomplete="email"
           placeholder="seu@email.com"
           aria-required="true"
+          aria-describedby="erro-email nota-contato"
         />
         <span class="erro-campo" id="erro-email" aria-live="polite"></span>
       </section>
@@ -69,7 +71,13 @@ const canonical = canonicalInstitucional(pagina, Astro.site);
       <section>
         <h2>O que deseja tratar</h2>
         <label for="assunto-contato">Assunto</label>
-        <select id="assunto-contato" name="assunto" required aria-required="true">
+        <select
+          id="assunto-contato"
+          name="assunto"
+          required
+          aria-required="true"
+          aria-describedby="erro-assunto nota-contato"
+        >
           <option value="">Escolha uma opção</option>
           {ASSUNTOS_CONTATO.map((assunto) => (
             <option value={assunto.chave}>{assunto.rotulo}</option>
@@ -89,7 +97,8 @@ const canonical = canonicalInstitucional(pagina, Astro.site);
           maxlength="4000"
           rows="5"
           placeholder="Escreva aqui o que deseja nos dizer"
-          aria-required="true"></textarea>
+          aria-required="true"
+          aria-describedby="erro-mensagem nota-contato"></textarea>
         <span class="erro-campo" id="erro-mensagem" aria-live="polite"></span>
       </section>
 
@@ -99,7 +108,7 @@ const canonical = canonicalInstitucional(pagina, Astro.site);
       <p class="sucesso" id="sucesso-contato" role="status" tabindex="-1" hidden>
       </p>
       <p class="erro-envio" id="falha-contato" role="alert" hidden></p>
-      <p class="nota-form">
+      <p class="nota-form" id="nota-contato">
         O nome, o e-mail e a mensagem são usados apenas para responder a este
         contato. Nada é guardado no site.
       </p>

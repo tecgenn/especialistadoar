@@ -129,12 +129,17 @@ export default function CalculadoraCusto({
     <div className="calculadora">
       <CamposCusto campos={campos} tarifas={tarifas} />
 
-      <div
-        className="calculadora-resultado"
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-      >
+      <div className="calculadora-resultado">
+        {/* Só a leitura principal entra na região viva: a conta aberta muda
+            junto com cada campo e não deve ser relida por inteiro. */}
+        <p
+          className="calculadora-anuncio sr-only"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {`Custo estimado por mês: ${formatarFaixa(resultado.custoMensal, formatarReais)}`}
+        </p>
         <p className="calculadora-rotulo">Custo estimado por mês</p>
         <p className="calculadora-principal">
           {formatarFaixa(resultado.custoMensal, formatarReais)}

@@ -1272,6 +1272,11 @@ describe("Pesquisa avançada em duas faixas (ticket 61)", () => {
     expect(css).toMatch(/\.consulta \.faixa-filtros\s*\{[^}]*width:\s*100%/);
     expect(css).toMatch(/\.consulta \.campo-chips\s*\{[^}]*width:\s*100%/);
     expect(css).toMatch(/\.consulta \.chips\s*\{[^}]*flex-wrap:\s*wrap/);
+    // Ticket 87: no celular o chip curto continua sendo um alvo de 44×44 px,
+    // não só um retângulo de 44 px de altura.
+    expect(css).toMatch(
+      /\.consulta \.chips button\s*\{[^}]*min-height:\s*44px[^}]*min-width:\s*44px/,
+    );
     // As faixas empilham em qualquer largura, inclusive no celular: não voltam
     // a uma grade de colunas — cada campo ocupa a largura do painel.
     expect(css).not.toMatch(
