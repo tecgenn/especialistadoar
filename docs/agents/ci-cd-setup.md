@@ -82,6 +82,10 @@ gh variable list
 
 Pela UI o equivalente é **Settings → Secrets and variables → Actions**.
 
+> O formulário de contato precisa de um segredo que **não** é do GitHub: o
+> `RESEND_API_KEY` é secret do projeto **Cloudflare Pages** (§2.8). Nenhuma
+> credencial nova entra no Actions para ele.
+
 ### 1.2 Proteção de branch em `main`
 
 A regra que garante "nenhum caminho publica sem PR" é uma configuração do
@@ -349,6 +353,82 @@ publicada e confira no HTML o beacon `static.cloudflareinsights.com/beacon.min.j
 **domínio próprio** + analytics de zona da Cloudflare por caminho, **adiado**
 (ADR-0013).
 
+### 2.8 Formulário de contato (Pages Function + Resend)
+
+O site tem **uma** Pages Function, `POST /api/contato` (ADR-0024), que entrega o
+formulário de `/contato/` pelo **Resend**. O segredo dela vive **no projeto do
+Pages**, não no GitHub: não há credencial nova no Actions.
+
+**Criar a chave no Resend (uma vez):**
+
+1. Crie a conta em [resend.com](https://resend.com) **com o e-mail de contato do
+   site** (`tecgenn@gmail.com`). Sem domínio verificado, o plano gratuito só
+   entrega para o e-mail dono da conta — que é justamente o destinatário do
+   formulário.
+2. **API Keys → Create API Key**, com permissão de envio. A chave aparece uma
+   única vez; copie.
+
+> **Nada de aprovação de subdomínio:** diferente de serviços que bloqueiam
+> subdomínios gratuitos, o Resend entrega no modo de teste sem pedir domínio nem
+> aprovação — o `.com.br` só é necessário para enviar de um endereço próprio.
+
+**Gravar os valores no Pages:** Dashboard → **Workers & Pages** → projeto →
+**Settings** → **Variables and Secrets** → **Add**, em **Production** e em
+**Preview**:
+
+| Nome | Tipo | Uso |
+|---|---|---|
+| `RESEND_API_KEY` | **Secret** | autentica o envio no Resend |
+| `CONTATO_REMETENTE` | Variable (opcional) | `Especialista do Ar <contato@seu-dominio.com.br>` — só depois de verificar o domínio no Resend; sem ela vale o remetente de teste `onboarding@resend.dev` |
+
+> Sem `RESEND_API_KEY` a página continua publicada e a Function responde `503`:
+> o formulário avisa que está indisponível e nada é enviado. Falha do provedor
+> vira `502`.
+
+**Deploy:** o `publish.yml` roda `wrangler pages deploy dist` de dentro de
+`apps/site`, para o wrangler achar `functions/` ao lado de `dist/`. O token
+continua precisando só de `Cloudflare Pages · Edit` (§2.4). Functions no Pages
+exigem deploy por Wrangler (é o caso) ou por integração com o Git — *Direct
+Upload* pelo dashboard não as carrega.
+
+**Testar antes do merge (local).** O `astro dev` não executa Functions e o secret
+do Pages **não** alcança o wrangler local: aqui a chave vem de
+`apps/site/.dev.vars`, coberto pelo `.gitignore`. O valor tem de sair do painel do
+Resend — o secret do Pages é write-only, não dá para lê-lo de volta; se a chave se
+perdeu, crie outra e atualize o secret também.
+
+```bash
+pnpm build && pnpm build:site            # o dist/ precisa existir
+cd apps/site
+printf 'RESEND_API_KEY=re_sua_chave\n' > .dev.vars
+pnpm exec wrangler pages dev dist        # http://127.0.0.1:8788
+```
+
+Abra `http://127.0.0.1:8788/contato/` e envie; cada envio aparece no terminal como
+`POST /api/contato <status>`. Para exercitar a Function sem preencher o formulário:
+
+```bash
+curl -s -X POST http://127.0.0.1:8788/api/contato \
+  -H 'content-type: application/json' \
+  -d '{"nome":"Teste","email":"teste@exemplo.com","assunto":"duvida","mensagem":"Mensagem de teste local."}'
+```
+
+**Verificar em produção:** abra `/contato/`, envie uma mensagem e confira
+`tecgenn@gmail.com`. Para logs, abra o deployment atual em **Workers & Pages →
+projeto → Deployments** e use **View logs** (ou `cd apps/site && npx wrangler
+pages deployment tail`). O `public/_routes.json` limita a Function a `/api/*`,
+então as páginas continuam estáticas e não gastam invocação.
+
+**O que cada status significa:**
+
+| Status | Significado |
+|---|---|
+| `200` | aceito pelo Resend — o e-mail está a caminho |
+| `400` | campos inválidos; o formulário mostra o erro no campo |
+| `502` | o Resend recusou — `401` chave inválida; `403` remetente/destinatário fora do permitido sem domínio verificado (o modo de teste só entrega para o e-mail dono da conta) |
+| `503` | `RESEND_API_KEY` ausente no ambiente |
+| `404` | a Function não subiu (diretório `functions/` fora do deploy) — problema de publicação, não de chave |
+
 ---
 
 ## Parte 3 — Primeiro deploy e verificação
@@ -385,6 +465,8 @@ publicada e confira no HTML o beacon `static.cloudflareinsights.com/beacon.min.j
 | Deploy cai em **preview** em vez de produção | production branch do projeto ≠ `main` (projeto Direct Upload não tem UI) | corrigir pela API (§2.3) |
 | Deploy falha com `ERR_PNPM_ADDING_TO_ROOT` ou `Command "wrangler" not found` | `wrangler` não está nas devDependencies da raiz e o `wrangler-action` não consegue instalá-lo num workspace pnpm | manter `wrangler` nas devDependencies da raiz (`pnpm add -D -w wrangler@4`); o action então usa o local |
 | `pnpm verificar-links` não aponta nada | comportamento esperado se `apps/site/ofertas.json` está vazio | cadastrar/atualizar as Ofertas (`apps/site/ofertas.json`) e rodar de novo |
+| O formulário de contato responde `503` | `RESEND_API_KEY` ausente no projeto Pages (ou só em um dos ambientes) | gravar o secret em Production **e** Preview (§2.8) e republicar o deployment |
+| O formulário responde `502` | o Resend recusou o envio — chave inválida/sem permissão, remetente fora do domínio verificado ou destinatário diferente do dono da conta sem domínio | conferir a chave, o `CONTATO_REMETENTE` e o e-mail da conta; o log da Function traz o status e o motivo do Resend |
 
 ---
 
@@ -405,3 +487,4 @@ publicada e confira no HTML o beacon `static.cloudflareinsights.com/beacon.min.j
 | 2026-10-19 | Trilha dupla de CI/CD (ADR-0012): o job `report` só anexa o Relatório de revisão quando o PR adiciona `data/raw/*.csv` (novo job `changes`); nova §1.4. | ticket #14 |
 | 2026-10-19 | Verificação de links passa a ser **manual** (`pnpm verificar-links`, ADR-0014): removido o workflow agendado `verificar-links.yml` (criado no ticket #12). Nova §2.7 habilita o Web Analytics (tráfego humano); acesso do Agente segue adiado. | ticket #15 |
 | 2026-11-12 | Repositório torna-se **público**; nova §1.5 documenta a visibilidade, o **secret scanning** e a **push protection** (gratuitos só em repo público) e a varredura do histórico antes de publicar. **Executado no mesmo dia:** repo público, os dois controles em `enabled`, histórico limpo no `gitleaks` (102 commits, 0 segredos) e proteção de branch de `main` reaplicada (§1.2). | — |
+| 2026-11-29 | Nova §2.8: formulário de contato em Pages Function + Resend (ADR-0024) — secret `RESEND_API_KEY` e variable opcional `CONTATO_REMETENTE` no projeto Pages (não no GitHub); `publish.yml` passa a rodar `wrangler pages deploy dist` de `apps/site` para carregar `functions/`; duas linhas de troubleshooting (`503`/`502`). O teste local com `.dev.vars`, a verificação em produção e o significado de cada status ficam na §2.8. | ticket #84 |

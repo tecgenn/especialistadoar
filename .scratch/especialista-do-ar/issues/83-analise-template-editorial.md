@@ -6,14 +6,14 @@
 
 **Skills:** `design-taste-frontend` — `SKILL.md` + `references/copy.md`, `references/moments.md`. `impeccable` — `reference/typeset.md`, `reference/craft.md`.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A coluna de leitura é de 68 ch; o H1 é display; data e tempo de leitura usam mono; breadcrumb presente.
-- [ ] O aviso de transparência é um bloco de nota com borda esquerda ciano de 2 px (`--foco`, ticket 102) e o mesmo texto.
-- [ ] O corpo MDX usa serifa 1,0625 rem/1,65, H2/H3 em grotesca, listas com marcador de 1 px, links sublinhados e citações em serifa itálica.
-- [ ] Figuras usam `<Image>` com dimensões, `loading="lazy"` abaixo da dobra, `decoding="async"` e legenda mono; nenhuma imagem é trocada ou inventada.
-- [ ] O CTA de topo (Oferta ou ficha), o CTA do Assistente, o bloco de dados oficiais e o CTA final mantêm a ordem e a transparência.
-- [ ] `Article` JSON-LD, canonical e metadata são preservados; o `BreadcrumbList` é tratado no ticket de SEO.
-- [ ] Estados: modelo fora da versão, sem Oferta e imagem ausente continuam funcionando.
-- [ ] No celular, a coluna é única, figuras ocupam a largura e os CTAs empilham.
-- [ ] O teste de build confere a estrutura do artigo, o JSON-LD e as imagens.
+- [x] A coluna de leitura é de 68 ch; o H1 é display; data e tempo de leitura usam mono; breadcrumb presente.
+- [x] O aviso de transparência é um bloco de nota com borda esquerda ciano de 2 px (`--foco`, ticket 102) e o mesmo texto.
+- [x] O corpo MDX usa serifa 1,0625 rem/1,65, H2/H3 em grotesca, listas com marcador de 1 px, links sublinhados e citações em serifa itálica.
+- [x] Figuras usam `<Image>` com dimensões, `loading="lazy"` abaixo da dobra, `decoding="async"` e legenda mono; nenhuma imagem é trocada ou inventada.
+- [x] O CTA de topo (Oferta ou ficha), o CTA do Assistente, o bloco de dados oficiais e o CTA final mantêm a ordem e a transparência.
+- [x] `Article` JSON-LD, canonical e metadata são preservados; o `BreadcrumbList` é tratado no ticket de SEO.
+- [x] Estados: modelo fora da versão, sem Oferta e imagem ausente continuam funcionando.
+- [x] No celular, a coluna é única, figuras ocupam a largura e os CTAs empilham.
+- [x] O teste de build confere a estrutura do artigo, o JSON-LD e as imagens.

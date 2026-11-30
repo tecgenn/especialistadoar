@@ -6,12 +6,12 @@
 
 **Skills:** `design-taste-frontend` — `SKILL.md` + `references/copy.md`, `references/moments.md`. `ui-ux-pro-max` — `"404 error recovery navigation" --domain ux`.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A rota `404.html` é gerada no build com a mesma moldura (header, footer, skip link).
-- [ ] O título é "Fora da escala", com uma frase curta e sem culpa; nenhum texto de marketing.
-- [ ] Nenhum gráfico de escala na página; o caminho de volta é uma lista de destinos, não uma segunda régua.
-- [ ] Há links claros para Aparelhos, Assistente, Comparar e Home, com alvos de 44 px.
-- [ ] A página tem `noindex` e não aparece no sitemap.
-- [ ] No celular, os links empilham sem overflow horizontal em 320 e 390 px.
-- [ ] O teste de build confere o arquivo, o `noindex` e a ausência no sitemap; a expectativa de contagem de páginas do build é ajustada para incluir o 404.
+- [x] A rota `404.html` é gerada no build com a mesma moldura (header, footer, skip link).
+- [x] O título é "Fora da escala", com uma frase curta e sem culpa; nenhum texto de marketing.
+- [x] Nenhum gráfico de escala na página; o caminho de volta é uma lista de destinos, não uma segunda régua.
+- [x] Há links claros para Aparelhos, Assistente, Comparar e Home, com alvos de 44 px.
+- [x] A página tem `noindex` e não aparece no sitemap.
+- [x] No celular, os links empilham sem overflow horizontal em 320 e 390 px.
+- [x] O teste de build confere o arquivo, o `noindex` e a ausência no sitemap; a expectativa de contagem de páginas do build é ajustada para incluir o 404.

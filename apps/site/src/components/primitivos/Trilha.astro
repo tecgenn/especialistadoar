@@ -28,7 +28,7 @@ const { itens, rotulo = "Trilha de navegação", class: classe } = Astro.props;
         return (
           <li>
             {item.href && !ultimo ? (
-              <a href={item.href}>{item.rotulo}</a>
+              <a href={item.href} data-astro-prefetch>{item.rotulo}</a>
             ) : (
               <span aria-current={ultimo ? "page" : undefined}>
                 {item.rotulo}

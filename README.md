@@ -216,11 +216,35 @@ Variantes de consumo divergente mostra **faixa** (mínimo–máximo).
 
 `/contato/`, `/politica-de-privacidade/` e `/termos-de-uso/` ficam no rodapé de todas
 as páginas e no sitemap. O e-mail é uma constante única (`EMAIL_CONTATO`, em
-`apps/site/src/lib/institucionais.ts`), a política descreve só o que existe hoje
-(sem cadastro, login, cookies próprios ou formulário; Cloudflare Web Analytics sem
+`apps/site/src/lib/institucionais.ts`) e é o destino do formulário de contato; a
+política descreve só o que existe hoje (sem cadastro, login ou cookies próprios; o
+formulário de contato como único ponto que pede dados; Cloudflare Web Analytics sem
 cookies; calculadora e Assistente no navegador) e os termos separam Valores oficiais
 de Valores calculados e explicam as Ofertas de afiliado. O site não vende, não
 exibe preços e não processa pedidos.
+
+## Formulário de contato (Pages Function + Resend)
+
+`/contato/` posta em **`POST /api/contato`**, uma Pages Function
+(`apps/site/functions/api/contato.ts`) que entrega a mensagem pelo Resend na caixa
+de entrada do site — decisão no ADR-0024. A regra (validação, armadilha anti-spam e
+montagem do e-mail) é pura e vive em `apps/site/src/lib/contato.ts`; a chave fica no
+secret `RESEND_API_KEY` do projeto Pages, e o remetente padrão é o de teste do
+Resend (`onboarding@resend.dev`), trocado por `CONTATO_REMETENTE` quando o domínio
+próprio existir.
+
+`astro dev` não executa Functions. Para testar o envio localmente, rode o site
+pelo wrangler com a chave em `apps/site/.dev.vars` (ignorado pelo git):
+
+```bash
+pnpm build && pnpm build:site
+cd apps/site
+printf 'RESEND_API_KEY=re_sua_chave\n' > .dev.vars   # valor do painel do Resend
+pnpm exec wrangler pages dev dist                    # http://127.0.0.1:8788
+```
+
+O passo a passo, o teste por `curl`, o significado de cada status e a verificação
+em produção estão em `docs/agents/ci-cd-setup.md` §2.8.
 
 ## ⚠️ Antes de dar push
 
@@ -232,9 +256,9 @@ pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test
 
 Esse é o **comando de validação da fase**: no fechamento de cada fase, confirme
 também que `pnpm build` reproduz `data/build` + `reports` byte a byte, que
-`pnpm build:site` gera o número esperado de páginas (**2.236** com a Fase 11 —
-2.234 base + a Análise publicada + o índice, incluindo `/comparar/` e as três
-institucionais `/contato/`, `/politica-de-privacidade/` e `/termos-de-uso/`) e que
+`pnpm build:site` gera o número esperado de páginas (**2.434** —
+2.430 base + o `404.html` + duas Análises publicadas + o índice, incluindo `/comparar/`
+e as três institucionais `/contato/`, `/politica-de-privacidade/` e `/termos-de-uso/`) e que
 `pnpm test`, `pnpm typecheck` e `pnpm lint` estão verdes.
 
 E **commite os artefatos gerados junto com a mudança** sempre que ela tocar o CSV

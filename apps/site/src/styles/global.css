@@ -240,95 +240,165 @@ main.principal-leitura {
   width: 100%;
 }
 
-.consulta .filtros {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-block: 1rem 1.25rem;
+/* Barra de ferramentas do catálogo (tickets 50, 61 e 73): busca, botão da
+   Pesquisa avançada, chips do recorte efetivo, contagem e ordenação no mesmo
+   instrumento, que gruda no topo ao rolar. Duas faixas no desktop; no celular a
+   busca e o botão ficam na primeira, o recorte na segunda e a ordenação na
+   terceira. A hairline inferior separa a barra da tabela, e a altura medida da
+   barra é publicada em `--altura-barra-catalogo` para o `<thead>` sticky parar
+   logo abaixo dela (ticket 73). */
+.consulta .barra-ferramentas {
+  position: sticky;
+  /* Abaixo do dock de seleção quando ele existe; sem dock, cola no topo. */
+  top: var(--altura-dock, 0px);
+  z-index: var(--z-barra);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "busca acoes"
+    "resumo ordenacao";
+  align-items: center;
+  gap: var(--esp-3) var(--esp-5);
+  margin: 0 0 var(--esp-5);
+  padding-block: var(--esp-4);
+  border-bottom: 1px solid var(--linha);
+  background: var(--giz);
 }
 
-.consulta label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  font-size: 0.9rem;
-  color: var(--texto-suave);
-}
-
-.consulta select,
-.consulta input {
-  padding: 0.4rem 0.5rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.375rem;
-  background: var(--superficie);
-  font: inherit;
-  color: inherit;
-}
-
-.consulta button {
-  align-self: start;
-  padding: 0.45rem 0.75rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.375rem;
-  background: var(--superficie);
-  font: inherit;
-  cursor: pointer;
-}
-
-/* A busca ocupa a largura toda, acima dos demais filtros. */
-.consulta .filtros .campo-full,
-.consulta .filtros .busca {
+.consulta .busca {
+  grid-area: busca;
   width: 100%;
 }
 
-/* A linha da Pesquisa avançada (ticket 50): o botão, os chips do recorte
-   efetivo e o "Limpar filtros" na mesma faixa, quebrando no celular. */
-.consulta .linha-pesquisa {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
+/* Ícone de lupa ao lado do campo de busca (spec da Fase 12). */
+.consulta .icone-busca {
+  width: 16px;
+  height: 16px;
+  color: var(--mudo);
+  flex-shrink: 0;
 }
 
-.consulta .botao-pesquisa-avancada[aria-expanded="true"] {
-  border-color: var(--primaria);
-  background: color-mix(in srgb, var(--primaria) 8%, var(--superficie));
-  color: var(--primaria);
-  font-weight: 600;
+.consulta .barra-ferramentas-acoes {
+  grid-area: acoes;
+  display: flex;
+  gap: var(--esp-3);
 }
 
 .consulta .resumo-filtros {
+  grid-area: resumo;
   display: flex;
-  flex: 1 1 12rem;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--esp-2) var(--esp-3);
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
+.consulta label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  min-width: 0;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  line-height: var(--entrelinha-rotulo);
+  text-transform: uppercase;
+}
+
+.consulta select,
+.consulta input {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-xs);
+  background: var(--giz);
+  color: var(--tinta);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-normal);
+  letter-spacing: normal;
+  line-height: var(--entrelinha-rotulo);
+  text-transform: none;
+}
+
+.consulta select:hover,
+.consulta input:hover {
+  border-color: var(--grafite);
+}
+
+.consulta select:focus-visible,
+.consulta input:focus-visible {
+  border-color: var(--tinta);
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.consulta button {
+  align-self: start;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--raio-xs);
+  background: var(--papel);
+  color: var(--grafite);
+  font: inherit;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-medio);
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.consulta .botao-pesquisa-avancada {
+  min-height: 44px;
+  padding-inline: var(--esp-5);
+  border-color: var(--linha);
+  background: var(--giz);
+  color: var(--tinta);
+}
+
+.consulta .botao-pesquisa-avancada:hover {
+  border-color: var(--grafite);
+}
+
+.consulta .botao-pesquisa-avancada[aria-expanded="true"] {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--giz);
+}
+
 .consulta .resumo-vazio {
   margin: 0;
-  color: var(--texto-suave);
-  font-size: 0.85rem;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  letter-spacing: var(--tracking-unidade);
 }
 
 /* Cada chip do recorte é um botão com "×": clicar desliga só aquele filtro. */
 .consulta .chip-filtro {
   align-self: auto;
-  padding: 0.2rem 0.55rem;
-  border-color: color-mix(in srgb, var(--primaria) 35%, var(--borda));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--primaria) 7%, var(--superficie));
-  color: var(--primaria);
-  font-size: 0.78rem;
-  line-height: 1.35;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: 32px;
+  padding: 6px 10px;
+  border-color: transparent;
+  border-radius: var(--raio-xs);
+  background: var(--papel);
+  color: var(--grafite);
+  font-size: var(--texto-pequeno);
+  line-height: 1.2;
 }
 
 .consulta .chip-filtro:hover {
-  border-color: var(--primaria);
+  border-color: var(--grafite);
+  color: var(--tinta);
 }
 
 .consulta .chip-filtro:focus-visible {
@@ -337,43 +407,73 @@ main.principal-leitura {
 }
 
 .consulta .chip-x {
-  margin-left: 0.3rem;
-  font-weight: 700;
+  color: var(--mudo);
+  font-weight: var(--peso-normal);
 }
 
-/* O rodapé do painel (ticket 61): contagem do recorte e "Limpar filtros"
-   juntos, separados da linha dos chips do recorte efetivo. */
+/* O rodapé do painel (tickets 61 e 73): contagem do recorte, "Limpar filtros"
+   e a saída do painel mobile ("Ver N resultados"). */
 .consulta .rodape-filtros {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--borda);
+  gap: var(--esp-3) var(--esp-5);
+  padding-top: var(--esp-4);
+  border-top: 1px solid var(--linha);
+}
+
+.consulta .rodape-filtros-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-3);
 }
 
 .consulta .contagem-recorte {
   margin: 0;
-  color: var(--texto-suave);
-  font-size: 0.85rem;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-unidade);
 }
 
 .consulta .limpar-filtros {
-  font-size: 0.85rem;
+  padding-inline: var(--esp-2);
+  background: transparent;
+  color: var(--tinta);
+  font-size: var(--texto-pequeno);
+  text-decoration: underline;
+  text-decoration-color: var(--linha);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.consulta .limpar-filtros:hover {
+  text-decoration-color: var(--foco);
+}
+
+/* "Ver N resultados" só existe na sobreposição do celular (ticket 73). */
+.consulta .aplicar-filtros {
+  display: none;
+  min-height: 44px;
+  padding-inline: var(--esp-5);
 }
 
 /* O painel avançado (ticket 61): duas faixas nomeadas, empilhadas, com os
    campos em largura total. Recolhido por `hidden` até o botão abrir — ou até a
-   URL trazer um filtro avançado. */
+   URL trazer um filtro avançado. No desktop é embutido abaixo da barra; abaixo
+   de 900 px vira sobreposição (regra no fim do bloco). */
 .consulta .filtros-avancados {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  padding: 1rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.5rem;
-  background: var(--superficie);
+  gap: var(--esp-6);
+  margin: 0 0 var(--esp-6);
+  padding: var(--esp-6);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--giz);
 }
 
 .consulta .filtros-avancados[hidden] {
@@ -383,20 +483,24 @@ main.principal-leitura {
 .consulta .faixa-filtros {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: var(--esp-4);
   width: 100%;
   min-width: 0;
   margin: 0;
-  padding: 0;
+  padding: var(--esp-4) 0 0;
   border: 0;
+  border-top: 1px solid var(--linha);
 }
 
 .consulta .faixa-filtros > legend {
-  margin: 0 0 0.15rem;
+  margin: 0 0 var(--esp-2);
   padding: 0;
-  color: var(--primaria);
-  font-size: 0.95rem;
-  font-weight: 700;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  text-transform: uppercase;
 }
 
 /* Um campo com chips: legenda, chips que quebram linha e, quando há valores
@@ -413,10 +517,14 @@ main.principal-leitura {
 }
 
 .consulta .campo-chips > legend {
-  margin-bottom: 0.2rem;
+  margin-bottom: var(--esp-2);
   padding: 0;
-  font-size: 0.85rem;
-  color: var(--texto-suave);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  text-transform: uppercase;
 }
 
 .consulta .select-outras {
@@ -440,16 +548,26 @@ main.principal-leitura {
 .consulta .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  gap: var(--esp-2);
   min-width: 0;
 }
 
+/* Os chips usam o primitivo do sistema (ticket 73): 32 px, raio de 2 px, fundo
+   papel e borda transparente; o aceso vira tinta com texto giz. Nenhum pill. */
 .consulta .chips button {
   align-self: auto;
-  padding: 0.25rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  line-height: 1.3;
+  min-height: 32px;
+  padding: 6px 10px;
+  border-radius: var(--raio-xs);
+  background: var(--papel);
+  color: var(--grafite);
+  font-size: var(--texto-pequeno);
+  line-height: 1.2;
+}
+
+.consulta .chips button:hover {
+  border-color: var(--grafite);
+  color: var(--tinta);
 }
 
 /* Ticket 61: os chips quebram linha naturalmente, sem grade de colunas. As seis
@@ -482,28 +600,30 @@ main.principal-leitura {
   width: 100%;
 }
 
-/* A ordenação saiu do painel (ticket 50): uma linha compacta acima da tabela,
-   com a contagem à esquerda e os controles à direita. */
+/* A ordenação entrou na barra (ticket 73): contagem à esquerda e os controles à
+   direita, na mesma faixa dos chips. */
 .consulta .linha-ordenacao {
+  grid-area: ordenacao;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 0.75rem;
-  margin-block: 0 0.6rem;
+  justify-content: flex-end;
+  gap: var(--esp-2) var(--esp-3);
 }
 
 .consulta .linha-ordenacao p[role="status"] {
-  margin: 0;
-  color: var(--texto-suave);
-  font-size: 0.85rem;
+  margin: 0 auto 0 0;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-unidade);
 }
 
 .consulta .linha-ordenacao .campo-ordenar {
   flex-direction: row;
   align-items: center;
-  gap: 0.4rem;
-  margin-left: auto;
-  font-size: 0.85rem;
+  gap: var(--esp-2);
 }
 
 .consulta .linha-ordenacao .campo-ordenar select {
@@ -512,8 +632,16 @@ main.principal-leitura {
 
 .consulta .linha-ordenacao .ordem-direcao {
   align-self: center;
-  font-size: 0.85rem;
+  min-height: 44px;
+  padding-inline: var(--esp-4);
+  border-color: var(--linha);
+  background: var(--giz);
+  color: var(--tinta);
   white-space: nowrap;
+}
+
+.consulta .linha-ordenacao .ordem-direcao:hover {
+  border-color: var(--grafite);
 }
 
 .consulta .campo-marca .chips button,
@@ -530,90 +658,140 @@ main.principal-leitura {
   padding-block: 0.4rem;
   padding-inline: 0;
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: var(--peso-forte);
 }
 
 .consulta .chips button[aria-pressed="true"] {
-  background: var(--primaria);
-  border-color: var(--primaria);
-  color: #fff;
-  font-weight: 600;
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--giz);
+  font-weight: var(--peso-semi);
 }
 
 /* Chips de Classe (ticket 34/36): a cor curada (`--cor-classe`) pinta o chip
-   aceso; sem ela, o fallback por `data-classe` mantém A–F legíveis. */
+   aceso; sem ela, o fallback por `data-classe` usa os tokens da Classe, que são
+   AA sobre giz — nenhum hex nasce no CSS (ticket 73). */
 .consulta .classes-chips button[aria-pressed="true"][data-classe="A"] {
-  background: #16a34a;
-  border-color: #16a34a;
-  color: #fff;
+  --cor-classe: var(--classe-a);
 }
 
 .consulta .classes-chips button[aria-pressed="true"][data-classe="B"] {
-  background: #2563eb;
-  border-color: #2563eb;
-  color: #fff;
+  --cor-classe: var(--classe-b);
 }
 
 .consulta .classes-chips button[aria-pressed="true"][data-classe="C"] {
-  background: #ca8a04;
-  border-color: #ca8a04;
-  color: #fff;
+  --cor-classe: var(--classe-c);
 }
 
 .consulta .classes-chips button[aria-pressed="true"][data-classe="D"] {
-  background: #ea580c;
-  border-color: #ea580c;
-  color: #fff;
+  --cor-classe: var(--classe-d);
 }
 
-.consulta .classes-chips button[aria-pressed="true"][data-classe="E"],
+.consulta .classes-chips button[aria-pressed="true"][data-classe="E"] {
+  --cor-classe: var(--classe-e);
+}
+
 .consulta .classes-chips button[aria-pressed="true"][data-classe="F"] {
-  background: #dc2626;
-  border-color: #dc2626;
-  color: #fff;
+  --cor-classe: var(--classe-f);
 }
 
 .consulta .classes-chips button[aria-pressed="true"][data-classe] {
-  background: var(--cor-classe, var(--primaria));
-  border-color: var(--cor-classe, var(--primaria));
-  color: #fff;
+  background: var(--cor-classe, var(--azul-frio));
+  border-color: var(--cor-classe, var(--azul-frio));
+  color: var(--giz);
 }
 
-/* Selo de Classe na tabela (ticket 36, revisão do 44): a cor fica numa pílula
-   dentro da célula, não no fundo da célula inteira — a linha permanece
-   uniforme e a classe continua legível à direita do IDRS. */
-.consulta .classe-selos {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.25rem;
-}
+/* Barra e painel no celular (ticket 73): a busca e o botão na primeira faixa, o
+   recorte na segunda e a ordenação na terceira, sem overflow horizontal — os
+   chips quebram linha. O painel deixa de ser embutido e vira uma sobreposição de
+   tela cheia, com rolagem interna e o rodapé de contagem fixo. */
+@media (max-width: 55.999rem) {
+  .consulta .barra-ferramentas {
+    grid-template-areas:
+      "busca acoes"
+      "resumo resumo"
+      "ordenacao ordenacao";
+  }
 
-.consulta .classe-selo {
-  display: inline-block;
-  min-width: 5.25rem;
-  padding: 0.15rem 0.5rem;
-  border-radius: 999px;
-  background: #16a34a;
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.4;
-  white-space: nowrap;
-}
+  .consulta .linha-ordenacao {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+  }
 
-.consulta .classe-selo[data-classe="B"] {
-  background: #2563eb;
-}
-.consulta .classe-selo[data-classe="C"] {
-  background: #ca8a04;
-}
-.consulta .classe-selo[data-classe="D"] {
-  background: #ea580c;
-}
-.consulta .classe-selo[data-classe="E"],
-.consulta .classe-selo[data-classe="F"] {
-  background: #dc2626;
+  /* O rótulo "Ordenar por" sai da vista no celular (continua no nome acessível
+     do campo) e a contagem encurta com reticências em vez de empurrar os
+     controles para outra linha. */
+  .consulta .campo-ordenar-rotulo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .consulta .linha-ordenacao p[role="status"] {
+    flex: 1 1 6rem;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .consulta .chip-filtro,
+  .consulta .chips button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* O dock ocupa a largura toda e mantém 44 px: contagem + ações na primeira
+     linha e os nomes numa segunda, que rola na horizontal em vez de crescer
+     para três linhas em 320 px. */
+  .consulta .barra-selecao {
+    padding-inline: var(--esp-3);
+  }
+
+  .consulta .selecao-contagem {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .consulta .selecao-modelos {
+    order: 3;
+    flex: 1 0 100%;
+  }
+
+  .consulta .filtros-avancados {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-painel);
+    margin: 0;
+    padding: var(--esp-6) var(--calha) 0;
+    border: 0;
+    border-radius: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .consulta .filtros-avancados:focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: -2px;
+  }
+
+  .consulta .filtros-avancados .rodape-filtros {
+    position: sticky;
+    bottom: 0;
+    padding-block: var(--esp-4);
+    background: var(--giz);
+  }
+
+  .consulta .aplicar-filtros {
+    display: inline-flex;
+  }
 }
 
 .resultados {
@@ -632,154 +810,304 @@ main.principal-leitura {
   color: var(--texto-suave);
 }
 
+/* Condições de ensaio (ticket 76): uma tabela por Variante, sem cartão. A
+   tabela rola na horizontal dentro do contêiner, com a coluna de condição
+   fixa; as células mantêm o par "capacidade / potência" em mono tabular. */
 .variante {
-  margin-block: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.5rem;
-  background: var(--superficie);
+  margin-block: 0 var(--esp-7);
 }
 
 .variante h3 {
-  margin-top: 0;
+  margin: 0 0 var(--esp-3);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-medio);
+  letter-spacing: 0;
 }
 
-.variante table {
+.ficha-tabela {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-top: 1px solid var(--linha);
+}
+
+.ficha-tabela:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.ficha-tabela table {
   width: 100%;
+  min-width: 100%;
   border-collapse: collapse;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  font-variant-numeric: tabular-nums;
 }
 
-.variante th,
-.variante td {
-  padding: 0.3rem 0.5rem;
+.ficha-tabela caption {
+  padding-block: 0 var(--esp-3);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  letter-spacing: var(--tracking-unidade);
   text-align: left;
-  border-bottom: 1px solid var(--borda);
 }
 
-/* Calculadora de custo de energia (ticket 55): campos à esquerda e resultado à
-   direita no desktop; empilhados na ordem de leitura no celular. O número
-   principal é o custo por mês, com a conta aberta em texto menor abaixo. */
+.ficha-tabela th,
+.ficha-tabela td {
+  padding: var(--esp-3) var(--esp-4);
+  border-bottom: 1px solid var(--linha);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ficha-tabela thead th {
+  color: var(--mudo);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  text-transform: uppercase;
+}
+
+.ficha-tabela tbody th {
+  font-weight: var(--peso-medio);
+}
+
+.ficha-tabela tbody td {
+  text-align: right;
+}
+
+/* Abaixo de 900 px a condição fica fixa enquanto o resto rola. */
+@media (width < 56.25rem) {
+  .ficha-tabela thead th:first-child,
+  .ficha-tabela tbody th {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--papel);
+  }
+}
+
+/* Calculadora de custo de energia (tickets 55 e 77): um painel de instrumento.
+   Os quatro campos ficam na coluna da esquerda, a leitura do custo mensal na da
+   direita, com anual e consumo como fatores; a conta aberta desce em mono
+   numerado e o aviso de estimativa fecha o painel. Nada aqui calcula: os
+   números vêm do motor puro e o contrato de URL não muda. */
 .calculadora {
   display: grid;
   grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
-  gap: 1.25rem;
-  margin-block: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.5rem;
-  background: var(--superficie);
+  gap: var(--esp-5) var(--esp-6);
+  margin-block: var(--esp-5);
+  padding: var(--esp-5);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--giz);
 }
 
 .calculadora-campos {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-}
-
-.calculadora-campos label {
-  font-size: 0.9rem;
-  color: var(--texto-suave);
-}
-
-.calculadora-campos select,
-.calculadora-campos input {
-  width: 100%;
-  margin-bottom: 0.35rem;
-  padding: 0.4rem 0.5rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.375rem;
-  background: var(--superficie);
-  font: inherit;
+  gap: var(--esp-4);
+  min-width: 0;
 }
 
 .calculadora-referencia {
   margin: 0;
-  font-size: 0.75rem;
-  color: var(--texto-suave);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  letter-spacing: var(--tracking-unidade);
+  line-height: var(--entrelinha-ui);
 }
 
-.calculadora-sem-dados {
-  color: var(--texto-suave);
+.calculadora-resultado {
+  display: grid;
+  align-content: start;
+  gap: var(--esp-3);
+  min-width: 0;
 }
 
 .calculadora-rotulo {
   margin: 0;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  line-height: var(--entrelinha-rotulo);
   text-transform: uppercase;
-  color: var(--texto-suave);
 }
 
+/* A leitura principal é o custo mensal; a faixa das Variantes já vem no texto. */
 .calculadora-principal {
-  margin: 0.2rem 0 0.35rem;
-  font-size: 2.25rem;
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--primaria);
+  margin: 0;
+  color: var(--tinta);
+  font-family: var(--fonte-mono);
+  font-size: clamp(2rem, 4vw, 2.5rem);
+  font-weight: var(--peso-medio);
+  letter-spacing: -0.02em;
+  line-height: var(--entrelinha-leitura);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
-.calculadora-secundario {
-  margin: 0.15rem 0;
+.calculadora-fatores {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--linha);
+}
+
+.calculadora-fatores > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-1) var(--esp-4);
+  padding-block: var(--esp-2);
+  border-bottom: 1px solid var(--linha);
+}
+
+.calculadora-fatores dt {
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  letter-spacing: var(--tracking-rotulo);
+  text-transform: uppercase;
+}
+
+.calculadora-fatores dd {
+  margin: 0;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-ui);
+  font-variant-numeric: tabular-nums;
 }
 
 .calculadora-conta-titulo {
-  margin: 1rem 0 0.35rem;
-  font-size: 1rem;
+  margin: var(--esp-2) 0 0;
+  color: var(--grafite);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  line-height: var(--entrelinha-rotulo);
+  text-transform: uppercase;
 }
 
+/* A conta aberta: seis passos numerados, em mono, um por linha do datasheet. */
 .calculadora-conta {
   margin: 0;
-  padding-left: 1.25rem;
-  font-size: 0.9rem;
-  color: var(--texto-suave);
+  padding: 0;
+  list-style: none;
+  counter-reset: conta;
+  border-top: 1px solid var(--linha);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  font-variant-numeric: tabular-nums;
+}
+
+.calculadora-conta li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--esp-1) var(--esp-3);
+  padding-block: var(--esp-2);
+  border-bottom: 1px solid var(--linha);
+}
+
+.calculadora-conta li::before {
+  counter-increment: conta;
+  content: counter(conta, decimal-leading-zero);
+  flex: 0 0 2.5ch;
+  color: var(--mudo);
+}
+
+.calculadora-passo-rotulo {
+  color: var(--grafite);
+}
+
+.calculadora-passo-valor {
+  margin-inline-start: auto;
+  color: var(--tinta);
+  text-align: end;
+  overflow-wrap: anywhere;
 }
 
 .calculadora-aviso {
-  margin: 0.9rem 0 0;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--borda);
-  font-size: 0.8rem;
-  color: var(--texto-suave);
+  max-width: 68ch;
+  margin: 0;
+  color: var(--grafite);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
 }
 
+/* Sem consumo declarado o painel fica com a leitura vazia e a explicação. */
+.calculadora-sem-dados {
+  grid-template-columns: 1fr;
+}
+
+.calculadora-travessao {
+  color: var(--mudo);
+}
+
+.calculadora-explicacao {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--grafite);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  line-height: var(--entrelinha-ui);
+}
+
+/* O método abaixo do painel é nota de datasheet: hairline e texto de leitura,
+   sem caixa, fundo ou raio. */
 .como-calculamos {
-  margin-block: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.5rem;
-  background: var(--fundo);
-  font-size: 0.9rem;
-  color: var(--texto-suave);
+  max-width: 68ch;
+  margin-block: var(--esp-6);
+  padding-block-start: var(--esp-4);
+  border-top: 1px solid var(--linha);
+  color: var(--grafite);
+  font-size: var(--texto-ui);
 }
 
 .como-calculamos h3 {
   margin-top: 0;
-  color: var(--texto);
+  color: var(--tinta);
 }
 
 .como-calculamos ol {
   padding-left: 1.25rem;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
 }
 
 @media (max-width: 40rem) {
   .calculadora {
     grid-template-columns: 1fr;
+    gap: var(--esp-5);
+    padding: var(--esp-4);
   }
 
   .calculadora-principal {
-    font-size: 1.8rem;
+    font-size: 2rem;
   }
 }
 
 /* Tabela de dados da Análise: mesma leitura da tabela de Aparelhos, sem
-   depender do layout da consulta. */
-.analise-corpo table {
-  display: block;
-  width: 100%;
-  margin: 1rem 0;
-  border-collapse: collapse;
+   depender do layout da consulta. A rolagem fica no contêiner focável, para que
+   a `<table>` continue sendo uma tabela na árvore de acessibilidade. */
+.analise-tabela {
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  margin: 1rem 0;
+  scrollbar-color: var(--linha) transparent;
+}
+
+.analise-corpo table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
   font-size: 0.95rem;
 }
 
@@ -795,58 +1123,460 @@ main.principal-leitura {
   background: var(--fundo);
 }
 
-/* Tabela de Aparelhos (ticket 27, revisão do 50): uma linha por Aparelho,
-   cabeçalhos ordenáveis, cartões no celular e tipografia mais compacta para
-   caber mais Aparelhos na coluna central de 72 rem.
+/* Tabela de Aparelhos (ticket 27; instrumento do 72): uma linha por Aparelho,
+   hierarquia entre identificação (Marca, Modelo), medida (Capacidade, Consumo,
+   IDRS) e qualificação (Classe, Tipo), com o selo "Análise" na última coluna.
 
-   Seleção (ticket 51) e Análise têm largura fixa; as demais colunas dividem o
-   restante por igual. `table-layout: fixed` mantém a grade estável
-   independentemente do conteúdo. */
+   A tabela nunca vira cartão: abaixo de 900 px ela rola na horizontal dentro do
+   `.tabela-rolagem`, com a seleção e o Modelo fixos à esquerda. `table-layout:
+   fixed` mantém a grade estável e permite medir a folga do contêiner. */
+.consulta .tabela-rolagem {
+  --col-selecao: 3rem;
+
+  position: relative;
+  max-width: var(--largura-shell);
+  margin-inline: auto;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-color: var(--linha) transparent;
+}
+
+/* `overflow-y: clip` só onde suportado: evita que o `overflow-x: auto`
+   transforme o contêiner num scrollport vertical, mantendo o <thead>
+   grudado ao topo da página. Sem suporte, o navegador ignora a declaração
+   e fica no comportamento padrão (sem scrollport vertical forçado). */
+@supports (overflow-y: clip) {
+  .consulta .tabela-rolagem {
+    overflow-y: clip;
+  }
+}
+
+.consulta .tabela-rolagem:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+/* O aviso de rolagem horizontal (ticket 72): texto, não ícone nem degradê.
+   Abaixo de 900 px ele é a pista para a tabela larga; acima disso, a tabela
+   cabe e ele não existe. */
+.consulta .consulta-rolagem-aviso {
+  display: none;
+  position: sticky;
+  left: 0;
+  width: max-content;
+  margin: 0;
+  padding: var(--esp-3) var(--esp-4) var(--esp-3) 0;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  letter-spacing: var(--tracking-unidade);
+}
+
+/* Depois da primeira rolagem o aviso some — só onde houver animação dirigida
+   por rolagem. Sem suporte, o aviso permanece; nunca some por conta própria. */
+@supports (animation-timeline: scroll()) {
+  .consulta .consulta-rolagem-aviso {
+    animation-name: aviso-rolagem;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+
+  /* Em regra própria para o minificador não fundir a linha do tempo no atalho
+     `animation`, que os navegadores não aceitam. */
+  .consulta .consulta-rolagem-aviso {
+    animation-timeline: scroll(nearest inline);
+    animation-range: 0 24px;
+  }
+
+  @keyframes aviso-rolagem {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+}
+
 .consulta .tabela-aparelhos {
   width: 100%;
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 0.84rem;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
 }
 
 .consulta .tabela-aparelhos .col-selecao {
-  width: 3rem;
+  width: var(--col-selecao);
 }
 
+.consulta .tabela-aparelhos .col-marca {
+  width: 9%;
+}
+
+.consulta .tabela-aparelhos .col-modelo {
+  width: 27%;
+}
+
+.consulta .tabela-aparelhos .col-btu,
+.consulta .tabela-aparelhos .col-consumo {
+  width: 11%;
+}
+
+.consulta .tabela-aparelhos .col-idrs {
+  width: 8%;
+}
+
+.consulta .tabela-aparelhos .col-classe {
+  width: 9%;
+}
+
+.consulta .tabela-aparelhos .col-tipo {
+  width: 12%;
+}
+
+.consulta .tabela-aparelhos .col-analise {
+  width: 6rem;
+}
+
+/* Densidade: o respiro horizontal entre colunas é o mínimo que separa os dados
+   sem encostar. O vertical mantém a linha em ~52 px no desktop. */
 .consulta .tabela-aparelhos th,
 .consulta .tabela-aparelhos td {
-  padding: 0.45rem 0.55rem;
-  text-align: center;
+  padding: 0.45rem 0.4rem;
+  text-align: left;
   vertical-align: middle;
-  border-bottom: 1px solid var(--borda);
+  border-bottom: 1px solid var(--linha);
 }
 
+/* Todas as células têm fundo opaco: as fixas precisam cobrir o que passa por
+   baixo delas ao rolar, e a zebra/hover são pintados no mesmo lugar. */
+.consulta .tabela-aparelhos tbody td {
+  background: var(--giz);
+}
+
+.consulta .tabela-aparelhos tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--papel) 55%, var(--giz));
+}
+
+.consulta .tabela-aparelhos tbody tr:hover td {
+  background: color-mix(in srgb, var(--azul-frio) 4%, var(--giz));
+}
+
+/* Cabeçalho: mono maiúsculo sobre papel, hairline de 1 px embaixo. Grudado no
+   topo da página; as colunas fixas sobem uma camada para o canto não se
+   sobrepor. Alvo de ordenação de 44 px. */
 .consulta .tabela-aparelhos thead th {
   position: sticky;
-  top: 0;
-  z-index: 1;
-  padding-block: 0.65rem;
-  background: var(--fundo);
-  color: var(--texto-suave);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  /* Logo abaixo da barra de ferramentas sticky — e do dock, quando há seleção
+     (tickets 73 e 74): as alturas são medidas pela ilha e publicadas no
+     contêiner; sem medida, cola no topo. */
+  top: calc(var(--altura-dock, 0px) + var(--altura-barra-catalogo, 0px));
+  z-index: 2;
+  padding: 0;
+  background: var(--papel);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  line-height: var(--entrelinha-rotulo);
   text-transform: uppercase;
   white-space: nowrap;
-  box-shadow: inset 0 -1px 0 var(--borda);
+  box-shadow: inset 0 -1px 0 var(--linha);
 }
 
-/* Números alinhados na vírgula, sem perder a centralização da coluna. */
+/* Firefox e Safari resolvem `overflow-y: clip` como `hidden`, criando um
+   scrollport vertical. Neles o `top` acima é medido a partir da tabela, não da
+   viewport; a ilha detecta o caso e publica a distância até a barra. */
+.consulta.consulta-cabecalho-em-scrollport .tabela-aparelhos thead th {
+  top: var(--deslocamento-cabecalho, 0px);
+}
+
+.consulta .tabela-aparelhos thead button {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.4rem;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.consulta .tabela-aparelhos thead button:hover {
+  color: var(--foco-texto);
+}
+
+.consulta .tabela-aparelhos thead button:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: -2px;
+}
+
+/* As duas setas ficam sempre visíveis (ticket 43): a ativa em azul-frio, a
+   outra na hairline. São chevrons desenhados de 8 px, não glifos. */
+.consulta .tabela-aparelhos .setas {
+  display: inline-flex;
+  gap: 0;
+}
+
+.consulta .tabela-aparelhos .seta {
+  display: inline-flex;
+  color: var(--linha);
+}
+
+.consulta .tabela-aparelhos .seta-ativa {
+  color: var(--azul-frio);
+}
+
+/* Medida: mono tabular, alinhada à direita, com a unidade uma vez por célula. */
+.consulta .tabela-aparelhos td[data-campo="btu"],
+.consulta .tabela-aparelhos td[data-campo="consumo"],
+.consulta .tabela-aparelhos td[data-campo="idrs"],
+.consulta .tabela-aparelhos th[data-campo="btu"],
+.consulta .tabela-aparelhos th[data-campo="consumo"],
+.consulta .tabela-aparelhos th[data-campo="idrs"] {
+  text-align: right;
+}
+
 .consulta .tabela-aparelhos td[data-campo="btu"],
 .consulta .tabela-aparelhos td[data-campo="consumo"],
 .consulta .tabela-aparelhos td[data-campo="idrs"] {
+  font-family: var(--fonte-mono);
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
-/* Modelos longos quebram linha dentro da coluna, sem estourar a grade. */
+.consulta .tabela-aparelhos th[data-campo="btu"] button,
+.consulta .tabela-aparelhos th[data-campo="consumo"] button,
+.consulta .tabela-aparelhos th[data-campo="idrs"] button {
+  justify-content: flex-end;
+}
+
+.consulta .tabela-aparelhos .celula-medida {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  white-space: nowrap;
+}
+
+.consulta .tabela-aparelhos .celula-unidade {
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: 0.6875rem;
+  font-weight: var(--peso-normal);
+  letter-spacing: var(--tracking-unidade);
+}
+
+/* Identificação: a Marca é o dado secundário (mono maiúsculo, mudo) e o Modelo
+   é o link, o único texto do sistema com peso 500 na célula. */
+.consulta .tabela-aparelhos td[data-campo="marca"] {
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .consulta .tabela-aparelhos td[data-campo="modelo"] {
   overflow-wrap: anywhere;
+}
+
+/* Índice de Análises (ticket 82, refeito): mesa de pranchas na coluna de
+   leitura. Todas as Análises são cartões iguais — nada de manchete, nada de
+   data —, cada um com a imagem real 16:10 à esquerda, a legenda de prancha em
+   mono (`01` · Marca · capacidade) e, à direita, título, resumo e ações. Uma
+   coluna de pranchas largas diferencia esta rota da grade de três colunas da
+   home. O bloco fica antes das regras da tabela para não introduzir avisos de
+   especificidade decrescente no seletor de links. */
+.indice-analises {
+  margin-top: var(--esp-6);
+}
+
+.indice-analises-lista {
+  display: grid;
+  gap: var(--esp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.indice-analises-item {
+  margin: 0;
+}
+
+.indice-prancha {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--giz);
+  transition: border-color var(--mov-hover) var(--curva);
+}
+
+/* Sem imagem, a prancha fica só com texto: a moldura e o ordinal permanecem,
+   nenhum bloco finge ser fotografia. */
+.indice-prancha--sem-imagem {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.indice-prancha-visual {
+  border-right: 1px solid var(--linha);
+  background: var(--mineral);
+}
+
+/* A foto preenche a coluna no desktop (com corte central) e mantém 16:10 no
+   celular, onde a altura da prancha é a da própria imagem. */
+.indice-prancha-imagem {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+}
+
+.indice-prancha-imagem img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center;
+}
+
+.indice-prancha-texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  padding: var(--esp-5) var(--esp-6);
+}
+
+.indice-prancha-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--esp-1) var(--esp-3);
+  margin: 0;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-unidade);
+  line-height: var(--entrelinha-rotulo);
+}
+
+.indice-prancha-numero {
+  color: var(--tinta);
+  letter-spacing: var(--tracking-rotulo);
+}
+
+.indice-prancha-marca {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.indice-prancha-titulo {
+  margin: 0;
+  font-size: var(--texto-bloco);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-apertado);
+  line-height: var(--entrelinha-apertada);
+}
+
+.indice-prancha-titulo a {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 0.15em;
+}
+
+.indice-prancha-resumo {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.indice-prancha-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-5);
+  margin: auto 0 0;
+  padding-top: var(--esp-3);
+  border-top: 1px solid var(--linha);
+}
+
+.indice-prancha-acoes a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: 44px;
+  font-size: var(--texto-pequeno);
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
+
+.indice-prancha-ler {
+  color: var(--tinta);
+  font-weight: var(--peso-medio);
+}
+
+.indice-prancha-ficha {
+  color: var(--azul-frio-texto);
+}
+
+.indice-prancha:hover {
+  border-color: var(--tinta);
+}
+
+.indice-prancha:hover .indice-prancha-titulo a,
+.indice-prancha-titulo a:focus-visible,
+.indice-prancha-acoes a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--foco);
+}
+
+.indice-prancha-acoes a:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+@media (max-width: 40rem) {
+  .indice-prancha {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .indice-prancha-visual {
+    border-right: 0;
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .indice-prancha-texto {
+    padding: var(--esp-4) var(--esp-5);
+  }
+}
+
+.consulta .tabela-aparelhos td[data-campo="modelo"] a {
+  color: var(--tinta);
+  font-weight: var(--peso-medio);
+  text-decoration: none;
+  text-underline-offset: 0.15em;
+}
+
+.consulta .tabela-aparelhos td[data-campo="modelo"] a:hover {
+  color: var(--azul-frio);
+  text-decoration: underline;
+}
+
+.consulta .tabela-aparelhos td[data-campo="modelo"] a:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
 }
 
 /* Segunda linha da célula do Modelo (ticket 63): Função · Tensão, discreta sob
@@ -855,70 +1585,61 @@ main.principal-leitura {
 .consulta .tabela-aparelhos .celula-modelo {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 0.05rem;
 }
 
 .consulta .tabela-aparelhos .modelo-detalhe {
-  color: var(--texto-suave);
-  font-size: 0.72rem;
-  font-weight: 400;
+  color: var(--mudo);
+  font-size: 0.75rem;
+  font-weight: var(--peso-normal);
   line-height: 1.2;
 }
 
-.consulta .tabela-aparelhos tbody tr:nth-child(even) td {
-  background: color-mix(in srgb, var(--fundo) 55%, var(--superficie));
+/* Classe e Tipo qualificam: a Classe é a etiqueta do primitivo (letra em mono,
+   cor da classe, fundo tonal) e o Tipo lê em mudo. Nenhuma das duas usa cor
+   sozinha como sinal. */
+.consulta .tabela-aparelhos td[data-campo="classe"],
+.consulta .tabela-aparelhos th[data-campo="classe"],
+.consulta .tabela-aparelhos td[data-campo="analise"],
+.consulta .tabela-aparelhos th[data-campo="analise"] {
+  text-align: center;
 }
 
-.consulta .tabela-aparelhos tbody tr:hover td {
-  background: color-mix(in srgb, var(--primaria) 5%, var(--superficie));
+.consulta .tabela-aparelhos th[data-campo="classe"] button,
+.consulta .tabela-aparelhos th[data-campo="analise"] button {
+  justify-content: center;
 }
 
-.consulta .tabela-aparelhos thead button {
-  display: inline-flex;
+.consulta .tabela-aparelhos td[data-campo="tipo"] {
+  color: var(--grafite);
+}
+
+/* O checkbox da seleção (ticket 51) ocupa o centro da coluna; o alvo de 44 px
+   vem da célula, que tem 3 rem de largura. */
+.consulta .tabela-aparelhos td[data-campo="selecao"] {
+  text-align: center;
+}
+
+/* O checkbox de 20 px fica dentro de um alvo de 44 px: a célula inteira da
+   seleção responde ao clique, não só o quadrado. */
+.consulta .tabela-aparelhos .celula-selecao {
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  color: inherit;
+  width: 100%;
+  min-width: 44px;
+  min-height: 44px;
   cursor: pointer;
 }
 
-.consulta .tabela-aparelhos thead button:hover {
-  color: var(--primaria);
-}
-
-/* As duas setas de ordenação ficam sempre visíveis (ticket 43): a ativa em cor
-   primária e negrito, a outra em cinza claro. */
-.consulta .tabela-aparelhos .setas {
-  display: inline-flex;
-  gap: 0.1rem;
-}
-
-.consulta .tabela-aparelhos .seta {
-  color: #cbd5e1;
-}
-
-.consulta .tabela-aparelhos .seta-ativa {
-  color: var(--primaria);
-  font-weight: 700;
-}
-
-.consulta .tabela-aparelhos td[data-label="Modelo"] a {
-  font-weight: 600;
-}
-
-/* O checkbox da seleção (ticket 51) ocupa o centro da coluna estreita. */
 .consulta .tabela-aparelhos td[data-campo="selecao"] input {
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
   margin: 0;
   padding: 0;
   border: 0;
-  accent-color: var(--primaria);
+  accent-color: var(--azul-frio);
   cursor: pointer;
 }
 
@@ -927,37 +1648,76 @@ main.principal-leitura {
   opacity: 0.4;
 }
 
-/* Linha do analisado (ticket 44): fundo levemente destacado e borda de acento
-   à esquerda, para a linha se distinguir sem virar um grupo à parte. */
+/* Colunas fixas (ticket 72): a seleção e o Modelo ficam à esquerda enquanto o
+   resto rola. A Marca viaja entre as duas e passa por baixo do Modelo, o que
+   mantém o bloco fixo estreito o bastante para o celular. O `z-index` é
+   crescente: célula fixa < corpo < cabeçalho < canto do cabeçalho. */
+.consulta .tabela-aparelhos [data-campo="selecao"],
+.consulta .tabela-aparelhos [data-campo="modelo"] {
+  position: sticky;
+  z-index: 1;
+}
+
+.consulta .tabela-aparelhos [data-campo="selecao"] {
+  left: 0;
+}
+
+.consulta .tabela-aparelhos [data-campo="modelo"] {
+  left: var(--col-selecao);
+}
+
+.consulta .tabela-aparelhos thead [data-campo="selecao"],
+.consulta .tabela-aparelhos thead [data-campo="modelo"] {
+  z-index: 3;
+  background: var(--papel);
+}
+
+/* O canto fixo do cabeçalho precisa cobrir tanto a zebra quanto o conteúdo que
+   passa por baixo. */
+.consulta .tabela-aparelhos tbody [data-campo="selecao"],
+.consulta .tabela-aparelhos tbody [data-campo="modelo"] {
+  box-shadow: inset -1px 0 0 var(--linha);
+}
+
+/* O fio transparente na primeira coluna mantém as colunas alinhadas quando uma
+   linha analisada ganha o marcador. */
+.consulta .tabela-aparelhos tbody td:first-child {
+  border-inline-start: 2px solid transparent;
+}
+
+/* Linha do analisado (ticket 44; instrumento do 72): marcador ciano de 2 px no
+   fio esquerdo da linha e um fundo levemente lavado — sem puxar a linha para o
+   topo e sem virar um grupo à parte. O marcador fica na célula fixa, então
+   acompanha a rolagem horizontal. */
 .consulta .tabela-aparelhos tbody tr.linha-analisado td {
-  background: color-mix(in srgb, var(--primaria) 6%, var(--superficie));
+  background: color-mix(in srgb, var(--foco) 6%, var(--giz));
 }
 
 .consulta .tabela-aparelhos tbody tr.linha-analisado td:first-child {
-  border-left: 2px solid var(--foco);
+  border-inline-start: 2px solid var(--foco);
 }
 
-/* Selo "Análise" (ticket 44): etiqueta de contorno, distinta da pílula azul
-   dos chips de filtro. O tooltip traz só o título da Análise. Vive dentro da
-   célula da Marca, ao lado do valor, só para aparelhos que têm Análise
-   publicada — não participa do layout de colunas da tabela. */
+/* Selo "Análise" (ticket 44, na coluna própria desde o 72): etiqueta de
+   contorno em ciano de texto, discreta na última coluna. O tooltip traz só o
+   título da Análise. */
 .consulta .analisado-selo {
   position: relative;
   display: inline-flex;
   align-items: center;
-  margin-left: 0.4rem;
 }
 
 .consulta .analisado-etiqueta {
   display: inline-flex;
   align-items: center;
+  min-height: 1.5rem;
   padding: 0.05rem 0.4rem;
-  border: 1px solid var(--primaria);
-  border-radius: 0.25rem;
+  border: 1px solid color-mix(in srgb, var(--foco) 45%, var(--linha));
+  border-radius: var(--raio-xs);
   background: transparent;
-  color: var(--primaria);
-  font-size: 0.7rem;
-  font-weight: 700;
+  color: var(--foco-texto);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
   letter-spacing: 0.04em;
   text-decoration: none;
   text-transform: uppercase;
@@ -965,8 +1725,9 @@ main.principal-leitura {
 }
 
 .consulta a.analisado-etiqueta:hover {
-  background: color-mix(in srgb, var(--primaria) 12%, transparent);
-  color: var(--primaria);
+  border-color: var(--foco);
+  background: var(--foco-lavado);
+  color: var(--foco-texto);
 }
 
 .consulta a.analisado-etiqueta:focus-visible {
@@ -974,50 +1735,130 @@ main.principal-leitura {
   outline-offset: 2px;
 }
 
-/* Barra de seleção para comparar (ticket 51): entre os filtros e a vitrine,
-   com a contagem à esquerda, os avisos no meio e as ações à direita. */
+/* Dock de seleção para comparar (tickets 51 e 74): a barra escura de tinta
+   acima da barra de ferramentas, com a contagem em mono, os modelos escolhidos
+   na ordem da seleção e as ações à direita. Só existe com ao menos um modelo
+   marcado. Dock e barra formam o mesmo bloco colado no topo: a altura do dock é
+   medida pela ilha (`--altura-dock`) e a barra desce na medida dele. A sombra é
+   a única do sistema (nível 3) e o raio é o de sobreposição. */
 .consulta .barra-selecao {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-dock);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem 0.75rem;
-  margin-block: 0 1.25rem;
-  padding: 0.6rem 0.85rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.5rem;
-  background: var(--superficie);
+  gap: var(--esp-2) var(--esp-5);
+  margin: 0;
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--raio-md);
+  background: var(--tinta);
+  box-shadow: var(--sombra-sobreposicao);
+  color: var(--giz);
 }
 
 .consulta .selecao-contagem {
   margin: 0;
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-medio);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.consulta .selecao-limite,
-.consulta .selecao-aviso {
+/* Os nomes dos modelos em mono, na ordem em que foram marcados. Em telas
+   estreitas a lista rola na horizontal em vez de empurrar as ações. */
+.consulta .selecao-modelos {
+  display: flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  min-width: 0;
   margin: 0;
-  font-size: 0.8rem;
-  color: var(--texto-suave);
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.consulta .selecao-modelos li {
+  max-width: 18ch;
+  padding-inline: var(--esp-3);
+  border-inline-start: 1px solid var(--linha-escura);
+}
+
+.consulta .selecao-modelos li:first-child {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+.consulta .selecao-modelo {
+  display: block;
+  overflow: hidden;
+  color: var(--giz);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.consulta .selecao-limite {
+  margin: 0;
+  color: var(--mudo-escuro);
+  font-size: var(--texto-rotulo);
 }
 
 .consulta .selecao-aviso {
-  color: #b45309;
+  margin: 0 0 var(--esp-4);
+  color: var(--frio-texto);
+  font-size: var(--texto-pequeno);
+}
+
+.consulta .selecao-aviso-dock {
+  margin: 0;
+  color: var(--mudo-escuro);
+  font-size: var(--texto-rotulo);
 }
 
 .consulta .barra-selecao-acoes {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--esp-2);
   margin-left: auto;
 }
 
+/* "Limpar seleção" é ação de texto sobre a tinta: giz, sublinhado no hover e
+   contorno giz no foco. */
+.consulta .selecao-limpar {
+  min-height: 44px;
+  padding-inline: var(--esp-3);
+  border: 0;
+  border-radius: var(--raio-xs);
+  background: transparent;
+  color: var(--giz);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-medio);
+  cursor: pointer;
+}
+
+.consulta .selecao-limpar:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.consulta .selecao-limpar:focus-visible,
+.consulta .barra-selecao .botao:focus-visible {
+  outline: 2px solid var(--giz);
+  outline-offset: 2px;
+}
+
 /* "Comparar" desabilitado continua com a forma de botão, mas apagado: só 2 ou 3
-   selecionados habilitam a ida para `/comparar/`. */
+   selecionados habilitam a ida para `/comparar/`. Sobre a tinta, o contorno é
+   a hairline escura em vez do azul-frio cheio. */
 .consulta .barra-selecao-acoes .botao:disabled {
-  border-color: var(--borda);
-  background: var(--fundo);
-  color: var(--texto-suave);
+  border-color: var(--linha-escura);
+  background: transparent;
+  color: var(--mudo-escuro);
   cursor: not-allowed;
 }
 
@@ -1026,48 +1867,59 @@ main.principal-leitura {
    Sempre visível quando há Análise: mostra primeiro os analisados que passam no
    recorte e completa com similares; a legenda explica quando só há similares.
    Nunca mexe em contagem, paginação nem ordenação. */
+/* Vitrine (tickets 44, 52 e 74): um painel de giz com hairline, raio de 4 px e
+   sem sombra, **fora** da tabela. Cada cartão é horizontal — a imagem real de
+   abertura da Análise à esquerda, o texto à direita — e empilha em uma coluna
+   no celular. Nunca mexe em contagem, paginação nem ordenação. */
 .consulta .com-analise {
-  margin-block: 0 1.25rem;
-  padding: 1rem 1.25rem 1.25rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.75rem;
-  background: var(--superficie);
-  box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+  margin: 0 0 var(--esp-5);
+  padding: var(--esp-6);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--giz);
 }
 
 .com-analise h2 {
-  margin: 0 0 0.75rem;
-  color: var(--texto-suave);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  margin: 0 0 var(--esp-4);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
   text-transform: uppercase;
 }
 
 .com-analise ul {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: 0.6rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .consulta .com-analise-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 0.65rem;
+  gap: var(--esp-4);
   height: 100%;
-  padding: 0.7rem 0.85rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.5rem;
-  background: var(--fundo);
+  padding: var(--esp-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--papel);
   color: inherit;
   text-decoration: none;
+  transition: border-color var(--mov-hover) var(--curva);
+}
+
+/* Sem imagem, o cartão não reserva o lugar dela: o texto começa na borda. */
+.consulta .com-analise-item > .com-analise-texto:first-child {
+  grid-column: 1 / -1;
 }
 
 .consulta .com-analise-item:hover {
-  border-color: var(--primaria);
+  border-color: var(--tinta);
 }
 
 .consulta .com-analise-item:focus-visible {
@@ -1075,66 +1927,112 @@ main.principal-leitura {
   outline-offset: 2px;
 }
 
+.consulta .com-analise-imagem {
+  display: block;
+  width: 6rem;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-xs);
+  background: var(--mineral);
+}
+
+.consulta .com-analise-imagem img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .consulta .com-analise-texto {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-1);
   min-width: 0;
-  line-height: 1.35;
+  line-height: var(--entrelinha-apertada);
+}
+
+.consulta .com-analise-texto .analisado-etiqueta {
+  margin-bottom: var(--esp-2);
 }
 
 .consulta .com-analise-marca {
-  color: var(--texto-suave);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  letter-spacing: var(--tracking-rotulo);
   text-transform: uppercase;
 }
 
 .consulta .com-analise-titulo {
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-medio);
 }
 
 /* Capacidade e Tipo no cartão (ticket 52): o suficiente para avaliar a
    alternativa sem abrir a ficha. */
 .consulta .com-analise-detalhe {
-  color: var(--texto-suave);
-  font-size: 0.78rem;
+  color: var(--mudo);
+  font-size: var(--texto-pequeno);
 }
 
 /* Legenda da vitrine quando só há similares: o recorte não foi ignorado, e a
    marca filtrada é citada para não parecer um erro. */
 .consulta .com-analise-legenda {
-  margin: 0 0 0.75rem;
-  color: var(--texto-suave);
-  font-size: 0.82rem;
+  margin: 0 0 var(--esp-4);
+  color: var(--mudo);
+  font-size: var(--texto-pequeno);
 }
 
 .consulta .com-analise-item:hover .com-analise-titulo {
-  color: var(--primaria);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
 
-@media (max-width: 40rem) {
-  .consulta .tabela-aparelhos tbody tr.linha-analisado {
-    border-left: 2px solid var(--foco);
-    background: color-mix(in srgb, var(--primaria) 6%, var(--superficie));
-  }
-
-  .consulta .tabela-aparelhos tbody tr.linha-analisado td {
-    background: transparent;
-  }
-
-  .consulta .tabela-aparelhos tbody tr.linha-analisado td:first-child {
-    border-left: 0;
+@media (min-width: 40rem) {
+  .com-analise ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+@media (min-width: 64rem) {
+  .com-analise ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Abaixo de 900 px a tabela não cabe na largura da página: o contêiner rola na
+   horizontal, as colunas mantêm uma largura mínima e o aviso aparece. As
+   colunas de seleção e Modelo continuam fixas à esquerda. */
+@media (width < 56.25rem) {
+  .consulta .tabela-aparelhos {
+    min-width: 60rem;
+  }
+
+  /* O bloco fixo precisa sobrar espaço para o resto rolar: o Modelo fica mais
+     estreito no celular do que na proporção do desktop. */
+  .consulta .tabela-aparelhos .col-modelo {
+    width: 13rem;
+  }
+
+  .consulta .consulta-rolagem-aviso {
+    display: block;
+  }
+
+  .consulta .tabela-aparelhos th,
+  .consulta .tabela-aparelhos td {
+    padding-block: 0.4rem;
+  }
+}
+
+/* O tooltip do selo abre para a esquerda, porque o selo vive na última coluna. */
 /* Tooltip do selo: aparece no hover, foco e toque. */
 .consulta .analisado-tooltip {
   position: absolute;
   bottom: 120%;
-  left: 50%;
-  transform: translateX(-50%);
+  right: 0;
   max-width: 20rem;
   padding: 0.5rem 0.75rem;
   border-radius: 0.375rem;
@@ -1153,8 +2051,7 @@ main.principal-leitura {
   content: "";
   position: absolute;
   top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
+  right: 1rem;
   border: 0.4rem solid transparent;
   border-top-color: var(--texto);
 }
@@ -1165,16 +2062,10 @@ main.principal-leitura {
   opacity: 1;
 }
 
-/* No celular, o tooltip precisa de espaço. */
+/* No celular, o tooltip precisa de espaço — e nunca estica a página. */
 @media (max-width: 40rem) {
   .consulta .analisado-tooltip {
-    max-width: 90vw;
-    left: 0;
-    transform: none;
-  }
-  .consulta .analisado-tooltip::after {
-    left: 1rem;
-    transform: none;
+    max-width: min(16rem, 70vw);
   }
 }
 
@@ -1190,19 +2081,137 @@ main.principal-leitura {
   border: 0;
 }
 
-.aparelho dl {
+/* ==========================================================================
+   Ficha: o corpo do datasheet (ticket 76). Cada seção abre com uma hairline e
+   um título; os dados vivem em pares rótulo/valor ou em tabelas, nunca em
+   cartões decorativos. As leituras do topo continuam o primitivo `.leitura`.
+   ========================================================================== */
+
+.aparelho > section {
+  margin-block-start: var(--esp-8);
+  padding-block-start: var(--esp-5);
+  border-top: 1px solid var(--linha);
+}
+
+.aparelho > section > h2 {
+  margin-block-end: var(--esp-5);
+}
+
+/* Resumo e Especificações: uma linha por par, com hairline entre elas. O
+   rótulo fica em mono e em coluna fixa no desktop; o valor em mono tabular. */
+.ficha-resumo,
+.ficha-especificacoes {
   display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.25rem 1rem;
-  margin: 0 0 1rem;
-}
-
-.aparelho dt {
-  color: var(--texto-suave);
-}
-
-.aparelho dd {
+  gap: 0;
   margin: 0;
+  border-top: 1px solid var(--linha);
+}
+
+.ficha-resumo > div,
+.ficha-especificacoes > div {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--esp-2) var(--esp-4);
+  padding-block: var(--esp-3);
+  border-bottom: 1px solid var(--linha);
+}
+
+.ficha-resumo dt,
+.ficha-especificacoes dt {
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  letter-spacing: var(--tracking-rotulo);
+  text-transform: uppercase;
+}
+
+.ficha-resumo dd,
+.ficha-especificacoes dd {
+  margin: 0;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-ui);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Registros: o número em mono e a situação como etiqueta hairline. */
+.ficha-registros {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--linha);
+}
+
+.ficha-registros li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  min-height: 44px;
+  margin: 0;
+  padding-block: var(--esp-2);
+  border-bottom: 1px solid var(--linha);
+}
+
+.ficha-registro-numero {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.ficha-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-xs);
+  color: var(--grafite);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  letter-spacing: var(--tracking-rotulo);
+  text-transform: uppercase;
+}
+
+.ficha-status[data-situacao="Ativo"] {
+  border-color: var(--classe-a);
+  background: var(--classe-a-lavado);
+  color: var(--classe-a);
+}
+
+/* Nota de método do datasheet: linhas da tabela, sempre em mono. */
+.ficha-nota {
+  max-width: 68ch;
+  margin: 0 0 var(--esp-4);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-unidade);
+  line-height: var(--entrelinha-ui);
+}
+
+/* A Análise é editorial, não dado oficial: o mesmo respiro de seção, texto de
+   leitura e o título como link — nenhuma caixa nem tom do dataset. */
+.aparelho .analise-destaque p {
+  max-width: 68ch;
+  margin-block-end: var(--esp-4);
+}
+
+.aparelho .analise-destaque p:last-child {
+  margin-block-end: 0;
+}
+
+.ficha-analise-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-medio);
 }
 
 /* Topo da ficha (ticket 62): as âncoras do índice não podem esconder o título
@@ -1218,186 +2227,248 @@ main.principal-leitura {
   border-radius: 0.25rem;
 }
 
-.ficha-topo {
+/* ==========================================================================
+   Ficha: o topo de datasheet (ticket 75). Trilha, identificação, três leituras
+   e um índice que mostra onde o visitante está. A leitura de dado é o
+   primitivo `.leitura`; nada aqui recalcula ou reordena o dataset.
+   ========================================================================== */
+
+.aparelho > .trilha {
+  margin-block: var(--esp-2) var(--esp-6);
+}
+
+.ficha-cabecalho {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  margin-block: 0.75rem 1.25rem;
+  gap: var(--esp-5) var(--esp-8);
+}
+
+.ficha-identidade {
+  min-width: 0;
+  max-width: 62ch;
+}
+
+/* O Modelo vem da tabela como um código único: "S3NQ09AA31F+S3UQ09AA31F"
+   não tem espaço para quebrar e esticaria a página no celular. */
+.ficha-identidade h1 {
+  overflow-wrap: anywhere;
+}
+
+.aparelho > .trilha {
+  overflow-wrap: anywhere;
 }
 
 .ficha-etiquetas {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 0.5rem;
-  margin: 0;
+  gap: var(--esp-2) var(--esp-4);
+  margin: var(--esp-4) 0 0;
   padding: 0;
   list-style: none;
 }
 
+.ficha-etiquetas > * {
+  margin: 0;
+}
+
+/* Etiqueta de identificação: rótulo mono e valor, sem pill e sem cor fora da
+   Classe — que usa o primitivo, com o tom curado do ticket 68. */
 .ficha-etiqueta {
-  display: inline-block;
-  padding: 0.15rem 0.55rem;
-  border: 1px solid var(--borda);
-  border-radius: 999px;
-  background: var(--superficie);
-  font-size: 0.8rem;
-  line-height: 1.5;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-3);
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-xs);
+  background: var(--giz);
 }
 
-/* A Classe usa a mesma cor curada dos selos da tabela (ticket 36). */
-.ficha-etiqueta-classe {
-  border-color: transparent;
-  background: #16a34a;
-  color: #fff;
-  font-weight: 600;
-}
-
-.ficha-etiqueta-classe[data-classe="B"] {
-  background: #2563eb;
-}
-.ficha-etiqueta-classe[data-classe="C"] {
-  background: #ca8a04;
-}
-.ficha-etiqueta-classe[data-classe="D"] {
-  background: #ea580c;
-}
-.ficha-etiqueta-classe[data-classe="E"],
-.ficha-etiqueta-classe[data-classe="F"] {
-  background: #dc2626;
-}
-
-.ficha-etiqueta-classe:not([data-classe]) {
-  border-color: var(--borda);
-  background: var(--superficie);
-  color: var(--texto);
-}
-
-.ficha-acoes {
-  margin: 0;
-}
-
-.ficha-comparar {
-  display: inline-block;
-  padding: 0.35rem 0.85rem;
-  border: 1px solid var(--primaria);
-  border-radius: 999px;
-  background: var(--superficie);
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.ficha-comparar:hover {
-  border-color: var(--azul-frio-hover);
-  background: color-mix(in srgb, var(--primaria) 8%, var(--superficie));
-}
-
-.ficha-destaques {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: 0 0 1.25rem;
-  padding: 0;
-  list-style: none;
-}
-
-.ficha-destaque {
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.5rem;
-  background: var(--superficie);
-}
-
-.ficha-destaque-link {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-}
-
-.ficha-destaque-rotulo {
-  margin: 0;
-  color: var(--texto-suave);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+.ficha-etiqueta-rotulo {
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
   text-transform: uppercase;
 }
 
-.ficha-destaque-valor {
-  margin: 0.15rem 0;
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.3;
+.ficha-etiqueta-valor {
+  color: var(--tinta);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  font-variant-numeric: tabular-nums;
 }
 
-.ficha-destaque-link:hover .ficha-destaque-valor {
-  color: var(--primaria);
+.ficha-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
 }
 
-.ficha-destaque-legenda {
+.ficha-leituras {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--esp-6);
+  margin-block: var(--esp-7);
+  padding: 0;
+  list-style: none;
+}
+
+.ficha-leituras > * {
+  display: flex;
   margin: 0;
-  color: var(--texto-suave);
-  font-size: 0.8rem;
 }
 
-.ficha-destaque-acao {
-  display: inline-block;
-  margin-top: 0.4rem;
-  font-size: 0.85rem;
-  font-weight: 600;
+.ficha-leituras .leitura {
+  flex: 1;
 }
 
+/* Índice: no celular é uma lista quebrada, sem sticky — não cobre o conteúdo
+   que o visitante está lendo. A seção atual ganha a barra ciano de 2 px. */
 .ficha-indice {
-  margin-block: 0 1.5rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.5rem;
-  background: var(--superficie);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-1) var(--esp-5);
+  margin-block: 0 var(--esp-7);
+  padding-block: var(--esp-2);
+  border-block: 1px solid var(--linha);
 }
 
 .ficha-indice-rotulo {
-  margin: 0 0 0.4rem;
-  color: var(--texto-suave);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  margin: 0;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
   text-transform: uppercase;
 }
 
 .ficha-indice ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem 0.9rem;
+  gap: var(--esp-1) var(--esp-2);
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.9rem;
 }
 
-/* "Entenda os números" (ticket 64): explicadores recolhidos por padrão, com o
-   título sempre visível e o texto curto aparecendo só quando aberto. */
+.ficha-indice ul > * {
+  margin: 0;
+}
+
+:where(.ficha-indice) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--esp-4);
+  border-inline-start: 2px solid transparent;
+  color: var(--grafite);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  text-decoration: none;
+}
+
+:where(.ficha-indice) a:hover {
+  color: var(--tinta);
+}
+
+:where(.ficha-indice) a[aria-current] {
+  border-inline-start-color: var(--foco);
+  color: var(--tinta);
+  font-weight: var(--peso-medio);
+}
+
+/* Desktop: faixa horizontal sticky abaixo do topo, com a barra ciano sob a
+   seção atual. O deslocamento das âncoras desconta a faixa para o título não
+   parar atrás dela. */
+@media (width >= 56.25rem) {
+  .aparelho [id] {
+    scroll-margin-top: calc(var(--esp-8) + var(--esp-1));
+  }
+
+  .ficha-indice {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-conteudo);
+    flex-wrap: nowrap;
+    padding-block: 0;
+    background: var(--papel);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .ficha-indice ul {
+    flex-wrap: nowrap;
+  }
+
+  :where(.ficha-indice) a {
+    border-inline-start: 0;
+    border-block-end: 2px solid transparent;
+    white-space: nowrap;
+  }
+
+  :where(.ficha-indice) a[aria-current] {
+    border-block-end-color: var(--foco);
+  }
+}
+
+/* "Entenda os números" (tickets 64 e 76): explicadores recolhidos por padrão,
+   como linhas de datasheet — hairline, título em interface e o marcador +/−
+   em mono no ciano. O texto só existe quando o item abre. */
 .explicadores {
   display: grid;
-  gap: 0.5rem;
+  gap: 0;
+  border-top: 1px solid var(--linha);
 }
 
 .explicador {
-  padding: 0.6rem 0.9rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.5rem;
-  background: var(--superficie);
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--linha);
+  border-radius: 0;
+  background: transparent;
 }
 
 .explicador summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-4);
+  min-height: 44px;
+  padding-block: var(--esp-4);
   cursor: pointer;
-  font-weight: 600;
+  list-style: none;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-medio);
+  line-height: var(--entrelinha-ui);
+}
+
+.explicador summary::-webkit-details-marker {
+  display: none;
+}
+
+.explicador summary::after {
+  content: "+";
+  color: var(--foco-texto);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-ui);
+  line-height: 1;
+}
+
+.explicador[open] summary::after {
+  content: "−";
 }
 
 .explicador p {
-  margin: 0.6rem 0 0;
-  color: var(--texto-suave);
+  max-width: 68ch;
+  margin: 0 0 var(--esp-4);
+  color: var(--grafite);
 }
 
 /* ==========================================================================
@@ -1504,49 +2575,179 @@ main.principal-leitura {
   text-underline-offset: 0.2em;
 }
 
-.analise-corpo {
-  margin-block: 1.5rem;
+/* Análise editorial (ticket 83): o `main` já limita a coluna a 68ch; aqui a
+   tipografia faz o resto. A serifa explica, a grotesca opera os subtítulos e o
+   mono mede a data, o tempo de leitura e as legendas. */
+.analise-artigo {
+  padding-block: var(--esp-8) var(--esp-10);
 }
 
-/* Corpo editorial: figuras, legendas e tabelas de dados. As imagens vêm do
-   `astro:assets` já com largura/altura; o CSS só as encaixa na coluna. */
+.analise-trilha {
+  margin-block-end: var(--esp-6);
+}
+
+.analise-cabecalho {
+  margin-block-end: var(--esp-7);
+}
+
+.analise-titulo {
+  margin: 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-display);
+  font-weight: var(--peso-medio);
+  line-height: var(--entrelinha-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+.analise-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--esp-3);
+  margin: var(--esp-5) 0 0;
+  color: var(--texto-suave);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--entrelinha-rotulo);
+}
+
+/* Aviso de transparência (ticket 47): bloco de nota com hairline ciano à
+   esquerda. Sem raio, sem ícone e sem cor de alerta — é uma nota, não um selo. */
+.analise-nota {
+  margin-block: 0 var(--esp-7);
+  padding: var(--esp-4) var(--esp-5);
+  border: 0;
+  border-left: 2px solid var(--foco);
+  border-radius: 0;
+  background: var(--superficie);
+}
+
+.analise-nota p {
+  margin: 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
+}
+
+.analise-nota p + p {
+  margin-top: var(--esp-2);
+}
+
+.analise-nota strong {
+  font-weight: var(--peso-semi);
+}
+
+.analise-corpo {
+  margin-block: var(--esp-6);
+  color: var(--texto);
+  font-family: var(--fonte-leitura);
+  font-size: var(--texto-corpo);
+  line-height: var(--entrelinha-corpo);
+}
+
+.analise-corpo p {
+  margin: 0 0 var(--esp-5);
+  text-wrap: pretty;
+}
+
+.analise-corpo h2,
+.analise-corpo h3 {
+  color: var(--texto);
+  font-family: var(--fonte-interface);
+  font-weight: var(--peso-semi);
+  line-height: var(--entrelinha-apertada);
+  letter-spacing: var(--tracking-apertado);
+}
+
 .analise-corpo h2 {
-  margin-top: 2rem;
+  margin: var(--esp-8) 0 var(--esp-4);
+  font-size: var(--texto-secao);
 }
 
 .analise-corpo h3 {
-  margin-top: 1.5rem;
+  margin: var(--esp-7) 0 var(--esp-3);
+  font-size: var(--texto-bloco);
+}
+
+.analise-corpo ul,
+.analise-corpo ol {
+  margin: 0 0 var(--esp-5);
+  padding-inline-start: var(--esp-6);
+}
+
+.analise-corpo ul {
+  list-style: none;
+}
+
+/* Marcador de 1 px: um quadrado de tinta, não um disco colorido. */
+.analise-corpo ul > li {
+  position: relative;
+}
+
+.analise-corpo ul > li::before {
+  content: "";
+  position: absolute;
+  top: 0.75em;
+  left: calc(-1 * var(--esp-5));
+  width: 1px;
+  height: 1px;
+  background: var(--texto);
+}
+
+.analise-corpo li + li {
+  margin-top: var(--esp-2);
+}
+
+.analise-corpo li {
+  text-wrap: pretty;
+}
+
+.analise-corpo li::marker {
+  color: var(--texto-suave);
+  font-family: var(--fonte-mono);
+}
+
+.analise-corpo a {
+  color: var(--texto);
+  text-decoration: underline;
+  text-decoration-color: var(--foco);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.analise-corpo blockquote {
+  margin: var(--esp-6) 0;
+  padding-inline-start: var(--esp-5);
+  border-left: 1px solid var(--linha);
+  color: var(--texto-suave);
+  font-family: var(--fonte-leitura);
+  font-style: italic;
 }
 
 .analise-figura {
-  margin: 1.5rem 0;
+  margin: var(--esp-7) 0;
 }
 
+/* As imagens vêm do `astro:assets` com largura/altura; o CSS só as encaixa. */
 .analise-figura img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 0.5rem;
+  border-radius: var(--raio-xs);
 }
 
 .analise-figura figcaption {
-  margin-top: 0.5rem;
+  margin-top: var(--esp-3);
   color: var(--texto-suave);
-  font-size: 0.85rem;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  line-height: var(--entrelinha-pequena);
 }
 
 .analise-figura figcaption p {
   margin: 0;
-}
-
-/* Banner de transparência de afiliados (ticket 47): fica no topo do conteúdo,
-   antes do corpo do artigo. */
-.analise-transparencia {
-  margin-block: 1.25rem;
-  padding: 0.75rem 1rem;
-  border-left: 2px solid var(--foco);
-  border-radius: 0.5rem;
-  background: var(--superficie);
 }
 
 /* CTAs da Análise (ticket 47): sempre um cartão no sistema, nunca um link
@@ -1586,6 +2787,35 @@ main.principal-leitura {
   gap: var(--esp-3);
 }
 
+/* No celular a coluna já é única; as figuras ocupam a largura e as ações dos
+   cartões empilham na ordem do HTML (ticket 83). */
+@media (max-width: 40rem) {
+  .analise-meta,
+  .analise-figura,
+  .analise-figura img {
+    width: 100%;
+  }
+
+  .analise-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--esp-1);
+  }
+
+  .analise-meta [aria-hidden="true"] {
+    display: none;
+  }
+
+  .cta-cartao-acoes {
+    flex-direction: column;
+  }
+
+  .cta-cartao-acoes .botao,
+  .cta-ofertas .oferta-cartao {
+    width: 100%;
+  }
+}
+
 .cta-ofertas {
   display: grid;
   gap: var(--esp-3);
@@ -1617,41 +2847,41 @@ main.principal-leitura {
   background: var(--papel);
 }
 
+/* Bloco de dados oficiais (ou de modelo ausente): hairline em cima e embaixo,
+   sem caixa, para não competir com os cartões de CTA. */
 .analise-aviso,
-.analise-destaque {
-  margin-block: 1.5rem 1rem;
-  padding: 1rem;
-  border: 1px dashed var(--borda);
-  border-radius: 0.5rem;
-  background: var(--superficie);
+.analise-ficha {
+  margin-block: var(--esp-6);
+  padding-block: var(--esp-5);
+  border: 0;
+  border-top: 1px solid var(--linha);
+  border-bottom: 1px solid var(--linha);
+  border-radius: 0;
+  background: transparent;
 }
 
 .analise-aviso h2,
-.analise-destaque h2 {
-  margin-top: 0;
+.analise-ficha h2 {
+  margin: 0 0 var(--esp-3);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-bloco);
+  line-height: var(--entrelinha-apertada);
 }
 
-.analises-lista {
-  list-style: none;
-  margin: 1.5rem 0 0;
-  padding: 0;
-}
-
-.analises-lista li {
-  padding: 1rem 0;
-  border-bottom: 1px solid var(--borda);
-}
-
-.analises-lista time {
-  color: var(--texto-suave);
-  font-size: 0.9rem;
+.analise-aviso p,
+.analise-ficha p {
+  max-width: 68ch;
+  margin: 0 0 var(--esp-3);
+  font-family: var(--fonte-leitura);
+  font-size: var(--texto-corpo);
+  line-height: var(--entrelinha-corpo);
 }
 
 /* Análises em destaque na home (tickets 71 e 108): grade estática com as três
    Análises mais recentes. Cada cartão é imagem real (16:10) quando existe,
-   data em mono, título, resumo e uma linha de Oferta por loja. Sem imagem, o
-   cartão abre pela data — nunca por uma fotografia inventada. Sem carrossel,
-   sem controles e sem script: a seção é HTML puro. */
+   título, resumo e uma linha de Oferta por loja. A data de publicação não é
+   exibida. Sem imagem, o cartão abre pelo título — nunca por uma fotografia
+   inventada. Sem carrossel, sem controles e sem script: HTML puro. */
 .analises-destaque {
   padding-block: var(--esp-6);
   margin-block: 0;
@@ -1747,16 +2977,6 @@ main.principal-leitura {
   padding: var(--esp-6);
 }
 
-.analises-destaque-data {
-  margin: 0;
-  color: var(--mudo);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-  letter-spacing: var(--tracking-rotulo);
-  line-height: var(--entrelinha-rotulo);
-  text-transform: uppercase;
-}
-
 .analises-cartao h3 {
   margin: 0;
   font-size: var(--texto-bloco);
@@ -1804,109 +3024,187 @@ main.principal-leitura {
 /* Ficha no celular: o resumo vira uma coluna e as células da grade de condições
    podem quebrar, sem rolagem horizontal. */
 @media (max-width: 40rem) {
-  .aparelho dl {
-    grid-template-columns: 1fr;
-    gap: 0.15rem;
+  .ficha-resumo > div,
+  .ficha-especificacoes > div {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Os três cartões de destaque empilham e o índice segue utilizável. */
-  .ficha-destaques {
+  /* As três leituras empilham e as ações ficam em uma coluna. */
+  .ficha-leituras {
     grid-template-columns: 1fr;
   }
 
-  .ficha-topo {
+  .ficha-cabecalho {
     align-items: flex-start;
     flex-direction: column;
   }
 
-  .aparelho dt {
-    margin-top: 0.5rem;
+  /* A tabela continua tabela: em 390 px as três colunas cabem com a calha
+     menor e, abaixo disso, o contêiner rola sem quebrar a página. */
+  .ficha-tabela th,
+  .ficha-tabela td {
+    padding: var(--esp-2);
   }
 
-  .variante th,
-  .variante td {
-    padding: 0.3rem 0.35rem;
-    overflow-wrap: anywhere;
+  /* A tabela continua tabela no celular (ticket 72): nenhuma linha vira cartão
+     e nenhuma coluna é escondida. A rolagem horizontal e as colunas fixas são
+     definidas junto do bloco da tabela; aqui só se ajusta a calha do documento. */
+  .consulta .tabela-rolagem {
+    margin-inline: calc(-1 * var(--calha));
   }
 
-  /* Abaixo de 640 px cada linha da tabela vira um cartão: o cabeçalho some (a
-     ordenação continua no seletor "Ordenar por") e cada célula ganha o rótulo
-     da coluna. Nada de rolagem horizontal escondida. */
-  .consulta .tabela-aparelhos,
-  .consulta .tabela-aparelhos tbody,
-  .consulta .tabela-aparelhos tr,
-  .consulta .tabela-aparelhos td {
-    display: block;
-    width: 100%;
-  }
-
-  .consulta .tabela-aparelhos thead {
-    display: none;
-  }
-
-  .consulta .tabela-aparelhos tbody tr {
-    margin-bottom: 0.75rem;
-    padding: 0.75rem;
-    border: 1px solid var(--borda);
-    border-radius: 0.5rem;
-    background: var(--superficie);
-    overflow-wrap: anywhere;
-  }
-
-  .consulta .tabela-aparelhos td {
-    display: grid;
-    grid-template-columns: 9rem 1fr;
-    gap: 0.5rem;
-    padding: 0.15rem 0;
-    border: 0;
-    text-align: left;
-  }
-
-  .consulta .tabela-aparelhos td::before {
-    content: attr(data-label);
-    color: var(--texto-suave);
-    font-size: 0.8rem;
-  }
-
-  /* O checkbox abre o cartão (ticket 51): primeira linha, com o rótulo
-     "Comparar" e uma borda separando da ficha do Aparelho. */
-  .consulta .tabela-aparelhos td[data-campo="selecao"] {
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    margin-bottom: 0.35rem;
-    padding-bottom: 0.4rem;
-    border-bottom: 1px solid var(--borda);
-  }
-
-  .consulta .tabela-aparelhos td[data-campo="selecao"]::before {
-    font-weight: 600;
-  }
-
-  .consulta .tabela-aparelhos td[data-campo="marca"] {
-    /* No celular, a tag "Análise" viaja inline com a Marca, sem célula própria. */
-    text-align: left;
-  }
-
-  /* No cartão do celular a segunda linha acompanha o alinhamento à esquerda. */
-  .consulta .tabela-aparelhos td[data-campo="modelo"] .celula-modelo {
-    align-items: flex-start;
-    text-align: left;
+  /* Em 320 px o bloco fixo ainda precisa deixar o resto rolar. */
+  .consulta .tabela-aparelhos .col-modelo {
+    width: 11rem;
   }
 }
 
-/* Botão "Mostrar mais" (ticket 35): centralizado, largura máxima no desktop, full-width no mobile. */
+/* Botão "Mostrar mais" (ticket 35; restante quantificado no 72): centralizado,
+   alvo de 44 px e a contagem do que falta em mono ao lado do rótulo. */
 .consulta .mostrar-mais {
-  display: block;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--esp-3);
   width: 100%;
-  max-width: 300px;
+  max-width: 20rem;
+  min-height: 44px;
   margin: 1.5rem auto 0;
   padding: 0.75rem 1rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.375rem;
-  background: var(--superficie);
-  font: inherit;
-  color: var(--texto);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-xs);
+  background: var(--giz);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  color: var(--tinta);
   cursor: pointer;
+}
+
+.consulta .mostrar-mais:hover {
+  border-color: var(--grafite);
+  background: var(--papel);
+}
+
+.consulta .mostrar-mais:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.consulta .mostrar-mais-restante {
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-unidade);
+}
+
+/* Estados da tabela (ticket 72): carregando com esqueleto de linhas, erro de
+   rede com a ação de repetir e recorte vazio com a ação de limpar. Nenhum dos
+   três usa ilustração. */
+.consulta .consulta-alerta {
+  display: grid;
+  gap: var(--esp-4);
+  justify-items: start;
+  padding: var(--esp-5) 0 var(--esp-5) var(--esp-5);
+  border-inline-start: 2px solid var(--classe-f);
+}
+
+.consulta .consulta-alerta-texto {
+  margin: 0;
+  color: var(--grafite);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+}
+
+.consulta .consulta-esqueleto {
+  border-top: 1px solid var(--linha);
+}
+
+/* A altura reservada acompanha a linha real da tabela (44 px de conteúdo + o
+   padding vertical das células + a hairline), para a troca do esqueleto pelos
+   resultados não deslocar a página. */
+.consulta .esqueleto-linha {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-4);
+  min-height: calc(44px + 0.9rem + 1px);
+  padding: 0 0.4rem;
+  border-bottom: 1px solid var(--linha);
+}
+
+.consulta .esqueleto-celula {
+  height: 0.75rem;
+  background: var(--mineral);
+  border-radius: 1px;
+}
+
+.consulta .esqueleto-selecao {
+  width: 1.1rem;
+  flex: none;
+}
+
+.consulta .esqueleto-marca {
+  width: 7%;
+}
+
+.consulta .esqueleto-modelo {
+  width: 30%;
+}
+
+.consulta .esqueleto-numero {
+  width: 8%;
+  margin-inline-start: auto;
+}
+
+.consulta .esqueleto-classe {
+  width: 2rem;
+  flex: none;
+}
+
+.consulta .consulta-vazio {
+  display: grid;
+  gap: var(--esp-1);
+  justify-items: start;
+  padding-block: var(--esp-7);
+  border-top: 1px solid var(--linha);
+}
+
+.consulta .consulta-vazio-titulo {
+  margin: 0;
+  color: var(--tinta);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-bloco);
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--tracking-apertado);
+  line-height: var(--entrelinha-apertada);
+}
+
+.consulta .consulta-vazio-frase {
+  max-width: 56ch;
+  margin: 0;
+  color: var(--grafite);
+  font-family: var(--fonte-leitura);
+  font-size: var(--texto-corpo);
+  line-height: var(--entrelinha-corpo);
+}
+
+.consulta .consulta-vazio-acao {
+  margin-top: var(--esp-4);
+}
+
+.consulta .consulta-vazio-acao .botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--raio-xs);
+  background: var(--azul-frio);
+  color: var(--giz);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-medio);
+  text-decoration: none;
 }
 
 .consulta .mostrar-mais:hover {
@@ -1925,43 +3223,73 @@ main.principal-leitura {
   }
 }
 
-/* Assistente de dimensionamento (ticket 41): progresso, telas de escolha,
-   contadores e o resultado com os fatores da conta. */
+/* Assistente de dimensionamento (ticket 81): trilha de cinco segmentos,
+   uma pergunta por tela e o resultado como leitura de instrumento. Tudo vem
+   dos tokens da Fase 12 — hairline, giz/papel, ciano de ação e mono tabular —,
+   sem pill, sem sombra e sem cor de superfície inventada. */
 .assistente {
-  margin-block: 1.5rem 2rem;
+  margin-block: var(--esp-6) var(--esp-8);
 }
 
 .assistente-progresso {
-  margin-bottom: 1rem;
+  display: grid;
+  gap: var(--esp-2);
+  margin-bottom: var(--esp-6);
 }
 
 .assistente-progresso-trilha {
-  height: 0.5rem;
-  border-radius: 999px;
-  background: var(--borda);
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--esp-2);
 }
 
-.assistente-progresso-trilha span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--primaria);
-  transition: width 0.2s ease;
+.assistente-progresso-segmento {
+  height: 4px;
+  border-radius: var(--raio-xs);
+  background: var(--mineral);
+  transition: background-color var(--mov-hover) var(--curva);
+}
+
+.assistente-progresso-segmento[data-preenchido="true"] {
+  background: var(--azul-frio);
+}
+
+.assistente-progresso-segmento[data-atual="true"] {
+  background: var(--foco);
 }
 
 .assistente-progresso-texto {
-  margin: 0.35rem 0 0;
-  color: var(--texto-suave);
-  font-size: 0.85rem;
+  margin: 0;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  line-height: var(--entrelinha-rotulo);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistente-progresso-segmento {
+    transition: none;
+  }
+
+  .assistente-cartao,
+  .assistente-contador-botao,
+  .assistente-analisado {
+    transition-property: background-color, border-color;
+  }
 }
 
 .assistente-titulo {
-  margin-block: 1rem 0.75rem;
-  font-size: 1.4rem;
+  margin-block: 0 var(--esp-6);
+  font-size: var(--texto-secao);
+  line-height: var(--entrelinha-apertada);
 }
 
-.assistente-titulo:focus-visible {
+.assistente-titulo:focus-visible,
+.assistente-titulo:focus {
   outline: 2px solid var(--foco);
   outline-offset: 4px;
 }
@@ -1969,297 +3297,481 @@ main.principal-leitura {
 .assistente-cartoes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 0.75rem;
+  gap: var(--esp-3);
 }
 
 .assistente-cartao {
   display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 1rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.5rem;
-  background: var(--superficie);
-  font: inherit;
-  color: inherit;
+  align-items: flex-start;
+  gap: var(--esp-3);
+  min-height: 56px;
+  padding: var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--giz);
+  color: var(--tinta);
+  font-family: var(--fonte-interface);
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color var(--mov-hover) var(--curva),
+    border-color var(--mov-hover) var(--curva),
+    transform var(--mov-hover) var(--curva);
 }
 
-.assistente-cartao:hover {
-  border-color: var(--primaria);
+@media (hover: hover) and (pointer: fine) {
+  .assistente-cartao:hover {
+    border-color: var(--grafite);
+    background: var(--papel);
+  }
+
+  .assistente-cartao:active {
+    background: var(--mineral);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (
+    prefers-reduced-motion: no-preference
+  ) {
+  .assistente-cartao:hover {
+    transform: translateY(-1px);
+  }
+
+  .assistente-cartao:active {
+    transform: translateY(1px) scale(0.985);
+  }
 }
 
 .assistente-cartao[aria-pressed="true"] {
-  border-color: var(--primaria);
+  border-color: var(--foco);
   outline: 2px solid var(--foco);
   outline-offset: 1px;
 }
 
+.assistente-cartao-icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--azul-frio-texto);
+}
+
+.assistente-cartao-corpo {
+  display: grid;
+  gap: var(--esp-1);
+}
+
 .assistente-cartao-titulo {
-  font-weight: 600;
+  font-weight: var(--peso-medio);
 }
 
 .assistente-cartao-descricao {
-  color: var(--texto-suave);
-  font-size: 0.9rem;
+  color: var(--grafite);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
+}
+
+.assistente-area,
+.assistente-opcoes,
+.assistente-equipamentos {
+  display: grid;
+  gap: var(--esp-5);
 }
 
 .assistente-formas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-block: 1rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--esp-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-.assistente-formas button {
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--borda);
-  border-radius: 999px;
-  background: var(--superficie);
-  font: inherit;
-  cursor: pointer;
+.assistente-forma {
+  min-height: 56px;
+  white-space: normal;
 }
 
-.assistente-formas button[aria-pressed="true"] {
-  border-color: var(--primaria);
-  background: var(--primaria);
-  color: #fff;
-  font-weight: 600;
+.assistente-forma[aria-pressed="true"] {
+  border-color: var(--foco);
+  outline: 2px solid var(--foco);
+  outline-offset: 1px;
 }
 
-.assistente-campo {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  max-width: 16rem;
-  color: var(--texto-suave);
-  font-size: 0.9rem;
-}
-
-.assistente-campo input {
-  padding: 0.45rem 0.5rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.375rem;
-  background: var(--superficie);
-  font: inherit;
-  color: var(--texto);
+.assistente-campos {
+  display: grid;
+  gap: var(--esp-5);
+  max-width: 32rem;
 }
 
 .assistente-dimensoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin-block: 1rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--esp-4);
+}
+
+.assistente .campo-entrada {
+  min-height: 56px;
+  font-family: var(--fonte-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.assistente .campo-sufixo {
+  inset-inline-end: var(--esp-4);
+}
+
+.assistente-erro {
+  color: var(--classe-f);
+}
+
+.assistente-bloqueio {
+  margin: 0;
+  color: var(--classe-f);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
+}
+
+.assistente-ajuda {
+  margin: 0;
+  max-width: var(--largura-leitura);
+  color: var(--grafite);
 }
 
 .assistente-acoes {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1.5rem;
+  align-items: center;
+  gap: var(--esp-3) var(--esp-5);
+  margin-top: var(--esp-5);
 }
 
-.assistente-acoes button {
-  padding: 0.55rem 1rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.375rem;
-  background: var(--superficie);
-  font: inherit;
-  cursor: pointer;
+/* Bloqueio explicado: continua clicável para revelar o erro, então não usa
+   opacidade — o texto do botão mantém contraste AA e a cor secundária avisa. */
+.assistente-avancar[aria-disabled="true"] {
+  border-color: var(--linha-escura);
+  background: var(--giz);
+  color: var(--tinta);
+  cursor: not-allowed;
 }
 
-.assistente-avancar {
-  border-color: var(--primaria);
-  background: var(--primaria);
-  color: #fff;
-  font-weight: 600;
+.assistente-avancar[aria-disabled="true"]:hover {
+  border-color: var(--grafite);
+  background: var(--papel);
+  color: var(--tinta);
 }
 
-.assistente-erro {
-  color: #b91c1c;
-}
-
-.assistente-ajuda {
-  color: var(--texto-suave);
-}
-
-.assistente-equipamentos {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+.assistente-avancar[aria-disabled="true"]:active {
+  background: var(--mineral);
+  color: var(--tinta);
 }
 
 .assistente-contador {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.5rem;
-  background: var(--superficie);
+  gap: var(--esp-3) var(--esp-5);
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--giz);
+}
+
+.assistente-contador-rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  color: var(--tinta);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-unidade);
+}
+
+.assistente-contador-rotulo .icone {
+  color: var(--azul-frio-texto);
 }
 
 .assistente-contador-botoes {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--esp-3);
 }
 
-.assistente-contador-botoes button {
-  width: 2rem;
-  height: 2rem;
-  border: 1px solid var(--borda);
-  border-radius: 50%;
-  background: var(--fundo);
-  font: inherit;
-  font-size: 1.1rem;
+.assistente-contador-botao {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-xs);
+  background: var(--papel);
+  color: var(--tinta);
   cursor: pointer;
+  transition:
+    background-color var(--mov-hover) var(--curva),
+    border-color var(--mov-hover) var(--curva),
+    transform var(--mov-hover) var(--curva);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .assistente-contador-botao:hover {
+    border-color: var(--grafite);
+    background: var(--giz);
+  }
+
+  .assistente-contador-botao:active {
+    background: var(--mineral);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (
+    prefers-reduced-motion: no-preference
+  ) {
+  .assistente-contador-botao:hover {
+    transform: translateY(-1px);
+  }
+
+  .assistente-contador-botao:active {
+    transform: translateY(1px) scale(0.985);
+  }
 }
 
 .assistente-contador-valor {
-  min-width: 1.5rem;
+  min-width: 2ch;
+  color: var(--tinta);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-ui);
+  font-variant-numeric: tabular-nums;
   text-align: center;
-  font-weight: 600;
+}
+
+.assistente button:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
 }
 
 .assistente-resultado {
-  margin-top: 1.5rem;
+  display: grid;
+  align-content: start;
+  gap: var(--esp-5);
+  margin-top: var(--esp-6);
+  padding-block-start: var(--esp-6);
+  border-top: 1px solid var(--linha);
 }
 
 .assistente-capacidade {
   margin: 0;
-  color: var(--primaria);
-  font-size: clamp(2rem, 6vw, 3rem);
-  font-weight: 700;
-  line-height: 1.1;
+  color: var(--tinta);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-leitura);
+  font-weight: var(--peso-medio);
+  letter-spacing: -0.02em;
+  line-height: var(--entrelinha-leitura);
+  font-variant-numeric: tabular-nums;
 }
 
 .assistente-capacidade-rotulo {
-  margin-top: 0.25rem;
-  color: var(--texto-suave);
+  margin: calc(-1 * var(--esp-3)) 0 0;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  line-height: var(--entrelinha-rotulo);
+  text-transform: uppercase;
 }
 
 .assistente-confianca {
-  display: inline-block;
-  margin-block: 0.75rem;
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: baseline;
+  justify-self: start;
+  gap: var(--esp-2);
+  margin: 0;
+  padding-inline-start: var(--esp-3);
+  border-inline-start: 1px solid var(--cor-confianca);
+  color: var(--cor-confianca);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-medio);
 }
 
-.assistente-confianca-alta {
-  background: #dcfce7;
-  color: #166534;
+.assistente-confianca[data-confianca="alta"] {
+  --cor-confianca: var(--classe-a);
 }
 
-.assistente-confianca-media {
-  background: #fef9c3;
-  color: #854d0e;
+.assistente-confianca[data-confianca="media"] {
+  --cor-confianca: var(--classe-c);
 }
 
-.assistente-confianca-baixa {
-  background: #fee2e2;
-  color: #991b1b;
+.assistente-confianca[data-confianca="baixa"] {
+  --cor-confianca: var(--classe-f);
 }
 
 .assistente-explicacao {
-  max-width: 60rem;
+  max-width: var(--largura-leitura);
 }
 
 .assistente-fatores-bloco,
 .assistente-suposicoes,
-.assistente-orientacoes {
-  margin-block: 1.25rem;
+.assistente-orientacoes,
+.assistente-analisados {
+  display: grid;
+  gap: var(--esp-3);
+  padding-block-start: var(--esp-4);
+  border-top: 1px solid var(--linha);
+}
+
+.assistente-fatores-bloco h3,
+.assistente-suposicoes h3,
+.assistente-orientacoes h3,
+.assistente-analisados-titulo {
+  margin: 0;
+  font-size: var(--texto-ui);
 }
 
 .assistente-fatores {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--borda);
+  border-top: 1px solid var(--linha);
 }
 
 .assistente-fatores li {
   display: grid;
-  grid-template-columns: minmax(8rem, 12rem) 1fr auto;
-  gap: 0.5rem 1rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--borda);
-  font-size: 0.9rem;
+  grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr) auto;
+  gap: var(--esp-2) var(--esp-4);
+  padding-block: var(--esp-3);
+  border-bottom: 1px solid var(--linha);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
 }
 
 .assistente-fator-rotulo {
-  font-weight: 600;
+  color: var(--tinta);
+  font-weight: var(--peso-medio);
 }
 
 .assistente-fator-detalhe {
-  color: var(--texto-suave);
+  color: var(--grafite);
 }
 
 .assistente-fator-btu {
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 
 .assistente-soma {
-  color: var(--texto-suave);
-  font-size: 0.9rem;
+  margin: 0;
+  color: var(--grafite);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
+}
+
+.assistente-suposicoes ul {
+  display: grid;
+  gap: var(--esp-2);
+  margin: 0;
+  padding-inline-start: var(--esp-5);
+  color: var(--grafite);
+  font-size: var(--texto-pequeno);
+}
+
+.assistente-orientacoes dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--esp-2) var(--esp-4);
+  margin: 0;
+  font-size: var(--texto-pequeno);
+}
+
+.assistente-orientacoes dt {
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  letter-spacing: var(--tracking-rotulo);
+  text-transform: uppercase;
+}
+
+.assistente-orientacoes dd {
+  margin: 0;
+  color: var(--grafite);
+}
+
+.assistente-nota-tipo {
+  margin: 0;
+  color: var(--grafite);
+  font-size: var(--texto-pequeno);
+}
+
+.assistente-aviso {
+  padding-block-start: var(--esp-3);
+}
+
+.assistente-aviso .aviso-texto {
+  max-width: var(--largura-leitura);
 }
 
 .assistente-alternativa {
-  padding: 0.75rem 1rem;
-  border: 1px dashed var(--borda);
-  border-radius: 0.5rem;
-  background: var(--superficie);
-}
-
-/* CTAs do resultado (ticket 42): cards dos Aparelhos analisados na capacidade
-   recomendada (e na alternativa dividida) e o botão da tabela já filtrada. */
-.assistente-analisados {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-block: 1.25rem;
-}
-
-.assistente-analisados-titulo {
-  margin: 0;
-  font-size: 1.1rem;
+  padding-block-start: var(--esp-4);
 }
 
 .assistente-analisados-texto {
   margin: 0;
-  color: var(--texto-suave);
+  color: var(--grafite);
+  font-size: var(--texto-pequeno);
 }
 
 .assistente-analisados-lista {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 0.75rem;
+  gap: var(--esp-3);
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .assistente-analisado {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  display: grid;
+  align-content: start;
+  gap: var(--esp-2);
   height: 100%;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.5rem;
-  background: var(--superficie);
-  color: inherit;
+  padding: var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--giz);
+  color: var(--tinta);
   text-decoration: none;
+  transition:
+    border-color var(--mov-hover) var(--curva),
+    transform var(--mov-hover) var(--curva);
 }
 
-.assistente-analisado:hover {
-  border-color: var(--primaria);
+@media (hover: hover) and (pointer: fine) {
+  .assistente-analisado:hover {
+    border-color: var(--grafite);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (
+    prefers-reduced-motion: no-preference
+  ) {
+  .assistente-analisado:hover {
+    transform: translateY(-2px);
+  }
+
+  .assistente-analisado:active {
+    transform: translateY(1px) scale(0.985);
+  }
 }
 
 .assistente-analisado:focus-visible {
@@ -2268,60 +3780,42 @@ main.principal-leitura {
 }
 
 .assistente-analisado-selo {
-  align-self: flex-start;
-  padding: 0.1rem 0.5rem;
-  border: 1px solid var(--primaria);
-  border-radius: 999px;
-  color: var(--primaria);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  justify-self: start;
+  padding: var(--esp-1) var(--esp-2);
+  border: 1px solid var(--foco);
+  border-radius: var(--raio-xs);
+  color: var(--foco-texto);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
   text-transform: uppercase;
 }
 
 .assistente-analisado-titulo {
-  font-weight: 600;
+  font-weight: var(--peso-medio);
 }
 
 .assistente-analisado-modelo {
-  color: var(--texto-suave);
-  font-size: 0.85rem;
+  color: var(--grafite);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
 }
 
 .assistente-analisados-tabela {
-  align-self: flex-start;
-}
-
-.assistente-orientacoes dl {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.4rem 1rem;
-}
-
-.assistente-orientacoes dt {
-  color: var(--texto-suave);
-}
-
-.assistente-orientacoes dd {
-  margin: 0;
-}
-
-.assistente-aviso {
-  margin-block: 1.5rem;
-  padding: 0.75rem 1rem;
-  border-left: 4px solid var(--primaria);
-  background: var(--superficie);
-  font-size: 0.9rem;
-}
-
-.assistente button:focus-visible {
-  outline: 2px solid var(--foco);
-  outline-offset: 2px;
+  justify-self: start;
 }
 
 @media (max-width: 40rem) {
+  .assistente-formas,
+  .assistente-dimensoes,
+  .assistente-cartoes,
+  .assistente-analisados-lista {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .assistente-fatores li {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .assistente-fator-btu {
@@ -2329,11 +3823,16 @@ main.principal-leitura {
   }
 
   .assistente-orientacoes dl {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--esp-1);
   }
 
   .assistente-orientacoes dt {
-    margin-top: 0.5rem;
+    margin-block-start: var(--esp-2);
+  }
+
+  .assistente-acoes .botao {
+    flex: 1 1 100%;
   }
 }
 
@@ -3209,225 +4708,220 @@ main.principal-leitura {
   }
 }
 
-/* Comparação de Aparelhos (ticket 49): três campos posicionais que viram
-   cartões e uma matriz neutra, com uma coluna por modelo. A seleção vive na
-   URL (`?ids=`), separada dos filtros da tabela (ADR-0021). */
-.comparar-campos {
+/* Comparação (ticket 79): três slots de instrumento, numerados e alinhados na
+   mesma grade. Cada slot é uma superfície giz com hairline; o campo vazio usa
+   os primitivos de campo e as sugestões ficam no fluxo, nunca sobre o campo
+   seguinte. A seleção continua no `?ids=` (ADR-0021). */
+.comparar-slots {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+  gap: var(--esp-4);
   align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comparar-slot {
+  display: grid;
+  align-content: start;
+  gap: var(--esp-3);
+  min-width: 0;
+  padding: var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--giz);
+}
+
+.comparar-slot-indice {
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  line-height: var(--entrelinha-rotulo);
+  font-variant-numeric: tabular-nums;
 }
 
 .comparar-campo {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+  display: grid;
+  gap: var(--esp-2);
+  min-width: 0;
 }
 
-.comparar-campo > label {
-  color: var(--texto-suave);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
-.comparar-campo input {
-  width: 100%;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.375rem;
-  background: var(--superficie);
-  font: inherit;
-}
-
-.comparar-campo input:focus-visible {
-  outline: 2px solid var(--foco);
-  outline-offset: 1px;
-}
-
-/* As sugestões abrem sobre o conteúdo, sem empurrar os campos seguintes. */
+/* No fluxo: a lista empurra o conteúdo abaixo em vez de cobrir o próximo slot. */
 .comparar-sugestoes {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  z-index: 5;
+  position: static;
+  display: grid;
+  gap: var(--esp-1);
   max-height: 18rem;
   overflow-y: auto;
-  margin: 0.25rem 0 0;
-  padding: 0.25rem;
+  margin: 0;
+  padding: var(--esp-1);
   list-style: none;
-  border: 1px solid var(--borda);
-  border-radius: 0.5rem;
-  background: var(--superficie);
-  box-shadow: 0 10px 24px rgb(15 23 42 / 12%);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-xs);
+  background: var(--giz);
 }
 
 .comparar-sugestoes [role="option"] {
   display: grid;
-  gap: 0.1rem;
-  padding: 0.5rem 0.6rem;
-  border-radius: 0.375rem;
+  gap: var(--esp-1);
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--raio-xs);
   cursor: pointer;
 }
 
 .comparar-sugestoes [role="option"]:hover,
 .comparar-sugestoes .comparar-opcao-ativa {
-  background: color-mix(in srgb, var(--primaria) 10%, var(--superficie));
+  background: var(--foco-lavado);
 }
 
-.comparar-sugestao-marca {
-  color: var(--texto-suave);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+.comparar-sugestao-marca,
+.comparar-sugestao-meta {
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  letter-spacing: var(--tracking-unidade);
 }
 
 .comparar-sugestao-modelo {
-  font-weight: 600;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-medio);
   overflow-wrap: anywhere;
 }
 
-.comparar-sugestao-meta {
-  color: var(--texto-suave);
-  font-size: 0.82rem;
-}
-
 .comparar-sem-resultado {
-  margin: 0.25rem 0 0;
-  color: var(--texto-suave);
-  font-size: 0.85rem;
+  margin: 0;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
 }
 
 .comparar-cartao {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.7rem 0.85rem;
-  border: 1px solid var(--primaria);
-  border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--primaria) 5%, var(--superficie));
+  display: grid;
+  align-content: start;
+  gap: var(--esp-2);
+  min-width: 0;
 }
 
 .comparar-cartao-marca {
-  margin: 0;
-  color: var(--texto-suave);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .comparar-cartao-modelo {
   margin: 0;
-  font-weight: 600;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-bloco);
+  font-weight: var(--peso-semi);
+  line-height: var(--entrelinha-apertada);
   overflow-wrap: anywhere;
 }
 
 .comparar-cartao-resumo {
   margin: 0;
-  color: var(--texto-suave);
-  font-size: 0.85rem;
+  color: var(--grafite);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  font-variant-numeric: tabular-nums;
 }
 
 .comparar-cartao-acoes {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.4rem;
+  gap: var(--esp-2);
+  margin-top: var(--esp-3);
 }
 
 /* O CTA de Oferta no cartão (ticket 59) entra na área de ações, antes de
    "Trocar", e fala a mesma língua da ficha (ticket 69). A matriz continua sem
    qualquer elemento comercial. */
 .comparar-cartao-acoes .oferta-cartao {
-  display: inline-flex;
   margin-inline-end: auto;
-  padding-block: var(--esp-2);
   font-size: var(--texto-pequeno);
 }
 
-.comparar-cartao-acoes button,
-.comparar-limpar button {
-  padding: 0.3rem 0.65rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.375rem;
-  background: var(--superficie);
-  color: var(--primaria);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.comparar-cartao-acoes button:hover,
-.comparar-limpar button:hover {
-  border-color: var(--primaria);
+.comparar-acao {
+  min-height: 44px;
+  padding-block: var(--esp-2);
 }
 
 .comparar-aviso {
-  padding: 0.5rem 0.75rem;
-  margin: 0.75rem 0 0;
-  border: 1px solid #fbbf24;
-  border-radius: 0.5rem;
-  background: #fffbeb;
-  color: #92400e;
-  font-size: 0.85rem;
+  margin-block: var(--esp-5);
 }
 
 .comparar-limpar {
-  margin: 0.75rem 0 0;
+  margin-block: var(--esp-5) 0;
 }
 
 .comparar-vazio {
-  margin-top: 1.5rem;
-  padding: 1.5rem;
-  border: 1px dashed var(--borda);
-  border-radius: 0.75rem;
-  background: var(--superficie);
-}
-
-.comparar-vazio h2 {
-  margin: 0 0 0.5rem;
-  font-size: 1.1rem;
-}
-
-.comparar-vazio p {
-  margin: 0 0 0.5rem;
-  color: var(--texto-suave);
+  margin-top: var(--esp-8);
 }
 
 .comparar-convite {
-  padding: 0.6rem 0.85rem;
-  margin: 1.25rem 0 0;
-  border-radius: 0.5rem;
-  background: var(--azul-frio-lavado);
-  font-size: 0.9rem;
+  margin-block: var(--esp-5);
 }
 
 .comparar-matriz-bloco {
-  margin-top: 1.25rem;
+  margin-top: var(--esp-6);
 }
 
-/* A dica de rolagem só aparece no celular (abaixo de 40 rem), onde a matriz
-   não cabe; no desktop a comparação inteira fica visível. */
+/* O aviso de rolagem vive dentro do contêiner: assim `scroll()` mede a matriz,
+   não a página, e o texto some depois dos primeiros 24 px de deslocamento. No
+   desktop a comparação inteira cabe e ele não existe. */
 .comparar-dica {
   display: none;
-  margin: 0 0 0.5rem;
-  color: var(--texto-suave);
-  font-size: 0.85rem;
+  position: sticky;
+  left: 0;
+  width: max-content;
+  margin: 0;
+  padding: var(--esp-3) var(--esp-4) var(--esp-3) 0;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  letter-spacing: var(--tracking-unidade);
+  line-height: var(--entrelinha-rotulo);
+}
+
+/* Sem JavaScript: onde há animação dirigida por rolagem, a pista se retira
+   depois da primeira rolagem; onde não há, ela permanece. */
+@supports (animation-timeline: scroll()) {
+  .comparar-dica {
+    animation-name: comparar-dica-rolagem;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(nearest inline);
+    animation-range: 0 24px;
+  }
+
+  @keyframes comparar-dica-rolagem {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
 }
 
 .comparar-matriz-rolagem {
+  --col-atributo: 9rem;
+
+  position: relative;
   overflow-x: auto;
-  border: 1px solid var(--borda);
-  border-radius: 0.75rem;
-  background: var(--superficie);
+  overscroll-behavior-x: contain;
+  scrollbar-color: var(--linha) transparent;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--giz);
+}
+
+/* `overflow-y: clip` evita que o `overflow-x: auto` crie um scrollport
+   vertical, mantendo o `<thead>` grudado no topo da página. */
+@supports (overflow-y: clip) {
+  .comparar-matriz-rolagem {
+    overflow-y: clip;
+  }
 }
 
 .comparar-matriz {
@@ -3435,6 +4929,9 @@ main.principal-leitura {
   min-width: 34rem;
   border-collapse: separate;
   border-spacing: 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
 }
 
 /* Com um modelo só não há o que rolar: a coluna ocupa a largura disponível. */
@@ -3444,8 +4941,8 @@ main.principal-leitura {
 
 .comparar-matriz th,
 .comparar-matriz td {
-  padding: 0.7rem 0.85rem;
-  border-bottom: 1px solid var(--borda);
+  padding: var(--esp-3) var(--esp-4);
+  border-bottom: 1px solid var(--linha);
   text-align: left;
   vertical-align: top;
 }
@@ -3455,92 +4952,156 @@ main.principal-leitura {
   border-bottom: 0;
 }
 
+/* O grupo é que gruda de fato no Chrome; manter o sticky nas células cobre os
+   motores que só colam `th`. Papel opaco e a célula de atributo uma camada
+   acima para o canto não se sobrepor quando as duas direções rolam. */
+.comparar-matriz thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
 .comparar-matriz thead th {
-  background: var(--fundo);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--papel);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  line-height: var(--entrelinha-rotulo);
+  text-transform: uppercase;
+  box-shadow: inset 0 -1px 0 var(--linha);
+}
+
+.comparar-matriz thead .comparar-atributo {
+  z-index: 3;
 }
 
 /* Coluna de atributos fixa: no celular ela fica à vista enquanto as colunas
-   dos modelos rolam na horizontal. */
+   dos modelos rolam. Papel opaco e mono, sem cor de dado "melhor". */
 .comparar-matriz .comparar-atributo {
   position: sticky;
   left: 0;
   z-index: 1;
-  min-width: 9rem;
-  background: var(--fundo);
-  color: var(--texto-suave);
-  font-size: 0.8rem;
-  font-weight: 600;
+  width: var(--col-atributo);
+  min-width: var(--col-atributo);
+  border-right: 1px solid var(--linha);
+  background: var(--papel);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-unidade);
+  line-height: var(--entrelinha-rotulo);
+  text-transform: uppercase;
+}
+
+.comparar-matriz tbody td {
+  background: var(--giz);
+}
+
+/* Hairlines entre as colunas de modelos, sem zebra e sem tom de vitória. */
+.comparar-matriz thead th + th,
+.comparar-matriz td + td {
+  border-left: 1px solid var(--linha);
+}
+
+.comparar-matriz td {
+  color: var(--tinta);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  font-variant-numeric: tabular-nums;
 }
 
 .comparar-coluna-marca {
   display: block;
-  color: var(--texto-suave);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
   text-transform: uppercase;
 }
 
 .comparar-coluna-modelo {
   display: block;
-  font-weight: 700;
+  margin-top: var(--esp-1);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--tracking-apertado);
+  line-height: var(--entrelinha-apertada);
+  text-transform: none;
   overflow-wrap: anywhere;
+}
+
+.comparar-ficha,
+.comparar-selo {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
 }
 
 .comparar-ficha {
   display: inline-block;
-  margin-top: 0.25rem;
-  font-size: 0.8rem;
+  margin-top: var(--esp-2);
 }
 
 .comparar-selo {
   display: inline-block;
-  margin-left: 0.4rem;
-  padding: 0.05rem 0.4rem;
-  border: 1px solid var(--primaria);
-  border-radius: 0.25rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  margin-left: var(--esp-2);
+  padding: var(--esp-1) var(--esp-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-xs);
+  color: var(--foco-texto);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
   text-decoration: none;
   text-transform: uppercase;
 }
 
-.comparar-matriz td {
-  font-variant-numeric: tabular-nums;
-}
-
 .comparar-nota {
-  margin-top: 0.75rem;
-  color: var(--texto-suave);
-  font-size: 0.85rem;
+  margin: var(--esp-4) 0 0;
+  color: var(--mudo);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
 }
 
-/* Custo estimado na comparação (ticket 56): um painel único no topo, acima dos
-   cartões e dos campos de busca, com os mesmos quatro campos da ficha. */
+/* Custo estimado (ticket 56, instrumento no 80): um painel único no topo,
+   acima dos cartões e dos campos de busca, com os mesmos quatro campos da
+   ficha. */
 .comparar-painel-custo {
-  margin-bottom: 1.25rem;
-  padding: 1rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.75rem;
-  background: var(--superficie);
+  margin: 0 0 var(--esp-6);
+  padding: var(--esp-5);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--giz);
 }
 
 .comparar-painel-custo h2 {
-  margin: 0 0 0.25rem;
-  font-size: 1.1rem;
+  margin: 0 0 var(--esp-2);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-bloco);
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--tracking-apertado);
+  line-height: var(--entrelinha-apertada);
 }
 
 .comparar-painel-intro {
-  margin: 0 0 0.75rem;
-  color: var(--texto-suave);
-  font-size: 0.85rem;
+  margin: 0 0 var(--esp-4);
+  color: var(--grafite);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
 }
 
 .comparar-painel-custo .calculadora-campos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 16rem));
-  gap: 0.3rem 1rem;
+  gap: var(--esp-2) var(--esp-5);
 }
 
 .comparar-painel-custo .calculadora-referencia {
@@ -3548,73 +5109,94 @@ main.principal-leitura {
 }
 
 .comparar-painel-metodo {
-  margin: 0.6rem 0 0;
-  color: var(--texto-suave);
-  font-size: 0.8rem;
+  margin: var(--esp-3) 0 0;
+  padding-top: var(--esp-3);
+  border-top: 1px solid var(--linha);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  line-height: var(--entrelinha-pequena);
 }
 
 .comparar-cartao-custo {
   display: grid;
-  gap: 0.1rem;
-  margin: 0.45rem 0 0;
-  padding-top: 0.45rem;
-  border-top: 1px solid var(--borda);
-  font-size: 0.8rem;
+  gap: var(--esp-1);
+  margin: var(--esp-3) 0 0;
+  padding-block-start: var(--esp-3);
+  border-top: 1px solid var(--linha);
 }
 
 .comparar-cartao-custo > div {
   display: flex;
   justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.comparar-cartao-custo dt {
-  color: var(--texto-suave);
+  gap: var(--esp-3);
 }
 
 .comparar-cartao-custo dd {
   margin: 0;
-  font-weight: 600;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-medio);
   font-variant-numeric: tabular-nums;
 }
 
 .comparar-cartao-sem-custo {
-  margin: 0.25rem 0 0;
-  color: var(--texto-suave);
-  font-size: 0.75rem;
+  margin: 0;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
 }
 
-.comparar-secao {
-  background: var(--fundo);
-  color: var(--texto);
-  font-size: 0.85rem;
-  font-weight: 700;
+/* Linha de seção: tinta com giz, sem qualquer tom de "melhor". O rótulo é
+   fixo à esquerda para continuar legível depois da rolagem horizontal. */
+.comparar-matriz .comparar-secao {
+  padding: 0;
+  border-bottom: 1px solid var(--linha-escura);
+  background: var(--tinta);
+  color: var(--giz);
+}
+
+.comparar-secao-rotulo {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: block;
+  width: max-content;
+  padding: var(--esp-3) var(--esp-4);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  line-height: var(--entrelinha-rotulo);
+  text-transform: uppercase;
 }
 
 .comparar-tbody-custo .comparar-atributo {
-  color: var(--texto);
+  color: var(--mudo);
 }
 
+/* A frase é prosa corrida: interface, sem mono, com números tabulares. */
 .comparar-diferenca {
-  margin: 0.75rem 0 0;
-  font-size: 0.9rem;
+  margin: var(--esp-4) 0 0;
+  color: var(--tinta);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  font-variant-numeric: tabular-nums;
 }
 
 .comparar-aviso-capacidade {
-  margin: 0.75rem 0 0;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #fbbf24;
-  border-radius: 0.5rem;
-  background: #fffbeb;
-  color: #92400e;
-  font-size: 0.85rem;
+  margin-block: var(--esp-5);
+}
+
+/* Abaixo de 900 px os três slots empilham; cada um mantém a própria hairline
+   e as ações o alvo de 44 px. */
+@media (width < 56.25rem) {
+  .comparar-slots {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 40rem) {
-  .comparar-campos {
-    grid-template-columns: 1fr;
-  }
-
   .comparar-painel-custo .calculadora-campos {
     grid-template-columns: 1fr;
   }
@@ -3624,35 +5206,671 @@ main.principal-leitura {
   }
 }
 
-/* ticket 57: páginas institucionais no layout de leitura. */
-.pagina-institucional {
-  max-width: 46rem;
+/* ticket 84: páginas institucionais no modo leitura do instrumento.
+   Coluna de 68 ch (vindade do Base, largura="leitura"), H1 em grotesca
+   display, lead em serifa, H2 em grotesca com hairline acima, links
+   sublinhados, nenhuma caixa decorativa. DESIGN.md, seção Institucionais. */
+
+/* H1 display: grotesca, grande, rastreamento apertado. */
+.pagina-institucional > h1 {
+  margin: 0 0 var(--esp-5) 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-display);
+  font-weight: var(--peso-medio);
+  line-height: var(--entrelinha-display);
+  letter-spacing: var(--tracking-display);
+  color: var(--tinta);
 }
 
+/* Lead em serifa de leitura. */
+.pagina-institucional .lead {
+  margin: 0 0 var(--esp-7) 0;
+  font-family: var(--fonte-leitura);
+  font-size: var(--texto-corpo);
+  line-height: var(--entrelinha-corpo);
+  color: var(--tinta);
+}
+
+/* Seções com hairline acima e H2 em grotesca. A primeira não tem hairline. */
 .pagina-institucional section {
-  margin-top: 2rem;
+  margin-top: 0;
+  padding-top: var(--esp-7);
+  border-top: 1px solid var(--linha);
+}
+
+.pagina-institucional section:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.pagina-institucional section h2 {
+  margin: 0 0 var(--esp-4) 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-secao);
+  font-weight: var(--peso-medio);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-apertado);
+  color: var(--tinta);
 }
 
 .pagina-institucional section p {
-  color: var(--texto-suave);
+  color: var(--tinta);
 }
 
-.assuntos-contato {
+/* Links sublinhados (herdados do base) com foco visível. */
+.pagina-institucional a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+  text-decoration-color: var(--linha);
+}
+
+.pagina-institucional a:hover {
+  text-decoration-color: var(--foco);
+}
+
+/* ticket 84: formulário de contato no modo leitura do instrumento.
+   Campos com alvo de 44 px, rótulos visíveis, validação inline e CTA
+   primário. O envio vai para a Pages Function `/api/contato`, que fala com
+   o provedor de e-mail: nenhum destinatário ou chave aparece na página.
+   ADR-0024. */
+
+.form-contato {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--esp-7);
+  margin: 0;
+  padding: 0;
+}
+
+.form-contato section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form-contato section h2 {
+  margin: 0 0 var(--esp-4) 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-secao);
+  font-weight: var(--peso-medio);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-apertado);
+  color: var(--tinta);
+}
+
+.form-contato label {
+  display: block;
+  margin: 0 0 var(--esp-2) 0;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  text-transform: uppercase;
+  color: var(--mudo);
+}
+
+.form-contato input,
+.form-contato select,
+.form-contato textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--esp-3) var(--esp-5);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-xs);
+  background: var(--giz);
+  color: var(--tinta);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  line-height: 1.55;
+  box-sizing: border-box;
+}
+
+.form-contato input:focus,
+.form-contato select:focus,
+.form-contato textarea:focus {
+  border-color: var(--tinta);
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.form-contato textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.form-contato select {
+  cursor: pointer;
+}
+
+.erro-campo {
+  display: block;
+  margin: var(--esp-2) 0 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: 1.4;
+  color: var(--classe-f);
+}
+
+.erro-campo[aria-live="polite"] {
+  min-height: 1.4em;
+}
+
+[aria-invalid="true"] {
+  border-color: var(--classe-f);
+}
+
+.botao-primario {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--esp-3) var(--esp-5);
+  border: 0;
+  border-radius: var(--raio-xs);
+  background: var(--azul-frio);
+  color: var(--giz);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-medio);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--mov-hover) var(--curva),
+    border-color var(--mov-hover) var(--curva),
+    color var(--mov-hover) var(--curva);
+}
+
+.botao-primario:hover {
+  background: var(--azul-frio-hover);
+  color: var(--giz);
+}
+
+.botao-primario:disabled {
+  background: var(--mudo);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.sucesso {
+  margin: 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  line-height: 1.55;
+  color: var(--classe-a);
+}
+
+/* Falha de envio: mesmo tom vermelho da validação inline, em parágrafo. */
+.erro-envio {
+  margin: 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  line-height: 1.55;
+  color: var(--classe-f);
+}
+
+/* Nota de uso dos dados e de JavaScript desligado, em texto secundário. */
+.nota-form {
+  margin: 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: 1.5;
+  color: var(--mudo);
+}
+
+/* Armadilha anti-spam: existe no HTML, invisível e fora do foco. Nada de
+   `display: none`, que robôs costumam pular. */
+.campo-armadilha {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Mantém os estilos compartilhados das páginas institucionais (H1, lead,
+   seções com hairline, H2 grotesca, links sublinhados). O bloco anterior
+   de assuntos-contato e email-direto foi substituído pelo formulário acima. */
+
+/* ==========================================================================
+   404 (ticket 85). A mesma moldura de leitura das institucionais: H1 em
+   grotesca display, frase em serifa e uma lista de destinos separada por
+   hairlines. Não há régua, gráfico, ilustração ou cartão decorativo — o
+   caminho de volta é texto. DESIGN.md, seção 404, é o contrato.
+   ========================================================================== */
+
+.pagina-404 > h1 {
+  margin: 0 0 var(--esp-5) 0;
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-display);
+  font-weight: var(--peso-medio);
+  line-height: var(--entrelinha-display);
+  letter-spacing: var(--tracking-display);
+  color: var(--tinta);
+  text-wrap: balance;
+}
+
+.pagina-404-frase {
+  margin: 0;
+  font-family: var(--fonte-leitura);
+  font-size: var(--texto-corpo);
+  line-height: var(--entrelinha-corpo);
+  color: var(--tinta);
+}
+
+.pagina-404-recuperacao {
+  margin-top: var(--esp-8);
+}
+
+/* Coluna única em qualquer largura: `minmax(0, …)` e `overflow-wrap` mantêm
+   os destinos dentro da viewport em 320 e 390 px. */
+.pagina-404-links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
   list-style: none;
+  overflow-wrap: anywhere;
 }
 
-.assuntos-contato li {
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.375rem;
-  background: var(--superficie);
+.pagina-404-links li {
+  border-top: 1px solid var(--linha);
 }
 
-.assuntos-contato li p {
-  margin: 0.25rem 0 0;
-  font-size: 0.9rem;
+.pagina-404-links li:last-child {
+  border-bottom: 1px solid var(--linha);
+}
+
+.pagina-404-link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--esp-1);
+  min-height: 44px;
+  padding: var(--esp-3) var(--esp-4);
+  color: var(--tinta);
+  text-decoration: none;
+  white-space: normal;
+}
+
+.pagina-404-rotulo {
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-medio);
+  line-height: var(--entrelinha-ui);
+}
+
+.pagina-404-nota {
+  font-family: var(--fonte-leitura);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
+  color: var(--mudo);
+}
+
+.pagina-404-link:hover .pagina-404-rotulo {
+  text-decoration: underline;
+  text-decoration-color: var(--foco);
+  text-underline-offset: 0.15em;
+}
+
+/* ==========================================================================
+   Impressão da ficha (ticket 78). A ficha é o único documento do site feito
+   para sair da tela: no papel ela leva marca, modelo, Versão da tabela e
+   origem, as leituras, o resumo, a calculadora com os valores do visitante, as
+   condições de ensaio, as especificações e os registros. Navegação, botões,
+   índice sticky, sombras e fundos saem; o texto fica preto sobre branco em A4
+   retrato. DESIGN.md, seção Impressão, é o contrato.
+   ========================================================================== */
+
+@page {
+  size: A4 portrait;
+  margin: 16mm 14mm;
+}
+
+/* Só existem no papel: o cabeçalho de impressão, a divulgação de afiliado da
+   faixa de Ofertas e o nome da loja no lugar do badge. */
+.ficha-impressao,
+.ofertas-aviso-impressao,
+.oferta-cta-loja-impressao {
+  display: none;
+}
+
+@media print {
+  /* Os tokens de cor viram preto e branco: nenhuma superfície escura gasta
+     tinta e o contraste no papel não depende de cor de marca. */
+  :root {
+    --tinta: #000;
+    --grafite: #000;
+    --mudo: #333;
+    --linha: #8a8a8a;
+    --linha-escura: #000;
+    --giz: #fff;
+    --papel: #fff;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  html,
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .shell {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  main {
+    padding: 0;
+  }
+
+  /* Cabeçalho, rodapé, navegação, ações, índice e o link de saída não são
+     conteúdo do datasheet. */
+  .skip-link,
+  .site-header,
+  .site-footer,
+  .trilha,
+  .ficha-acoes,
+  .ficha-indice,
+  .ficha-outros {
+    display: none !important;
+  }
+
+  .aparelho,
+  .aparelho * {
+    background: transparent !important;
+  }
+
+  .aparelho {
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+
+  .aparelho a {
+    color: #000;
+    text-decoration-color: #000;
+  }
+
+  .ficha-impressao {
+    display: block;
+    margin-block-end: 10pt;
+    padding-block-end: 6pt;
+    border-bottom: 1.5pt solid #000;
+  }
+
+  .ficha-impressao p {
+    margin: 0;
+  }
+
+  .ficha-impressao-site {
+    font-family: var(--fonte-mono);
+    font-size: 7.5pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .ficha-impressao-titulo {
+    padding-block: 2pt 3pt;
+    font-family: var(--fonte-interface);
+    font-size: 16pt;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .ficha-impressao-meta {
+    font-family: var(--fonte-mono);
+    font-size: 7.5pt;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .aparelho h1 {
+    font-size: 18pt;
+    line-height: 1.15;
+  }
+
+  .aparelho h2 {
+    font-size: 12pt;
+  }
+
+  .aparelho h3 {
+    font-size: 10pt;
+  }
+
+  /* Títulos nunca ficam órfãos no fim da página. */
+  h1,
+  h2,
+  h3,
+  caption,
+  summary,
+  .leitura-rotulo,
+  .calculadora-rotulo,
+  .calculadora-conta-titulo {
+    break-after: avoid;
+  }
+
+  p,
+  li,
+  dd,
+  dt {
+    orphans: 3;
+    widows: 3;
+  }
+
+  .aparelho > section {
+    margin-block-start: 14pt;
+    padding-block-start: 8pt;
+    border-top: 0.5pt solid #8a8a8a;
+  }
+
+  .aparelho > section > h2 {
+    margin-block-end: 8pt;
+  }
+
+  /* O datasheet tem duas viradas de página fixas: condições de ensaio e
+     especificações começam em folha própria. */
+  #condicoes-de-ensaio,
+  #especificacoes {
+    break-before: page;
+  }
+
+  .ficha-leituras {
+    gap: 12pt;
+    margin-block: 12pt;
+  }
+
+  .leitura {
+    padding-block-start: 6pt;
+  }
+
+  .leitura-numero {
+    font-size: 16pt;
+  }
+
+  .leitura-unidade,
+  .leitura-rotulo {
+    font-size: 7.5pt;
+  }
+
+  .ficha-resumo > div,
+  .ficha-especificacoes > div {
+    padding-block: 4pt;
+  }
+
+  .ficha-resumo dt,
+  .ficha-especificacoes dt {
+    font-size: 7.5pt;
+  }
+
+  .ficha-resumo dd,
+  .ficha-especificacoes dd {
+    font-size: 9pt;
+  }
+
+  .explicador summary {
+    min-height: 0;
+    padding-block: 4pt;
+    font-size: 10pt;
+  }
+
+  .explicador summary::after {
+    color: #000;
+  }
+
+  /* Condições de ensaio: a tabela cabe inteira na largura do papel, sem
+     rolagem e sem coluna fixa; o cabeçalho repete em cada folha. */
+  .variante {
+    margin-block-end: 10pt;
+    break-inside: avoid;
+  }
+
+  .ficha-tabela {
+    overflow: visible !important;
+    border-top: 0.5pt solid #8a8a8a;
+  }
+
+  .ficha-tabela table {
+    min-width: 0;
+    width: 100%;
+    font-size: 9pt;
+  }
+
+  .ficha-tabela thead {
+    display: table-header-group;
+  }
+
+  .ficha-tabela thead th:first-child,
+  .ficha-tabela tbody th {
+    position: static;
+  }
+
+  .ficha-tabela th,
+  .ficha-tabela td {
+    padding: 3pt 5pt;
+    white-space: normal;
+  }
+
+  .ficha-tabela caption {
+    padding-block-end: 3pt;
+    font-size: 7.5pt;
+  }
+
+  .ficha-registros li {
+    min-height: 0;
+    padding-block: 4pt;
+  }
+
+  .ficha-nota {
+    font-size: 7.5pt;
+  }
+
+  /* A calculadora sai com os valores do visitante: os campos perdem a caixa e
+     leem como texto, com a leitura principal e o aviso de estimativa. */
+  .calculadora {
+    gap: 10pt;
+    margin-block: 10pt;
+    padding: 8pt;
+    border: 0.5pt solid #8a8a8a;
+    border-radius: 0;
+    break-inside: avoid;
+  }
+
+  .calculadora-campos {
+    gap: 6pt;
+  }
+
+  .calculadora-referencia,
+  .calculadora-aviso,
+  .calculadora-fatores dt {
+    font-size: 7.5pt;
+  }
+
+  /* O valor e a unidade leem juntos no papel: "8 h", "30 dias". */
+  .calculadora .campo-controle {
+    display: flex;
+    align-items: baseline;
+    gap: 4pt;
+  }
+
+  .calculadora .campo-entrada {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #000;
+    font-size: 9pt;
+  }
+
+  .calculadora input[type="number"] {
+    flex: 0 0 4.5ch;
+    width: 4.5ch;
+  }
+
+  .calculadora .campo-seta {
+    display: none;
+  }
+
+  .calculadora .campo-sufixo {
+    position: static;
+    font-size: 8pt;
+  }
+
+  .calculadora-principal {
+    font-size: 18pt;
+  }
+
+  .calculadora-fatores dd,
+  .calculadora-conta {
+    font-size: 8.5pt;
+  }
+
+  .calculadora-conta li {
+    padding-block: 3pt;
+    break-inside: avoid;
+  }
+
+  .como-calculamos {
+    break-inside: avoid;
+  }
+
+  /* Ofertas no papel: sem o badge colorido (a marca escura gastaria tinta), com
+     o nome da loja em texto e a divulgação de afiliado visível. */
+  .ofertas {
+    margin-block-start: 14pt;
+    padding-block-start: 8pt;
+    border-top: 0.5pt solid #8a8a8a;
+    break-inside: avoid;
+  }
+
+  .loja-marca {
+    display: none !important;
+  }
+
+  /* O nome da loja só existe no papel, como conteúdo visual — na tela ele
+     continua apenas no nome acessível do link. */
+  .oferta-cta-loja-impressao {
+    display: inline;
+    margin-inline-start: 4pt;
+    font-size: 8.5pt;
+    font-weight: 400;
+  }
+
+  .oferta-cta-loja-impressao::before {
+    content: "· " attr(data-loja);
+  }
+
+  .ofertas-aviso-impressao {
+    display: block;
+    max-width: 68ch;
+    margin: 6pt 0 0;
+    font-size: 8pt;
+    line-height: 1.4;
+  }
 }

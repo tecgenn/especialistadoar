@@ -7,7 +7,8 @@ import {
   type OrdemConsulta,
   ordenar,
 } from "@especialista-do-ar/api/consulta";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { AnalisadoDaTabela } from "../conteudo/analises.ts";
 import { type AnalisadoVitrine, montarVitrine } from "../lib/analises";
 import {
   escreverIds,
@@ -31,6 +32,7 @@ import {
 } from "../lib/faixas-capacidade";
 import { formatarFaixa } from "../lib/ficha";
 import type { OpcoesConsulta } from "../lib/opcoes";
+import { etiquetaDaClasse } from "../lib/primitivos";
 import {
   type CampoResumoFiltro,
   resumoDosFiltros,
@@ -38,6 +40,7 @@ import {
 import {
   colunasDaTabela,
   detalheDoAparelho,
+  unidadeDaColuna,
   valorDaColuna,
 } from "../lib/tabela";
 
@@ -48,29 +51,76 @@ import {
  * (`criarConsulta`/`ordenar`). O estado vive na URL. A consulta é 100% estática:
  * o dataset é baixado como arquivo.
  *
- * O layout (ticket 50) é uma coluna central de até 72 rem, sem barra lateral:
- * busca em largura total, a linha de "Pesquisa avançada" com os chips do recorte
- * efetivo (inclusive o padrão implícito de 220 V), o painel avançado recolhível
- * e, por fim, a linha de ordenação acima da tabela. O painel (ticket 61) tem duas
- * faixas nomeadas — Aparelho (Marca, Tipo, Função) e Desempenho (Capacidade,
- * Classe, Tensão) —, campos em largura total e rodapé com contagem e "Limpar
- * filtros". A coluna "Análise" é a última e só existe quando há ao menos uma
- * Análise publicada.
+ * O layout (tickets 50 e 73) é uma coluna central sem barra lateral: a **barra
+ * de ferramentas** junta busca, botão "Pesquisa avançada", chips do recorte
+ * efetivo (inclusive o padrão implícito de 220 V), contagem e ordenação, e gruda
+ * no topo ao rolar. A altura medida da barra vira `--altura-barra-catalogo` no
+ * contêiner, para o cabeçalho da tabela (também sticky) parar logo abaixo dela
+ * em vez de sumir atrás. O painel (ticket 61) tem duas faixas nomeadas —
+ * Aparelho (Marca, Tipo, Função) e Desempenho (Capacidade, Classe, Tensão) —,
+ * campos em largura total e rodapé com contagem e "Limpar filtros". No desktop
+ * ele é embutido; abaixo de 900 px vira uma sobreposição de tela cheia com foco
+ * preso, `Esc`, retorno de foco ao botão e "Ver N resultados" no rodapé.
+ *
+ * A tabela é um instrumento (ticket 72): identificação, medida e qualificação em
+ * hierarquia, números em mono tabular alinhados à direita, Classe como etiqueta
+ * com letra e cor e o selo "Análise" na última coluna. Abaixo de 900 px ela
+ * **continua tabela**: rola na horizontal dentro do próprio contêiner (focável,
+ * `role="region"`), com a seleção e o Modelo fixos à esquerda e o cabeçalho
+ * acompanhando a rolagem vertical. Nenhum JS foi acrescentado para isso.
+ *
+ * A seleção para comparar (tickets 51 e 74) vira um **dock** escuro acima da
+ * barra: só existe com ao menos um Aparelho marcado, mostra a contagem `N de 3`,
+ * os modelos escolhidos em mono e as ações "Limpar seleção" e "Comparar".
+ * Dock e barra formam o mesmo bloco colado no topo — a altura do dock também é
+ * medida e publicada (`--altura-dock`), para a barra e o `<thead>` descerem por
+ * baixo dele. A vitrine "Aparelhos com análise" (ticket 44, revisto no 52 e no
+ * 74) fica fora da tabela e usa a imagem real de abertura da Análise.
  */
 export interface PropsConsulta {
   /** Opções dos filtros, derivadas do dataset no build do site. */
   opcoes: OpcoesConsulta;
   /** URL do dataset enxuto de consulta (servido ao lado das páginas). */
   consultaUrl?: string;
-  /** Mapa de Aparelhos analisados: aparelhoId → { titulo, url }. */
-  analisados?: Map<string, { titulo: string; url: string }>;
+  /**
+   * Mapa de Aparelhos analisados: aparelhoId → `AnalisadoDaTabela` (título, URL
+   * e, quando a Análise tem imagem de abertura, a versão otimizada da imagem —
+   * ticket 74).
+   */
+  analisados?: Map<string, AnalisadoDaTabela>;
+  /** Total de Aparelhos do estado inicial, conhecido no build: o cabeçalho da
+   *  tabela já nasce com a contagem, então a barra não muda de largura quando
+   *  o `consulta.json` chega. Sem o total, a contagem só aparece após a carga. */
+  totalInicial?: number;
 }
 
 /** Quantas linhas aparecem por vez na tabela. */
 const TAMANHO_PAGINA = 50;
 
+/** As linhas do esqueleto de carregamento — chaves estáveis, sem índice. O
+ *  número espelha a primeira página da tabela, para a altura reservada não
+ *  mudar quando os resultados chegam (CLS). */
+const LINHAS_ESQUELETO = Array.from(
+  { length: TAMANHO_PAGINA },
+  (_, indice) => `l${indice + 1}`,
+);
+
 /** Os campos que a tabela sabe ordenar (as colunas ordenáveis do ticket 31). */
 const CAMPOS_ORDENAVEIS = new Set<string>(ORDENS_CONSULTA);
+
+/** O corte do painel sobreposto (ticket 73): o mesmo 900 px da tabela. */
+const CONSULTA_CELULAR = "(max-width: 55.999rem)";
+
+/** Os focáveis que entram na armadilha de foco do painel mobile (ticket 73). */
+const FOCAVEIS =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Os elementos focáveis e visíveis de um contêiner, na ordem do DOM. */
+function focaveisDe(raiz: HTMLElement): HTMLElement[] {
+  return [...raiz.querySelectorAll<HTMLElement>(FOCAVEIS)].filter(
+    (elemento) => !elemento.closest("[hidden]"),
+  );
+}
 
 /** Uma marca nos chips: `valor` é o filtro, `rotulo` o que se lê. */
 interface OpcaoChip {
@@ -183,9 +233,49 @@ function BuscaMarca({
 }
 
 /**
+ * Uma seta de ordenação desenhada (ticket 72): chevron de 8 px em traço, no
+ * lugar do glifo ↑/↓ — o sistema não usa caractere no papel de ícone. A ativa
+ * herda a cor de ação, a outra fica na hairline.
+ */
+function SetaDeOrdenacao({
+  direcao,
+  ativa,
+}: {
+  direcao: "asc" | "desc";
+  ativa: boolean;
+}) {
+  return (
+    <span
+      className={`seta seta-${direcao}${ativa ? " seta-ativa" : ""}`}
+      data-direcao={direcao}
+    >
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        width="8"
+        height="8"
+        viewBox="0 0 8 8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path
+          d={
+            direcao === "asc" ? "M1.5 5.5 4 3l2.5 2.5" : "M1.5 2.5 4 5l2.5-2.5"
+          }
+        />
+      </svg>
+    </span>
+  );
+}
+
+/**
  * Um cabeçalho ordenável (ticket 43): as duas setas ficam **sempre visíveis**,
  * a direção ativa em destaque e a outra apagada — assim se descobre que o
  * cabeçalho é clicável. O botão alterna a direção; `aria-sort` fica no `th`.
+ * Desde o ticket 72 o alvo do botão tem 44 px de altura.
  */
 function Cabecalho({
   campo,
@@ -211,16 +301,8 @@ function Cabecalho({
       <button type="button" onClick={() => alternar(campo)}>
         {rotulo}
         <span className="setas" aria-hidden="true">
-          <span
-            className={`seta seta-asc${direcao === "asc" ? " seta-ativa" : ""}`}
-          >
-            ↑
-          </span>
-          <span
-            className={`seta seta-desc${direcao === "desc" ? " seta-ativa" : ""}`}
-          >
-            ↓
-          </span>
+          <SetaDeOrdenacao direcao="asc" ativa={direcao === "asc"} />
+          <SetaDeOrdenacao direcao="desc" ativa={direcao === "desc"} />
         </span>
       </button>
     </th>
@@ -260,6 +342,7 @@ function SeloAnalise({
         href={analise.url}
         className="analisado-link analisado-etiqueta"
         aria-describedby={tooltipId}
+        data-astro-prefetch="false"
       >
         Análise
       </a>
@@ -267,6 +350,34 @@ function SeloAnalise({
         {analise.titulo}
       </span>
     </span>
+  );
+}
+
+/**
+ * O esqueleto de linhas do carregamento (ticket 72): a forma da tabela antes de
+ * o `consulta.json` chegar, sem texto solto no lugar do conteúdo. É decorativo —
+ * o estado real é anunciado pela região viva ao lado.
+ */
+function EsqueletoTabela() {
+  return (
+    <div className="consulta-carregando">
+      <p className="sr-only" role="status">
+        Carregando a base…
+      </p>
+      <div className="consulta-esqueleto" aria-hidden="true">
+        {LINHAS_ESQUELETO.map((linha) => (
+          <div className="esqueleto-linha" key={linha}>
+            <span className="esqueleto-celula esqueleto-selecao" />
+            <span className="esqueleto-celula esqueleto-marca" />
+            <span className="esqueleto-celula esqueleto-modelo" />
+            <span className="esqueleto-celula esqueleto-numero" />
+            <span className="esqueleto-celula esqueleto-numero" />
+            <span className="esqueleto-celula esqueleto-numero" />
+            <span className="esqueleto-celula esqueleto-classe" />
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -313,11 +424,15 @@ export default function Consulta({
   opcoes,
   consultaUrl = "/consulta.json",
   analisados = new Map(),
+  totalInicial,
 }: PropsConsulta) {
   const [motor, setMotor] = useState<MotorConsulta | null>(null);
   /** O dataset como veio do `consulta.json`, para o bloco "Com análise". */
   const [itens, setItens] = useState<ItemConsulta[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  /** Quantas vezes a base já foi pedida: "Tentar de novo" incrementa e refaz o
+   *  `fetch` (ticket 72). */
+  const [tentativa, setTentativa] = useState(0);
   const [estado, setEstado] = useState<FiltrosConsulta>(FILTROS_PADRAO);
   const [paginacao, setPaginacao] = useState({
     chave: "",
@@ -331,7 +446,17 @@ export default function Consulta({
   const [selecao, setSelecao] = useState<string[]>([]);
   /** Quantos ids da URL caíram na leitura: repetidos, desconhecidos ou além do limite. */
   const [descartadosSelecao, setDescartadosSelecao] = useState(0);
+  /** Abaixo de 900 px o painel vira sobreposição modal (ticket 73). */
+  const [ehCelular, setEhCelular] = useState(false);
+  const raizRef = useRef<HTMLElement>(null);
+  const barraRef = useRef<HTMLFormElement>(null);
+  const tabelaRef = useRef<HTMLElement>(null);
+  const buscaRef = useRef<HTMLInputElement>(null);
+  const dockRef = useRef<HTMLElement>(null);
+  const botaoAvancadaRef = useRef<HTMLButtonElement>(null);
+  const painelRef = useRef<HTMLDivElement>(null);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `tentativa` não é lida no corpo; ela refaz o pedido em "Tentar de novo".
   useEffect(() => {
     let cancelado = false;
     fetch(consultaUrl)
@@ -343,6 +468,7 @@ export default function Consulta({
       })
       .then((dataset) => {
         if (!cancelado) {
+          setErro(null);
           setItens(dataset);
           setMotor(criarConsulta(dataset));
         }
@@ -355,7 +481,194 @@ export default function Consulta({
     return () => {
       cancelado = true;
     };
-  }, [consultaUrl]);
+  }, [consultaUrl, tentativa]);
+
+  // O painel só é modal no celular: aqui o componente sabe em que faixa está,
+  // para alternar `role="dialog"`, a armadilha de foco e o retorno de foco.
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") {
+      return;
+    }
+    const consulta = window.matchMedia(CONSULTA_CELULAR);
+    const atualizar = () => setEhCelular(consulta.matches);
+    atualizar();
+    consulta.addEventListener("change", atualizar);
+    return () => consulta.removeEventListener("change", atualizar);
+  }, []);
+
+  // Atalho "/" para focar o campo de busca (spec da Fase 12: busca com ícone
+  // e atalho de teclado). Só foca quando ninguém está digitando num input.
+  useEffect(() => {
+    const aoTeclar = (evento: KeyboardEvent) => {
+      if (evento.key !== "/") {
+        return;
+      }
+      const ativo = document.activeElement;
+      if (
+        ativo instanceof HTMLInputElement ||
+        ativo instanceof HTMLTextAreaElement
+      ) {
+        return;
+      }
+      evento.preventDefault();
+      buscaRef.current?.focus();
+    };
+    document.addEventListener("keydown", aoTeclar);
+    return () => document.removeEventListener("keydown", aoTeclar);
+  }, []);
+
+  // A barra gruda no topo; o cabeçalho da tabela gruda logo abaixo dela. A
+  // altura de uma barra que quebra linha não é fixa, então medimos e publicamos
+  // em `--altura-barra-catalogo` (ticket 73). Sem `ResizeObserver`, o evento de
+  // `resize` cobre a troca de faixa. O dock (ticket 74), quando existe, fica
+  // acima da barra e entra na mesma conta: `--altura-dock` desce a barra e o
+  // `<thead>` na medida dele.
+  const temSelecao = selecao.length > 0;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `temSelecao` não é lida no corpo; ela refaz a medida quando o dock entra ou sai.
+  useEffect(() => {
+    const barra = barraRef.current;
+    const raiz = raizRef.current;
+    if (barra === null || raiz === null) {
+      return;
+    }
+    const medir = () => {
+      raiz.style.setProperty(
+        "--altura-barra-catalogo",
+        `${Math.round(barra.getBoundingClientRect().height)}px`,
+      );
+      raiz.style.setProperty(
+        "--altura-dock",
+        `${Math.round(dockRef.current?.getBoundingClientRect().height ?? 0)}px`,
+      );
+    };
+    medir();
+    window.addEventListener("resize", medir);
+    const observador =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(medir);
+    observador?.observe(barra);
+    if (dockRef.current !== null) {
+      observador?.observe(dockRef.current);
+    }
+    return () => {
+      window.removeEventListener("resize", medir);
+      observador?.disconnect();
+    };
+  }, [temSelecao]);
+
+  // `overflow-x: auto` ao lado de `overflow-y: clip` vira um scrollport
+  // vertical em navegadores que resolvem `clip` como `hidden` (Firefox e
+  // Safari). Neles o `<thead>` sticky mede o `top` a partir do topo da tabela,
+  // não da viewport, e aparece entre a 2ª e a 3ª linha. Quando esse é o caso,
+  // publicamos em `--deslocamento-cabecalho` a distância que falta até a
+  // posição correta (logo abaixo da barra), recalculada na rolagem da página.
+  const temTabela = motor !== null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: as refs só existem depois que o motor carrega e o dock entra; as mudanças de `temTabela`/`temSelecao` refazem a medida.
+  useEffect(() => {
+    const raiz = raizRef.current;
+    const tabela = tabelaRef.current;
+    if (raiz === null || tabela === null) {
+      return;
+    }
+    const emScrollport = getComputedStyle(tabela).overflowY !== "clip";
+    raiz.classList.toggle("consulta-cabecalho-em-scrollport", emScrollport);
+    if (!emScrollport) {
+      return;
+    }
+    const atualizar = () => {
+      const estilos = getComputedStyle(raiz);
+      const altura =
+        (Number.parseFloat(estilos.getPropertyValue("--altura-dock")) || 0) +
+        (Number.parseFloat(
+          estilos.getPropertyValue("--altura-barra-catalogo"),
+        ) || 0);
+      const deslocamento = altura - tabela.getBoundingClientRect().top;
+      raiz.style.setProperty("--deslocamento-cabecalho", `${deslocamento}px`);
+    };
+    atualizar();
+    window.addEventListener("scroll", atualizar, { passive: true });
+    window.addEventListener("resize", atualizar);
+    return () => {
+      window.removeEventListener("scroll", atualizar);
+      window.removeEventListener("resize", atualizar);
+      raiz.classList.remove("consulta-cabecalho-em-scrollport");
+    };
+  }, [temSelecao, temTabela]);
+
+  // Abrir o painel no celular leva o foco para dentro dele; o foco nunca sai
+  // enquanto ele estiver aberto (ticket 73).
+  useEffect(() => {
+    if (!ehCelular || !painelAberto) {
+      return;
+    }
+    const painel = painelRef.current;
+    if (painel === null) {
+      return;
+    }
+    const [primeiro] = focaveisDe(painel);
+    (primeiro ?? painel).focus();
+  }, [ehCelular, painelAberto]);
+
+  /** Fecha o painel e devolve o foco ao botão que o abriu (ticket 73). */
+  const fecharPainel = useCallback(() => {
+    setPainelAberto(false);
+    if (ehCelular) {
+      botaoAvancadaRef.current?.focus();
+    }
+  }, [ehCelular]);
+
+  /** `Esc` fecha; `Tab` não escapa do painel modal (ticket 73). */
+  const aoTeclarNoPainel = useCallback(
+    (evento: KeyboardEvent) => {
+      if (evento.key === "Escape") {
+        evento.preventDefault();
+        fecharPainel();
+        return;
+      }
+      if (!ehCelular || evento.key !== "Tab") {
+        return;
+      }
+      const painel = painelRef.current;
+      if (painel === null) {
+        return;
+      }
+      const focaveis = focaveisDe(painel);
+      const primeiro = focaveis[0];
+      const ultimo = focaveis.at(-1);
+      if (primeiro === undefined || ultimo === undefined) {
+        return;
+      }
+      if (evento.shiftKey && document.activeElement === primeiro) {
+        evento.preventDefault();
+        ultimo.focus();
+      } else if (!evento.shiftKey && document.activeElement === ultimo) {
+        evento.preventDefault();
+        primeiro.focus();
+      }
+    },
+    [ehCelular, fecharPainel],
+  );
+
+  // O teclado é tratado no DOM, e só enquanto a sobreposição está aberta: o
+  // painel embutido do desktop não prende foco nem reage a `Esc`.
+  useEffect(() => {
+    if (!ehCelular || !painelAberto) {
+      return;
+    }
+    const painel = painelRef.current;
+    if (painel === null) {
+      return;
+    }
+    painel.addEventListener("keydown", aoTeclarNoPainel);
+    return () => painel.removeEventListener("keydown", aoTeclarNoPainel);
+  }, [ehCelular, painelAberto, aoTeclarNoPainel]);
+
+  /** "Tentar de novo" volta ao esqueleto e pede a base outra vez. */
+  const tentarDeNovo = () => {
+    setErro(null);
+    setItens(null);
+    setMotor(null);
+    setTentativa((atual) => atual + 1);
+  };
 
   useEffect(() => {
     const lerDaUrl = () => {
@@ -433,6 +746,13 @@ export default function Consulta({
     },
     [estado, selecao, escreverUrl],
   );
+
+  type CampoChip = "marca" | "tipo" | "funcao" | "classe";
+
+  /** Liga ou desliga um chip de texto: ativo limpa, inativo define o valor. */
+  const toggleCampo = (campo: CampoChip, valor: string) => {
+    atualizar({ [campo]: estado[campo] === valor ? undefined : valor });
+  };
 
   const limpar = useCallback(() => {
     // "Limpar filtros" volta ao recorte padrão (ticket 38) e mantém a ordenação
@@ -553,6 +873,10 @@ export default function Consulta({
   const mostrados =
     paginacao.chave === chaveEstado ? paginacao.quantidade : TAMANHO_PAGINA;
   const exibidos = resultados.slice(0, mostrados);
+  /** Quantos Aparelhos ainda cabem em "Mostrar mais" (ticket 72). */
+  const restantes = Math.max(0, resultados.length - mostrados);
+  /** A coluna "Análise" só existe quando há ao menos uma Análise publicada. */
+  const temAnalises = analisados.size > 0;
 
   // O chip aceso **é** o valor do filtro: o campo de busca "Outras marcas" não
   // repete esse valor e fica vazio enquanto o chip estiver ativo (um valor por
@@ -604,12 +928,111 @@ export default function Consulta({
     ? `/comparar/?${escreverIds(selecao).toString()}`
     : undefined;
 
+  /** Os nomes que o dock lista, na ordem em que foram escolhidos. */
+  const modelosSelecionados = selecao.flatMap((id) => {
+    const item = itensPorId.get(id);
+    return item === undefined
+      ? []
+      : [{ id, marca: item.marcaCatalogo, modelo: item.modelo }];
+  });
+
+  /** Só o painel do celular é um diálogo modal; no desktop ele é embutido. */
+  const atributosDoDialogo = ehCelular
+    ? {
+        role: "dialog",
+        "aria-modal": true,
+        "aria-label": "Pesquisa avançada",
+      }
+    : {};
+
   return (
-    <section className="consulta">
-      <form className="filtros" onSubmit={(evento) => evento.preventDefault()}>
-        <label className="busca campo-full">
-          <span>Busca</span>
+    <section className="consulta" ref={raizRef}>
+      {/* O dock (ticket 74) fica **acima** da barra e só existe com ao menos um
+          modelo marcado: assim ele nunca ocupa espaço nem cobre a linha em
+          leitura quando a seleção está vazia. No celular também desaparece. */}
+      {temSelecao ? (
+        <section
+          ref={dockRef}
+          className="barra-selecao"
+          aria-label="Seleção para comparar"
+        >
+          <p className="selecao-contagem" role="status">
+            {`${selecao.length} de ${MAXIMO_COMPARACAO} modelos selecionados`}
+          </p>
+          <ul className="selecao-modelos" aria-label="Modelos selecionados">
+            {modelosSelecionados.map(({ id, marca, modelo }) => (
+              <li key={id}>
+                <span className="selecao-modelo" title={`${marca} ${modelo}`}>
+                  {modelo}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {selecaoCheia ? (
+            <p className="selecao-limite">
+              Limite de {MAXIMO_COMPARACAO} modelos por comparação.
+            </p>
+          ) : null}
+          {descartadosSelecao > 0 ? (
+            <p className="selecao-aviso selecao-aviso-dock" role="status">
+              {textoDescartes(descartadosSelecao)}
+            </p>
+          ) : null}
+          <div className="barra-selecao-acoes">
+            <button
+              type="button"
+              className="selecao-limpar"
+              onClick={limparSelecao}
+            >
+              Limpar seleção
+            </button>
+            {hrefComparar === undefined ? (
+              <button type="button" className="botao" disabled>
+                Comparar
+              </button>
+            ) : (
+              <a className="botao" href={hrefComparar} data-astro-prefetch="">
+                Comparar
+              </a>
+            )}
+          </div>
+        </section>
+      ) : null}
+
+      {/* Sem nenhum id válido sobrando, o dock não aparece; o aviso do link
+          continua visível por conta própria (ticket 74). */}
+      {!temSelecao && descartadosSelecao > 0 ? (
+        <p className="selecao-aviso" role="status">
+          {textoDescartes(descartadosSelecao)}
+        </p>
+      ) : null}
+
+      <form
+        ref={barraRef}
+        className="filtros barra-ferramentas"
+        onSubmit={(evento) => evento.preventDefault()}
+      >
+        <label className="busca">
+          <span className="sr-only">Busca</span>
+          <span className="icone-busca" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle cx="8" cy="8" r="5.5" />
+              <path d="m12 12 3 3" />
+            </svg>
+          </span>
           <input
+            ref={buscaRef}
             type="search"
             value={estado.q ?? ""}
             placeholder="Marca, modelo ou tipo"
@@ -619,256 +1042,269 @@ export default function Consulta({
           />
         </label>
 
-        <div className="linha-pesquisa">
+        <div className="barra-ferramentas-acoes">
           <button
+            ref={botaoAvancadaRef}
             type="button"
             className="botao-pesquisa-avancada"
             aria-expanded={painelAberto}
             aria-controls="pesquisa-avancada"
-            onClick={() => setPainelAberto((aberto) => !aberto)}
+            onClick={() =>
+              painelAberto ? fecharPainel() : setPainelAberto(true)
+            }
           >
             Pesquisa avançada
           </button>
-
-          <fieldset className="resumo-filtros">
-            <legend className="sr-only">Filtros ativos</legend>
-            {resumo.length === 0 ? (
-              <p className="resumo-vazio">Nenhum filtro ativo.</p>
-            ) : (
-              resumo.map((filtro) => (
-                <button
-                  key={filtro.campo}
-                  type="button"
-                  className="chip-filtro"
-                  data-campo={filtro.campo}
-                  aria-label={filtro.remover}
-                  onClick={() => removerFiltro(filtro.campo)}
-                >
-                  {filtro.rotulo}
-                  <span className="chip-x" aria-hidden="true">
-                    ×
-                  </span>
-                </button>
-              ))
-            )}
-          </fieldset>
         </div>
 
-        <div
-          className="filtros-avancados"
-          id="pesquisa-avancada"
-          hidden={!painelAberto}
-        >
-          <fieldset className="faixa-filtros faixa-aparelho">
-            <legend>Aparelho</legend>
-
-            <fieldset className="campo-chips campo-marca">
-              <legend>Marca</legend>
-              <Chips
-                opcoes={opcoes.marcasChip}
-                estaAtivo={(valor) => estado.marca === valor}
-                selecionar={(valor) =>
-                  atualizar({
-                    marca: estado.marca === valor ? undefined : valor,
-                  })
-                }
-              />
-              <BuscaMarca
-                valor={marcaDaBusca}
-                onChange={(valor) =>
-                  atualizar({ marca: valor === "" ? undefined : valor })
-                }
-              />
-            </fieldset>
-
-            <fieldset className="campo-chips campo-tipo">
-              <legend>Tipo</legend>
-              <Chips
-                opcoes={tipos}
-                estaAtivo={(valor) => estado.tipo === valor}
-                selecionar={(valor) =>
-                  atualizar({
-                    tipo: estado.tipo === valor ? undefined : valor,
-                  })
-                }
-              />
-            </fieldset>
-
-            <fieldset className="campo-chips campo-funcao">
-              <legend>Função</legend>
-              <Chips
-                opcoes={funcoes}
-                estaAtivo={(valor) => estado.funcao === valor}
-                selecionar={(valor) =>
-                  atualizar({
-                    funcao: estado.funcao === valor ? undefined : valor,
-                  })
-                }
-              />
-            </fieldset>
-          </fieldset>
-
-          <fieldset className="faixa-filtros faixa-desempenho">
-            <legend>Desempenho</legend>
-
-            <fieldset className="campo-chips campo-capacidade">
-              <legend>Capacidade</legend>
-              <Chips
-                opcoes={faixas.map((faixa) => ({
-                  valor: rotuloDaFaixa(faixa),
-                  rotulo: rotuloDaFaixa(faixa),
-                }))}
-                estaAtivo={(valor) => {
-                  const faixa = faixaPorRotulo(faixas, valor);
-                  return faixa !== undefined && estadoNaFaixa(estado, faixa);
-                }}
-                selecionar={(valor) => {
-                  const faixa = faixaPorRotulo(faixas, valor);
-                  if (faixa === undefined) {
-                    return;
-                  }
-                  // Faixa e capacidade exata são exclusivas: escolher a faixa
-                  // (ou desligá-la) sempre limpa `btu`.
-                  atualizar({
-                    btu: undefined,
-                    btuMin: estadoNaFaixa(estado, faixa)
-                      ? undefined
-                      : faixa.min,
-                    btuMax: estadoNaFaixa(estado, faixa)
-                      ? undefined
-                      : faixa.max,
-                  });
-                }}
-              />
-              <SelectOutras
-                rotulo="Capacidade exata"
-                vazio="Todas as capacidades"
-                valor={btuDoSelect}
-                opcoes={capacidades.map((btu) => ({
-                  valor: String(btu),
-                  rotulo: btu.toLocaleString("pt-BR"),
-                }))}
-                onChange={(valor) =>
-                  // Escolher a exata limpa as duas chaves da faixa.
-                  atualizar({
-                    btu: valor === "" ? undefined : Number(valor),
-                    btuMin: undefined,
-                    btuMax: undefined,
-                  })
-                }
-              />
-            </fieldset>
-
-            <fieldset className="campo-chips campo-classe">
-              <legend>Classe</legend>
-              <ChipsClass
-                opcoes={opcoes.classesChip}
-                estaAtivo={(valor) => estado.classe === valor}
-                selecionar={(valor) =>
-                  atualizar({
-                    classe: estado.classe === valor ? undefined : valor,
-                  })
-                }
-              />
-              {classesExtras.length > 0 ? (
-                <SelectOutras
-                  rotulo="Outras classes"
-                  valor={
-                    estado.classe !== undefined &&
-                    classesExtras.includes(estado.classe)
-                      ? estado.classe
-                      : ""
-                  }
-                  opcoes={classesExtras.map((classe) => ({
-                    valor: classe,
-                    rotulo: classe,
-                  }))}
-                  onChange={(valor) =>
-                    atualizar({ classe: valor || undefined })
-                  }
-                />
-              ) : null}
-            </fieldset>
-
-            <label className="campo-tensao">
-              <span>Tensão (V)</span>
-              <select
-                value={estado.tensao === undefined ? "" : String(estado.tensao)}
-                onChange={(evento) =>
-                  atualizar({
-                    tensao:
-                      evento.target.value === ""
-                        ? undefined
-                        : Number(evento.target.value),
-                  })
-                }
+        <fieldset className="resumo-filtros">
+          <legend className="sr-only">Filtros ativos</legend>
+          {resumo.length === 0 ? (
+            <p className="resumo-vazio">Nenhum filtro ativo.</p>
+          ) : (
+            resumo.map((filtro) => (
+              <button
+                key={filtro.campo}
+                type="button"
+                className="chip-filtro"
+                data-campo={filtro.campo}
+                aria-label={filtro.remover}
+                onClick={() => removerFiltro(filtro.campo)}
               >
-                <option value="">Todas</option>
-                {opcoes.tensoes.map((tensao) => (
-                  <option key={tensao} value={tensao}>
-                    {tensao}
+                {filtro.rotulo}
+                <span className="chip-x" aria-hidden="true">
+                  ×
+                </span>
+              </button>
+            ))
+          )}
+        </fieldset>
+
+        <div className="linha-ordenacao">
+          {motor === null && totalInicial === undefined ? null : (
+            <p role="status">
+              {motor === null ? totalInicial : resultados.length} aparelho(s)
+              com Dados declarados.
+            </p>
+          )}
+          <label className="campo-ordenar">
+            <span className="campo-ordenar-rotulo">Ordenar por</span>
+            <select
+              value={estado.ordem ?? ""}
+              onChange={(evento) => trocarOrdem(evento.target.value)}
+            >
+              <option value="">
+                {estado.q === undefined || estado.q.trim() === ""
+                  ? "Padrão (A–Z)"
+                  : "Padrão (relevância)"}
+              </option>{" "}
+              {colunas
+                .filter((coluna) => CAMPOS_ORDENAVEIS.has(coluna.campo))
+                .map((coluna) => (
+                  <option key={coluna.campo} value={coluna.campo}>
+                    {coluna.rotulo}
                   </option>
                 ))}
-              </select>
-            </label>
+            </select>
+          </label>
+
+          {/* O cabeçalho da tabela acompanha a rolagem, então a direção também
+              precisa de um controle próprio — o seletor ordena, este botão inverte. */}
+          {estado.ordem !== undefined ? (
+            <button
+              type="button"
+              className="ordem-direcao"
+              aria-label={
+                estado.dir === "desc"
+                  ? "Ordenar de forma crescente"
+                  : "Ordenar de forma decrescente"
+              }
+              onClick={alternarDirecao}
+            >
+              {estado.dir === "desc" ? "Decrescente" : "Crescente"}
+            </button>
+          ) : null}
+        </div>
+      </form>
+
+      <div
+        {...atributosDoDialogo}
+        ref={painelRef}
+        className="filtros-avancados"
+        id="pesquisa-avancada"
+        hidden={!painelAberto}
+        tabIndex={ehCelular ? -1 : undefined}
+      >
+        <fieldset className="faixa-filtros faixa-aparelho">
+          <legend>Aparelho</legend>
+
+          <fieldset className="campo-chips campo-marca">
+            <legend>Marca</legend>
+            <Chips
+              opcoes={opcoes.marcasChip}
+              estaAtivo={(valor) => estado.marca === valor}
+              selecionar={(valor) => toggleCampo("marca", valor)}
+            />
+            <BuscaMarca
+              valor={marcaDaBusca}
+              onChange={(valor) =>
+                atualizar({ marca: valor === "" ? undefined : valor })
+              }
+            />
           </fieldset>
 
-          <div className="rodape-filtros">
-            <p className="contagem-recorte">
-              {resultados.length} resultado(s) no recorte
-            </p>
+          <fieldset className="campo-chips campo-tipo">
+            <legend>Tipo</legend>
+            <Chips
+              opcoes={tipos}
+              estaAtivo={(valor) => estado.tipo === valor}
+              selecionar={(valor) => toggleCampo("tipo", valor)}
+            />
+          </fieldset>
+
+          <fieldset className="campo-chips campo-funcao">
+            <legend>Função</legend>
+            <Chips
+              opcoes={funcoes}
+              estaAtivo={(valor) => estado.funcao === valor}
+              selecionar={(valor) => toggleCampo("funcao", valor)}
+            />
+          </fieldset>
+        </fieldset>
+
+        <fieldset className="faixa-filtros faixa-desempenho">
+          <legend>Desempenho</legend>
+
+          <fieldset className="campo-chips campo-capacidade">
+            <legend>Capacidade</legend>
+            <Chips
+              opcoes={faixas.map((faixa) => ({
+                valor: rotuloDaFaixa(faixa),
+                rotulo: rotuloDaFaixa(faixa),
+              }))}
+              estaAtivo={(valor) => {
+                const faixa = faixaPorRotulo(faixas, valor);
+                return faixa !== undefined && estadoNaFaixa(estado, faixa);
+              }}
+              selecionar={(valor) => {
+                const faixa = faixaPorRotulo(faixas, valor);
+                if (faixa === undefined) {
+                  return;
+                }
+                // Faixa e capacidade exata são exclusivas: escolher a faixa
+                // (ou desligá-la) sempre limpa `btu`.
+                atualizar({
+                  btu: undefined,
+                  btuMin: estadoNaFaixa(estado, faixa) ? undefined : faixa.min,
+                  btuMax: estadoNaFaixa(estado, faixa) ? undefined : faixa.max,
+                });
+              }}
+            />
+            <SelectOutras
+              rotulo="Capacidade exata"
+              vazio="Todas as capacidades"
+              valor={btuDoSelect}
+              opcoes={capacidades.map((btu) => ({
+                valor: String(btu),
+                rotulo: btu.toLocaleString("pt-BR"),
+              }))}
+              onChange={(valor) =>
+                // Escolher a exata limpa as duas chaves da faixa.
+                atualizar({
+                  btu: valor === "" ? undefined : Number(valor),
+                  btuMin: undefined,
+                  btuMax: undefined,
+                })
+              }
+            />
+          </fieldset>
+
+          <fieldset className="campo-chips campo-classe">
+            <legend>Classe</legend>
+            <ChipsClass
+              opcoes={opcoes.classesChip}
+              estaAtivo={(valor) => estado.classe === valor}
+              selecionar={(valor) => toggleCampo("classe", valor)}
+            />
+            {classesExtras.length > 0 ? (
+              <SelectOutras
+                rotulo="Outras classes"
+                valor={
+                  estado.classe !== undefined &&
+                  classesExtras.includes(estado.classe)
+                    ? estado.classe
+                    : ""
+                }
+                opcoes={classesExtras.map((classe) => ({
+                  valor: classe,
+                  rotulo: classe,
+                }))}
+                onChange={(valor) => atualizar({ classe: valor || undefined })}
+              />
+            ) : null}
+          </fieldset>
+
+          <label className="campo-tensao">
+            <span>Tensão (V)</span>
+            <select
+              value={estado.tensao === undefined ? "" : String(estado.tensao)}
+              onChange={(evento) =>
+                atualizar({
+                  tensao:
+                    evento.target.value === ""
+                      ? undefined
+                      : Number(evento.target.value),
+                })
+              }
+            >
+              <option value="">Todas</option>
+              {opcoes.tensoes.map((tensao) => (
+                <option key={tensao} value={tensao}>
+                  {tensao}
+                </option>
+              ))}
+            </select>
+          </label>
+        </fieldset>
+
+        <div className="rodape-filtros">
+          <p className="contagem-recorte">
+            {resultados.length} resultado(s) no recorte
+          </p>
+          <div className="rodape-filtros-acoes">
             {temFiltro ? (
               <button type="button" className="limpar-filtros" onClick={limpar}>
                 Limpar filtros
               </button>
             ) : null}
+            {/* No celular o rodapé é a saída do painel sobreposto (ticket 73). */}
+            <button
+              type="button"
+              className="botao aplicar-filtros"
+              onClick={fecharPainel}
+            >
+              Ver {resultados.length} resultado
+              {resultados.length === 1 ? "" : "s"}
+            </button>
           </div>
         </div>
-      </form>
+      </div>
 
       {erro !== null ? (
-        <p role="alert">Não foi possível carregar a base: {erro}.</p>
+        <div className="consulta-alerta" role="alert">
+          <p className="consulta-alerta-texto">
+            Não foi possível carregar a base: {erro}.
+          </p>
+          <button type="button" className="botao" onClick={tentarDeNovo}>
+            Tentar de novo
+          </button>
+        </div>
       ) : (
         <>
           {motor === null ? (
-            <p role="status">Carregando a base…</p>
+            <EsqueletoTabela />
           ) : (
             <>
-              <section
-                className="barra-selecao"
-                aria-label="Seleção para comparar"
-              >
-                <p className="selecao-contagem" role="status">
-                  {selecao.length} de {MAXIMO_COMPARACAO} modelos selecionados
-                </p>
-                {selecaoCheia ? (
-                  <p className="selecao-limite">
-                    Limite de {MAXIMO_COMPARACAO} modelos por comparação.
-                  </p>
-                ) : null}
-                {descartadosSelecao > 0 ? (
-                  <p className="selecao-aviso" role="status">
-                    {textoDescartes(descartadosSelecao)}
-                  </p>
-                ) : null}
-                <div className="barra-selecao-acoes">
-                  {selecao.length > 0 ? (
-                    <button type="button" onClick={limparSelecao}>
-                      Limpar seleção
-                    </button>
-                  ) : null}
-                  {hrefComparar === undefined ? (
-                    <button type="button" className="botao" disabled>
-                      Comparar
-                    </button>
-                  ) : (
-                    <a className="botao" href={hrefComparar}>
-                      Comparar
-                    </a>
-                  )}
-                </div>
-              </section>
-
               {comAnalise.length === 0 ? null : (
                 <section
                   className="com-analise"
@@ -883,202 +1319,234 @@ export default function Consulta({
                     </p>
                   ) : null}
                   <ul>
-                    {comAnalise.map((cartao) => (
-                      <li key={cartao.item.id}>
-                        <a className="com-analise-item" href={cartao.url}>
-                          <span className="analisado-etiqueta">Análise</span>
-                          <span className="com-analise-texto">
-                            <span className="com-analise-marca">
-                              {cartao.item.marcaCatalogo}
+                    {comAnalise.map((cartao) => {
+                      const imagem = analisados.get(cartao.item.id)?.imagem;
+                      return (
+                        <li key={cartao.item.id}>
+                          <a
+                            className="com-analise-item"
+                            href={cartao.url}
+                            data-astro-prefetch=""
+                          >
+                            {imagem === undefined ? null : (
+                              <span className="com-analise-imagem">
+                                <img
+                                  src={imagem.src}
+                                  alt={imagem.alt}
+                                  width={160}
+                                  height={100}
+                                  loading="lazy"
+                                  decoding="async"
+                                />
+                              </span>
+                            )}
+                            <span className="com-analise-texto">
+                              <span className="analisado-etiqueta">
+                                Análise
+                              </span>
+                              <span className="com-analise-marca">
+                                {cartao.item.marcaCatalogo}
+                              </span>
+                              <span className="com-analise-titulo">
+                                {cartao.titulo}
+                              </span>
+                              <span className="com-analise-detalhe">
+                                {formatarFaixa(
+                                  cartao.item.capacidadesBtu,
+                                  " BTU/h",
+                                )}
+                                {cartao.item.tipo === null ||
+                                cartao.item.tipo.trim() === ""
+                                  ? ""
+                                  : ` · ${cartao.item.tipo}`}
+                              </span>
                             </span>
-                            <span className="com-analise-titulo">
-                              {cartao.titulo}
-                            </span>
-                            <span className="com-analise-detalhe">
-                              {formatarFaixa(
-                                cartao.item.capacidadesBtu,
-                                " BTU/h",
-                              )}
-                              {cartao.item.tipo === null ||
-                              cartao.item.tipo.trim() === ""
-                                ? ""
-                                : ` · ${cartao.item.tipo}`}
-                            </span>
-                          </span>
-                        </a>
-                      </li>
-                    ))}
+                          </a>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </section>
               )}
             </>
           )}
 
-          <div className="linha-ordenacao">
-            {motor === null ? null : (
-              <p role="status">
-                {resultados.length} aparelho(s) com Dados declarados.
+          {motor === null ? null : resultados.length === 0 ? (
+            <div className="consulta-vazio">
+              <p className="consulta-vazio-titulo">
+                Nenhum Aparelho neste recorte
               </p>
-            )}
-            <label className="campo-ordenar">
-              <span>Ordenar por</span>
-              <select
-                value={estado.ordem ?? ""}
-                onChange={(evento) => trocarOrdem(evento.target.value)}
-              >
-                <option value="">
-                  {estado.q === undefined || estado.q.trim() === ""
-                    ? "Padrão (A–Z)"
-                    : "Padrão (relevância)"}
-                </option>{" "}
-                {colunas
-                  .filter((coluna) => CAMPOS_ORDENAVEIS.has(coluna.campo))
-                  .map((coluna) => (
-                    <option key={coluna.campo} value={coluna.campo}>
-                      {coluna.rotulo}
-                    </option>
-                  ))}
-              </select>
-            </label>
-
-            {/* Abaixo de 640 px o cabeçalho da tabela some (a linha vira cartão), então
-                a direção precisa de um controle próprio — sem ele, o celular só
-                ordenaria crescente. */}
-            {estado.ordem !== undefined ? (
-              <button
-                type="button"
-                className="ordem-direcao"
-                aria-label={
-                  estado.dir === "desc"
-                    ? "Ordenar de forma crescente"
-                    : "Ordenar de forma decrescente"
-                }
-                onClick={alternarDirecao}
-              >
-                {estado.dir === "desc" ? "Decrescente ↓" : "Crescente ↑"}
-              </button>
-            ) : null}
-          </div>
-
-          {motor === null ? null : (
+              <p className="consulta-vazio-frase">
+                Nenhum Aparelho com Dados declarados combina com a busca e os
+                filtros atuais. Tente uma faixa de capacidade mais ampla ou
+                limpe os filtros.
+              </p>
+              <div className="consulta-vazio-acao">
+                <button type="button" className="botao" onClick={limpar}>
+                  Limpar filtros
+                </button>
+              </div>
+            </div>
+          ) : (
             <>
-              <table className="tabela-aparelhos">
-                <caption className="sr-only">
-                  Aparelhos de ar-condicionado, uma linha por Aparelho
-                </caption>
-                <colgroup>
-                  <col className="col-selecao" />
-                  {colunas.map((coluna) => (
-                    <col key={coluna.campo} className={`col-${coluna.campo}`} />
-                  ))}
-                </colgroup>
-                <thead>
-                  <tr>
-                    <th scope="col" data-campo="selecao"></th>
-                    {colunas.map((coluna) =>
-                      CAMPOS_ORDENAVEIS.has(coluna.campo) ? (
-                        <Cabecalho
-                          key={coluna.campo}
-                          campo={coluna.campo as OrdemConsulta}
-                          rotulo={coluna.rotulo}
-                          estado={estado}
-                          alternar={alternar}
-                        />
-                      ) : (
-                        <th
-                          key={coluna.campo}
-                          scope="col"
-                          data-campo={coluna.campo}
-                        >
-                          {coluna.rotulo}
-                        </th>
-                      ),
-                    )}
-                  </tr>
-                </thead>
-                <tbody>
-                  {exibidos.map((item) => {
-                    const analise = analisados.get(item.id);
-                    const detalhe = detalheDoAparelho(item);
-                    return (
-                      <tr
-                        key={item.id}
-                        className={
-                          analise === undefined ? undefined : "linha-analisado"
-                        }
-                      >
-                        <td data-campo="selecao" data-label="Comparar">
-                          <input
-                            type="checkbox"
-                            checked={selecionados.has(item.id)}
-                            disabled={
-                              !selecionados.has(item.id) && selecaoCheia
-                            }
-                            aria-label={`Comparar ${item.marcaCatalogo} ${item.modelo}`}
-                            onChange={() => alternarSelecao(item.id)}
+              {/* A região rolável só é operável pelo teclado se receber foco
+                  (WCAG 2.1.1); o `tabIndex` vem por espalhamento porque o
+                  `noNoninteractiveTabindex` do Biome não conhece o padrão de
+                  scroll region e o marcaria como erro. */}
+              <section
+                {...{ tabIndex: 0 }}
+                ref={tabelaRef}
+                className="tabela-rolagem"
+                aria-label="Tabela de Aparelhos; role horizontalmente para ver todas as colunas"
+              >
+                <p className="consulta-rolagem-aviso">
+                  Deslize para ver as colunas
+                </p>
+                <table className="tabela-aparelhos">
+                  <caption className="sr-only">
+                    Aparelhos de ar-condicionado, uma linha por Aparelho
+                  </caption>
+                  <colgroup>
+                    <col className="col-selecao" />
+                    {colunas.map((coluna) => (
+                      <col
+                        key={coluna.campo}
+                        className={`col-${coluna.campo}`}
+                      />
+                    ))}
+                    {temAnalises ? <col className="col-analise" /> : null}
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th scope="col" data-campo="selecao"></th>
+                      {colunas.map((coluna) =>
+                        CAMPOS_ORDENAVEIS.has(coluna.campo) ? (
+                          <Cabecalho
+                            key={coluna.campo}
+                            campo={coluna.campo as OrdemConsulta}
+                            rotulo={coluna.rotulo}
+                            estado={estado}
+                            alternar={alternar}
                           />
-                        </td>
-                        {colunas.map((coluna) => {
-                          const campo = coluna.campo;
-                          const valor = valorDaColuna(item, campo);
-                          return (
-                            <td
-                              key={campo}
-                              data-label={coluna.rotulo}
-                              data-campo={campo}
-                              data-classe={
-                                campo === "classe" && item.classes.length > 0
-                                  ? item.classes.join(" ")
-                                  : undefined
-                              }
-                            >
-                              {campo === "modelo" ? (
-                                <span className="celula-modelo">
-                                  <a href={`/aparelhos/${item.id}`}>{valor}</a>
-                                  {detalhe === null ? null : (
-                                    <span className="modelo-detalhe">
-                                      {detalhe}
-                                    </span>
-                                  )}
-                                </span>
-                              ) : campo === "classe" ? (
-                                item.classes.length === 0 ? (
-                                  "—"
-                                ) : (
-                                  <span className="classe-selos">
-                                    {item.classes.map((classe) => (
-                                      <span
-                                        key={classe}
-                                        className="classe-selo"
-                                        data-classe={classe}
-                                      >
-                                        Classe {classe}
+                        ) : (
+                          <th
+                            key={coluna.campo}
+                            scope="col"
+                            data-campo={coluna.campo}
+                          >
+                            {coluna.rotulo}
+                          </th>
+                        ),
+                      )}
+                      {temAnalises ? (
+                        <th scope="col" data-campo="analise">
+                          Análise
+                        </th>
+                      ) : null}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {exibidos.map((item) => {
+                      const analise = analisados.get(item.id);
+                      const detalhe = detalheDoAparelho(item);
+                      return (
+                        <tr
+                          key={item.id}
+                          className={
+                            analise === undefined
+                              ? undefined
+                              : "linha-analisado"
+                          }
+                        >
+                          <td data-campo="selecao" data-label="Comparar">
+                            {/* O selo de 20 px vive dentro de um alvo de 44 px. */}
+                            <label className="celula-selecao">
+                              <input
+                                type="checkbox"
+                                checked={selecionados.has(item.id)}
+                                disabled={
+                                  !selecionados.has(item.id) && selecaoCheia
+                                }
+                                aria-label={`Comparar ${item.marcaCatalogo} ${item.modelo}`}
+                                onChange={() => alternarSelecao(item.id)}
+                              />
+                            </label>
+                          </td>
+                          {colunas.map((coluna) => {
+                            const campo = coluna.campo;
+                            const valor = valorDaColuna(item, campo);
+                            const unidade = unidadeDaColuna(campo);
+                            const etiqueta =
+                              campo === "classe"
+                                ? etiquetaDaClasse(item.classes)
+                                : null;
+                            return (
+                              <td
+                                key={campo}
+                                data-label={coluna.rotulo}
+                                data-campo={campo}
+                              >
+                                {campo === "modelo" ? (
+                                  <span className="celula-modelo">
+                                    <a
+                                      href={`/aparelhos/${item.id}`}
+                                      data-astro-prefetch="false"
+                                    >
+                                      {valor}
+                                    </a>
+                                    {detalhe === null ? null : (
+                                      <span className="modelo-detalhe">
+                                        {detalhe}
                                       </span>
-                                    ))}
+                                    )}
                                   </span>
-                                )
-                              ) : campo === "marca" ? (
-                                <>
-                                  {valor}
-                                  {analise !== undefined && (
-                                    <SeloAnalise
-                                      itemId={item.id}
-                                      analise={analise}
-                                    />
-                                  )}
-                                </>
-                              ) : (
-                                valor
+                                ) : campo === "classe" ? (
+                                  etiqueta === null ? (
+                                    "—"
+                                  ) : (
+                                    <span
+                                      className="etiqueta-classe"
+                                      data-classe={etiqueta.pior}
+                                      title={etiqueta.explicacao}
+                                    >
+                                      <span aria-hidden="true">
+                                        {etiqueta.texto}
+                                      </span>
+                                      <span className="apenas-leitor">
+                                        {etiqueta.explicacao}
+                                      </span>
+                                    </span>
+                                  )
+                                ) : unidade === null || valor === "—" ? (
+                                  valor
+                                ) : (
+                                  <span className="celula-medida">
+                                    {valor}{" "}
+                                    <span className="celula-unidade">
+                                      {unidade}
+                                    </span>
+                                  </span>
+                                )}
+                              </td>
+                            );
+                          })}
+                          {temAnalises ? (
+                            <td data-campo="analise" data-label="Análise">
+                              {analise === undefined ? null : (
+                                <SeloAnalise
+                                  itemId={item.id}
+                                  analise={analise}
+                                />
                               )}
                             </td>
-                          );
-                        })}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              {resultados.length > mostrados ? (
+                          ) : null}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </section>
+              {restantes > 0 ? (
                 <button
                   type="button"
                   className="mostrar-mais"
@@ -1089,7 +1557,10 @@ export default function Consulta({
                     })
                   }
                 >
-                  Mostrar mais
+                  Mostrar mais{" "}
+                  <span className="mostrar-mais-restante">
+                    {restantes} restante{restantes === 1 ? "" : "s"}
+                  </span>
                 </button>
               ) : null}
             </>

@@ -225,6 +225,64 @@ function cssDaConsulta(): string {
   );
 }
 
+/**
+ * Simula a faixa estreita (ticket 73): a ilha lê `matchMedia` para decidir se o
+ * painel é a sobreposição modal ou o painel embutido do desktop.
+ */
+function simularCelular() {
+  vi.stubGlobal("matchMedia", (consulta: string) => ({
+    matches: consulta.includes("max-width"),
+    media: consulta,
+    onchange: null,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    dispatchEvent: () => false,
+  }));
+}
+
+/** Força o `overflow-y` computado da tabela, que o jsdom não resolve via CSS. */
+function simularOverflowDaTabela(overflowY: string) {
+  const original = window.getComputedStyle.bind(window);
+  vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => {
+    const estilos = original(element, pseudo);
+    if (
+      element instanceof HTMLElement &&
+      element.classList.contains("tabela-rolagem")
+    ) {
+      Object.defineProperty(estilos, "overflowY", {
+        value: overflowY,
+        configurable: true,
+      });
+    }
+    return estilos;
+  });
+}
+
+/** Permite alterar o topo viewport da tabela para simular a rolagem da página. */
+function simularTopoDaTabela(topInicial: number) {
+  let top = topInicial;
+  const original = HTMLElement.prototype.getBoundingClientRect;
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+    function (this: HTMLElement) {
+      if (!this.classList.contains("tabela-rolagem")) {
+        return original.call(this);
+      }
+      const retangulo = original.call(this);
+      return {
+        ...retangulo,
+        top,
+        bottom: top + retangulo.height,
+        y: top,
+      } as DOMRect;
+    },
+  );
+  return (novoTop: number) => {
+    top = novoTop;
+  };
+}
+
 beforeEach(() => {
   servirConsulta();
   window.history.replaceState(null, "", "/");
@@ -232,6 +290,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -262,23 +321,31 @@ describe("ilha de consulta (ADR-0008)", () => {
     expect(primeira?.textContent).toContain("Classe F");
   });
 
-  it("marca cada célula com o rótulo da coluna, para o cartão no celular", async () => {
+  it("marca a linha da tabela para nunca pré-carregar a ficha (ticket 90)", async () => {
+    await montar();
+    const link = screen.getByRole("link", { name: "Classe F" });
+    expect(link.getAttribute("data-astro-prefetch")).toBe("false");
+  });
+
+  it("renderiza uma célula por coluna, na ordem do cabeçalho", async () => {
     await montar();
     const [primeira] = screen.getAllByRole("row").slice(1);
     const rotulos = [...(primeira?.querySelectorAll("td") ?? [])].map(
       (celula) => celula.getAttribute("data-label"),
     );
-    // Não há célula própria da tag "Análise": o selo viaja inline dentro da
-    // célula da Marca (não é uma coluna de dados, ticket 54).
+    // Sem Análise publicada no fixture, a coluna "Análise" não existe; a
+    // leitura vai da identificação à qualificação (ticket 72). O
+    // `data-label` acompanha cada célula mesmo sem cartão: a tabela é a mesma
+    // em todas as larguras.
     expect(rotulos).toEqual([
       "Comparar",
       "Marca",
       "Modelo",
-      "Tipo",
-      "BTU/h",
-      "Consumo (kWh)",
+      "Capacidade",
+      "Consumo",
       "IDRS",
       "Classe",
+      "Tipo",
     ]);
   });
 
@@ -483,9 +550,11 @@ describe("ordenação da tabela", () => {
       ]),
     );
     expect(cabecalho(/Consumo/).getAttribute("aria-sort")).toBe("ascending");
-    expect(cabecalho(/Consumo/).querySelector("button")?.textContent).toContain(
-      "↑",
-    );
+    expect(
+      cabecalho(/Consumo/)
+        .querySelector(".seta-asc")
+        ?.classList.contains("seta-ativa"),
+    ).toBe(true);
     expect(new URLSearchParams(window.location.search).get("ordem")).toBe(
       "consumo",
     );
@@ -537,8 +606,8 @@ describe("ordenação da tabela", () => {
     await montar();
     expect(opcoesDoSelect("Ordenar por")).toEqual([
       "Padrão (A–Z)",
-      "BTU/h",
-      "Consumo (kWh)",
+      "Capacidade",
+      "Consumo",
       "IDRS",
       "Classe",
     ]);
@@ -622,9 +691,9 @@ describe("ordenação da tabela", () => {
  * as duas direções de uma vez — não só a ativa.
  */
 describe("colunas e setas de ordenação (ticket 43)", () => {
-  const ORDENAVEIS = ["BTU/h", "Consumo (kWh)", "IDRS", "Classe"];
+  const ORDENAVEIS = ["Capacidade", "Consumo", "IDRS", "Classe"];
 
-  it("mostra Tipo após Modelo, sem botão, setas nem aria-sort", async () => {
+  it("mostra Tipo por último, sem botão, setas nem aria-sort", async () => {
     await montar();
 
     expect(
@@ -635,11 +704,11 @@ describe("colunas e setas de ordenação (ticket 43)", () => {
       "selecao",
       "marca",
       "modelo",
-      "tipo",
       "btu",
       "consumo",
       "idrs",
       "classe",
+      "tipo",
     ]);
 
     const tipo = cabecalho(/^Tipo$/);
@@ -649,17 +718,29 @@ describe("colunas e setas de ordenação (ticket 43)", () => {
     expect(tipo.textContent).toBe("Tipo");
   });
 
-  it("mostra ↑ e ↓ em todo cabeçalho ordenável, apagadas sem ordem ativa", async () => {
+  it("mostra as duas setas desenhadas em todo cabeçalho ordenável, apagadas sem ordem ativa", async () => {
     await montar();
 
     for (const rotulo of ORDENAVEIS) {
       const th = screen.getByRole("columnheader", { name: rotulo });
-      expect(
-        [...th.querySelectorAll(".seta")].map((seta) => seta.textContent),
-      ).toEqual(["↑", "↓"]);
+      expect(th.querySelectorAll(".seta svg")).toHaveLength(2);
       expect(th.getAttribute("aria-sort")).toBe("none");
       expect(th.querySelector(".seta-ativa")).toBeNull();
     }
+  });
+
+  it("não usa glifo de seta: as setas são chevrons desenhados", async () => {
+    await montar();
+    const th = cabecalho(/Consumo/);
+    expect(th.querySelector("button")?.textContent).not.toMatch(/[↑↓]/);
+    expect(th.querySelectorAll(".seta svg")).toHaveLength(2);
+  });
+
+  it("dá 44 px de alvo ao botão de ordenação", async () => {
+    await montar();
+    expect(cssDaConsulta()).toMatch(
+      /\.consulta \.tabela-aparelhos thead button\s*\{[^}]*min-height:\s*44px/,
+    );
   });
 
   it("destaca só a direção ativa e alterna a cada clique", async () => {
@@ -700,9 +781,13 @@ describe("'Mostrar mais'", () => {
     await screen.findByText("60 aparelho(s) com Dados declarados.");
 
     expect(screen.getAllByRole("link")).toHaveLength(50);
-    fireEvent.click(screen.getByRole("button", { name: "Mostrar mais" }));
+    // O botão informa quantos Aparelhos ainda restam (ticket 72).
+    const mais = screen.getByRole("button", { name: /Mostrar mais/ });
+    expect(mais.textContent).toContain("10 restantes");
+
+    fireEvent.click(mais);
     expect(screen.getAllByRole("link")).toHaveLength(60);
-    expect(screen.queryByRole("button", { name: "Mostrar mais" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Mostrar mais/ })).toBeNull();
   });
 });
 
@@ -1060,7 +1145,7 @@ describe("layout central (tickets 50 e 67)", () => {
     expect(css).not.toMatch(/\.filtros-sidebar/);
   });
 
-  it("ordena a leitura: busca, Pesquisa avançada, vitrine, ordenação e tabela", async () => {
+  it("ordena a leitura: busca, Pesquisa avançada, ordenação, vitrine e tabela", async () => {
     window.history.replaceState(null, "", TODOS);
     render(
       <Consulta
@@ -1082,10 +1167,11 @@ describe("layout central (tickets 50 e 67)", () => {
     const antes = (a: Node, b: Node) =>
       Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
+    // Ticket 73: contagem e ordenação entram na barra, antes da vitrine.
     expect(antes(busca, avancon)).toBe(true);
-    expect(antes(avancon, vitrine)).toBe(true);
-    expect(antes(vitrine, ordenacao)).toBe(true);
-    expect(antes(ordenacao, tabela)).toBe(true);
+    expect(antes(avancon, ordenacao)).toBe(true);
+    expect(antes(ordenacao, vitrine)).toBe(true);
+    expect(antes(vitrine, tabela)).toBe(true);
   });
 });
 
@@ -1192,6 +1278,11 @@ describe("Pesquisa avançada em duas faixas (ticket 61)", () => {
     expect(css).toMatch(/\.consulta \.faixa-filtros\s*\{[^}]*width:\s*100%/);
     expect(css).toMatch(/\.consulta \.campo-chips\s*\{[^}]*width:\s*100%/);
     expect(css).toMatch(/\.consulta \.chips\s*\{[^}]*flex-wrap:\s*wrap/);
+    // Ticket 87: no celular o chip curto continua sendo um alvo de 44×44 px,
+    // não só um retângulo de 44 px de altura.
+    expect(css).toMatch(
+      /\.consulta \.chips button\s*\{[^}]*min-height:\s*44px[^}]*min-width:\s*44px/,
+    );
     // As faixas empilham em qualquer largura, inclusive no celular: não voltam
     // a uma grade de colunas — cada campo ocupa a largura do painel.
     expect(css).not.toMatch(
@@ -1474,20 +1565,24 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
     await screen.findByText(/aparelho\(s\) com Dados declarados/);
   }
 
-  it("mostra o selo 'Análise' dentro da célula da Marca, ao lado do valor", async () => {
+  it("mostra o selo 'Análise' na última coluna, ao lado do Tipo", async () => {
     await montarComAnalisados();
     const tabela = screen.getByRole("table");
     const links = within(tabela).getAllByRole("link", { name: "Análise" });
     expect(links).toHaveLength(2);
     // O texto "Análise" está dentro do <a> da etiqueta de contorno.
     expect(links[0]?.getAttribute("href")).toBe("/analises/lg-dual-inverter/");
+    expect(links[0]?.getAttribute("data-astro-prefetch")).toBe("false");
     expect(links[0]?.classList.contains("analisado-etiqueta")).toBe(true);
-    // O selo vive dentro da célula da Marca (segunda célula da linha).
+    // O selo tem coluna própria, depois de Tipo (ticket 72).
     const linha = links[0]?.closest("tr") as HTMLElement;
     const celulas = [...linha.querySelectorAll("td")];
     expect(celulas[0]?.getAttribute("data-campo")).toBe("selecao");
-    expect(celulas[1]?.getAttribute("data-campo")).toBe("marca");
-    expect(celulas[1]?.querySelector(".analisado-selo")).not.toBeNull();
+    const ultima = celulas.at(-1);
+    expect(ultima?.getAttribute("data-campo")).toBe("analise");
+    expect(ultima?.querySelector(".analisado-selo")).not.toBeNull();
+    // E o cabeçalho nomeia a coluna, porque há Análise publicada.
+    expect(screen.getByRole("columnheader", { name: "Análise" })).toBeDefined();
   });
 
   it("a célula da Marca não tem selo para aparelhos sem Análise", async () => {
@@ -1498,6 +1593,11 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
     expect(celulas[1]?.getAttribute("data-campo")).toBe("marca");
     expect(celulas[1]?.querySelector(".analisado-selo")).toBeNull();
     expect(celulas[1]?.textContent?.trim()).toBe("DAIKIN");
+    const colunaAnalise = celulas.find(
+      (celula) => celula.getAttribute("data-campo") === "analise",
+    );
+    expect(colunaAnalise?.textContent).toBe("");
+    expect(colunaAnalise?.querySelector(".analisado-selo")).toBeNull();
   });
 
   it("o tooltip do selo traz apenas o título da Análise", async () => {
@@ -1694,6 +1794,42 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
     ).toBeDefined();
   });
 
+  it("usa a imagem real de abertura no cartão da vitrine", async () => {
+    const comImagem = new Map(analisadosMap);
+    comImagem.set("lg-split", {
+      ...(analisadosMap.get("lg-split") ?? {
+        titulo: "Análise do LG Dual Inverter",
+        url: "/analises/lg-dual-inverter/",
+      }),
+      imagem: {
+        src: "/_astro/abertura-lg.webp",
+        alt: "Unidade interna branca do split LG",
+      },
+    });
+    window.history.replaceState(null, "", TODOS);
+    render(<Consulta opcoes={opcoesDe(itens)} analisados={comImagem} />);
+    await screen.findByText(/aparelho\(s\) com Dados declarados/);
+
+    const bloco = document.querySelector(".com-analise") as HTMLElement;
+    const cartoes = [...bloco.querySelectorAll(".com-analise-item")];
+    const lg = cartoes.find((cartao) =>
+      cartao.textContent?.includes("Análise do LG Dual Inverter"),
+    );
+    const imagem = lg?.querySelector(".com-analise-imagem img");
+    expect(imagem?.getAttribute("src")).toBe("/_astro/abertura-lg.webp");
+    expect(imagem?.getAttribute("alt")).toBe(
+      "Unidade interna branca do split LG",
+    );
+    expect(imagem?.getAttribute("loading")).toBe("lazy");
+    expect(imagem?.getAttribute("width")).toBe("160");
+
+    // A Análise sem imagem continua abrindo pelo texto, sem quadrado vazio.
+    const midea = cartoes.find((cartao) =>
+      cartao.textContent?.includes("Análise do Midea Xtreme Save"),
+    );
+    expect(midea?.querySelector(".com-analise-imagem")).toBeNull();
+  });
+
   it("o bloco não altera a contagem nem o 'Mostrar mais'", async () => {
     const muitos: ItemConsulta[] = Array.from({ length: 55 }, (_, indice) => ({
       id: `lg-${indice}`,
@@ -1741,7 +1877,7 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
     expect(screen.getAllByRole("row").slice(1)).toHaveLength(50);
     expect(document.querySelector(".com-analise")).not.toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Mostrar mais" }));
+    fireEvent.click(screen.getByRole("button", { name: /Mostrar mais/ }));
     await waitFor(() =>
       expect(screen.getAllByRole("row").slice(1)).toHaveLength(55),
     );
@@ -1814,14 +1950,12 @@ describe("seleção para comparar (ticket 51)", () => {
     expect(caixa("Classe F").checked).toBe(false);
   });
 
-  it("mostra a contagem e só habilita Comparar com 2 ou 3", async () => {
+  it("só mostra o dock com seleção e só habilita Comparar com 2 ou 3", async () => {
     await montar();
 
-    expect(screen.getByText("0 de 3 modelos selecionados")).toBeDefined();
-    expect(
-      (screen.getByRole("button", { name: "Comparar" }) as HTMLButtonElement)
-        .disabled,
-    ).toBe(true);
+    // Sem seleção não há dock: nada ocupa espaço nem cobre a linha em leitura.
+    expect(document.querySelector(".barra-selecao")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Comparar" })).toBeNull();
 
     fireEvent.click(caixa("Classe F"));
     expect(screen.getByText("1 de 3 modelos selecionados")).toBeDefined();
@@ -1836,6 +1970,59 @@ describe("seleção para comparar (ticket 51)", () => {
     expect(comparar.getAttribute("href")).toBe(
       "/comparar/?ids=daikin-f%2Chitachi-e",
     );
+    expect(comparar.getAttribute("data-astro-prefetch")).toBe("");
+  });
+
+  it("mostra os modelos escolhidos em mono, na ordem da seleção", async () => {
+    await montar(undefined, "/?ids=hitachi-e,daikin-f");
+
+    await waitFor(() =>
+      expect(screen.getByText("2 de 3 modelos selecionados")).toBeDefined(),
+    );
+    const dock = document.querySelector(".barra-selecao") as HTMLElement;
+    const nomes = [...dock.querySelectorAll(".selecao-modelo")].map(
+      (nome) => nome.textContent,
+    );
+    expect(nomes).toEqual(["Classe E", "Classe F"]);
+    expect(nomes[0]?.length).toBeGreaterThan(0);
+
+    // Desmarcar remove o nome do dock; sem nenhum, o dock desaparece.
+    fireEvent.click(caixa("Classe E"));
+    expect(
+      [...dock.querySelectorAll(".selecao-modelo")].map(
+        (nome) => nome.textContent,
+      ),
+    ).toEqual(["Classe F"]);
+    fireEvent.click(caixa("Classe F"));
+    expect(document.querySelector(".barra-selecao")).toBeNull();
+  });
+
+  it("põe o dock acima da barra de ferramentas, no topo do catálogo", async () => {
+    await montar(undefined, "/?ids=daikin-f");
+
+    await waitFor(() =>
+      expect(document.querySelector(".barra-selecao")).not.toBeNull(),
+    );
+    const dock = document.querySelector(".barra-selecao") as HTMLElement;
+    const barra = document.querySelector(".barra-ferramentas") as HTMLElement;
+    expect(
+      dock.compareDocumentPosition(barra) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(dock.closest("form")).toBeNull();
+
+    const css = cssDaConsulta();
+    const regra =
+      css.match(/\n\.consulta \.barra-selecao \{([^}]*)\}/)?.[1] ?? "";
+    expect(regra).toMatch(/position:\s*sticky/);
+    expect(regra).toMatch(/top:\s*0/);
+    expect(regra).toMatch(/background:\s*var\(--tinta\)/);
+    expect(regra).toMatch(/border-radius:\s*var\(--raio-md\)/);
+    expect(regra).toMatch(/z-index:\s*var\(--z-dock\)/);
+    expect(regra).toMatch(/box-shadow:\s*var\(--sombra-sobreposicao\)/);
+
+    const barraRegra =
+      css.match(/\n\.consulta \.barra-ferramentas \{([^}]*)\}/)?.[1] ?? "";
+    expect(barraRegra).toMatch(/top:\s*var\(--altura-dock/);
   });
 
   it("com 3 selecionados desabilita os demais e explica o limite", async () => {
@@ -1962,6 +2149,405 @@ describe("seleção para comparar (ticket 51)", () => {
       screen.getByText(
         "2 ids repetidos ou desconhecidos foram descartados do link.",
       ),
+    ).toBeDefined();
+  });
+
+  it("mantém o aviso de descarte visível quando nenhum id sobra", async () => {
+    await montar(undefined, "/?ids=ap-desconhecido");
+
+    // Sem id válido não há dock — mas o aviso não pode sumir junto com ele.
+    await waitFor(() =>
+      expect(
+        screen.getByText(
+          "Um id repetido ou desconhecido foi descartado do link.",
+        ),
+      ).toBeDefined(),
+    );
+    expect(document.querySelector(".barra-selecao")).toBeNull();
+  });
+
+  it("dá 20 px ao checkbox dentro de um alvo de 44 px", () => {
+    const css = cssDaConsulta();
+    const celula =
+      css.match(
+        /\n\.consulta \.tabela-aparelhos \.celula-selecao \{([^}]*)\}/,
+      )?.[1] ?? "";
+    expect(celula).toMatch(/min-height:\s*44px/);
+    expect(celula).toMatch(/min-width:\s*44px/);
+
+    const caixaCss =
+      css.match(/td\[data-campo="selecao"\] input \{([^}]*)\}/)?.[1] ?? "";
+    expect(caixaCss).toMatch(/width:\s*20px/);
+    expect(caixaCss).toMatch(/height:\s*20px/);
+  });
+
+  it("empilha a vitrine numa coluna no celular", () => {
+    const css = cssDaConsulta();
+    const lista = css.match(/\n\.com-analise ul \{([^}]*)\}/)?.[1] ?? "";
+    expect(lista).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)/);
+    expect(css).toMatch(
+      /@media \(min-width: 40rem\) \{[^}]*\.com-analise ul \{[^}]*repeat\(2/,
+    );
+  });
+});
+
+/**
+ * Ticket 72: a tabela como instrumento — hierarquia entre identificação, medida
+ * e qualificação; densidade; e, abaixo de 900 px, rolagem horizontal com
+ * seleção e Modelo fixos, sem virar cartões.
+ */
+describe("tabela de instrumento (ticket 72)", () => {
+  it("envolve a tabela num contêiner de rolagem focável, com nome e aviso", async () => {
+    await montar();
+
+    const regiao = screen.getByRole("region", {
+      name: /Tabela de Aparelhos/,
+    });
+    expect(regiao.classList.contains("tabela-rolagem")).toBe(true);
+    expect(regiao.getAttribute("tabindex")).toBe("0");
+    expect(regiao.querySelector("table")).not.toBeNull();
+    expect(regiao.textContent).toContain("Deslize para ver as colunas");
+  });
+
+  it("fixa seleção e Modelo e contém a rolagem, sem converter linhas em cartões", () => {
+    const css = cssDaConsulta();
+
+    expect(css).toMatch(
+      /\.consulta \.tabela-rolagem\s*\{[^}]*overflow-x:\s*auto/,
+    );
+    expect(css).toMatch(/overscroll-behavior-x:\s*contain/);
+    expect(css).toMatch(
+      /\[data-campo="selecao"\],[\s\S]*?\[data-campo="modelo"\]\s*\{[^}]*position:\s*sticky/,
+    );
+    expect(css).toMatch(
+      /\[data-campo="modelo"\]\s*\{[^}]*left:\s*var\(--col-selecao\)/,
+    );
+    // O contêiner é o único que rola: a tabela mantém a largura mínima.
+    expect(css).toMatch(
+      /@media \(width\s*<\s*56\.25rem\)\s*\{[^}]*\.consulta \.tabela-aparelhos\s*\{[^}]*min-width:\s*60rem/,
+    );
+    // Nada de cartão: nenhuma célula vira bloco/grade no celular.
+    expect(css).not.toMatch(
+      /\.consulta \.tabela-aparelhos td\{[^}]*display:\s*grid/,
+    );
+    expect(css).not.toMatch(
+      /\.consulta \.tabela-aparelhos thead\{[^}]*display:\s*none/,
+    );
+  });
+
+  it("mostra a unidade uma vez por célula, em mono, com números à direita", async () => {
+    await montar();
+
+    const linha = screen.getAllByRole("row")[1] as HTMLElement;
+    const capacidade = linha.querySelector('td[data-campo="btu"]');
+    const consumo = linha.querySelector('td[data-campo="consumo"]');
+
+    expect(capacidade?.textContent).toBe("30.000 BTU/h");
+    expect(consumo?.textContent).toBe("350 kWh/ano");
+    expect(capacidade?.querySelector(".celula-unidade")?.textContent).toBe(
+      "BTU/h",
+    );
+
+    const css = cssDaConsulta();
+    expect(css).toMatch(
+      /\.consulta \.tabela-aparelhos td\[data-campo="btu"\][\s\S]*?font-family:\s*var\(--fonte-mono\)/,
+    );
+    expect(css).toMatch(
+      /td\[data-campo="idrs"\][\s\S]{0,300}?text-align:\s*right/,
+    );
+  });
+
+  it("mostra a Classe como etiqueta com letra e cor, não só cor", async () => {
+    await montar();
+
+    const linha = screen.getAllByRole("row")[1] as HTMLElement;
+    const etiqueta = linha.querySelector(
+      'td[data-campo="classe"] .etiqueta-classe',
+    );
+    expect(etiqueta?.getAttribute("data-classe")).toBe("F");
+    expect(etiqueta?.textContent).toContain("F");
+    expect(etiqueta?.textContent).toContain("Classe energética F");
+  });
+
+  it("troca o texto solto do carregamento por um esqueleto de linhas", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise(() => undefined)),
+    );
+    window.history.replaceState(null, "", TODOS);
+    render(<Consulta opcoes={opcoesDe(itens)} />);
+
+    expect(await screen.findByText("Carregando a base…")).toBeDefined();
+    expect(document.querySelectorAll(".esqueleto-linha").length).toBe(50);
+    expect(
+      document
+        .querySelector(".consulta-esqueleto")
+        ?.getAttribute("aria-hidden"),
+    ).toBe("true");
+  });
+
+  it("oferece 'Tentar de novo' quando a rede falha e recarrega a base", async () => {
+    let falhar = true;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        if (falhar) {
+          throw new Error("rede fora");
+        }
+        return { ok: true, json: async () => itens };
+      }),
+    );
+    window.history.replaceState(null, "", TODOS);
+    render(<Consulta opcoes={opcoesDe(itens)} />);
+
+    const alerta = await screen.findByRole("alert");
+    expect(alerta.textContent).toContain("Não foi possível carregar a base");
+
+    falhar = false;
+    fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    await screen.findByText(/aparelho\(s\) com Dados declarados/);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getAllByRole("row").length).toBeGreaterThan(1);
+  });
+
+  it("mostra um estado vazio com ação quando o recorte não tem Aparelho", async () => {
+    await montar(undefined, TODOS);
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Busca" }), {
+      target: { value: "modelo que não existe" },
+    });
+
+    await waitFor(() =>
+      expect(document.querySelector(".consulta-vazio")).not.toBeNull(),
+    );
+    expect(screen.getByText("Nenhum Aparelho neste recorte")).toBeDefined();
+    expect(screen.queryByRole("table")).toBeNull();
+
+    const acao = document.querySelector(
+      ".consulta-vazio-acao button",
+    ) as HTMLElement;
+    fireEvent.click(acao);
+    await waitFor(() => expect(screen.queryByRole("table")).not.toBeNull());
+  });
+});
+
+/**
+ * Ticket 73: a barra de ferramentas junta busca, recorte, contagem e ordenação
+ * num instrumento sticky; no celular a Pesquisa avançada vira sobreposição modal
+ * com foco preso, `Esc`, retorno de foco e "Ver N resultados".
+ */
+describe("barra de ferramentas e painel mobile (ticket 73)", () => {
+  function barra(): HTMLElement {
+    return document.querySelector(".barra-ferramentas") as HTMLElement;
+  }
+
+  function painel(): HTMLElement {
+    return document.getElementById("pesquisa-avancada") as HTMLElement;
+  }
+
+  function focaveisDoPainel(): HTMLElement[] {
+    return [
+      ...painel().querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ];
+  }
+
+  it("junta busca, botão, chips, contagem e ordenação na barra sticky", async () => {
+    await montar(curadoria, "/", { abrir: false });
+
+    const elemento = barra();
+    expect(elemento.tagName).toBe("FORM");
+    expect(
+      elemento.contains(screen.getByRole("searchbox", { name: "Busca" })),
+    ).toBe(true);
+    expect(
+      elemento.contains(
+        screen.getByRole("button", { name: "Pesquisa avançada" }),
+      ),
+    ).toBe(true);
+    expect(
+      elemento.contains(screen.getByRole("group", { name: "Filtros ativos" })),
+    ).toBe(true);
+    expect(
+      elemento.contains(screen.getByRole("combobox", { name: "Ordenar por" })),
+    ).toBe(true);
+    expect(
+      elemento.contains(
+        screen.getByText("8 aparelho(s) com Dados declarados."),
+      ),
+    ).toBe(true);
+    // O recorte efetivo inclui o padrão implícito de 220 V.
+    expect(elemento.textContent).toContain("Tensão: 220 V");
+
+    const css = cssDaConsulta();
+    const regra =
+      css.match(/\n\.consulta \.barra-ferramentas \{([^}]*)\}/)?.[1] ?? "";
+    expect(regra).toMatch(/position:\s*sticky/);
+    expect(regra).toMatch(/top:\s*var\(--altura-dock/);
+    expect(regra).toMatch(/background:\s*var\(--giz\)/);
+    expect(regra).toMatch(/border-bottom:\s*1px solid var\(--linha\)/);
+    expect(regra).toMatch(/z-index:\s*var\(--z-barra\)/);
+  });
+
+  it("deixa o cabeçalho da tabela abaixo da barra e usa o chip do sistema", () => {
+    const css = cssDaConsulta();
+
+    // As alturas medidas do dock e da barra empurram o <thead> sticky para
+    // baixo das duas.
+    expect(css).toMatch(
+      /thead th\s*\{[^}]*top:\s*calc\(var\(--altura-dock, 0px\) \+ var\(--altura-barra-catalogo/,
+    );
+    // Chips de 32 px e raio de 2 px — nenhum pill, nenhum hex de Classe.
+    const chip = css.match(/\n\.consulta \.chip-filtro \{([^}]*)\}/)?.[1] ?? "";
+    expect(chip).toMatch(/min-height:\s*32px/);
+    expect(chip).toMatch(/border-radius:\s*var\(--raio-xs\)/);
+    expect(css).not.toMatch(/\.consulta \.chip-filtro \{[^}]*999px/);
+    expect(css).not.toMatch(/\.consulta \.chips button \{[^}]*999px/);
+    expect(css).not.toMatch(/classes-chips[^}]*#16a34a/);
+    expect(css).not.toMatch(/classes-chips[^}]*#2563eb/);
+  });
+
+  it("reposiciona o cabeçalho quando clip vira scrollport aninhado", async () => {
+    const css = cssDaConsulta();
+    expect(css).toMatch(
+      /\.consulta\.consulta-cabecalho-em-scrollport \.tabela-aparelhos thead th\s*\{[^}]*top:\s*var\(--deslocamento-cabecalho, 0px\)/,
+    );
+
+    simularOverflowDaTabela("hidden");
+    const mudarTopo = simularTopoDaTabela(-13);
+    await montar(curadoria, TODOS, { abrir: false });
+
+    const raiz = document.querySelector(".consulta") as HTMLElement;
+    expect(raiz.classList.contains("consulta-cabecalho-em-scrollport")).toBe(
+      true,
+    );
+    // O top do sticky é medido da tabela: 13 px compensam os -13 px da viewport.
+    expect(raiz.style.getPropertyValue("--deslocamento-cabecalho")).toBe(
+      "13px",
+    );
+
+    mudarTopo(-33);
+    window.dispatchEvent(new Event("scroll"));
+    expect(raiz.style.getPropertyValue("--deslocamento-cabecalho")).toBe(
+      "33px",
+    );
+  });
+
+  it("mantém a regra original quando o navegador preserva overflow clip", async () => {
+    simularOverflowDaTabela("clip");
+    await montar(curadoria, TODOS, { abrir: false });
+
+    const raiz = document.querySelector(".consulta") as HTMLElement;
+    const tabela = document.querySelector(".tabela-rolagem") as HTMLElement;
+    expect(raiz.classList.contains("consulta-cabecalho-em-scrollport")).toBe(
+      false,
+    );
+    expect(tabela.style.getPropertyValue("--deslocamento-cabecalho")).toBe("");
+  });
+
+  it("a contagem da barra reage a cada mudança de recorte", async () => {
+    await montar(curadoria, "/", { abrir: true });
+    expect(barra().textContent).toContain(
+      "8 aparelho(s) com Dados declarados.",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Classe B" }));
+    await waitFor(() =>
+      expect(barra().textContent).toContain(
+        "1 aparelho(s) com Dados declarados.",
+      ),
+    );
+  });
+
+  it("no desktop o painel continua embutido, sem role de diálogo", async () => {
+    await montar(curadoria, "/", { abrir: false });
+    fireEvent.click(screen.getByRole("button", { name: "Pesquisa avançada" }));
+
+    expect(painel().hidden).toBe(false);
+    expect(painel().hasAttribute("role")).toBe(false);
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    const css = cssDaConsulta();
+    const celular = css.slice(css.indexOf("@media (max-width: 55.999rem)"));
+    // Abaixo de 900 px a barra empilha e o painel vira sobreposição com rolagem
+    // própria e a saída no rodapé.
+    expect(celular).toMatch(
+      /\.consulta \.barra-ferramentas \{[^}]*grid-template-areas/,
+    );
+    expect(celular).toMatch(
+      /\.consulta \.filtros-avancados \{[^}]*position:\s*fixed/,
+    );
+    expect(celular).toMatch(
+      /\.consulta \.filtros-avancados \{[^}]*overflow-y:\s*auto/,
+    );
+    expect(celular).toMatch(
+      /\.consulta \.aplicar-filtros \{[^}]*display:\s*inline-flex/,
+    );
+  });
+
+  it("no celular abre como diálogo modal, com o foco dentro do painel", async () => {
+    simularCelular();
+    await montar(curadoria, "/", { abrir: false });
+
+    fireEvent.click(screen.getByRole("button", { name: "Pesquisa avançada" }));
+
+    const dialogo = screen.getByRole("dialog", { name: "Pesquisa avançada" });
+    expect(dialogo).toBe(painel());
+    expect(dialogo.getAttribute("aria-modal")).toBe("true");
+    expect(dialogo.hidden).toBe(false);
+    expect(dialogo.contains(document.activeElement)).toBe(true);
+  });
+
+  it("prende o foco, fecha com Esc e devolve o foco ao botão", async () => {
+    simularCelular();
+    await montar(curadoria, "/", { abrir: false });
+    const botao = screen.getByRole("button", { name: "Pesquisa avançada" });
+    fireEvent.click(botao);
+
+    const dialogo = screen.getByRole("dialog", { name: "Pesquisa avançada" });
+    const focaveis = focaveisDoPainel();
+    const primeiro = focaveis[0] as HTMLElement;
+    const ultimo = focaveis.at(-1) as HTMLElement;
+    expect(ultimo.classList.contains("aplicar-filtros")).toBe(true);
+
+    // Tab no último volta ao primeiro; Shift+Tab no primeiro vai ao último.
+    ultimo.focus();
+    fireEvent.keyDown(dialogo, { key: "Tab" });
+    expect(document.activeElement).toBe(primeiro);
+
+    primeiro.focus();
+    fireEvent.keyDown(dialogo, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(ultimo);
+
+    fireEvent.keyDown(dialogo, { key: "Escape" });
+    expect(painel().hidden).toBe(true);
+    expect(document.activeElement).toBe(botao);
+    expect(botao.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("mostra 'Ver N resultados' no rodapé e fecha o painel ao aplicá-lo", async () => {
+    simularCelular();
+    await montar(curadoria, "/", { abrir: false });
+    fireEvent.click(screen.getByRole("button", { name: "Pesquisa avançada" }));
+
+    const rodape = document.querySelector(".rodape-filtros") as HTMLElement;
+    expect(within(rodape).getByText("8 resultado(s) no recorte")).toBeDefined();
+
+    fireEvent.click(
+      within(rodape).getByRole("button", { name: "Ver 8 resultados" }),
+    );
+    expect(painel().hidden).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Pesquisa avançada" }));
+    fireEvent.click(screen.getByRole("button", { name: "Classe B" }));
+    await waitFor(() =>
+      expect(
+        within(rodape).getByText("1 resultado(s) no recorte"),
+      ).toBeDefined(),
+    );
+    expect(
+      within(rodape).getByRole("button", { name: "Ver 1 resultado" }),
     ).toBeDefined();
   });
 });

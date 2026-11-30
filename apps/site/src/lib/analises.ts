@@ -211,6 +211,25 @@ export function montarAnalises(
     .sort(porDataDecrescente);
 }
 
+/**
+ * Minutos de leitura da Análise (ticket 83), derivados do corpo MDX — nunca de
+ * um número escrito à mão no frontmatter. Imports, tags e pontuação não contam
+ * como palavra; 220 palavras por minuto, arredondadas para cima, com mínimo de
+ * um minuto. A mesma função alimenta o build e o teste puro.
+ */
+const PALAVRAS_POR_MINUTO = 220;
+
+export function tempoDeLeituraMinutos(conteudoMdx: string): number {
+  const texto = conteudoMdx
+    .replace(/^import .*$/gm, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/[*_`>#|]/g, " ");
+  const palavras = texto
+    .split(/\s+/u)
+    .filter((parte) => /\p{L}/u.test(parte)).length;
+  return Math.max(1, Math.ceil(palavras / PALAVRAS_POR_MINUTO));
+}
+
 /** Quantos cartões a grade de Análises em destaque exibe no máximo (ticket 108). */
 export const DESTAQUES_HOME_MAXIMO = 3;
 

@@ -86,6 +86,8 @@ apps/site/                            # catálogo Astro estático (fase 3)
   src/conteudo/                       # glue do site (astro:content), fora de src/lib
   scripts/verificar-links.ts          # verificação manual: imprime o relatório de links
   scripts/buscar-aparelho.ts          # busca o id de um Aparelho para o frontmatter
+  functions/api/contato.ts            # Pages Function: POST /api/contato → Resend (ADR-0024)
+  public/_routes.json                 # só /api/* invoca a Function; o resto é estático
 ```
 
 1. **Bruto (versionado).** Cada exportação nova é guardada intacta em `data/raw/`,
@@ -215,22 +217,39 @@ nova exportação CSV
   ficha e `Comparar.tsx` em `/comparar/` — compartilham o cenário de custo
   (ticket 56) via `useCusto.ts`/`CamposCusto.tsx`, como detalhado no bullet da
   comparação.
-  Em `/aparelhos/` a ilha rende a **tabela** de Aparelhos (ticket 27): uma linha
-  por Aparelho, cabeçalhos `<button>` com `aria-sort`, ordenação por `ordenar` do
-  entry isomórfico, 50 linhas e "Mostrar mais" (+50); abaixo de 640 px cada linha
-  vira um cartão (`data-label`). No celular, onde o cabeçalho da tabela some, um
-  botão ao lado de "Ordenar por" inverte a direção. A página usa a variante
-  **ampla** do shell (ticket 67), sem barra
-  lateral: busca em largura total, a linha de **Pesquisa avançada** com os chips
-  do recorte efetivo (inclusive o padrão implícito de Tensão 220 V, cujo "×"
-  grava `tensao=`), o painel recolhível com Marca, Capacidade, Função, Tensão,
-  Tipo e Classe (fechado por padrão e aberto sozinho quando a URL traz um filtro
-  avançado), a vitrine de Análises e, acima da tabela, a linha compacta de
-  "Ordenar por". Na célula da Marca, ao lado do valor, a linha ganha o selo
-  "Análise" — etiqueta de contorno com link para a Análise — só para aparelhos
-  que têm Análise publicada; não é uma coluna de dados nem ocupa célula
-  própria, então a maioria das linhas fica sem ele. Abaixo de 640 px o cartão
-  do Aparelho exibe o selo junto à Marca, na mesma posição. Ao abrir
+  Em `/aparelhos/` a ilha rende a **tabela** de Aparelhos (tickets 27 e 72): uma
+  linha por Aparelho, cabeçalhos `<button>` com `aria-sort` e alvo de 44 px,
+  ordenação por `ordenar` do entry isomórfico, 50 linhas e "Mostrar mais" (+50)
+  com quantos restam. As colunas são seleção, Marca, Modelo (com
+  `Função · Tensão`), Capacidade, Consumo, IDRS, Classe, Tipo e Análise; a
+  medida lê em mono tabular à direita, com a unidade uma vez por célula, e a
+  Classe reusa o `EtiquetaClasse`. O selo "Análise" — etiqueta de contorno com
+  link para a Análise — tem **coluna própria**, criada só quando há Análise
+  publicada. A tabela nunca vira cartões: abaixo de 900 px ela mantém
+  `min-width: 60 rem` dentro de um contêiner rolável (focável, rotulado,
+  `overflow-y: clip` para o `<thead>` seguir a rolagem vertical), com seleção e
+  Modelo `sticky` à esquerda e o aviso "Deslize para ver as colunas" que some
+  depois da primeira rolagem via `animation-timeline`. O carregamento é um
+  esqueleto com a altura da primeira página (50 linhas, como a tabela real), o
+  erro de rede tem "Tentar de novo" e o recorte vazio tem ação; um botão ao lado de "Ordenar por" inverte a direção. A página usa a
+  variante **ampla** do shell (ticket 67), sem barra
+  lateral: a **barra de ferramentas** (ticket 73) é sticky (`top: 0`, `--z-barra`,
+  fundo giz e hairline inferior) e junta a busca, o botão de **Pesquisa
+  avançada**, os chips do recorte efetivo (inclusive o padrão implícito de Tensão
+  220 V, cujo "×" grava `tensao=`), a contagem e a ordenação. A ilha mede a
+  altura da barra e publica em `--altura-barra-catalogo`, usada no `top` do
+  `<thead>` sticky da tabela. Com ao menos um Aparelho marcado, um **dock**
+  escuro (ticket 74) entra acima da barra — contagem `N de 3`, nomes dos modelos
+  em mono, "Limpar seleção" e "Comparar" — também sticky e também medido
+  (`--altura-dock`): a barra gruda em `top: var(--altura-dock)` e o `<thead>` em
+  `calc(var(--altura-dock) + var(--altura-barra-catalogo))`. O dock só existe
+  com seleção; ids descartados da URL continuam avisados mesmo sem dock, e o
+  checkbox da seleção tem 20 px dentro de um alvo de 44 px. O painel recolhível (Marca, Tipo, Função,
+  Capacidade, Classe e Tensão) está fechado por padrão e abre sozinho quando a
+  URL traz um filtro avançado; no desktop é embutido e no celular vira
+  sobreposição `role="dialog"` de tela cheia, com foco preso, `Esc`, retorno de
+  foco, rolagem interna e "Ver N resultados" no rodapé. Depois da barra vêm a
+  vitrine de Análises e a tabela; a contagem e a ordenação vivem na barra. Ao abrir
   sem querystring, o **filtro padrão** — Tensão 220 V — vale como estado inicial
   sem sujar a URL; "Limpar filtros" volta a
   ele. A ordem padrão é A–Z por Marca de catálogo e
@@ -279,7 +298,17 @@ nova exportação CSV
   `data/build/` nem na semântica da consulta. A **ficha** do Aparelho
   (`src/lib/ficha.ts`) funde as Variantes de `dados` idênticos num bloco só com as
   tensões unidas, omite as vazias e troca as 13 linhas repetidas por um resumo e
-  uma grade 2×2 das condições de ensaio (35 °C e 29 °C × carga total e parcial). As **Ofertas** (links comerciais de
+  uma grade 2×2 das condições de ensaio (35 °C e 29 °C × carga total e parcial).
+  O topo monta trilha, etiquetas e três leituras (`leiturasDaFicha`, nos
+  primitivos `Trilha`, `EtiquetaClasse` e `Leitura`) e o índice de seções
+  (`indiceDaFicha`) só com as âncoras que existem; um script inline da própria
+  página (`is:inline`) marca a seção em leitura com `aria-current="location"` e
+  liga "Imprimir ficha" a `window.print()`, sem ilha nem dependência nova. O corpo
+  segue a linguagem de datasheet (ticket 76): Resumo e Especificações em `<dl>`
+  com hairline por par, explicadores como linhas de `<details>` nativo,
+  condições de ensaio numa tabela por Variante dentro de um contêiner focável
+  com rolagem horizontal contida, Registros com o status em etiqueta e
+  Proveniência com a nota de linhas em mono. As **Ofertas** (links comerciais de
   afiliado) vivem só aqui, em
   `apps/site/ofertas.json` (insumo curado do site, nunca na base servida), são
   validadas no build do site (glue `src/conteudo/ofertas.ts`) e renderizadas por
@@ -297,7 +326,7 @@ nova exportação CSV
   formato do id e da data, slug único, uma por Aparelho) e constrói os índices; o
   glue `src/conteudo/analises.ts` lê a coleção. A seção é **condicional**: com zero
   Análises, `/analises/`, o item de menu, o sitemap e o `analises.json` não existem
-  e o site segue com as 2.230 páginas (2.227 fichas + `/` + `/aparelhos/` + `/assistente/`). Com ≥ 1, o índice, o menu, o inventário
+  e o site segue com as páginas da base (hoje 2.431: 2.423 fichas + `/` + `/aparelhos/` + `/assistente/` + `/comparar/` + as três institucionais + o `404.html`). Com ≥ 1, o índice, o menu, o inventário
   `analises.json` (na raiz do site, com slug/url/aparelhoId/título/descrição/data),
   o JSON-LD aparecem automaticamente; a ficha ganha "Leia a análise",
   a Análise abre com o banner de transparência e ganha **3 cartões de CTA**
@@ -316,8 +345,10 @@ nova exportação CSV
   mais compradas — 9.000, 12.000 e 18.000 BTU/h — primeiro, depois a recência) e,
   completando as vagas, Aparelhos similares de fora do recorte por capacidade,
   marca conhecida, atributos em comum e recência; cada cartão mostra a Marca, o
-  título da Análise, a capacidade e o Tipo, e uma legenda explica quando só há
-  similares. O bloco não entra na contagem, na ordenação nem no "Mostrar mais".
+  título da Análise, a capacidade e o Tipo, além da **imagem real de abertura**
+  da Análise (otimizada com `getImage` no build da página do catálogo, ticket
+  74), e uma legenda explica quando só há similares. O bloco não entra na
+  contagem, na ordenação nem no "Mostrar mais".
   Os cartões repetem os analisados que também aparecem, destacados, na tabela. O
   `/assistente/`
   recebe no build o mapa capacidade → analisados e só consulta o valor
@@ -326,7 +357,7 @@ nova exportação CSV
   com aviso, sem bloco de dados e sem CTA. Nada disso entra em `data/build/`, na
   API ou na consulta. Ver ADR-0015.
 
-- **shell global** — `apps/site/src/layouts/Base.astro` (ticket 67) é a moldura de todas as rotas: `<html lang="pt-BR">`, skip link como primeiro focável, cabeçalho de 64/72 px com marca e navegação (`aria-current="page"` e barra ciano de 2 px no item ativo, rolagem horizontal no celular), rodapé em azul-frio escuro com proveniência e Versão da tabela, institucionais e o bloco único de Transparência com o Leitor (ticket 100), além de `theme-color`/Open Graph/Twitter mínimos. A prop `largura` (`shell`, `leitura`, `ampla`) define a coluna do `main`: shell de 90 rem na home, ficha, comparação e Assistente; 68 ch nos artigos e institucionais; ampla no catálogo, que alinha cabeçalho, conteúdo e rodapé sem teto. Título, description, canonical e JSON-LD continuam vindo de cada página; `og:image` e `BreadcrumbList` ficam para o ticket 86.
+- **shell global** — `apps/site/src/layouts/Base.astro` (ticket 67) é a moldura de todas as rotas: `<html lang="pt-BR">`, skip link como primeiro focável, cabeçalho de 64/72 px com marca e navegação (`aria-current="page"` e barra ciano de 2 px no item ativo, rolagem horizontal no celular), rodapé em azul-frio escuro com proveniência e Versão da tabela, institucionais e o bloco único de Transparência com o Leitor (ticket 100), além de `theme-color`/Open Graph/Twitter completos (ticket 86): `og:type` (`website`, e `article` na Análise), `og:title`, `og:description` obrigatória, `og:site_name`, `og:locale`, `twitter:card`/`twitter:title`/`twitter:description`. A prop `largura` (`shell`, `leitura`, `ampla`) define a coluna do `main`: shell de 90 rem na home, ficha, comparação e Assistente; 68 ch nos artigos e institucionais; ampla no catálogo, que alinha cabeçalho, conteúdo e rodapé sem teto. Título, description, canonical e JSON-LD continuam vindo de cada página. `og:image` só é emitido pela Análise que tem imagem real de abertura (URL absoluta gerada com `getImage`, 1200 px, com `og:image:alt` e `twitter:image`); nenhuma rota inventa imagem. O `BreadcrumbList` vem do helper puro `src/lib/seo.ts` (`jsonLdDaTrilha`), alimentado pela mesma lista do primitivo `Trilha` na ficha e na Análise, em URL absoluta e com a URL canônica fechando a lista. A direção visual (instrumento de climatização, três vozes de matéria, paleta azul-frio, acento ciano de foco, sem dark mode e sem biblioteca de animação) fica registrada em **ADR-0025**, com `DESIGN.md` como contrato de tokens, componentes e medidas reais.
 
 - **primitivos de interface** — `apps/site/src/components/primitivos/` (ticket 68) é o vocabulário compartilhado das páginas, todo em Astro estático e sem hidratação: `Botao`, `Campo`, `Selecao`, `ChipFiltro`, `ChipResumo`, `EtiquetaClasse`, `Leitura`, `ReguaSecao`, `Trilha`, `Aviso`, `EstadoVazio`, `Icone`, `LogoLoja`, `OfertaCartao` e `CabecalhoDeSecao` (ticket 102 — ícone de linha num tile hairline ao lado do `h2`, lead opcional e slot de ações, usado pelas seções da home). O CSS vive numa camada só (`src/styles/primitivos.css`, importada por `global.css` depois de `base.css`), com os tokens de `tokens.css` e os mesmos 44 px, raio de 2 px e foco ciano do resto do site. O contrato puro fica em `src/lib/primitivos.ts` (a etiqueta de Classe a partir das Classes das Variantes — faixa com a pior — e os ids de ajuda/erro do campo) e `src/lib/icones.ts` (12 ícones de linha em `d` de `<path>`, traço de 1,5 px, `currentColor`, `aria-hidden`; nome desconhecido falha o build). Nenhum primitivo cria ilha, `client:` ou `<script>`; o seam de renderização `apps/site/test/primitivos-build.test.ts` constrói o fixture `apps/site/test/primitivos-fixture/` com o Astro real e confere o HTML — labels, `aria-describedby`, `aria-invalid`, `aria-pressed`, `aria-current` e estados de erro, seleção e desabilitado.
 
@@ -335,7 +366,10 @@ nova exportação CSV
 - **calculadora de custo** — em `apps/site`, o motor puro `src/lib/custo.ts` (ADR-0022) e o insumo curado `src/lib/tarifas.ts` + `tarifas.json`. O motor não tem DOM nem Astro: recebe os consumos anuais das Variantes (`kWh/ano`, do INMETRO), a tarifa (R$/kWh), as horas por dia e os dias por mês e devolve consumo por hora, consumo mensal, custo mensal e custo anual, sempre com as **entradas** usadas. Fórmula sobre o ciclo de medição do INMETRO (**2.080 h/ano**): por hora = anual ÷ 2.080; mensal = por hora × horas × dias; custo mensal = consumo mensal × tarifa; custo anual = custo mensal × 12. Aparelho com mais de uma Variante devolve **faixa** (mínimo–máximo); entrada fora do contrato ou consumo ausente devolve `null` e a interface explica em vez de calcular. A formatação pt-BR (`Intl`: R$ com duas casas, kWh com duas casas) também vive aqui. As **Tarifas de referência** são um insumo **somente do site** — as 27 UFs, cada uma com `tarifa`, `referencia` (`AAAA-MM`) e `fonte` —, validadas no build pelo glue `src/conteudo/tarifas.ts` (UF faltando, repetida, tarifa não positiva/finita ou `referencia`/`fonte` em branco **falham o build**); nunca entram em `data/build/`, na API ou na consulta. O contrato de URL (`uf`, `tarifa`, `horas`, `dias`) vive no mesmo módulo: os padrões (São Paulo, 8 h/dia, 30 dias) não aparecem na URL (ADR-0019), `uf=` vazia é "Tarifa informada", a tarifa digitada tem precedência e valores inválidos caem no padrão em silêncio. É estado de interface, separado de `FiltrosConsulta`.
 
 - **comparação** — em `apps/site`, a sessão de Comparação (tickets 49–52, 56): a página `/comparar/` (item "Comparar" no menu, entre Aparelhos e Assistente) e a ilha `Comparar.tsx`. Três campos de busca posicionais (`Modelo 1`, `Modelo 2`, `Modelo 3`) são comboboxes acessíveis sobre o mesmo `consulta.json` e motor MiniSearch da tabela (~8 sugestões com marca, modelo, capacidade e tipo); a escolha vira um cartão com "Trocar"/"Remover" e os campos aproximam ao remover o do meio. A seleção vive em `?ids=id1,id2,id3` — mesmo contrato da tabela, máximo de 3, ordem preservada, ids repetidos/desconhecidos descartados com aviso — separada de `FiltrosConsulta`, então nunca se mistura com filtros, busca ou ordenação. A página abre vazia (estado que explica a ferramenta), mostra um convite com 1 modelo e a matriz neutra de atributos (Tipo, Função, Capacidade, Tensão, Consumo anual, IDRS e Classe, como faixa quando há mais de uma Variante) com 2 ou 3 modelos; sem destaque de "melhor valor". Com 2 ou 3 modelos, um painel no topo repete os quatro campos da calculadora da ficha — UF, tarifa, horas e dias — e cada cartão ganha Consumo mensal, Custo mensal e Custo anual; a matriz abre uma segunda seção "Custo estimado (seu uso)" com essas três linhas depois das técnicas, e uma frase abaixo dá o menor e o maior custo anual e a diferença, sem apontar modelo nem eleger vencedor. Quando as capacidades diferem, um aviso explica que custo menor não implica maior eficiência e remete ao IDRS; o rodapé separa os Dados declarados do INMETRO das estimativas. Os quatro campos e a escrita na URL são compartilhados com a ficha pelo hook `useCusto.ts` e pelo componente `CamposCusto.tsx` (a aritmética continua só no módulo puro `src/lib/custo.ts`), e `src/lib/url.ts` (`mesclarChaves`, `caminhoComBusca`) junta as chaves da calculadora com `?ids=` para uma ilha não apagar o estado da outra — um link da ficha abre a comparação no mesmo cenário. O contrato puro vive em `apps/site/src/lib/comparacao.ts` (`lerIds`, `escreverIds`, `linhasDaComparacao`, `custosDaComparacao`, `linhasDeCustoComparacao`, `fraseDiferencaCustoAnual`, `capacidadesDiferem`, `MAXIMO_COMPARACAO`), sem DOM, e a página publica canonical sem `ids` (não indexada). Ver ADR-0021.
-- **institucionais** — em `apps/site`, as três páginas estáticas do rodapé: `/contato/`, `/politica-de-privacidade/` e `/termos-de-uso/` (ticket 57). O módulo puro `src/lib/institucionais.ts` guarda o endereço único de contato (`EMAIL_CONTATO`), os três assuntos com `mailto:` de assunto pré-preenchido, os metadados (título, descrição, rótulo do rodapé) e o canonical de cada página — o rodapé de `Base.astro` e o sitemap saem da mesma lista. As páginas usam o layout de leitura (`largura="leitura"`) e descrevem só o que existe hoje: sem cadastro, login, cookies próprios ou formulário; Cloudflare Web Analytics sem cookies e hospedagem Cloudflare; Ofertas como links comerciais; calculadora e Assistente processados no navegador, com o digitado indo apenas para a URL; LGPD; e Valores oficiais × Valores calculados. Nenhuma delas promete preço, economia ou recomendação, e nada disso toca em `data/build/`.
+- **institucionais** — em `apps/site`, as três páginas estáticas do rodapé: `/contato/`, `/politica-de-privacidade/` e `/termos-de-uso/` (tickets 57 e 84). O módulo puro `src/lib/institucionais.ts` guarda o endereço único de contato (`EMAIL_CONTATO`), os três assuntos — chave estável (`duvida`, `correcao`, `parceria`), rótulo visível e assunto do e-mail —, os metadados (título, descrição, rótulo do rodapé) e o canonical de cada página; o rodapé de `Base.astro`, o sitemap e as opções do formulário saem da mesma lista. As páginas usam o layout de leitura (`largura="leitura"`) e descrevem só o que existe hoje: sem cadastro, login ou cookies próprios; o formulário de contato como único ponto que pede dados (nome, e-mail, assunto, mensagem), usado só para responder e entregue pelo Resend; Cloudflare Web Analytics sem cookies e hospedagem Cloudflare; Ofertas como links comerciais; calculadora e Assistente processados no navegador, com o digitado indo apenas para a URL; LGPD; e Valores oficiais × Valores calculados. Nenhuma delas promete preço, economia ou recomendação, e nada disso toca em `data/build/`.
+- **página 404** — `apps/site/src/pages/404.astro` (ticket 85) sai como `404.html` na raiz do build, com a mesma moldura das outras rotas (`Base.astro`, `largura="leitura"`, skip link, cabeçalho e rodapé). O título é "Fora da escala", seguido de uma frase curta sem culpa e de quatro links — Aparelhos, Assistente, Comparar e Home — numa lista de uma coluna com alvos de 44 px; não há régua, gráfico ou humor forçado. A prop `noindex` do `Base.astro` publica `<meta name="robots" content="noindex">`, e o `@astrojs/sitemap` exclui a rota por padrão (`STATUS_CODE_PAGES`); o teste de build confere arquivo, moldura, links, `noindex`, ausência no sitemap e a contagem de páginas.
+
+- **formulário de contato** — em `apps/site`, o único caminho com servidor (ticket 84, ADR-0024). O contrato puro `src/lib/contato.ts` normaliza e valida os quatro campos, lê a armadilha (honeypot) e monta o e-mail em texto puro com `reply_to` do visitante; a Pages Function `functions/api/contato.ts` só faz o transporte — recusa corpo inválido/grande, ignora robô com sucesso falso, exige validação e chama `POST https://api.resend.com/emails` com a chave do secret `RESEND_API_KEY`. Sem a chave a função responde `503` e não envia nada; falha do provedor vira `502`, e nenhuma mensagem de erro ecoa segredo. O destinatário é `EMAIL_CONTATO`, o remetente é o de teste do Resend (`onboarding@resend.dev`, exigência do plano gratuito sem domínio) e pode ser trocado por `CONTATO_REMETENTE` quando o domínio próprio for verificado — sem tocar no código. `public/_routes.json` limita a Function a `/api/*`: as páginas continuam estáticas e não gastam invocação. Nada disso aparece no HTML além de `/api/contato`; o destinatário e a chave ficam no servidor.
 - **aparelho:buscar** — `apps/site/src/lib/buscar-aparelho.ts` (busca pura) + `apps/site/scripts/buscar-aparelho.ts` (CLI, `pnpm aparelho:buscar`): procura na base servida por marca ou modelo (trecho, sem caixa nem acento) ou por potência exata em BTU e imprime marca, modelo, potência e `id` — o valor do `aparelhoId` de uma Análise (ticket 16). Só leitura: não cria artefato nem toca no pipeline.
 
 ## Interfaces
@@ -379,6 +413,13 @@ Ver ADR-0003 e ADR-0011.
   publicada, o build também emite `/analises.json` na raiz do site (o inventário
   editorial, separado da base servida). Setup manual em `docs/agents/ci-cd-setup.md`;
   ver ADR-0004.
+- **Unidade com servidor:** o `publish.yml` roda o `wrangler pages deploy` de
+  dentro de `apps/site`, para a Pages achar `functions/` ao lado de `dist/`. A única
+  Function é `POST /api/contato` (ADR-0024), que depende do secret de projeto
+  `RESEND_API_KEY` (e, opcionalmente, da variable `CONTATO_REMETENTE`) configurados
+  no dashboard — não há segredo novo no GitHub Actions. Sem o secret a página
+  continua publicada e a Function responde `503`; nenhum outro caminho do site
+  executa código no servidor.
 - **Repositório público:** desde 2026-11-12, com licença dividida — **MIT** para o
   código (`LICENSE`) e **CC BY-NC 4.0** para o conteúdo editorial
   (`LICENSE-CONTENT`). Secret scanning e push protection ligados (§1.5 do runbook).
@@ -442,6 +483,10 @@ CI: imprime URL/loja/motivo dos quebrados e não falha por link quebrado (ADR-00
   Corrigir uma Oferta é um PR comum em `apps/site/ofertas.json`.
 - **Acesso do Agente:** o fetch dos `.json` não é medido pelo beacon; exige
   **domínio próprio** + analytics de zona por caminho — adiado (ADR-0013).
+
+## Validação da Fase 12 (ticket 89)
+
+O fechamento da fase confirmou, em cinco larguras (390, 768, 1024, 1440 e 1920 px), as rotas `/`, `/aparelhos/`, uma ficha, `/comparar/?ids=…`, `/assistente/`, `/analises/`, o artigo, as três institucionais e o 404, com capturas arquivadas em `.scratch/especialista-do-ar/issues/screenshots/89/`. Checklist por página aprovado: hierarquia, densidade, estados, teclado, mobile, impressão da ficha, zero overflow de página, zero placeholder e zero promessa de preço/economia. A tabela de `/aparelhos/` permanece tabela em 390/768/1024 px, com rolagem horizontal contida no contêiner e nenhum cartão no lugar de linha. O prefetch seletivo (ticket 90) está ativo nos links de navegação e ausente da tabela e dos links de Oferta (`data-astro-prefetch="false"`); nenhuma requisição duplicada no console. As Cores de Classe são as únicas cores saturadas de dado; não há resquício da escala térmica removida no ticket 94.
 
 ## Fora de escopo (MVP)
 

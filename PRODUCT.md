@@ -35,7 +35,7 @@ The only Brazilian air-conditioner research platform that shows the full INMETRO
 
 ## Capabilities and Constraints
 
-- 2,227 Aparelhos with declared data at the time of writing, 70 catalogue brands, 44 capacities; the site also exposes the JSON artefacts as a static API.
+- 2,423 Aparelhos with declared data (Versão da tabela de 2026-11-25), 70 catalogue brands, 44 capacities; the site also exposes the JSON artefacts as a static API.
 - Routes: `/`, `/aparelhos/`, `/aparelhos/[id]/` (one page per Aparelho), `/comparar/`, `/assistente/`, `/analises/` (conditional), `/analises/[slug]/`, `/contato/`, `/politica-de-privacidade/`, `/termos-de-uso/`, plus the generated JSON endpoints and redirects.
 - Interaction state lives in the URL (`q`, `marca`, `tipo`, `btu`, `btuMin`, `btuMax`, `funcao`, `classe`, `tensao`, `ordem`, `dir`, `ids`, `uf`, `tarifa`, `horas`, `dias`, assistant answers). Links must keep working.
 - SEO is a product constraint: canonical URLs, metadata, JSON-LD (`WebSite`, `FAQPage`, `CollectionPage`, `WebApplication`, `Article`), sitemap, semantic HTML and crawlable content. No content may move behind client-only rendering for aesthetic reasons.

@@ -209,6 +209,29 @@ function linhas(): string[] {
     .map((linha) => linha.textContent ?? "");
 }
 
+/** O CSS-fonte: o jsdom não calcula layout, então o contrato visual é lido aqui. */
+function cssFonte(): string {
+  return readFileSync(
+    join(process.cwd(), "apps/site/src/styles/global.css"),
+    "utf8",
+  );
+}
+
+/** Extrai as declarações de uma regra, sem depender da ordem delas. */
+function regraCss(css: string, seletor: string): string {
+  const escapado = seletor.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const padrao = new RegExp(`${escapado}\\s*\\{([^}]*)\\}`, "g");
+  for (const encontrada of css.matchAll(padrao)) {
+    const indice = encontrada.index ?? 0;
+    // Um seletor pode aparecer primeiro como membro de um grupo (a linha
+    // anterior termina em vírgula); queremos a regra que é só dele.
+    if (!css.slice(0, indice).trimEnd().endsWith(",")) {
+      return encontrada[1] ?? "";
+    }
+  }
+  throw new Error(`Regra CSS não encontrada: ${seletor}`);
+}
+
 /** Escolhe uma sugestão digitando no campo indicado. */
 async function escolherNoCampo(slot: number, termo: string, modelo: string) {
   fireEvent.change(campos()[slot] as HTMLElement, {
@@ -240,6 +263,11 @@ describe("Comparação vazia", () => {
     expect(
       screen.getByRole("link", { name: "Ver todos os aparelhos" }),
     ).toBeDefined();
+    expect(
+      screen
+        .getByRole("link", { name: "Ver todos os aparelhos" })
+        .getAttribute("data-astro-prefetch"),
+    ).toBe("");
     expect(screen.queryByRole("table")).toBeNull();
     expect(
       screen.queryByRole("button", { name: "Limpar comparação" }),
@@ -331,6 +359,180 @@ describe("combobox de modelos", () => {
   });
 });
 
+describe("slots de instrumento (ticket 79)", () => {
+  it("mostra três slots posicionais e numerados antes de qualquer escolha", async () => {
+    await montar();
+
+    const slots = within(
+      screen.getByRole("list", { name: "Modelos em comparação" }),
+    ).getAllByRole("listitem");
+    expect(slots).toHaveLength(3);
+    for (const [indice, slot] of slots.entries()) {
+      expect(slot.textContent).toContain(`0${indice + 1}`);
+      expect(within(slot).getByRole("combobox")).toBeDefined();
+    }
+  });
+
+  it("preenche as posições na ordem e deixa o último slot livre", async () => {
+    await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
+
+    const slots = within(
+      screen.getByRole("list", { name: "Modelos em comparação" }),
+    ).getAllByRole("listitem");
+    expect(slots).toHaveLength(3);
+    expect(
+      slots.map((slot) => within(slot).queryAllByRole("article").length),
+    ).toEqual([1, 1, 0]);
+    expect(
+      within(slots[2] as HTMLElement).getByRole("combobox", {
+        name: "Modelo 3",
+      }),
+    ).toBeDefined();
+    for (const rotulo of ["Consumo mensal", "Custo mensal", "Custo anual"]) {
+      expect(within(slots[0] as HTMLElement).getByText(rotulo)).toBeDefined();
+    }
+  });
+
+  it("liga as sugestões ao campo, marca a ativa e fecha com Esc", async () => {
+    await montar();
+
+    const campo = campos()[0] as HTMLInputElement;
+    fireEvent.change(campo, { target: { value: "gree" } });
+    const opcao = await screen.findByRole("option", { name: /G-Top Inverter/ });
+    const lista = screen.getByRole("listbox");
+    expect(campo.getAttribute("aria-controls")).toBe(lista.id);
+
+    fireEvent.keyDown(campo, { key: "ArrowDown" });
+    expect(campo.getAttribute("aria-activedescendant")).toBe(opcao.id);
+    expect(opcao.getAttribute("aria-selected")).toBe("true");
+
+    fireEvent.keyDown(campo, { key: "Escape" });
+    expect(campo.getAttribute("aria-expanded")).toBe("false");
+    expect(campo.getAttribute("aria-activedescendant")).toBeNull();
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+});
+
+describe("matriz e painel de instrumento (ticket 80)", () => {
+  it("mantém as sete linhas e as três de custo, sem marcação de melhor valor", async () => {
+    await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
+
+    expect(linhas()).toEqual([
+      "Tipo",
+      "Função",
+      "Capacidade",
+      "Tensão",
+      "Consumo anual",
+      "IDRS",
+      "Classe",
+      "Consumo mensal",
+      "Custo mensal",
+      "Custo anual",
+    ]);
+    const matriz = tabela();
+    for (const seletor of [
+      "[data-melhor]",
+      "[data-vencedor]",
+      '[class*="melhor"]',
+      '[class*="vencedor"]',
+      "[style]",
+    ]) {
+      expect(matriz.querySelectorAll(seletor)).toHaveLength(0);
+    }
+  });
+
+  it("mostra faixa nas Variantes e travessão no dado ausente", async () => {
+    await montar(
+      "/comparar/?ids=ap-cccccccccccc,ap-ffffffffffff,ap-aaaaaaaaaaaa",
+    );
+
+    const matriz = tabela();
+    expect(matriz.textContent).toContain("9.000 – 12.000 BTU/h");
+    for (const campo of [
+      "consumo",
+      "consumoMensal",
+      "custoMensal",
+      "custoAnual",
+    ]) {
+      const celulas = Array.from(
+        matriz.querySelectorAll(`td[data-campo="${campo}"]`),
+      );
+      expect(celulas[1]?.textContent).toBe("—");
+    }
+  });
+
+  it("lê a coluna de atributos em papel/mono e as colunas com hairline e números tabulares", async () => {
+    await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
+
+    const css = cssFonte();
+    const atributo = regraCss(css, ".comparar-matriz .comparar-atributo");
+    expect(atributo).toContain("position: sticky");
+    expect(atributo).toContain("left: 0");
+    expect(atributo).toContain("background: var(--papel)");
+    expect(atributo).toContain("font-family: var(--fonte-mono)");
+    const celulas = regraCss(css, ".comparar-matriz td");
+    expect(celulas).toContain("font-variant-numeric: tabular-nums");
+    expect(css).toMatch(
+      /\.comparar-matriz th,\s*\.comparar-matriz td\s*\{[^}]*border-bottom: 1px solid var\(--linha\)/,
+    );
+    expect(css).toMatch(
+      /\.comparar-matriz td \+ td\s*\{[^}]*border-left: 1px solid var\(--linha\)/,
+    );
+  });
+
+  it("gruda o cabeçalho e a primeira coluna, com o aviso de rolagem dentro do contêiner", async () => {
+    await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
+
+    const dica = screen.getByText(/Deslize a matriz para o lado/);
+    const rolagem = dica.closest(
+      ".comparar-matriz-rolagem",
+    ) as HTMLElement | null;
+    expect(rolagem).not.toBeNull();
+    expect(rolagem?.getAttribute("aria-labelledby")).toBe(dica.id);
+    // A região que rola precisa entrar na ordem de tabulação: sem `tabindex`
+    // o teclado não alcança as colunas fora da viewport (ticket 87).
+    expect(rolagem?.getAttribute("tabindex")).toBe("0");
+    expect(within(rolagem as HTMLElement).getByRole("table")).toBeDefined();
+
+    const css = cssFonte();
+    const grupo = regraCss(css, ".comparar-matriz thead");
+    expect(grupo).toContain("position: sticky");
+    expect(grupo).toContain("top: 0");
+    const cabecalho = regraCss(css, ".comparar-matriz thead th");
+    expect(cabecalho).toContain("position: sticky");
+    expect(cabecalho).toContain("top: 0");
+    expect(cabecalho).toContain("background: var(--papel)");
+    const container = regraCss(css, ".comparar-matriz-rolagem");
+    expect(container).toContain("overflow-x: auto");
+    expect(container).toContain("overscroll-behavior-x: contain");
+    expect(css).toMatch(
+      /@supports \(overflow-y: clip\)\s*\{[^@]*\.comparar-matriz-rolagem\s*\{[^}]*overflow-y: clip/,
+    );
+    expect(css).toMatch(
+      /@supports \(animation-timeline: scroll\(\)\)[\s\S]*?\.comparar-dica[\s\S]*?animation-timeline: scroll\(nearest inline\)/,
+    );
+  });
+
+  it("marca a seção de custo em tinta com texto giz e mantém o painel no sistema", async () => {
+    await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
+
+    expect(tabela().querySelector(".comparar-secao")?.textContent).toBe(
+      "Custo estimado (seu uso)",
+    );
+    const css = cssFonte();
+    const secao = regraCss(css, ".comparar-matriz .comparar-secao");
+    expect(secao).toContain("background: var(--tinta)");
+    expect(secao).toContain("color: var(--giz)");
+    const painel = regraCss(css, ".comparar-painel-custo");
+    expect(painel).toContain("border: 1px solid var(--linha)");
+    expect(painel).toContain("background: var(--giz)");
+    expect(painel).toContain("border-radius: var(--raio-sm)");
+    expect(regraCss(css, ".comparar-painel-metodo")).toContain(
+      "font-family: var(--fonte-mono)",
+    );
+  });
+});
+
 describe("estados de 2 e 3 modelos", () => {
   it("com 2 ou 3 ids abre a matriz lado a lado, na ordem da URL", async () => {
     await montar("/comparar/?ids=ap-bbbbbbbbbbbb,ap-aaaaaaaaaaaa");
@@ -391,11 +593,12 @@ describe("estados de 2 e 3 modelos", () => {
       "/aparelhos/ap-aaaaaaaaaaaa",
       "/aparelhos/ap-bbbbbbbbbbbb",
     ]);
-    expect(
-      within(tabela())
-        .getByRole("link", { name: "Análise" })
-        .getAttribute("href"),
-    ).toBe("/analises/windfree/");
+    for (const ficha of fichas) {
+      expect(ficha.getAttribute("data-astro-prefetch")).toBe("");
+    }
+    const selo = within(tabela()).getByRole("link", { name: "Análise" });
+    expect(selo.getAttribute("href")).toBe("/analises/windfree/");
+    expect(selo.getAttribute("data-astro-prefetch")).toBe("");
   });
 
   it("dá a dica de rolagem da matriz no celular", async () => {
@@ -602,6 +805,13 @@ describe("custo estimado na comparação", () => {
     expect(frase.textContent).toContain("R$ 376,62");
     expect(frase.textContent).toContain("R$ 411,92");
     expect(frase.textContent).toContain("R$ 35,31");
+    expect(frase.textContent).toContain("/ano");
+
+    // É prosa corrida: interface, nunca mono, com algarismos tabulares.
+    const css = regraCss(cssFonte(), ".comparar-diferenca");
+    expect(css).toContain("font-family: var(--fonte-interface)");
+    expect(css).not.toContain("var(--fonte-mono)");
+    expect(css).toContain("font-variant-numeric: tabular-nums");
   });
 
   it("avisa quando as capacidades diferem, apontando o IDRS", async () => {
@@ -634,6 +844,15 @@ describe("custo estimado na comparação", () => {
     expect(texto).not.toMatch(/vencedor/i);
     expect(texto).not.toMatch(/menor custo/i);
     expect(texto).not.toContain("★");
+    for (const seletor of [
+      "[data-melhor]",
+      "[data-vencedor]",
+      '[class*="melhor"]',
+      '[class*="vencedor"]',
+      "[style]",
+    ]) {
+      expect(tabela().querySelectorAll(seletor)).toHaveLength(0);
+    }
   });
 
   it("abre um link vindo da ficha com o mesmo recorte de tarifa e uso", async () => {

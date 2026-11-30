@@ -169,7 +169,9 @@ describe("renderização dos primitivos", () => {
   it("renderiza a trilha como nav rotulado com a página atual no fim", () => {
     const trilha = tag(/<nav class="trilha"[^>]*>/);
     expect(trilha).toContain('aria-label="Trilha de navegação"');
-    expect(html).toContain('<a href="/aparelhos/">Aparelhos</a>');
+    expect(html).toContain(
+      '<a href="/aparelhos/" data-astro-prefetch>Aparelhos</a>',
+    );
     expect(html).toContain(
       '<span aria-current="page">Samsung — WindFree AI Pro</span>',
     );
@@ -187,7 +189,7 @@ describe("renderização dos primitivos", () => {
     );
     expect(html).toContain('<div class="estado-vazio-acao">');
     expect(html).toContain(
-      '<a class="botao botao-primario" href="/aparelhos/">Limpar filtros</a>',
+      '<a class="botao botao-primario" href="/aparelhos/" data-astro-prefetch>Limpar filtros</a>',
     );
     expect(html).toContain(
       '<p class="estado-vazio-frase">Este Aparelho não traz o dado do INMETRO, então não há o que calcular.</p>',

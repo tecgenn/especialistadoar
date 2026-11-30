@@ -4,6 +4,10 @@ Base estruturada de aparelhos de ar-condicionado construída a partir da exporta
 
 ## Language
 
+**Instrumento de climatização**:
+A metáfora que norteia o redesign do site (Fase 12): um aparelho de ar-condicionado como referência de interface — denso, técnico, calmo, sem escuridade e sem animação de enfeite. Três vozes de matéria (tinta, giz, papel), azul-frio como primária de ação, ciano só como acento de foco e as Classes A–F como as únicas cores saturadas de dado. Ver ADR-0025.
+_Avoid_: ferramenta genérica, dashboard de marketing, loja virtual
+
 **Agente (consumidor)**:
 Um leitor externo da base — uma ferramenta de IA, um programa ou uma pessoa — que consulta os Aparelhos e Registros. Não é parte do site: é quem consome a base, hoje os arquivos JSON estáticos publicados.
 _Avoid_: Bot, robô (sugere que roda dentro do produto)
@@ -23,6 +27,10 @@ _Avoid_: Processo, inscrição
 **Aparelho**:
 Um kit de ar-condicionado identificado por marca, modelo da unidade interna e modelo da unidade externa — usando o campo Modelo quando as unidades não vêm separadas. Aponta para uma ou mais Linhas da tabela e Registros INMETRO. Cada marca é um Aparelho distinto, mesmo quando várias marcas compartilham o mesmo Registro. Tensão não faz parte da identidade: um Aparelho bivolt é um só, com mais de uma tensão.
 _Avoid_: Produto, modelo (ambíguo: pode designar só a unidade interna)
+
+**Datasheet**:
+A página do Aparelho (`/aparelhos/[id]/`), apresentada como ficha técnica: trilha, H1 com marca e modelo, etiquetas de Classe e Situação/Registro, leituras (IDRS, consumo anual, capacidade), Resumo, Especificações, condições de ensaio por Variante, explicadores ("Entenda os números"), Proveniência, Ofertas e a seção de consumo e custo. Nunca exibe preços nem promessas de economia; os dados técnicos são Valores oficiais do INMETRO e o custo é sempre um Valor calculado com fórmula e entradas expostas.
+_Avoid_: ficha de produto comercial, catálogo de loja, página de venda
 
 **Marca de catálogo**:
 Agrupamento editorial de Marcas oficiais sob o nome que as pessoas procuram — por exemplo, MIDEA reúne MIDEA e SPRINGER MIDEA, e FUJITSU reúne FUJITSU/AIRSTAGE e AIRSTAGE. Vive na camada curada e só no dataset de consulta: a Marca oficial da base servida e da ficha não muda, e o `id` do Aparelho também não.
@@ -63,6 +71,10 @@ _Avoid_: Chat, robô, calculadora de carga térmica (não é cálculo de engenha
 **Recomendação do Assistente**:
 O resultado do Assistente: uma capacidade comercial (9.000 a 60.000 BTU/h), os fatores usados, o nível de confiança e orientações. É sempre um **Valor calculado** por uma heurística de mercado, nunca um Valor oficial do INMETRO nem promessa de economia; acima de 60.000 BTU/h indica mais de uma unidade e avaliação técnica.
 _Avoid_: Resultado oficial, dimensionamento definitivo, recomendação de compra
+
+**Simulador do hero**:
+O bloco de decisão da primeira tela da home: área do ambiente e incidência de sol viram uma capacidade comercial de ar-condicionado pelo motor puro do Assistente, com a conta aberta e a contagem de aparelhos daquela capacidade (e quantos são Classe A) calculada no build a partir do `consulta.json`. É a única leitura de escala da home (a régua de capacidade foi removida no ticket 94) e leva ao Assistente completo ou à tabela filtrada por BTU/h. Sempre acompanhado do aviso de que é uma estimativa, nunca um Valor oficial.
+_Avoid_: calculadora de carga térmica, formulário técnico, recomendação de compra
 
 **Guia**:
 Texto editorial sobre uma escolha que envolve vários Aparelhos — uma potência, um perfil de uso —, apontando para as Análises e fichas de cada um.
@@ -142,3 +154,7 @@ _Avoid_: Log de importação, diff
 **Relatório de links quebrados**:
 O resultado da verificação **manual** das Ofertas (`pnpm verificar-links`), impresso no terminal, com URL, loja e motivo de cada link que deixou de responder. É onde se vê qual link quebrou; não há job agendado, e-mail, PR nem issue.
 _Avoid_: Alerta de link, monitor de links
+
+**Mensagem de contato**:
+O que o formulário de `/contato/` envia — nome, e-mail, assunto e mensagem — para o endereço único do site, sem cadastro. Sai da página por uma Pages Function e chega à caixa de entrada pelo provedor de e-mail; não é publicada, não entra na base e não vira Análise. Os assuntos são as três opções do site (dúvida, correção de dado do INMETRO e parceria). Ver ADR-0024.
+_Avoid_: Ticket, solicitação, "e-mail de contato" (o endereço é o destino, não a mensagem)

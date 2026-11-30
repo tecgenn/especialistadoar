@@ -13,19 +13,47 @@ import grotescaLatim from "@fontsource-variable/schibsted-grotesk/files/schibste
  *  ampla dispensa o teto e alinha cabeçalho, main e rodapé na largura útil. */
 type Largura = "shell" | "leitura" | "ampla";
 
+/** Imagem social de uma rota. Só a Análise publica uma hoje: sem cartão de
+ *  marca aprovado, as demais rotas omitem `og:image` em vez de inventar uma
+ *  imagem (ticket 86). A URL chega absoluta, pronta do build. */
+interface ImagemSocial {
+  url: string;
+  alt: string;
+  tipo?: string;
+  largura?: number;
+  altura?: number;
+}
+
 interface Props {
   titulo: string;
-  descricao?: string;
+  /** Descrição da página; alimenta `description` e `og:description` em todas as
+   *  rotas (ticket 86), por isso não é opcional. */
+  descricao: string;
   /** Canonical da página; por padrão, a própria URL servida. */
   canonical?: string;
+  /** Tipo de Open Graph: `article` na Análise, `website` nas demais. */
+  tipoOg?: "website" | "article";
+  /** Imagem real da rota, quando existe. Sem ela, nenhuma imagem é anunciada. */
+  imagemSocial?: ImagemSocial;
   /** Dados estruturados (JSON-LD) da página, quando houver. Uma lista gera um
    *  `<script>` por bloco — a home publica `WebSite` + `FAQPage` (ticket 46). */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** Largura da moldura: shell (padrão), leitura ou ampla. */
   largura?: Largura;
+  /** Página de erro que não deve ser indexada (ticket 85). */
+  noindex?: boolean;
 }
 
-const { titulo, descricao, canonical, jsonLd, largura = "shell" } = Astro.props;
+const {
+  titulo,
+  descricao,
+  canonical,
+  tipoOg = "website",
+  imagemSocial,
+  jsonLd,
+  largura = "shell",
+  noindex = false,
+} = Astro.props;
 const blocosJsonLd =
   jsonLd === undefined ? [] : Array.isArray(jsonLd) ? jsonLd : [jsonLd];
 const versao = versaoAtualDo(manifestJson as Manifest);
@@ -57,15 +85,52 @@ const navegacao = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
-    {descricao ? <meta name="description" content={descricao} /> : null}
+    {noindex ? <meta name="robots" content="noindex" /> : null}
+    <meta name="description" content={descricao} />
     <link rel="canonical" href={canonical ?? Astro.url.href} />
     <meta name="theme-color" content={TEMA_COR} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={tipoOg} />
     <meta property="og:title" content={titulo} />
-    {descricao ? <meta property="og:description" content={descricao} /> : null}
+    <meta property="og:description" content={descricao} />
     <meta property="og:site_name" content={NOME_DO_SITE} />
     <meta property="og:locale" content="pt_BR" />
-    <meta name="twitter:card" content="summary" />
+    {
+      imagemSocial ? (
+        <>
+          <meta property="og:image" content={imagemSocial.url} />
+          <meta property="og:image:alt" content={imagemSocial.alt} />
+          {imagemSocial.tipo ? (
+            <meta property="og:image:type" content={imagemSocial.tipo} />
+          ) : null}
+          {imagemSocial.largura ? (
+            <meta
+              property="og:image:width"
+              content={String(imagemSocial.largura)}
+            />
+          ) : null}
+          {imagemSocial.altura ? (
+            <meta
+              property="og:image:height"
+              content={String(imagemSocial.altura)}
+            />
+          ) : null}
+        </>
+      ) : null
+    }
+    <meta
+      name="twitter:card"
+      content={imagemSocial ? "summary_large_image" : "summary"}
+    />
+    <meta name="twitter:title" content={titulo} />
+    <meta name="twitter:description" content={descricao} />
+    {
+      imagemSocial ? (
+        <>
+          <meta name="twitter:image" content={imagemSocial.url} />
+          <meta name="twitter:image:alt" content={imagemSocial.alt} />
+        </>
+      ) : null
+    }
     <link
       rel="preload"
       href={grotescaLatim}
@@ -83,7 +148,7 @@ const navegacao = [
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <header class="site-header">
       <div class="shell site-header-inner">
-        <a class="marca" href="/">{NOME_DO_SITE}</a>
+        <a class="marca" href="/" data-astro-prefetch>{NOME_DO_SITE}</a>
         <nav class="site-nav" aria-label="Navegação principal">
           <ul>
             {
@@ -91,6 +156,7 @@ const navegacao = [
                 <li>
                   <a
                     href={item.href}
+                    data-astro-prefetch
                     aria-current={estaAtivo(item.href) ? "page" : undefined}
                   >
                     {item.rotulo}
@@ -139,7 +205,13 @@ const navegacao = [
             {
               Object.values(PAGINAS_INSTITUCIONAIS).map((pagina) => (
                 <li>
-                  <a href={pagina.href}>{pagina.rotuloRodape}</a>
+                  <a
+                    href={pagina.href}
+                    data-astro-prefetch
+                    aria-current={caminho === pagina.href ? "page" : undefined}
+                  >
+                    {pagina.rotuloRodape}
+                  </a>
                 </li>
               ))
             }
@@ -156,7 +228,7 @@ const navegacao = [
             Acompanhamos preços em lojas parceiras e podemos receber comissão de
             afiliado quando alguém compra por um link deste site, sem custo
             adicional para o visitante. Alguns links deste site são de afiliado —{" "}
-            <a href={PAGINAS_INSTITUCIONAIS.termos.href}>
+            <a href={PAGINAS_INSTITUCIONAIS.termos.href} data-astro-prefetch>
               saiba mais nos Termos de Uso
             </a>
             .

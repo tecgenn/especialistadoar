@@ -48,6 +48,23 @@ export const ICONES = {
   ],
   /** Metodologia: camadas de dados e de ensaio. */
   camadas: ["m12 3 9 5-9 5-9-5 9-5Z", "m3 12 9 5 9-5", "m3 16 9 5 9-5"],
+  /** Ambiente do Assistente. */
+  casa: ["m3 10 9-7 9 7", "M5 9v11h14V9", "M10 20v-6h4v6"],
+  /** Pessoas no ambiente, no Assistente. */
+  pessoas: [
+    "M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",
+    "M2 20c0-3.3 3.1-5 7-5s7 1.7 7 5",
+    "M16 4.2a4 4 0 0 1 0 7.6",
+    "M18 15c2.4.5 4 2 4 5",
+  ],
+  /** Lâmpadas no Assistente. */
+  lampada: [
+    "M9 18h6",
+    "M10 21h4",
+    "M8 14a6 6 0 1 1 8 0c-.8.7-1 1.2-1 2H9c0-.8-.2-1.3-1-2Z",
+  ],
+  /** Janelas no Assistente. */
+  janela: ["M4 4h16v16H4z", "M12 4v16", "M4 12h16"],
   /** Controle de incidência de sol do simulador. */
   sol: [
     "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",

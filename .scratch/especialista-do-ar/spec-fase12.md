@@ -221,13 +221,14 @@ Primitivos já entregues em `components/primitivos/` (Astro, sem hidratação): 
 - Contagem `N aparelhos` e ordenação com direção explícita.
 - Dock de seleção quando `ids` tem 1–3 itens.
 
-**Tabela:**
+**Tabela (entregue no #72):**
 - Colunas: seleção, Marca, Modelo (com `Função · Tensão`), Capacidade, Consumo, IDRS, Classe, Tipo, Análise.
-- Cabeçalho ordenável com seta, `aria-sort` e alvo de 44 px.
-- Linha analisada com marcador ciano de 2 px (`--foco`) e selo “Análise” discreto.
-- Classe como etiqueta com letra e cor; nunca só cor.
+- Cabeçalho ordenável com seta desenhada, `aria-sort` e alvo de 44 px.
+- Valores numéricos em mono tabular à direita, com a unidade uma vez por célula; a Classe é a etiqueta do primitivo, com letra e cor — nunca só cor.
+- Linha analisada com marcador ciano de 2 px (`--foco`) e selo “Análise” na coluna própria.
 - “Mostrar mais” em blocos de 50, com contagem restante.
-- Mobile: a tabela continua tabela. Um contêiner de rolagem horizontal (focável, `tabindex="0"`, `role="region"` com rótulo) mantém todas as colunas; seleção e Modelo ficam fixas à esquerda com `position: sticky`; o cabeçalho acompanha a rolagem vertical. Aviso textual “Deslize para ver as colunas” aparece abaixo de 900 px e some após a primeira rolagem quando houver suporte a animação dirigida por rolagem; nenhum JS novo. Nenhuma linha vira cartão e nenhuma coluna é escondida.
+- Densidade: respiro horizontal de 0,4 rem e contêiner centralizado na shell.
+- Mobile: a tabela continua tabela. Um contêiner de rolagem horizontal (focável, `tabindex="0"`, `role="region"` com rótulo) mantém todas as colunas; seleção e Modelo ficam fixas à esquerda com `position: sticky` (a Marca passa por baixo do Modelo), o cabeçalho acompanha a rolagem vertical (`overflow-y: clip`) e o aviso textual “Deslize para ver as colunas” aparece abaixo de 900 px e some após a primeira rolagem quando houver suporte a animação dirigida por rolagem; nenhum JS novo. Nenhuma linha vira cartão e nenhuma coluna é escondida.
 
 **Painel avançado:**
 - Duas faixas: **Aparelho** (Marca, Tipo, Função) e **Desempenho** (Capacidade, Classe, Tensão).
@@ -237,13 +238,17 @@ Primitivos já entregues em `components/primitivos/` (Astro, sem hidratação): 
 
 **Vitrine “Aparelhos com análise”:** fora da tabela, acima dela; cartões horizontais com imagem/título/capacidade; legenda quando só há similares; nunca entra na contagem, ordenação ou paginação.
 
-**Estados:** carregando (esqueleto de linhas, não texto solto), erro de rede (alerta com ação “Tentar de novo”), recorte vazio (estado vazio com “Limpar filtros” e sugestão de faixa), seleção cheia (aviso e checkboxes desabilitados), ids descartados (aviso com contagem).
+**Estados (entregues no #72):** carregando (esqueleto de oito linhas, não texto solto), erro de rede (alerta com ação “Tentar de novo”), recorte vazio (estado vazio com “Limpar filtros” e sugestão de faixa), seleção cheia (aviso e checkboxes desabilitados), ids descartados (aviso com contagem).
 
 **Mobile:** barra em duas linhas; filtros em painel; tabela com rolagem horizontal contida no próprio contêiner; a página nunca rola na horizontal; alvos de 44 px preservados.
 
 **SEO:** `CollectionPage` preservado; o HTML inicial contém o H1, a descrição e a estrutura; a tabela é progressive enhancement (sem JS, a página continua indexável e o estado vazio explica). Não introduzir conteúdo crítico só no cliente.
 
 **Aceite:** filtro padrão de 220 V intacto; contagem padrão 2.116; todas as combinações de URL continuam funcionando; seleção preservada ao mudar filtro; teclado opera tudo; 44 px de alvo no mobile.
+
+> **Nota de execução (2026-11-26, tickets 72 e 73):** a exportação de 25/11 elevou a base para 2.423 Aparelhos, então o recorte padrão de 220 V fecha em **2.294** linhas — o 2.116 deste contrato é anterior à troca da fonte. Com o **#73**, a barra de ferramentas virou um `<form>` sticky com busca, botão, chips do recorte, contagem e ordenação; a altura medida publica `--altura-barra-catalogo`, usada no `top` do `<thead>` sticky. O painel avançado segue embutido no desktop e vira sobreposição modal abaixo de 900 px, com foco preso, `Esc`, retorno de foco e "Ver N resultados". No celular a barra tem três faixas compactas (busca + botão; chips; contagem + ordenação) em vez de duas: com os cinco controles, duas faixas não caberiam em 320 px sem overflow.
+
+> **Nota de execução (2026-11-26, ticket 74):** o dock decidiu a dúvida do risco "dock no celular muito estreito" sem a barra fixa no rodapé: ele fica no mesmo empilhamento sticky, acima da barra, e no celular ocupa a largura toda em duas faixas (contagem + ações; nomes em mono rolando na horizontal). A altura do dock também é medida e publicada (`--altura-dock`), então a barra e o `<thead>` descem por baixo dele e nenhuma linha fica coberta. Abaixo de 360 px os nomes rolam dentro do próprio dock; nenhum alvo cai de 44 px e não há overflow horizontal em 320 px. A vitrine ganhou a imagem real de abertura da Análise: `aparelhos/index.astro` resolve a imagem com `getImage` no build e a ilha recebe só a URL otimizada.
 
 ### 4. Ficha (`/aparelhos/[id]/`)
 
@@ -318,20 +323,20 @@ Primitivos já entregues em `components/primitivos/` (Astro, sem hidratação): 
 
 **SEO:** `WebApplication` preservado; o H1 e a explicação do método continuam no HTML.
 
-**Aceite:** cinco etapas, voltar/avançar sem perder respostas, foco movido para o título da etapa, resultado determinístico igual ao motor atual.
+**Aceite:** cinco etapas, voltar/avançar sem perder respostas, foco movido para o título da etapa, resultado determinístico igual ao motor atual. Entregue no ticket 81 com trilho `role="progressbar"` (`aria-valuetext` por etapa), erros por campo com `aria-describedby` e "Continuar" com `aria-disabled` + motivo visível; CSS publicado verificado nos seams de build (5 colunas, alvos de 56/44 px, uma coluna e `prefers-reduced-motion`) e página validada no navegador em 320/390/768/1024/1440 px. Revisão pós-entrega: a confiança usa hairline de 1 px, o botão bloqueado troca a opacidade por giz/tinta (texto em AA, clique mantido para revelar o erro) e hover/press existem só com ponteiro fino, com passo de 1 px nos controles e 2 px no cartão de analisado, ambos sob `prefers-reduced-motion: no-preference`.
 
 ### 7. Índice de Análises (`/analises/`)
 
-**Objetivo:** uma mesa editorial, não uma lista de cards.
+**Objetivo:** uma mesa de pranchas — todas as Análises em cartões iguais, com imagem, sem manchete.
 
 - H1 “Análises”, lead curto.
-- Lista em régua: data em mono, título em serifa/grotesca, marca/modelo, capacidade, link.
-- Primeiro item em destaque com imagem real e resumo; demais em linhas.
+- Uma prancha por Análise: imagem real 16:10, legenda em mono (`01` · Marca · capacidade), título em grotesca, resumo em serifa e ações `Ler análise` + `Ficha técnica`.
+- Nenhuma data de publicação na rota; o dado continua no frontmatter, no `analises.json` e na ordenação.
 - Estado vazio: se não há Análise publicada, a rota não existe (comportamento atual preservado).
 
-**Mobile:** uma coluna, imagem com proporção fixa, metadata em mono.
+**Mobile:** uma coluna, imagem com proporção fixa, alvos de 44 px.
 
-**Aceite:** a rota continua condicional; nenhuma Análise inventada; links para ficha e capacidade preservados.
+**Aceite:** a rota continua condicional; nenhuma Análise inventada nem foto inventada; links para ficha e capacidade preservados. Entregue no ticket 82 com pranchas giz em hairline e raio de 4 px, divisão vertical no desktop e empilhamento abaixo de 40 rem, legenda de prancha em mono com numerais tabulares, ausência de `<time>`/`datetime` no índice, e CSS publicado verificado no seam de build; validado no navegador em 1440/390 px, com axe sem violações.
 
 ### 8. Artigo de Análise (`/analises/[slug]/`)
 
@@ -525,7 +530,7 @@ A ordem detalhada e as arestas estão nos tickets.
   - `#70`/`#71` — `.home-cartao-destaque`, `.home-links a`: `#e0f2fe`, `999px`.
   - `#73` — `.consulta .chip-filtro`, `.consulta .chips button`, `.consulta .classes-chips button[data-classe]`, `.consulta .classe-selo`: `#16a34a`, `#2563eb`, `#ca8a04`, `#ea580c`, `#dc2626`, `999px`.
   - `#75` — `.ficha-etiqueta`, `.ficha-comparar`: `999px`.
-  - `#80` — `.comparar-aviso`, `.comparar-convite`, `.comparar-aviso-capacidade`: `#fffbeb`, `#e0f2fe`, `0.5rem`.
+  - `#80` — `.comparar-aviso`, `.comparar-convite`, `.comparar-aviso-capacidade`: `#fffbeb`, `#e0f2fe`, `0.5rem` — resolvido no próprio ticket: o aviso usa o primitivo `Aviso` em ciano, o convite usa `aviso-frio` e a matriz/painel não têm mais valores legados.
   - `#81` — `.assistente-progresso-trilha`, `.assistente-formas button`, `.assistente-confianca`, `.assistente-analisado-selo`: `999px`.
 
 ### Questões abertas (não bloqueiam o início)

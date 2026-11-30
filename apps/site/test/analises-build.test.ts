@@ -12,7 +12,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import type { AnaliseFrontmatter } from "../src/lib/analises.ts";
-import { PAGINAS_INSTITUCIONAIS } from "../src/lib/institucionais.ts";
+import {
+  ASSUNTOS_CONTATO,
+  PAGINAS_INSTITUCIONAIS,
+} from "../src/lib/institucionais.ts";
 import type { Oferta } from "../src/lib/ofertas.ts";
 
 /**
@@ -77,12 +80,12 @@ function lerHtmlInstitucional(href: string): string {
 /**
  * Páginas do site sem nenhuma Análise: uma ficha por Aparelho com Dados
  * declarados na Versão atual + `/` + `/aparelhos/` + `/assistente/` (ticket 41)
- * + `/comparar/` (ticket 49) + as três institucionais (ticket 57). Derivado da
- * base publicada para que uma nova exportação não deixe o número parado; a
- * curadoria de Análises pode apontar para um id fora da base, então o build sem
- * Análise é o que o teste conta.
+ * + `/comparar/` (ticket 49) + as três institucionais (ticket 57) + o 404
+ * (ticket 85). Derivado da base publicada para que uma nova exportação não
+ * deixe o número parado; a curadoria de Análises pode apontar para um id fora
+ * da base, então o build sem Análise é o que o teste conta.
  */
-const PAGINAS_BASE = aparelhosDaBase().length + 7;
+const PAGINAS_BASE = aparelhosDaBase().length + 8;
 
 /**
  * O build não gera mais o Pagefind nem a página `/busca/` (ticket 30) e publica
@@ -102,6 +105,11 @@ function textoDaPagina(html: string): string {
   return html.replace(/\s+/g, " ");
 }
 
+/** O texto visível, sem tags — uma etiqueta monta rótulo e valor em spans. */
+function textoVisivel(html: string): string {
+  return textoDaPagina(html.replace(/<[^>]+>/g, " ")).trim();
+}
+
 /**
  * O CSS que o build serve: as folhas em `_astro/` (o Astro deixa de embutir a
  * folha quando ela cresce) mais qualquer `<style>` embutido na página.
@@ -115,6 +123,40 @@ function cssDaPagina(html: string): string {
     .map((nome) => readFileSync(join(distDir, "_astro", nome), "utf8"))
     .join("");
   return embutido + arquivos;
+}
+
+/**
+ * O minificador junta as declarações e pode reordená-las. Esta leitura ignora a
+ * ordem para que o teste meça o contrato visual, não a saída do bundler.
+ */
+function regraCss(css: string, seletor: string): string[] {
+  const declaracoes: string[] = [];
+  let inicio = css.indexOf(`${seletor}{`);
+  expect(inicio, `regra ${seletor} não publicada`).toBeGreaterThan(-1);
+  while (inicio !== -1) {
+    const fim = css.indexOf("}", inicio);
+    expect(fim).toBeGreaterThan(inicio);
+    declaracoes.push(
+      ...css
+        .slice(inicio + seletor.length + 1, fim)
+        .split(";")
+        .map((declaracao) => declaracao.trim())
+        .filter(Boolean),
+    );
+    inicio = css.indexOf(`${seletor}{`, fim + 1);
+  }
+  return declaracoes;
+}
+
+function conterDeclaracoes(
+  css: string,
+  seletor: string,
+  declaracoes: string[],
+): void {
+  const regra = regraCss(css, seletor);
+  for (const declaracao of declaracoes) {
+    expect(regra, `${seletor}: ${declaracao}`).toContain(declaracao);
+  }
 }
 
 function jsonLdsDaPagina(html: string): Array<Record<string, unknown>> {
@@ -135,16 +177,20 @@ function jsonLdDaPagina(html: string): Record<string, unknown> {
 type ItemDeNavegacao = "Aparelhos" | "Comparar" | "Assistente" | "Análises";
 
 /**
- * Seam de build do shell global (ticket 67): a mesma moldura em todas as
+ * Seam de build do shell global (tickets 67 e 86): a mesma moldura em todas as
  * rotas — skip link primeiro, cabeçalho com o item ativo, largura declarada,
- * rodapé em tinta e metadados sociais mínimos. Nenhuma imagem é inventada:
- * `og:image` não existe nestas páginas.
+ * rodapé em tinta e metadados sociais completos. Nenhuma imagem é inventada:
+ * `og:image` existe só onde há imagem real (a Análise com imagem de abertura).
  */
 function conferirShell(
   html: string,
   esperado: {
     ativo: ItemDeNavegacao | null;
     largura: "shell" | "leitura" | "ampla";
+    /** Tipo de Open Graph da rota: `article` na Análise, `website` nas demais. */
+    tipoOg?: "website" | "article";
+    /** A Análise com imagem de abertura publica `og:image`; as demais não. */
+    imagemSocial?: boolean;
   },
 ): void {
   expect(html).toContain(`<body data-largura="${esperado.largura}">`);
@@ -162,7 +208,9 @@ function conferirShell(
 
   // Header: marca, navegação e exatamente um item ativo.
   expect(html).toContain('<header class="site-header">');
-  expect(html).toContain('<a class="marca" href="/">Especialista do Ar</a>');
+  expect(html).toContain(
+    '<a class="marca" href="/" data-astro-prefetch>Especialista do Ar</a>',
+  );
   const inicioNav = html.indexOf('<nav class="site-nav"');
   const nav = html.slice(inicioNav, html.indexOf("</nav>", inicioNav));
   const ativos = [
@@ -189,28 +237,50 @@ function conferirShell(
     expect(rodape).toContain(`href="${pagina.href}"`);
   }
 
-  // Metadados sociais mínimos, iguais ao title/description da página.
+  // Metadados sociais completos (ticket 86): tipo, título e descrição são os
+  // mesmos da página em todas as rotas; a imagem só existe quando há uma real.
   expect(html).toContain('<meta name="theme-color" content="#F2F5F1">');
-  expect(html).toContain('<meta property="og:type" content="website">');
+  expect(html).toContain(
+    `<meta property="og:type" content="${esperado.tipoOg ?? "website"}">`,
+  );
   expect(html).toContain(
     '<meta property="og:site_name" content="Especialista do Ar">',
   );
   expect(html).toContain('<meta property="og:locale" content="pt_BR">');
-  expect(html).toContain('<meta name="twitter:card" content="summary">');
   const titulo = html.match(/<title>([^<]*)<\/title>/)?.[1];
+  const descricao = html.match(
+    /<meta name="description" content="([^"]*)">/,
+  )?.[1];
+  expect(titulo, "título ausente").toBeTruthy();
+  expect(descricao, "description ausente").toBeTruthy();
   const ogTitulo = html.match(
     /<meta property="og:title" content="([^"]*)">/,
   )?.[1];
   expect(ogTitulo).toBe(titulo);
-  const descricao = html.match(
-    /<meta name="description" content="([^"]*)">/,
-  )?.[1];
-  if (descricao !== undefined) {
-    expect(html).toContain(
-      `<meta property="og:description" content="${descricao}">`,
+  expect(html).toContain(
+    `<meta property="og:description" content="${descricao}">`,
+  );
+  expect(html).toContain(`<meta name="twitter:title" content="${titulo}">`);
+  expect(html).toContain(
+    `<meta name="twitter:description" content="${descricao}">`,
+  );
+  expect(html).toContain(
+    `<meta name="twitter:card" content="${esperado.imagemSocial ? "summary_large_image" : "summary"}">`,
+  );
+  if (esperado.imagemSocial) {
+    const imagem = html.match(
+      /<meta property="og:image" content="([^"]*)">/,
+    )?.[1];
+    expect(imagem).toMatch(
+      /^https:\/\/especialista-do-ar\.pages\.dev\/_astro\/[\w.-]+\.webp$/,
     );
+    expect(html).toContain(`<meta name="twitter:image" content="${imagem}">`);
+    expect(html).toContain('<meta property="og:image:alt"');
+    expect(html).toContain('<meta name="twitter:image:alt"');
+  } else {
+    expect(html).not.toContain('property="og:image"');
+    expect(html).not.toContain('name="twitter:image"');
   }
-  expect(html).not.toContain('property="og:image"');
 }
 
 /**
@@ -243,15 +313,49 @@ function conferirPaginasInstitucionais(): void {
     expect(home).toContain(`href="${pagina.href}"`);
   }
 
-  const contato = textoDaPagina(lerHtml("contato"));
-  expect(contato).toContain("tecgenn@gmail.com");
-  expect(contato).toContain("mailto:tecgenn@gmail.com?subject=D%C3%BAvida");
-  expect(contato).toContain(
-    "mailto:tecgenn@gmail.com?subject=Corre%C3%A7%C3%A3o%20de%20dado%20do%20INMETRO",
-  );
-  expect(contato).toContain("mailto:tecgenn@gmail.com?subject=Parceria");
-  expect(contato).toContain("INMETRO");
-  expect(contato).toContain("lojas parceiras");
+  const htmlContato = lerHtml("contato");
+  const contato = textoDaPagina(htmlContato);
+  expect(contato).toContain('<form id="form-contato"');
+  expect(contato).toContain('id="nome-contato"');
+  expect(contato).toContain('id="email-contato"');
+  expect(contato).toContain('id="assunto-contato"');
+  expect(contato).toContain('id="mensagem-contato"');
+  expect(contato).toContain('id="botao-enviar"');
+
+  // Cada erro é descrição do campo que o provou (ticket 87): o anúncio
+  // `aria-live` sozinho não diz ao leitor de tela qual controle está inválido.
+  // A nota de uso também é descrição de todos os campos.
+  for (const [campo, erro] of [
+    ["nome-contato", "erro-nome"],
+    ["email-contato", "erro-email"],
+    ["assunto-contato", "erro-assunto"],
+    ["mensagem-contato", "erro-mensagem"],
+  ]) {
+    const abertura = new RegExp(
+      `<(?:input|select|textarea)[^>]*id="${campo}"[^>]*>`,
+    ).exec(htmlContato)?.[0];
+    expect(abertura, `campo ${campo} ausente`).toBeTruthy();
+    expect(abertura, `campo ${campo} sem descrição do erro`).toContain(
+      `aria-describedby="${erro} nota-contato"`,
+    );
+    expect(htmlContato).toContain(`id="${erro}"`);
+    expect(htmlContato).toContain('id="nota-contato"');
+  }
+  expect(contato).toContain("Enviar mensagem");
+  // Os três assuntos do site viram opções do select (chave → rótulo).
+  for (const assunto of ASSUNTOS_CONTATO) {
+    expect(contato).toContain(`<option value="${assunto.chave}">`);
+    expect(contato).toContain(assunto.rotulo);
+  }
+  // A armadilha anti-spam existe no HTML, invisível, e o envio vai para a
+  // Pages Function: nenhum destinatário nem chave fica na página.
+  expect(contato).toContain('id="botcheck-contato"');
+  expect(contato).toContain("/api/contato");
+  expect(contato).not.toContain("onboarding@resend.dev");
+  expect(contato).not.toContain("RESEND_API_KEY");
+  expect(contato).not.toContain('href="mailto:"');
+  expect(contato).toContain("usados apenas para responder");
+  expect(contato).not.toContain("Antes de escrever");
 
   const privacidade = textoDaPagina(lerHtml("politica-de-privacidade"));
   for (const trecho of [
@@ -300,6 +404,64 @@ function conferirPaginasInstitucionais(): void {
     expect(html).not.toContain("economize");
     expect(html).not.toContain("recomendamos");
   }
+}
+
+/** O `<main>` de uma página — o 404 não segue o padrão `.../index.html`. */
+function mainDaPagina(html: string): string {
+  const inicio = html.indexOf("<main");
+  expect(inicio).toBeGreaterThan(-1);
+  const fim = html.indexOf("</main>", inicio);
+  expect(fim).toBeGreaterThan(inicio);
+  return html.slice(inicio, fim);
+}
+
+/**
+ * Seam de build do 404 (ticket 85): a mesma moldura das outras rotas, uma lista
+ * de destinos no lugar de qualquer leitura de escala, `noindex` e ausência no
+ * sitemap. A página sai em `dist/404.html`, não em `dist/404/index.html`.
+ */
+function conferirPagina404(): void {
+  const html = readFileSync(join(distDir, "404.html"), "utf8");
+  expect(html).toContain("<title>Fora da escala</title>");
+  expect(html).toContain('<meta name="robots" content="noindex">');
+  conferirShell(html, { ativo: null, largura: "leitura" });
+
+  const main = mainDaPagina(html);
+  expect(main).toContain('<h1 id="pagina-404-titulo">Fora da escala</h1>');
+  const texto = textoVisivel(main);
+  expect(texto).toContain("Esta página não está neste endereço.");
+  expect(texto).toContain("Escolha um destino para continuar.");
+  // A régua saiu do site no ticket 94: o 404 não recria a escala em miniatura.
+  expect(main).not.toMatch(/regua|escala-/i);
+  expect(cssDaPagina(html)).not.toMatch(/regua-capacidade|home-escala/);
+
+  const destinos = [
+    { href: "/aparelhos/", rotulo: "Aparelhos" },
+    { href: "/assistente/", rotulo: "Assistente" },
+    { href: "/comparar/", rotulo: "Comparar" },
+    { href: "/", rotulo: "Home" },
+  ];
+  const links = [
+    ...main.matchAll(/<a class="pagina-404-link" href="([^"]+)">/g),
+  ].map((achado) => achado[1]);
+  expect(links).toEqual(destinos.map((destino) => destino.href));
+  for (const destino of destinos) {
+    expect(texto).toContain(destino.rotulo);
+  }
+
+  // Uma coluna só, sem palavra que force rolagem horizontal em 320/390 px, e
+  // alvo de 44 px em cada destino.
+  const css = cssDaPagina(html);
+  const regraLinks = /\.pagina-404-links\{[^}]*\}/.exec(css)?.[0] ?? "";
+  expect(regraLinks).toContain("grid-template-columns:minmax(0,1fr)");
+  expect(regraLinks).toContain("overflow-wrap:anywhere");
+  conterDeclaracoes(css, ".pagina-404-link", [
+    "min-height:44px",
+    "white-space:normal",
+  ]);
+
+  const sitemap = readFileSync(join(distDir, "sitemap-0.xml"), "utf8");
+  expect(sitemap).not.toContain("/404");
 }
 
 /**
@@ -368,7 +530,11 @@ function versaoDaTabela(): { hash: string; obtidoEm: string } | undefined {
     : undefined;
 }
 
-/** A linha de versão aparece uma vez por página, no rodapé, em todas as rotas. */
+/**
+ * A linha de versão aparece uma vez por página na tela, no rodapé, em todas as
+ * rotas. A ficha imprime a mesma versão no cabeçalho de papel (ticket 78), então
+ * o bloco `.ficha-impressao` sai da contagem: ele só é exibido na impressão.
+ */
 function conferirVersaoNoRodape(html: string): {
   rodape: string;
   inicioRodape: number;
@@ -382,8 +548,12 @@ function conferirVersaoNoRodape(html: string): {
   expect(rodape).toContain(
     `Versão da tabela: ${versao?.hash} · obtida em ${versao?.obtidoEm}`,
   );
-  expect(html.split("Versão da tabela:")).toHaveLength(2);
-  expect(html.split(versao?.hash as string)).toHaveLength(2);
+  const htmlDaTela = html.replace(
+    /<div class="ficha-impressao">[\s\S]*?<\/div>/,
+    "",
+  );
+  expect(htmlDaTela.split("Versão da tabela:")).toHaveLength(2);
+  expect(htmlDaTela.split(versao?.hash as string)).toHaveLength(2);
   return {
     rodape,
     inicioRodape,
@@ -450,7 +620,7 @@ function conferirHomeHub(html: string): void {
   // A ação primária leva ao Assistente com área e sol já preenchidos; a
   // secundária abre o recorte exato da capacidade.
   expect(simulador).toMatch(
-    /<a class="botao botao-primario" href="\/assistente\/\?forma=metros&amp;area=20&amp;sol=tarde">/,
+    /<a class="botao botao-primario" href="\/assistente\/\?forma=metros&amp;area=20&amp;sol=tarde" data-astro-prefetch="">/,
   );
   expect(simulador).toContain("Continuar no Assistente");
   expect(simulador).toContain('href="/aparelhos/?btu=18000"');
@@ -672,7 +842,7 @@ function conferirHomeHub(html: string): void {
     /\.home-assistente|\.home-passos|\.home-passo-numero/,
   );
   expect(html).toContain(
-    '<a href="/assistente/">Ajustar os outros fatores no Assistente</a>',
+    '<a href="/assistente/" data-astro-prefetch="">Ajustar os outros fatores no Assistente</a>',
   );
 
   // 8. FAQ visível e o mesmo conteúdo no JSON-LD FAQPage. WebSite e canonical
@@ -913,6 +1083,113 @@ function conferirHomeHub(html: string): void {
   expect(html).not.toContain("ofertas.json");
 }
 
+/**
+ * Índice editorial (ticket 82, refeito): todas as Análises em pranchas iguais,
+ * com a imagem real e a legenda em mono, e nenhuma data de publicação na rota.
+ * A prova lê só o HTML e o CSS publicados — nenhum dado ou foto é inventado.
+ */
+function conferirIndiceEditorial(
+  html: string,
+  analises: readonly AnaliseFixture[],
+): void {
+  const urlDe = (analise: AnaliseFixture): string =>
+    `/analises/${analise.slug}/`;
+  expect(analises.length).toBeGreaterThan(0);
+
+  conferirShell(html, { ativo: "Análises", largura: "leitura" });
+  expect(html).toContain("<h1>Análises</h1>");
+  expect(textoDaPagina(html)).toContain(
+    "Leituras editoriais para decidir a compra, sempre com link para os dados oficiais do INMETRO de cada Aparelho.",
+  );
+  expect(html).toContain('class="indice-analises"');
+  expect(html).not.toContain("analises-cartao");
+
+  // Nem manchete nem régua: todas as Análises estão na mesma lista de pranchas.
+  expect(html).not.toContain("indice-destaque");
+  expect(html).not.toContain("indice-analises-linhas");
+  expect(html.match(/class="indice-prancha(?: |")/g) ?? []).toHaveLength(
+    analises.length,
+  );
+
+  // A data não aparece na rota — nem como `<time>`, nem como atributo, nem como
+  // texto —, mas continua no frontmatter e na ordenação do carregador.
+  expect(html).not.toContain("<time");
+  expect(html).not.toContain("datetime=");
+  for (const analise of analises) {
+    expect(html).not.toContain(analise.data);
+  }
+
+  analises.forEach((analise, indice) => {
+    expect(html).toContain(`href="${urlDe(analise)}"`);
+    // O ordinal da prancha vem da posição e não é conteúdo para leitor de tela.
+    const ordinal = String(indice + 1).padStart(2, "0");
+    expect(html).toContain(
+      `<span class="indice-prancha-numero" aria-hidden="true">${ordinal}</span>`,
+    );
+
+    const dados = dadosDoAparelhoNaBase(analise.aparelhoId);
+    if (dados === undefined) {
+      expect(html).not.toContain(`href="/aparelhos/${analise.aparelhoId}/"`);
+      expect(html).toContain("Fora da tabela atual");
+    } else {
+      expect(html).toContain(`href="/aparelhos/${analise.aparelhoId}/"`);
+      expect(textoDaPagina(html)).toContain(dados.marca);
+      for (const capacidade of dados.capacidades) {
+        expect(textoDaPagina(html)).toContain(capacidade);
+      }
+    }
+
+    // A imagem de abertura é a real, com o alt do frontmatter; sem imagem, a
+    // prancha fica só com texto (nada de foto inventada).
+    if (analise.imagem !== undefined) {
+      expect(html).toMatch(
+        new RegExp(
+          `<img[^>]+alt="${(analise.imagemAlt ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`,
+        ),
+      );
+    }
+  });
+
+  // A Análise sem imagem publica a prancha sem a coluna visual.
+  const semImagem = analises.find((analise) => analise.imagem === undefined);
+  if (semImagem !== undefined) {
+    expect(html).toContain("indice-prancha--sem-imagem");
+  }
+
+  // A ordem é a do carregador: a mais recente primeiro, sem destaque de posição.
+  const posicoes = analises.map((analise) =>
+    html.indexOf(`href="${urlDe(analise)}"`),
+  );
+  expect(posicoes.every((posicao) => posicao >= 0)).toBe(true);
+  for (let indice = 1; indice < posicoes.length; indice += 1) {
+    expect(posicoes[indice]).toBeGreaterThan(posicoes[indice - 1] as number);
+  }
+
+  const css = cssDaPagina(html);
+  expect(css).not.toMatch(/\.indice-destaque|\.indice-linha/);
+  // A foto preenche a coluna no desktop e mantém 16:10 no celular.
+  conterDeclaracoes(css, ".indice-prancha-imagem img", [
+    "aspect-ratio:16/10",
+    "height:100%",
+    "object-fit:cover",
+  ]);
+  // A prancha tem duas colunas (imagem e texto) e vira uma só sem imagem.
+  conterDeclaracoes(css, ".indice-prancha", [
+    "grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)",
+  ]);
+  conterDeclaracoes(css, ".indice-prancha--sem-imagem", [
+    "grid-template-columns:minmax(0,1fr)",
+  ]);
+  conterDeclaracoes(css, ".indice-prancha-legenda", [
+    "font-family:var(--fonte-mono)",
+    "font-variant-numeric:tabular-nums",
+  ]);
+  conterDeclaracoes(css, ".indice-prancha-acoes a", ["min-height:44px"]);
+  expect(css).toMatch(
+    /@media \(width<=40rem\)\{[^@]*\.indice-prancha\{[^}]*grid-template-columns:minmax\(0,1fr\)/,
+  );
+}
+
 function mdx(analise: AnaliseFixture, corpo: string): string {
   const imagem =
     analise.imagem === undefined
@@ -928,6 +1205,171 @@ ${imagem}---
 
 ${corpo}
 `;
+}
+
+/**
+ * Template editorial da Análise (ticket 83): o `<article>` publica a trilha, o
+ * H1 display, a linha mono, a nota, o corpo e os CTAs nessa ordem. A trilha
+ * mantém o `Article` e ganha o `BreadcrumbList` no ticket 86.
+ */
+function conferirTemplateEditorial(
+  html: string,
+  esperado: { url: string; titulo: string },
+): void {
+  const inicio = html.indexOf('<article class="analise-artigo">');
+  expect(inicio, "artigo editorial ausente").toBeGreaterThan(-1);
+  const artigo = html.slice(inicio, html.indexOf("</article>", inicio));
+  const css = cssDaPagina(html);
+
+  // Trilha visual antes do título, com o `BreadcrumbList` (ticket 86) saindo
+  // dos mesmos itens: Início / Análises / título, em URL absoluta.
+  expect(artigo).toContain('<nav class="trilha analise-trilha"');
+  expect(artigo).toContain('aria-label="Trilha de navegação"');
+  expect(artigo).toContain(
+    'href="/analises/" data-astro-prefetch>Análises</a>',
+  );
+  expect(artigo).toContain('aria-current="page"');
+  expect(artigo.indexOf("analise-trilha")).toBeLessThan(
+    artigo.indexOf("analise-titulo"),
+  );
+  // O `Article` continua sendo o primeiro bloco; o breadcrumb vem depois.
+  const blocos = jsonLdsDaPagina(html);
+  expect(blocos.map((bloco) => bloco["@type"])).toEqual([
+    "Article",
+    "BreadcrumbList",
+  ]);
+  const trilhaEstruturada = blocos[1] as {
+    itemListElement: Array<{ position: number; name: string; item: string }>;
+  };
+  const itensTrilha = trilhaEstruturada.itemListElement;
+  expect(itensTrilha.map((item) => item.position)).toEqual([1, 2, 3]);
+  expect(itensTrilha.map((item) => item.name)).toEqual([
+    "Início",
+    "Análises",
+    esperado.titulo,
+  ]);
+  expect(itensTrilha.map((item) => item.item)).toEqual([
+    "https://especialista-do-ar.pages.dev/",
+    "https://especialista-do-ar.pages.dev/analises/",
+    esperado.url,
+  ]);
+  // Coerência com a trilha visível: mesmos rótulos, na mesma ordem.
+  for (const item of itensTrilha.slice(0, 2)) {
+    expect(artigo).toContain(`>${item.name}</a>`);
+  }
+
+  expect(artigo).toContain('<h1 class="analise-titulo">');
+  expect(artigo).toContain('<p class="analise-meta">');
+  expect(artigo).toMatch(/<time datetime="\d{4}-\d{2}-\d{2}">/);
+  expect(artigo).toMatch(/\d+ min de leitura/);
+  expect(jsonLdDaPagina(html)["@type"]).toBe("Article");
+
+  // A nota de transparência é a mesma de sempre, agora como bloco de nota.
+  const nota = /<aside class="analise-nota"[\s\S]*?<\/aside>/.exec(artigo);
+  expect(nota).not.toBeNull();
+  expect(textoDaPagina(nota?.[0] ?? "")).toContain("Aviso de transparência");
+  expect(textoDaPagina(nota?.[0] ?? "")).toContain(
+    "Este artigo contém links de afiliados. Podemos receber uma comissão pelas compras realizadas através desses links, sem custo adicional para você.",
+  );
+  expect(artigo.indexOf("analise-nota")).toBeLessThan(
+    artigo.indexOf("analise-corpo"),
+  );
+
+  // Estrutura do corpo: subtítulos, lista, link e citação saem no HTML.
+  expect(artigo).toContain('<div class="analise-corpo">');
+  expect(artigo).toMatch(/<h2[^>]*>Uma seção<\/h2>/);
+  expect(artigo).toMatch(/<h3[^>]*>Um detalhe<\/h3>/);
+  expect(artigo).toContain("<li>primeiro item</li>");
+  expect(artigo).toContain('href="/aparelhos/"');
+  expect(artigo).toContain("<blockquote>");
+
+  // A tabela do corpo continua tabela, com cabeçalhos escopados e uma região
+  // de rolagem rotulada e focável no celular (ticket 87).
+  const tabelaCorpo = /<section class="analise-tabela"[\s\S]*?<\/section>/.exec(
+    artigo,
+  );
+  expect(tabelaCorpo, "tabela da Análise ausente").not.toBeNull();
+  const htmlTabela = tabelaCorpo?.[0] ?? "";
+  expect(htmlTabela).toContain('tabindex="0"');
+  expect(htmlTabela).toContain(
+    'aria-label="Dados oficiais e fabricante; role horizontalmente para ver todas as colunas"',
+  );
+  expect(htmlTabela).toContain(
+    "<caption>Dado, INMETRO e fabricante da fixture</caption>",
+  );
+  for (const cabecalho of [
+    '<th scope="col">Dado</th>',
+    '<th scope="col">INMETRO</th>',
+    '<th scope="col">Fabricante</th>',
+    '<th scope="row">Capacidade</th>',
+  ]) {
+    expect(htmlTabela).toContain(cabecalho);
+  }
+
+  // Figura real (a da fixture), com dimensões inferidas e atributos explícitos.
+  const figura = /<figure class="analise-figura">[\s\S]*?<\/figure>/.exec(
+    artigo,
+  );
+  expect(figura, "figura da Análise ausente").not.toBeNull();
+  const imagem = /<img[^>]+>/.exec(figura?.[0] ?? "");
+  expect(imagem).not.toBeNull();
+  for (const atributo of [
+    'width="2736"',
+    'height="2188"',
+    'loading="eager"',
+    'decoding="async"',
+    'alt="Foto real da abertura"',
+  ]) {
+    expect(imagem?.[0]).toContain(atributo);
+  }
+  expect(figura?.[0]).toContain("Legenda da figura");
+
+  // Contrato visual publicado no CSS (o minificador remove os espaços).
+  conterDeclaracoes(css, ".analise-titulo", [
+    "font-family:var(--fonte-interface)",
+    "font-size:var(--texto-display)",
+    "font-weight:var(--peso-medio)",
+    "line-height:var(--entrelinha-display)",
+  ]);
+  conterDeclaracoes(css, ".analise-meta", [
+    "font-family:var(--fonte-mono)",
+    "font-variant-numeric:tabular-nums",
+  ]);
+  conterDeclaracoes(css, ".analise-nota", [
+    "border-left:2px solid var(--foco)",
+    "border-radius:0",
+  ]);
+  conterDeclaracoes(css, ".analise-corpo", [
+    "font-family:var(--fonte-leitura)",
+    "font-size:var(--texto-corpo)",
+    "line-height:var(--entrelinha-corpo)",
+  ]);
+  // O minificador agrupa as duas regras de título numa só.
+  conterDeclaracoes(css, ".analise-corpo h2,.analise-corpo h3", [
+    "font-family:var(--fonte-interface)",
+  ]);
+  expect(css).toMatch(
+    /\.analise-corpo ul>li:before\{[^}]*width:1px;height:1px/,
+  );
+  expect(css).toMatch(
+    /\.analise-corpo a\{[^}]*text-decoration(?:-line)?:underline/,
+  );
+  conterDeclaracoes(css, ".analise-corpo blockquote", [
+    "font-family:var(--fonte-leitura)",
+    "font-style:italic",
+  ]);
+  // A rolagem sai da `<table>` (que mantém a semântica de tabela) e passa para
+  // o contêiner, que também recebe o contorno de foco global (ticket 87).
+  conterDeclaracoes(css, ".analise-tabela", ["overflow-x:auto"]);
+  expect(regraCss(css, ".analise-corpo table")).not.toContain("display:block");
+  conterDeclaracoes(css, ".analise-figura figcaption", [
+    "font-family:var(--fonte-mono)",
+  ]);
+  // CTAs seguem cartões de hairline e empilham no celular.
+  conterDeclaracoes(css, ".cta-cartao", ["border:1px solid var(--linha)"]);
+  expect(css).toMatch(
+    /@media \(width<=40rem\)\{[^@]*\.cta-cartao-acoes\{[^}]*flex-direction:column/,
+  );
 }
 
 function buildarSite(analisesBase?: string, ofertasJson?: string): void {
@@ -977,6 +1419,32 @@ function capacidadeDoAparelho(id: string): number | undefined {
     readFileSync(join(dataBuildDir, "consulta.json"), "utf8"),
   ) as Array<{ id: string; capacidadesBtu: number[] }>;
   return itens.find((item) => item.id === id)?.capacidadesBtu[0];
+}
+
+/**
+ * Identidade e capacidades publicadas do Aparelho, lidas da base — o índice
+ * editorial não pode inventar marca, modelo nem BTU para um Aparelho Ausente.
+ */
+function dadosDoAparelhoNaBase(
+  id: string,
+): { marca: string; modelo: string; capacidades: string[] } | undefined {
+  const aparelho = aparelhosDaBase().find((item) => item.id === id);
+  if (aparelho === undefined) {
+    return undefined;
+  }
+  const itens = JSON.parse(
+    readFileSync(join(dataBuildDir, "consulta.json"), "utf8"),
+  ) as Array<{ id: string; capacidadesBtu: number[] }>;
+  const numero = new Intl.NumberFormat("pt-BR");
+  return {
+    marca: aparelho.marca,
+    modelo: aparelho.modelo,
+    capacidades: [
+      ...new Set(itens.find((item) => item.id === id)?.capacidadesBtu ?? []),
+    ]
+      .sort((a, b) => a - b)
+      .map((btu) => `${numero.format(btu)} BTU/h`),
+  };
 }
 
 /**
@@ -1089,9 +1557,55 @@ describe("build com uma Análise de fixture", () => {
       mdx(
         valida,
         [
+          'import { Image } from "astro:assets";',
+          'import abertura from "../src/assets/analises/samsung-windfree-ai-pro-12000/abertura.webp";',
+          "",
           // O MDX não repete o CTA de Oferta: os cartões são garantidos pelo
           // template da Análise (ticket 47).
           "Corpo editorial da fixture, com números próprios.",
+          "",
+          "## Uma seção",
+          "",
+          "Texto com [link](/aparelhos/) e mais palavras.",
+          "",
+          '<section class="analise-tabela" tabindex="0" aria-label="Dados oficiais e fabricante; role horizontalmente para ver todas as colunas">',
+          "  <table>",
+          "    <caption>Dado, INMETRO e fabricante da fixture</caption>",
+          "    <thead>",
+          "      <tr>",
+          '        <th scope="col">Dado</th>',
+          '        <th scope="col">INMETRO</th>',
+          '        <th scope="col">Fabricante</th>',
+          "      </tr>",
+          "    </thead>",
+          "    <tbody>",
+          "      <tr>",
+          '        <th scope="row">Capacidade</th>',
+          "        <td>9.000 BTU/h</td>",
+          "        <td>9.000 BTU/h</td>",
+          "      </tr>",
+          "    </tbody>",
+          "  </table>",
+          "</section>",
+          "",
+          "### Um detalhe",
+          "",
+          "- primeiro item",
+          "- segundo item",
+          "",
+          "> Uma citação editorial.",
+          "",
+          '<figure class="analise-figura">',
+          "  <Image",
+          "    src={abertura}",
+          '    alt="Foto real da abertura"',
+          "    widths={[480, 720, 1080]}",
+          '    sizes="(min-width: 68rem) 60rem, 100vw"',
+          '    loading="eager"',
+          '    decoding="async"',
+          "  />",
+          "  <figcaption>Legenda da figura</figcaption>",
+          "</figure>",
         ].join("\n"),
       ),
     );
@@ -1107,8 +1621,19 @@ describe("build com uma Análise de fixture", () => {
     buildarSite(fixtureBase, ofertasJson);
 
     const htmlValida = lerHtml("analises", valida.slug);
-    conferirShell(htmlValida, { ativo: "Análises", largura: "leitura" });
-    expect(htmlValida).toContain(`<h1>${valida.titulo}</h1>`);
+    conferirShell(htmlValida, {
+      ativo: "Análises",
+      largura: "leitura",
+      tipoOg: "article",
+      imagemSocial: true,
+    });
+    conferirTemplateEditorial(htmlValida, {
+      url: `https://especialista-do-ar.pages.dev/analises/${valida.slug}/`,
+      titulo: valida.titulo,
+    });
+    expect(htmlValida).toContain(
+      `<h1 class="analise-titulo">${valida.titulo}</h1>`,
+    );
     expect(htmlValida).toContain("Corpo editorial da fixture");
     expect(htmlValida).toContain(`datetime="${valida.data}"`);
     expect(htmlValida).toContain(`href="/aparelhos/${aparelho.id}/"`);
@@ -1120,6 +1645,24 @@ describe("build com uma Análise de fixture", () => {
     expect(jsonLd.datePublished).toBe(valida.data);
     expect(jsonLd.description).toBe(valida.descricao);
     expect(jsonLd.url).toContain(`/analises/${valida.slug}/`);
+
+    // A imagem real de abertura vira `og:image` em URL absoluta (ticket 86) e o
+    // arquivo otimizado existe mesmo no build — nada de imagem fictícia.
+    const imagemOg = htmlValida.match(
+      /<meta property="og:image" content="([^"]*)">/,
+    )?.[1];
+    expect(imagemOg).toBeDefined();
+    expect(
+      existsSync(
+        join(distDir, new URL(imagemOg as string).pathname.replace(/^\//, "")),
+      ),
+    ).toBe(true);
+    expect(htmlValida).toContain(
+      '<meta property="og:image:type" content="image/webp">',
+    );
+    expect(htmlValida).toContain(
+      `<meta property="og:image:alt" content="${valida.imagemAlt}">`,
+    );
 
     // Banner de transparência no topo, antes do corpo do artigo, com o texto
     // exato aprovado (ticket 47).
@@ -1141,6 +1684,17 @@ describe("build com uma Análise de fixture", () => {
     expect(htmlValida).toContain("Calcular os BTUs do meu ambiente");
     expect(htmlValida).toContain('href="/assistente/"');
     expect(htmlValida).toContain("Onde comprar");
+    // Ordem do template (ticket 83): Oferta no topo, Assistente, dados
+    // oficiais, Oferta no fim e a ação final de pesquisa.
+    const posicoesCta = [
+      htmlValida.indexOf("Ver oferta"),
+      htmlValida.indexOf("Calcular os BTUs do meu ambiente"),
+      htmlValida.indexOf("Dados oficiais do INMETRO"),
+      htmlValida.indexOf("Onde comprar"),
+      htmlValida.indexOf("Continue a pesquisa"),
+    ];
+    expect(posicoesCta.every((posicao) => posicao > -1)).toBe(true);
+    expect(posicoesCta).toEqual([...posicoesCta].sort((a, b) => a - b));
     for (const ofertaPublicada of ofertasFixture) {
       expect(htmlValida).toContain(`href="${ofertaPublicada.url}"`);
     }
@@ -1206,9 +1760,26 @@ describe("build com uma Análise de fixture", () => {
       expect(htmlFicha).toContain(`href="${ofertaPublicada.url}"`);
     }
     expect(htmlFicha).toContain('rel="sponsored nofollow noopener"');
-    // A seção "Ofertas" entra no índice de seções (ticket 62).
+    // A seção "Ofertas" entra no índice de seções (ticket 62) e é uma seção do
+    // datasheet com âncora (ticket 76).
     expect(htmlFicha).toContain('href="#ofertas"');
-    expect(htmlFicha).toContain('<section class="ofertas" id="ofertas">');
+    expect(htmlFicha).toContain(
+      '<section class="ofertas" id="ofertas" tabindex="-1">',
+    );
+    // A Análise é editorial e vem depois da Proveniência, separada do dado
+    // oficial por hairline; a faixa de Ofertas fecha a leitura depois dela.
+    expect(htmlFicha).toContain(
+      '<section id="analise" tabindex="-1" class="analise-destaque">',
+    );
+    expect(htmlFicha).toContain('class="ficha-analise-link"');
+    const posicaoProveniencia = htmlFicha.indexOf('<section id="proveniencia"');
+    const posicaoAnalise = htmlFicha.indexOf('<section id="analise"');
+    const posicaoOfertasFicha = htmlFicha.indexOf('<section class="ofertas"');
+    expect(posicaoAnalise).toBeGreaterThan(posicaoProveniencia);
+    expect(posicaoOfertasFicha).toBeGreaterThan(posicaoAnalise);
+    expect(cssDaPagina(htmlFicha)).toMatch(
+      /\.aparelho>section\{[^}]*border-top:1px solid var\(--linha\)/,
+    );
     // A faixa não tem mais parágrafo de apresentação: título e lista de Ofertas.
     // O aviso de afiliado não está no texto visível (ticket 108); ele fica no
     // `title` do logo, no nome acessível e no rodapé.
@@ -1223,7 +1794,7 @@ describe("build com uma Análise de fixture", () => {
       "Não fazem parte dos dados técnicos do INMETRO",
     );
 
-    expect(lerHtml("analises")).toContain(`href="/analises/${valida.slug}/"`);
+    conferirIndiceEditorial(lerHtml("analises"), [valida, ausente, semOferta]);
 
     // A home exibe a grade estática de Análises em destaque (ticket 108): as
     // três Análises mais recentes, cada uma num cartão, todos no HTML do build.
@@ -1283,8 +1854,9 @@ describe("build com uma Análise de fixture", () => {
     expect(posicoes.every((posicao) => posicao >= 0)).toBe(true);
     expect(posicoes[0]).toBeLessThan(posicoes[1] as number);
     expect(posicoes[1]).toBeLessThan(posicoes[2] as number);
-    // Duas Análises com imagem real abrem pelo cartão de imagem (a primeira
-    // eager, a segunda lazy); a terceira, sem imagem, abre pela data e título.
+    // Duas Análises com imagem real abrem pelo cartão de imagem; a seção fica
+    // abaixo da dobra, então as duas carregam de forma lazy (ticket 88). A
+    // terceira, sem imagem, abre pelo título.
     expect(destaquesHtml.match(/analises-cartao-imagem/g) ?? []).toHaveLength(
       2,
     );
@@ -1292,10 +1864,10 @@ describe("build com uma Análise de fixture", () => {
     expect(destaquesHtml).toContain(
       'alt="Abertura da segunda análise de fixture"',
     );
-    expect(destaquesHtml).toContain('loading="eager"');
+    expect(destaquesHtml).not.toContain('loading="eager"');
     expect(destaquesHtml).toContain('loading="lazy"');
-    // A terceira Análise não tem imagem: o cartão abre pela data e pelo
-    // título, sem fotografia inventada nem bloco decorativo.
+    // A terceira Análise não tem imagem: o cartão abre pelo título, sem
+    // fotografia inventada nem bloco decorativo.
     const cartoesDestaque = [
       ...destaquesHtml.matchAll(
         /<article class="analises-cartao">[\s\S]*?<\/article>/g,
@@ -1304,13 +1876,14 @@ describe("build com uma Análise de fixture", () => {
     expect(cartoesDestaque).toHaveLength(3);
     const cartaoSemImagem = cartoesDestaque[2] ?? "";
     expect(cartaoSemImagem).not.toContain("analises-cartao-imagem");
-    const dataNoCartao = `<time datetime="${semOferta.data}">${semOferta.data}</time>`;
-    const tituloNoCartao = `>${semOferta.titulo}</a>`;
-    expect(cartaoSemImagem).toContain(dataNoCartao);
-    expect(cartaoSemImagem).toContain(tituloNoCartao);
-    expect(cartaoSemImagem.indexOf(dataNoCartao)).toBeLessThan(
-      cartaoSemImagem.indexOf(tituloNoCartao),
-    );
+    expect(cartaoSemImagem).toContain(`>${semOferta.titulo}</a>`);
+    // Nenhum cartão publica a data de publicação: ela só ordena o build.
+    expect(destaquesHtml).not.toContain("<time");
+    expect(destaquesHtml).not.toContain("datetime=");
+    expect(destaquesHtml).not.toContain("analises-destaque-data");
+    for (const analise of [valida, ausente, semOferta]) {
+      expect(destaquesHtml).not.toContain(analise.data);
+    }
     // A Oferta é uma linha por loja, com o aviso no tooltip do logo; o título
     // “Onde comprar” e o parágrafo de divulgação não existem mais no cartão.
     expect(destaquesHtml).toContain('title="link de afiliado"');
@@ -1493,6 +2066,15 @@ describe("build com uma Análise de fixture", () => {
     );
     expect(htmlSemOferta).not.toContain("Onde comprar");
     expect(htmlSemOferta).not.toContain('rel="sponsored');
+    // Sem imagem de abertura, a Análise continua `article` e não anuncia
+    // `og:image`: nenhuma imagem fictícia entra no lugar (ticket 86).
+    expect(htmlSemOferta).toContain(
+      '<meta property="og:type" content="article">',
+    );
+    expect(htmlSemOferta).not.toContain('property="og:image"');
+    expect(htmlSemOferta).toContain(
+      '<meta name="twitter:card" content="summary">',
+    );
 
     // O rodapé ganha a linha de afiliado ao lado da Versão da tabela, com link
     // para os Termos — e ela aparece mesmo sem Oferta na página (ticket 58).
@@ -1526,11 +2108,170 @@ describe("build com uma Análise de fixture", () => {
     }
     expect(htmlComparar).not.toContain("ofertas.json");
 
+    // Os três slots de instrumento (ticket 79) já saem do SSR como uma lista
+    // rotulada; as sugestões ficam no fluxo, sem cobrir o campo seguinte.
+    const cssComparar = cssDaPagina(htmlComparar);
+    expect(htmlComparar).toContain('aria-label="Modelos em comparação"');
+    expect(cssComparar).toMatch(
+      /\.comparar-slots\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/,
+    );
+    expect(cssComparar).toMatch(
+      /\.comparar-slot\{[^}]*border:1px solid var\(--linha\)/,
+    );
+    expect(cssComparar).toMatch(/\.comparar-sugestoes\{[^}]*position:static/);
+    expect(cssComparar).toMatch(/\.comparar-cartao-custo\{[^}]*display:grid/);
+    expect(cssComparar).toMatch(/\.comparar-acao\{[^}]*min-height:44px/);
+    expect(cssComparar).toMatch(
+      /@media \(width<56\.25rem\)\{[^@]*\.comparar-slots\{grid-template-columns:minmax\(0,1fr\)\}/,
+    );
+    expect(cssComparar).not.toMatch(/\.comparar-aviso\{[^}]*#fffbeb/);
+
+    // A matriz e o painel de custo (ticket 80) saem publicados no mesmo sistema
+    // de instrumento: papel/mono na coluna fixa, hairlines, seção em tinta e o
+    // aviso de rolagem dirigido pelo próprio contêiner.
+    conterDeclaracoes(cssComparar, ".comparar-painel-custo", [
+      "border:1px solid var(--linha)",
+      "border-radius:var(--raio-sm)",
+      "background:var(--giz)",
+    ]);
+    conterDeclaracoes(cssComparar, ".comparar-painel-metodo", [
+      "font-family:var(--fonte-mono)",
+    ]);
+    conterDeclaracoes(cssComparar, ".comparar-matriz thead", [
+      "position:sticky",
+      "top:0",
+    ]);
+    conterDeclaracoes(cssComparar, ".comparar-matriz thead th", [
+      "position:sticky",
+      "top:0",
+      "background:var(--papel)",
+    ]);
+    conterDeclaracoes(cssComparar, ".comparar-matriz .comparar-atributo", [
+      "position:sticky",
+      "left:0",
+      "background:var(--papel)",
+      "font-family:var(--fonte-mono)",
+    ]);
+    conterDeclaracoes(cssComparar, ".comparar-matriz td", [
+      "font-variant-numeric:tabular-nums",
+    ]);
+    conterDeclaracoes(cssComparar, ".comparar-matriz td+td", [
+      "border-left:1px solid var(--linha)",
+    ]);
+    // A seção precisa de dois seletores de classe: `.comparar-matriz td` e
+    // `tbody td` viriam depois e, com menor especificidade, apagariam tinta/giz.
+    conterDeclaracoes(cssComparar, ".comparar-matriz .comparar-secao", [
+      "background:var(--tinta)",
+      "color:var(--giz)",
+    ]);
+    conterDeclaracoes(cssComparar, ".comparar-matriz-rolagem", [
+      "overflow-x:auto",
+      "overscroll-behavior-x:contain",
+    ]);
+    expect(cssComparar).toContain(
+      "@supports (overflow-y:clip){.comparar-matriz-rolagem{overflow-y:clip}}",
+    );
+    const inicioDica = cssComparar.indexOf(
+      "@supports (animation-timeline:scroll()){.comparar-dica{",
+    );
+    expect(inicioDica).toBeGreaterThan(-1);
+    const dicaComRolagem = cssComparar.slice(inicioDica);
+    expect(dicaComRolagem).toContain("animation-timeline:scroll(inline)");
+    expect(dicaComRolagem).toContain("animation-range:0 24px");
+    for (const seletor of [
+      "comparar-matriz-rolagem",
+      "comparar-matriz",
+      "comparar-atributo",
+      "comparar-dica",
+      "comparar-painel-custo",
+      "comparar-painel-intro",
+      "comparar-painel-metodo",
+      "comparar-nota",
+      "comparar-secao",
+    ]) {
+      expect(cssComparar).not.toMatch(
+        new RegExp(
+          `\\.[^{}]*${seletor}\\{[^}]*(#fffbeb|#e0f2fe|\\.5rem|\\.75rem|\\.8rem|\\.85rem|\\.9rem)`,
+        ),
+      );
+    }
+
     // O Pagefind saiu (ticket 30): nem o índice nem a página /busca/ são gerados,
     // e os links antigos são redirecionados para a tabela de Aparelhos.
     esperarSemBuscaAntiga();
-    // As 2.234 páginas base mais as 3 Análises da fixture e o índice `/analises/`.
+    conferirPagina404();
+    // As páginas base mais as 3 Análises da fixture e o índice `/analises/`.
     expect(contarHtml(distDir)).toBe(PAGINAS_BASE + 3 + 1);
+  }, 600_000);
+
+  it("pré-carrega só a navegação deliberada, nunca a tabela nem a Oferta (ticket 90)", () => {
+    const home = lerHtml();
+
+    // Header e rodapé: todo link de navegação carrega o atributo.
+    const inicioMenu = home.indexOf('<nav class="site-nav"');
+    const menu = home.slice(inicioMenu, home.indexOf("</nav>", inicioMenu));
+    const linksDoMenu = [...menu.matchAll(/<a\b[^>]*>/g)];
+    expect(linksDoMenu.length).toBeGreaterThan(0);
+    for (const [link] of linksDoMenu) {
+      expect(link).toContain("data-astro-prefetch");
+    }
+    const inicioRodape = home.indexOf('<footer class="site-footer"');
+    const rodape = home.slice(
+      inicioRodape,
+      home.indexOf("</footer>", inicioRodape),
+    );
+    for (const pagina of Object.values(PAGINAS_INSTITUCIONAIS)) {
+      expect(rodape).toContain(`href="${pagina.href}" data-astro-prefetch`);
+    }
+
+    // CTAs do hero (ilha React), cartões de Aparelho e cartões de Análise.
+    expect(home).toMatch(
+      /class="botao botao-primario" href="\/assistente\/\?[^"]*" data-astro-prefetch=""/,
+    );
+    expect(home).toMatch(
+      /class="botao botao-secundario" href="\/aparelhos\/\?btu=\d+" data-astro-prefetch=""/,
+    );
+    expect(home).toMatch(
+      /<a href="\/aparelhos\/ap-[^"]+\/" data-astro-prefetch>/,
+    );
+    expect(home).toContain(
+      '<a class="analises-destaque-todas" href="/analises/" data-astro-prefetch',
+    );
+    expect(home).toMatch(/<a href="\/analises\/[^"]+" data-astro-prefetch>/);
+
+    // Cartões do índice: a foto também navega para a Análise.
+    const indice = lerHtml("analises");
+    expect(indice).toMatch(
+      /<a class="indice-prancha-imagem"[^>]*data-astro-prefetch>/,
+    );
+
+    // Ficha: trilha, “Comparar este modelo”, “Leia a análise” e a marca.
+    const ficha = lerHtml("aparelhos", aparelho.id);
+    expect(ficha).toContain(
+      '<a href="/aparelhos/" data-astro-prefetch>Aparelhos</a>',
+    );
+    expect(ficha).toContain(
+      `href="/comparar/?ids=${aparelho.id}" data-astro-prefetch`,
+    );
+    expect(ficha).toMatch(
+      /class="ficha-analise-link" href="[^"]+" data-astro-prefetch>/,
+    );
+    expect(ficha).toMatch(
+      /<a href="\/aparelhos\/\?marca=[^"]+" data-astro-prefetch>/,
+    );
+    // A Oferta é um link externo/comercial: prefetch desligado explicitamente.
+    expect(ficha).toMatch(
+      /<a class="oferta-cartao[^>]*href="https:\/\/[^"]+"[^>]*data-astro-prefetch="false"/,
+    );
+
+    // Análise: “Ver ficha técnica” é navegação; a Oferta continua de fora.
+    const analise = lerHtml("analises", valida.slug);
+    expect(analise).toContain(
+      `<a href="/aparelhos/${aparelho.id}/" data-astro-prefetch>`,
+    );
+    expect(analise).toMatch(
+      /<a class="oferta-cartao[^>]*href="https:\/\/[^"]+"[^>]*data-astro-prefetch="false"/,
+    );
   }, 600_000);
 });
 
@@ -1558,11 +2299,12 @@ describe("build com Análise inválida", () => {
 });
 
 describe("build sem nenhuma Análise (estado zero)", () => {
-  it("mantém as 2.234 páginas e omite seção, menu e analises.json", () => {
+  it("mantém as páginas base e omite seção, menu e analises.json", () => {
     // Diretório vazio explícito: o conteúdo publicado já pode ter Análises.
     buildarSite(criarDiretorioTemporario());
 
     conferirPaginasInstitucionais();
+    conferirPagina404();
     expect(contarHtml(distDir)).toBe(PAGINAS_BASE);
     expect(existsSync(join(distDir, "analises"))).toBe(false);
     expect(existsSync(join(distDir, "analises.json"))).toBe(false);
@@ -1637,6 +2379,90 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     );
     expect(htmlAssistente).toContain("Onde você vai usar o ar-condicionado?");
     expect(htmlAssistente).toContain("Etapa 1 de 5");
+
+    // Ticket 81: o trilho vem no HTML (sem JS) com cinco segmentos e valores
+    // acessíveis; o CSS publicado confirma o traço de cinco colunas, os alvos
+    // de toque e a coluna única no celular — sem pills/hex do visual antigo.
+    const trilhaHtml =
+      htmlAssistente.match(/role="progressbar"[^>]*>/)?.[0] ?? "";
+    expect(trilhaHtml).toMatch(/aria-valuemin="1"/);
+    expect(trilhaHtml).toMatch(/aria-valuemax="5"/);
+    expect(trilhaHtml).toMatch(/aria-valuenow="1"/);
+    expect(trilhaHtml).toMatch(/aria-valuetext="Etapa 1 de 5"/);
+    expect(
+      htmlAssistente.match(/assistente-progresso-segmento/g) ?? [],
+    ).toHaveLength(5);
+    expect(htmlAssistente).toContain('data-atual="true"');
+
+    const cssAssistente = cssDaPagina(htmlAssistente);
+    conterDeclaracoes(cssAssistente, ".assistente-progresso-trilha", [
+      "grid-template-columns:repeat(5,minmax(0,1fr))",
+    ]);
+    conterDeclaracoes(
+      cssAssistente,
+      ".assistente-progresso-segmento[data-atual=true]",
+      ["background:var(--foco)"],
+    );
+    for (const seletor of [
+      ".assistente-cartao",
+      ".assistente-forma",
+      ".assistente .campo-entrada",
+    ]) {
+      conterDeclaracoes(cssAssistente, seletor, ["min-height:56px"]);
+    }
+    conterDeclaracoes(cssAssistente, ".assistente-contador-botao", [
+      "width:44px",
+      "height:44px",
+    ]);
+    expect(cssAssistente).toMatch(
+      /@media \(width<=40rem\)\{[^@]*\.assistente-cartoes[^}]*grid-template-columns:minmax\(0,1fr\)/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(prefers-reduced-motion:reduce\)\{[^@]*\.assistente-progresso-segmento\{transition:none\}/,
+    );
+    for (const seletor of [
+      ".assistente-progresso-trilha",
+      ".assistente-cartao",
+      ".assistente-contador-botao",
+    ]) {
+      expect(regraCss(cssAssistente, seletor).join(";")).not.toMatch(
+        /999px|box-shadow|#[0-9a-f]{3,8}/i,
+      );
+    }
+
+    // Pós-revisão: a confiança é hairline; o botão bloqueado preserva o
+    // contraste do texto (sem opacidade) e o clique continua abrindo o erro.
+    conterDeclaracoes(cssAssistente, ".assistente-confianca", [
+      "border-inline-start:1px solid var(--cor-confianca)",
+    ]);
+    const avancarBloqueado = regraCss(
+      cssAssistente,
+      ".assistente-avancar[aria-disabled=true]",
+    );
+    for (const declaracao of [
+      "border-color:var(--linha-escura)",
+      "background:var(--giz)",
+      "color:var(--tinta)",
+      "cursor:not-allowed",
+    ]) {
+      expect(avancarBloqueado).toContain(declaracao);
+    }
+    expect(avancarBloqueado.join(";")).not.toMatch(/opacity:/);
+    // Hover e press só com ponteiro fino; o passo de 1 px e o press ficam
+    // além disso sob prefers-reduced-motion: no-preference.
+    expect(cssAssistente).toMatch(
+      /@media \(hover:hover\) and \(pointer:fine\)\{[^@]*\.assistente-cartao:hover/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(hover:hover\) and \(pointer:fine\) and \(prefers-reduced-motion:no-preference\)\{[^@]*\.assistente-cartao:hover\{transform:translateY\(-1px\)\}/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(hover:hover\) and \(pointer:fine\) and \(prefers-reduced-motion:no-preference\)\{[^@]*\.assistente-contador-botao:hover\{transform:translateY\(-1px\)\}/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(prefers-reduced-motion:reduce\)\{[^@]*\.assistente-cartao,.assistente-contador-botao,.assistente-analisado\{transition-property:background-color,border-color\}/,
+    );
+
     const jsonLdAssistente = jsonLdDaPagina(htmlAssistente);
     expect(jsonLdAssistente["@type"]).toBe("WebApplication");
     expect(jsonLdAssistente.name).toBe("Calculadora de BTUs");
@@ -1671,12 +2497,58 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       "Ver outros aparelhos da marca SPRINGER MIDEA",
     );
 
+    // O `BreadcrumbList` da ficha (ticket 86) repete a trilha visível em URLs
+    // absolutas e fecha na URL canônica do Aparelho — sem `og:image`, porque a
+    // ficha não tem imagem real.
+    const blocosSpringer = jsonLdsDaPagina(htmlSpringer);
+    expect(blocosSpringer.map((bloco) => bloco["@type"])).toEqual([
+      "BreadcrumbList",
+    ]);
+    const itensSpringer = (
+      blocosSpringer[0] as {
+        itemListElement: Array<{
+          position: number;
+          name: string;
+          item: string;
+        }>;
+      }
+    ).itemListElement;
+    expect(itensSpringer.map((item) => item.position)).toEqual([1, 2, 3]);
+    expect(itensSpringer.map((item) => item.name)).toEqual([
+      "Aparelhos",
+      "MIDEA",
+      springer?.modelo,
+    ]);
+    expect(itensSpringer.map((item) => item.item)).toEqual([
+      "https://especialista-do-ar.pages.dev/aparelhos/",
+      "https://especialista-do-ar.pages.dev/aparelhos/?marca=MIDEA",
+      `https://especialista-do-ar.pages.dev/aparelhos/${springer?.id}/`,
+    ]);
+    // O mesmo caminho aparece na trilha visível, na mesma ordem.
+    expect(htmlSpringer).toContain(
+      '<a href="/aparelhos/" data-astro-prefetch>Aparelhos</a>',
+    );
+    expect(htmlSpringer).toContain(
+      '<a href="/aparelhos/?marca=MIDEA" data-astro-prefetch>MIDEA</a>',
+    );
+    expect(htmlSpringer).toContain(
+      `<span aria-current="page">${springer?.modelo}</span>`,
+    );
+    expect(htmlSpringer).not.toContain('property="og:image"');
+
     // A página /aparelhos/ (ticket 27) é a tabela: o HTML traz o título, o
     // seletor "Ordenar por", os filtros novos e os chips; o CSS ligado esconde
     // o cabeçalho e vira cada linha em cartão abaixo de 640 px.
     const htmlTabela = lerHtml("aparelhos");
     expect(htmlTabela).toContain("<h1>Aparelhos de ar-condicionado</h1>");
-    expect(htmlTabela).toContain("<span>Ordenar por</span>");
+    expect(htmlTabela).toContain(
+      '<span class="campo-ordenar-rotulo">Ordenar por</span>',
+    );
+    // A barra de ferramentas (ticket 73) junta busca, recorte e ordenação no
+    // mesmo formulário sticky, e o painel sobreposto tem a saída "Ver N".
+    expect(htmlTabela).toContain('class="filtros barra-ferramentas"');
+    expect(htmlTabela).toContain('aria-controls="pesquisa-avancada"');
+    expect(htmlTabela).toContain('class="botao aplicar-filtros"');
     // Os filtros do redesign (ticket 34): cada um é um fieldset com legenda.
     for (const filtro of ["Marca", "Capacidade", "Função", "Tipo", "Classe"]) {
       expect(htmlTabela).toContain(`<legend>${filtro}</legend>`);
@@ -1718,8 +2590,17 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     expect(htmlHome).not.toContain(">Midea</button>");
     expect(htmlHome).not.toContain(">Até 9.000 BTU/h</button>");
 
-    expect(cssDaPagina(htmlTabela)).toMatch(
-      /@media \(width<=40rem\)\{[^@]*\.consulta \.tabela-aparelhos td\{[^}]*display:grid/,
+    // Ticket 72: a tabela continua tabela em todas as larguras. Abaixo de
+    // 900 px ela ganha largura mínima dentro do contêiner que rola; nenhuma
+    // célula vira cartão e o cabeçalho não some.
+    const cssDaTabela = cssDaPagina(htmlTabela);
+    expect(cssDaTabela).toMatch(
+      /@media \(width<56\.25rem\)\{[^@]*\.consulta \.tabela-aparelhos\{min-width:60rem/,
+    );
+    expect(cssDaTabela).toContain("overscroll-behavior-x:contain");
+    // `overflow-y: clip` só se aplica onde o navegador suporta.
+    expect(cssDaTabela).toMatch(
+      /@supports\s*\(\s*overflow-y:\s*clip\s*\)[^}]*\.consulta\s*\.tabela-rolagem\s*\{[^}]*overflow-y:\s*clip/,
     );
 
     // Ficha nova (ticket 26): resumo no topo, grade 2×2 das condições de ensaio
@@ -1733,7 +2614,7 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     expect(htmlGree).toContain("<h2>Resumo</h2>");
     expect(htmlGree).toContain("7.500 BTU/h (2.197 W)");
     expect(htmlGree).toContain("2,97");
-    expect(htmlGree).toContain("15,5 kWh/ano");
+    expect(textoDaPagina(htmlGree)).toContain("15,5 kWh/ano");
     expect(htmlGree.match(/class="variante"/g) ?? []).toHaveLength(1);
     // O ticket 31 passou a descartar as Linhas da tabela com Model Status =
     // "Excluído": a Variante de 127 V saiu e só a de 220 V permanece.
@@ -1752,44 +2633,173 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     // renderizar uma linha de Rotação vazia.
     expect(htmlGree).not.toContain("Rotação");
 
-    // A ficha precisa caber em 360 px sem rolagem horizontal: o resumo vira uma
-    // coluna e as células da grade podem quebrar.
+    // A ficha precisa caber em 360 px sem rolagem horizontal: os pares do
+    // resumo empilham e a tabela de ensaio rola dentro do próprio contêiner.
     const cssDaFicha = cssDaPagina(htmlGree);
-    expect(cssDaFicha).toMatch(/@media[^{]*\{[^}]*\.aparelho dl\{[^}]*1fr/);
+    expect(cssDaFicha).toContain(
+      ".ficha-resumo>div,.ficha-especificacoes>div{grid-template-columns:minmax(0,1fr)}",
+    );
     expect(cssDaFicha).toContain("overflow-wrap:anywhere");
 
-    // O topo da ficha (ticket 62): etiquetas de Classe, situação e Registros
-    // logo abaixo do `<h1>`, antes de qualquer seção.
+    // Corpo do datasheet (ticket 76): Resumo em `<dl>` com hairlines, sem cartão
+    // decorativo; as cinco leituras oficiais continuam as mesmas.
+    expect(htmlGree).toContain('<dl class="ficha-resumo">');
+    const resumoHtml = htmlGree.slice(
+      htmlGree.indexOf('<dl class="ficha-resumo">'),
+      htmlGree.indexOf("</dl>", htmlGree.indexOf('<dl class="ficha-resumo">')),
+    );
+    expect(resumoHtml.match(/<dt>/g) ?? []).toHaveLength(5);
+    for (const rotulo of [
+      "Capacidade nominal",
+      "IDRS",
+      "Classe",
+      "Consumo anual",
+      "Potência em espera",
+    ]) {
+      expect(resumoHtml).toContain(`<dt>${rotulo}</dt>`);
+    }
+    expect(cssDaFicha).toContain(".ficha-resumo dt");
+    expect(cssDaFicha).toMatch(/\.ficha-resumo>div[^{]*\{[^}]*border-bottom/);
+
+    // Condições de ensaio: uma tabela por Variante, num contêiner focável que
+    // rola na horizontal, com a unidade na legenda e as linhas da tabela em
+    // mono no fim do bloco.
+    expect(htmlGree).toContain('class="ficha-tabela"');
+    expect(htmlGree).toContain(
+      'aria-label="Condições de ensaio — Tensão: 220 V · monofásico, bifásico"',
+    );
+    expect(htmlGree).toContain(
+      "<caption>Capacidade / potência elétrica, em W</caption>",
+    );
+    expect(htmlGree).toContain('<p class="ficha-nota">Linhas da tabela:');
+    expect(cssDaFicha).toMatch(/\.ficha-tabela\{[^}]*overflow-x:auto/);
+    expect(cssDaFicha).toMatch(
+      /@media \(width<56\.25rem\)\{[^@]*\.ficha-tabela thead th:first-child,\.ficha-tabela tbody th\{[^}]*position:sticky/,
+    );
+
+    // Registros como datasheet: número em mono e situação como etiqueta.
+    expect(htmlGree).toContain('<ul class="ficha-registros">');
+    expect(htmlGree).toContain('class="ficha-status" data-situacao="Ativo"');
+    expect(htmlGree).toContain('class="ficha-especificacoes"');
+    expect(htmlGree).toContain('class="ficha-nota">Linhas da tabela:');
+
+    // Cada seção tem id e tabindex="-1", e o índice lista exatamente essas
+    // seções, na ordem em que elas aparecem no documento.
+    const ordemDasSecoes = [
+      "resumo",
+      "entenda-os-numeros",
+      "consumo-e-custo",
+      "condicoes-de-ensaio",
+      "especificacoes",
+      "registros",
+      "proveniencia",
+    ];
+    const posicoesDasSecoes = ordemDasSecoes.map((id) => {
+      const posicao = htmlGree.indexOf(`<section id="${id}" tabindex="-1"`);
+      expect(posicao).toBeGreaterThan(-1);
+      return posicao;
+    });
+    expect([...posicoesDasSecoes].sort((a, b) => a - b)).toEqual(
+      posicoesDasSecoes,
+    );
+    const inicioIndice = htmlGree.indexOf('<nav class="ficha-indice"');
+    const indiceHtml = htmlGree.slice(
+      inicioIndice,
+      htmlGree.indexOf("</nav>", inicioIndice),
+    );
+    expect(
+      [...indiceHtml.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]),
+    ).toEqual(ordemDasSecoes);
+
+    // O topo da ficha (tickets 62 e 75): trilha, etiquetas de Classe, situação
+    // e Registros logo abaixo do `<h1>`, antes de qualquer seção.
     const textoGree = textoDaPagina(htmlGree);
+    const inicioTrilha = htmlGree.indexOf('<nav class="trilha"');
+    expect(inicioTrilha).toBeGreaterThan(-1);
+    const trilha = htmlGree.slice(
+      inicioTrilha,
+      htmlGree.indexOf("</nav>", inicioTrilha),
+    );
+    expect(trilha).toContain('aria-label="Trilha de navegação"');
+    expect(trilha).toContain(
+      '<a href="/aparelhos/" data-astro-prefetch>Aparelhos</a>',
+    );
+    expect(trilha).toContain('href="/aparelhos/?marca=');
+    expect(trilha).toContain(
+      `<span aria-current="page">${gree?.modelo as string}</span>`,
+    );
+
     const posicaoH1 = htmlGree.indexOf("</h1>");
     const posicaoEtiquetas = htmlGree.indexOf("ficha-etiquetas");
     const posicaoResumo = htmlGree.indexOf("<h2>Resumo</h2>");
     expect(posicaoEtiquetas).toBeGreaterThan(posicaoH1);
     expect(posicaoEtiquetas).toBeLessThan(posicaoResumo);
-    expect(textoGree).toContain("Classe A");
+    const visivelGree = textoVisivel(htmlGree);
+    expect(visivelGree).toContain("Classe A");
     expect(htmlGree).toContain('data-classe="A"');
-    expect(textoGree).toContain("Situação: Ativo");
-    expect(textoGree).toContain(
+    expect(visivelGree).toContain("Situação Ativo");
+    expect(visivelGree).toContain(
       `Registros ${gree?.registros.map((registro) => registro.numero).join(", ")}`,
     );
 
-    // Três cartões de destaque com unidade e legenda; o de Consumo anual leva
-    // à seção "Consumo e custo".
-    expect(htmlGree).toContain('data-destaque="idrs"');
-    expect(htmlGree).toContain('data-destaque="consumo"');
-    expect(htmlGree).toContain('data-destaque="capacidade"');
-    expect(htmlGree).toContain('<p class="ficha-destaque-valor">2,97</p>');
+    // Três leituras (ticket 75) com o primitivo: número, unidade e legenda; a de
+    // Consumo anual é um link para "Consumo e custo".
+    expect(htmlGree).toContain('data-leitura="idrs"');
+    expect(htmlGree).toContain('data-leitura="consumo"');
+    expect(htmlGree).toContain('data-leitura="capacidade"');
+    expect(htmlGree.match(/class="leitura"/g) ?? []).toHaveLength(3);
+    expect(textoGree).toContain("2,97");
+    expect(textoGree).toContain("15,5 kWh/ano");
+    expect(textoGree).toContain("7.500 BTU/h");
     expect(htmlGree).toContain(
-      '<p class="ficha-destaque-valor">15,5 kWh/ano</p>',
+      '<a class="leitura-link" href="#consumo-e-custo">',
     );
-    expect(htmlGree).toContain(
-      '<p class="ficha-destaque-valor">7.500 BTU/h</p>',
+
+    // As duas ações do topo, ambas com alvo de 44 px pelo primitivo: a
+    // secundária abre a comparação e a de texto imprime a ficha.
+    expect(htmlGree).toContain('class="botao botao-secundario"');
+    expect(htmlGree).toContain(`href="/comparar/?ids=${gree?.id as string}"`);
+    expect(textoGree).toContain("Comparar este modelo");
+    expect(htmlGree).toContain("data-imprimir-ficha");
+    expect(textoGree).toContain("Imprimir ficha");
+
+    // Impressão do datasheet (ticket 78): o cabeçalho de papel identifica o
+    // Aparelho, a Versão da tabela e a origem INMETRO; o CSS de impressão tira
+    // a moldura do site, esconde botões e índice sticky, deixa as tabelas sem
+    // rolagem e imprime a calculadora com os valores do visitante.
+    expect(htmlGree).toContain('class="ficha-impressao"');
+    const inicioImpressao = htmlGree.indexOf('class="ficha-impressao"');
+    const impressaoHtml = htmlGree.slice(
+      inicioImpressao,
+      htmlGree.indexOf("</div>", inicioImpressao),
     );
-    expect(htmlGree).toContain("Ver consumo e custo");
+    expect(impressaoHtml).toContain(
+      `${gree?.marca} — ${gree?.modelo as string}`,
+    );
+    expect(impressaoHtml).toContain("Origem: INMETRO");
+    expect(impressaoHtml).toContain("Versão da tabela:");
+
+    expect(cssDaFicha).toContain("@page{size:A4 portrait;margin:16mm 14mm}");
+    expect(cssDaFicha).toContain("@media print{");
+    expect(cssDaFicha).toMatch(
+      /\.skip-link,\.site-header,\.site-footer,[^{]*\.ficha-indice,[^{]*\{display:none!important\}/,
+    );
+    expect(cssDaFicha).toContain(
+      "#condicoes-de-ensaio,#especificacoes{break-before:page}",
+    );
+    expect(cssDaFicha).toMatch(
+      /\.ficha-tabela\{[^}]*overflow:visible!important/,
+    );
+    expect(cssDaFicha).toMatch(
+      /\.ficha-tabela thead th:first-child,\.ficha-tabela tbody th\{position:static\}/,
+    );
+    expect(cssDaFicha).toMatch(/\.calculadora \.campo-entrada\{[^}]*border:0/);
+    expect(cssDaFicha).toMatch(/\.ficha-impressao\{[^}]*display:block/);
 
     // O índice só lista seções que existem e leva às âncoras certas; o Gree não
     // tem Oferta, então não há entrada para "Ofertas".
     expect(htmlGree).toContain('<nav class="ficha-indice"');
+    expect(htmlGree).toContain('aria-current="location"');
     for (const ancora of [
       "#resumo",
       "#entenda-os-numeros",
@@ -1803,11 +2813,6 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       expect(htmlGree).toContain(`id="${ancora.slice(1)}"`);
     }
     expect(htmlGree).not.toContain('href="#ofertas"');
-
-    // "Comparar este modelo" é a ação secundária do topo e abre a comparação
-    // com o Aparelho já no primeiro campo (`?ids=`).
-    expect(htmlGree).toContain(`href="/comparar/?ids=${gree?.id as string}"`);
-    expect(textoGree).toContain("Comparar este modelo");
 
     // "Entenda os números" (ticket 64): quatro explicadores recolhidos por
     // padrão, logo depois do Resumo, sem promessa de economia.
@@ -1835,19 +2840,41 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     expect(secaoEntenda).toContain("Cancelado");
     expect(secaoEntenda).toContain("Inativo");
 
-    // Etiqueta de Classe em faixa quando as Variantes divergem (ticket 62).
+    // A ficha de duas Variantes repete o topo com os mesmos dados: a Classe vira
+    // faixa e as três leituras continuam lá, com âncoras e seção atual.
     const vix = aparelhosDaBase().find((item) =>
       item.modelo.includes("AS-24TW2RBBDK03_IDU"),
     );
     expect(vix).toBeDefined();
     const htmlVix = lerHtml("aparelhos", vix?.id as string);
-    expect(textoDaPagina(htmlVix)).toContain("Classe A – C");
+    expect(textoVisivel(htmlVix)).toContain("Classe A – C");
+    expect(htmlVix).toContain('<nav class="trilha"');
+    expect(htmlVix).toContain(
+      `<span aria-current="page">${vix?.modelo as string}</span>`,
+    );
+    expect(htmlVix.match(/data-leitura=/g) ?? []).toHaveLength(3);
+    expect(htmlVix).toContain('aria-current="location"');
+    for (const ancora of ["#resumo", "#proveniencia"]) {
+      expect(htmlVix).toContain(`href="${ancora}"`);
+      expect(htmlVix).toContain(`id="${ancora.slice(1)}"`);
+    }
 
-    // As âncoras não escondem o título atrás do topo da tela e os cartões
-    // empilham no celular.
+    // As âncoras não escondem o título atrás do topo da tela e as leituras
+    // empilham no celular. No desktop o índice gruda no topo e a seção atual
+    // ganha a barra ciano de 2 px.
     expect(cssDaFicha).toContain("scroll-margin-top:1.5rem");
+    expect(cssDaFicha).toMatch(/scroll-margin-top:calc\(var\(--esp-8\)/);
     expect(cssDaFicha).toMatch(
-      /@media[^{]*\{[^@]*\.ficha-destaques\{[^}]*grid-template-columns:1fr/,
+      /@media[^{]*\{[^@]*\.ficha-leituras\{[^}]*grid-template-columns:1fr/,
+    );
+    expect(cssDaFicha).toMatch(
+      /@media \(width>=56\.25rem\)\{[^@]*\.ficha-indice\{[^}]*position:sticky/,
+    );
+    expect(cssDaFicha).toMatch(
+      /:where\(\.ficha-indice\) a\[aria-current\]\{[^}]*border-inline-start-color:var\(--foco\)/,
+    );
+    expect(cssDaFicha).toMatch(
+      /:where\(\.ficha-indice\) a\[aria-current\]\{[^}]*border-block-end-color:var\(--foco\)/,
     );
 
     const consultaPublicada = JSON.parse(

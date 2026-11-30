@@ -18,6 +18,7 @@ export default function OfertaCartaoIsla({ oferta }: Props) {
       className="oferta-cartao oferta-cta oferta-cta--com-logo"
       href={oferta.url}
       {...ATRIBUTOS_OFERTA}
+      data-astro-prefetch="false"
       aria-label={`${oferta.rotulo} — ${nomeDaLoja} — ${MARCADOR_OFERTA}`}
     >
       <span className="oferta-cta-conteudo">
