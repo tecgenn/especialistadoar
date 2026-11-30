@@ -177,16 +177,20 @@ function jsonLdDaPagina(html: string): Record<string, unknown> {
 type ItemDeNavegacao = "Aparelhos" | "Comparar" | "Assistente" | "Análises";
 
 /**
- * Seam de build do shell global (ticket 67): a mesma moldura em todas as
+ * Seam de build do shell global (tickets 67 e 86): a mesma moldura em todas as
  * rotas — skip link primeiro, cabeçalho com o item ativo, largura declarada,
- * rodapé em tinta e metadados sociais mínimos. Nenhuma imagem é inventada:
- * `og:image` não existe nestas páginas.
+ * rodapé em tinta e metadados sociais completos. Nenhuma imagem é inventada:
+ * `og:image` existe só onde há imagem real (a Análise com imagem de abertura).
  */
 function conferirShell(
   html: string,
   esperado: {
     ativo: ItemDeNavegacao | null;
     largura: "shell" | "leitura" | "ampla";
+    /** Tipo de Open Graph da rota: `article` na Análise, `website` nas demais. */
+    tipoOg?: "website" | "article";
+    /** A Análise com imagem de abertura publica `og:image`; as demais não. */
+    imagemSocial?: boolean;
   },
 ): void {
   expect(html).toContain(`<body data-largura="${esperado.largura}">`);
@@ -231,28 +235,50 @@ function conferirShell(
     expect(rodape).toContain(`href="${pagina.href}"`);
   }
 
-  // Metadados sociais mínimos, iguais ao title/description da página.
+  // Metadados sociais completos (ticket 86): tipo, título e descrição são os
+  // mesmos da página em todas as rotas; a imagem só existe quando há uma real.
   expect(html).toContain('<meta name="theme-color" content="#F2F5F1">');
-  expect(html).toContain('<meta property="og:type" content="website">');
+  expect(html).toContain(
+    `<meta property="og:type" content="${esperado.tipoOg ?? "website"}">`,
+  );
   expect(html).toContain(
     '<meta property="og:site_name" content="Especialista do Ar">',
   );
   expect(html).toContain('<meta property="og:locale" content="pt_BR">');
-  expect(html).toContain('<meta name="twitter:card" content="summary">');
   const titulo = html.match(/<title>([^<]*)<\/title>/)?.[1];
+  const descricao = html.match(
+    /<meta name="description" content="([^"]*)">/,
+  )?.[1];
+  expect(titulo, "título ausente").toBeTruthy();
+  expect(descricao, "description ausente").toBeTruthy();
   const ogTitulo = html.match(
     /<meta property="og:title" content="([^"]*)">/,
   )?.[1];
   expect(ogTitulo).toBe(titulo);
-  const descricao = html.match(
-    /<meta name="description" content="([^"]*)">/,
-  )?.[1];
-  if (descricao !== undefined) {
-    expect(html).toContain(
-      `<meta property="og:description" content="${descricao}">`,
+  expect(html).toContain(
+    `<meta property="og:description" content="${descricao}">`,
+  );
+  expect(html).toContain(`<meta name="twitter:title" content="${titulo}">`);
+  expect(html).toContain(
+    `<meta name="twitter:description" content="${descricao}">`,
+  );
+  expect(html).toContain(
+    `<meta name="twitter:card" content="${esperado.imagemSocial ? "summary_large_image" : "summary"}">`,
+  );
+  if (esperado.imagemSocial) {
+    const imagem = html.match(
+      /<meta property="og:image" content="([^"]*)">/,
+    )?.[1];
+    expect(imagem).toMatch(
+      /^https:\/\/especialista-do-ar\.pages\.dev\/_astro\/[\w.-]+\.webp$/,
     );
+    expect(html).toContain(`<meta name="twitter:image" content="${imagem}">`);
+    expect(html).toContain('<meta property="og:image:alt"');
+    expect(html).toContain('<meta name="twitter:image:alt"');
+  } else {
+    expect(html).not.toContain('property="og:image"');
+    expect(html).not.toContain('name="twitter:image"');
   }
-  expect(html).not.toContain('property="og:image"');
 }
 
 /**
@@ -1160,16 +1186,20 @@ ${corpo}
 
 /**
  * Template editorial da Análise (ticket 83): o `<article>` publica a trilha, o
- * H1 display, a linha mono, a nota, o corpo e os CTAs nessa ordem — sem
- * `BreadcrumbList` estruturado (fica para o ticket de SEO).
+ * H1 display, a linha mono, a nota, o corpo e os CTAs nessa ordem. A trilha
+ * mantém o `Article` e ganha o `BreadcrumbList` no ticket 86.
  */
-function conferirTemplateEditorial(html: string): void {
+function conferirTemplateEditorial(
+  html: string,
+  esperado: { url: string; titulo: string },
+): void {
   const inicio = html.indexOf('<article class="analise-artigo">');
   expect(inicio, "artigo editorial ausente").toBeGreaterThan(-1);
   const artigo = html.slice(inicio, html.indexOf("</article>", inicio));
   const css = cssDaPagina(html);
 
-  // Trilha visual antes do título; o JSON-LD continua sendo só `Article`.
+  // Trilha visual antes do título, com o `BreadcrumbList` (ticket 86) saindo
+  // dos mesmos itens: Início / Análises / título, em URL absoluta.
   expect(artigo).toContain('<nav class="trilha analise-trilha"');
   expect(artigo).toContain('aria-label="Trilha de navegação"');
   expect(artigo).toContain('href="/analises/">Análises</a>');
@@ -1177,7 +1207,31 @@ function conferirTemplateEditorial(html: string): void {
   expect(artigo.indexOf("analise-trilha")).toBeLessThan(
     artigo.indexOf("analise-titulo"),
   );
-  expect(jsonLdsDaPagina(html)).toHaveLength(1);
+  // O `Article` continua sendo o primeiro bloco; o breadcrumb vem depois.
+  const blocos = jsonLdsDaPagina(html);
+  expect(blocos.map((bloco) => bloco["@type"])).toEqual([
+    "Article",
+    "BreadcrumbList",
+  ]);
+  const trilhaEstruturada = blocos[1] as {
+    itemListElement: Array<{ position: number; name: string; item: string }>;
+  };
+  const itensTrilha = trilhaEstruturada.itemListElement;
+  expect(itensTrilha.map((item) => item.position)).toEqual([1, 2, 3]);
+  expect(itensTrilha.map((item) => item.name)).toEqual([
+    "Início",
+    "Análises",
+    esperado.titulo,
+  ]);
+  expect(itensTrilha.map((item) => item.item)).toEqual([
+    "https://especialista-do-ar.pages.dev/",
+    "https://especialista-do-ar.pages.dev/analises/",
+    esperado.url,
+  ]);
+  // Coerência com a trilha visível: mesmos rótulos, na mesma ordem.
+  for (const item of itensTrilha.slice(0, 2)) {
+    expect(artigo).toContain(`>${item.name}</a>`);
+  }
 
   expect(artigo).toContain('<h1 class="analise-titulo">');
   expect(artigo).toContain('<p class="analise-meta">');
@@ -1495,8 +1549,16 @@ describe("build com uma Análise de fixture", () => {
     buildarSite(fixtureBase, ofertasJson);
 
     const htmlValida = lerHtml("analises", valida.slug);
-    conferirShell(htmlValida, { ativo: "Análises", largura: "leitura" });
-    conferirTemplateEditorial(htmlValida);
+    conferirShell(htmlValida, {
+      ativo: "Análises",
+      largura: "leitura",
+      tipoOg: "article",
+      imagemSocial: true,
+    });
+    conferirTemplateEditorial(htmlValida, {
+      url: `https://especialista-do-ar.pages.dev/analises/${valida.slug}/`,
+      titulo: valida.titulo,
+    });
     expect(htmlValida).toContain(
       `<h1 class="analise-titulo">${valida.titulo}</h1>`,
     );
@@ -1511,6 +1573,24 @@ describe("build com uma Análise de fixture", () => {
     expect(jsonLd.datePublished).toBe(valida.data);
     expect(jsonLd.description).toBe(valida.descricao);
     expect(jsonLd.url).toContain(`/analises/${valida.slug}/`);
+
+    // A imagem real de abertura vira `og:image` em URL absoluta (ticket 86) e o
+    // arquivo otimizado existe mesmo no build — nada de imagem fictícia.
+    const imagemOg = htmlValida.match(
+      /<meta property="og:image" content="([^"]*)">/,
+    )?.[1];
+    expect(imagemOg).toBeDefined();
+    expect(
+      existsSync(
+        join(distDir, new URL(imagemOg as string).pathname.replace(/^\//, "")),
+      ),
+    ).toBe(true);
+    expect(htmlValida).toContain(
+      '<meta property="og:image:type" content="image/webp">',
+    );
+    expect(htmlValida).toContain(
+      `<meta property="og:image:alt" content="${valida.imagemAlt}">`,
+    );
 
     // Banner de transparência no topo, antes do corpo do artigo, com o texto
     // exato aprovado (ticket 47).
@@ -1913,6 +1993,15 @@ describe("build com uma Análise de fixture", () => {
     );
     expect(htmlSemOferta).not.toContain("Onde comprar");
     expect(htmlSemOferta).not.toContain('rel="sponsored');
+    // Sem imagem de abertura, a Análise continua `article` e não anuncia
+    // `og:image`: nenhuma imagem fictícia entra no lugar (ticket 86).
+    expect(htmlSemOferta).toContain(
+      '<meta property="og:type" content="article">',
+    );
+    expect(htmlSemOferta).not.toContain('property="og:image"');
+    expect(htmlSemOferta).toContain(
+      '<meta name="twitter:card" content="summary">',
+    );
 
     // O rodapé ganha a linha de afiliado ao lado da Versão da tabela, com link
     // para os Termos — e ela aparece mesmo sem Oferta na página (ticket 58).
@@ -2264,6 +2353,43 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     expect(htmlSpringer).not.toContain(
       "Ver outros aparelhos da marca SPRINGER MIDEA",
     );
+
+    // O `BreadcrumbList` da ficha (ticket 86) repete a trilha visível em URLs
+    // absolutas e fecha na URL canônica do Aparelho — sem `og:image`, porque a
+    // ficha não tem imagem real.
+    const blocosSpringer = jsonLdsDaPagina(htmlSpringer);
+    expect(blocosSpringer.map((bloco) => bloco["@type"])).toEqual([
+      "BreadcrumbList",
+    ]);
+    const itensSpringer = (
+      blocosSpringer[0] as {
+        itemListElement: Array<{
+          position: number;
+          name: string;
+          item: string;
+        }>;
+      }
+    ).itemListElement;
+    expect(itensSpringer.map((item) => item.position)).toEqual([1, 2, 3]);
+    expect(itensSpringer.map((item) => item.name)).toEqual([
+      "Aparelhos",
+      "MIDEA",
+      springer?.modelo,
+    ]);
+    expect(itensSpringer.map((item) => item.item)).toEqual([
+      "https://especialista-do-ar.pages.dev/aparelhos/",
+      "https://especialista-do-ar.pages.dev/aparelhos/?marca=MIDEA",
+      `https://especialista-do-ar.pages.dev/aparelhos/${springer?.id}/`,
+    ]);
+    // O mesmo caminho aparece na trilha visível, na mesma ordem.
+    expect(htmlSpringer).toContain('<a href="/aparelhos/">Aparelhos</a>');
+    expect(htmlSpringer).toContain(
+      '<a href="/aparelhos/?marca=MIDEA">MIDEA</a>',
+    );
+    expect(htmlSpringer).toContain(
+      `<span aria-current="page">${springer?.modelo}</span>`,
+    );
+    expect(htmlSpringer).not.toContain('property="og:image"');
 
     // A página /aparelhos/ (ticket 27) é a tabela: o HTML traz o título, o
     // seletor "Ordenar por", os filtros novos e os chips; o CSS ligado esconde

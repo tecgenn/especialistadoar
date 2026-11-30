@@ -1,4 +1,5 @@
 ---
+import { getImage } from "astro:assets";
 import { render } from "astro:content";
 import aparelhosJson from "@dados/aparelhos.json";
 import consultaJson from "@dados/consulta.json";
@@ -17,6 +18,7 @@ import {
   carregarAnalises,
   type EntradaAnalise,
 } from "../../conteudo/analises.ts";
+import { imagemDaAnalise } from "../../conteudo/imagens.ts";
 import { ofertasDoAparelho } from "../../conteudo/ofertas.ts";
 import Base from "../../layouts/Base.astro";
 import type { Analise } from "../../lib/analises.ts";
@@ -27,6 +29,7 @@ import {
 import { EXPLICACAO_DO_RECORTE } from "../../lib/home.ts";
 import type { Oferta } from "../../lib/ofertas.ts";
 import { ROTULO_OFERTA_PADRAO } from "../../lib/ofertas.ts";
+import { jsonLdDaTrilha } from "../../lib/seo.ts";
 
 export async function getStaticPaths() {
   const aparelhos = aparelhosJson as Aparelho[];
@@ -68,7 +71,6 @@ const ofertas: Oferta[] =
 const linksTabela = linksDaTabelaPorCapacidade(capacidadesBtu);
 
 // A linha mono mede o texto publicado, não uma estimativa escrita à mão.
-// `BreadcrumbList` estruturado fica para o ticket de SEO; aqui a trilha é visual.
 const minutosDeLeitura = tempoDeLeituraMinutos(entrada.body ?? "");
 const trilha = [
   { rotulo: "Início", href: "/" },
@@ -77,6 +79,29 @@ const trilha = [
 ];
 
 const url = new URL(analise.url, Astro.site).href;
+
+// A imagem de abertura da Análise é a única imagem real do site: ela abre o
+// destaque da home e o índice, e é a única que pode virar `og:image` (ticket 86)
+// — sempre absoluta, no tamanho grande que as redes sociais pedem. Sem ela, a
+// página não anuncia imagem nenhuma.
+const LARGURA_OG = 1200;
+const abertura = imagemDaAnalise(analise.imagem);
+const larguraOg =
+  abertura === undefined ? LARGURA_OG : Math.min(LARGURA_OG, abertura.width);
+const imagemSocial =
+  abertura === undefined
+    ? undefined
+    : {
+        url: new URL(
+          (await getImage({ src: abertura, width: larguraOg, format: "webp" }))
+            .src,
+          Astro.site,
+        ).href,
+        alt: analise.imagemAlt ?? "",
+        tipo: "image/webp",
+        largura: larguraOg,
+        altura: Math.round((abertura.height * larguraOg) / abertura.width),
+      };
 
 const jsonLd: Record<string, unknown> = {
   "@context": "https://schema.org",
@@ -118,7 +143,9 @@ const jsonLd: Record<string, unknown> = {
   titulo={`${analise.titulo} — Especialista do Ar`}
   descricao={analise.descricao}
   canonical={url}
-  jsonLd={jsonLd}
+  tipoOg="article"
+  imagemSocial={imagemSocial}
+  jsonLd={[jsonLd, jsonLdDaTrilha(trilha, url, Astro.site)]}
   largura="leitura"
 >
   <article class="analise-artigo">

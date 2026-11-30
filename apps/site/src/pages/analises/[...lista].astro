@@ -3,9 +3,9 @@ import { Image } from "astro:assets";
 import aparelhosJson from "@dados/aparelhos.json";
 import consultaJson from "@dados/consulta.json";
 import type { Aparelho, ItemConsulta } from "@especialista-do-ar/pipeline";
-import type { ImageMetadata } from "astro";
 import Icone from "../../components/primitivos/Icone.astro";
 import { carregarAnalises } from "../../conteudo/analises.ts";
+import { imagemDaAnalise } from "../../conteudo/imagens.ts";
 import Base from "../../layouts/Base.astro";
 import { type Analise, secaoVisivel } from "../../lib/analises.ts";
 
@@ -38,20 +38,6 @@ const capacidadesPorId = new Map(
   ]),
 );
 
-// As imagens de abertura vivem em `src/assets`; o frontmatter aponta o caminho
-// relativo a essa pasta e o glob resolve o arquivo (e as larguras) no build.
-const imagens = import.meta.glob<ImageMetadata>(
-  "../../assets/**/*.{avif,jpeg,jpg,png,webp}",
-  { eager: true, import: "default" },
-);
-
-function imagemDe(caminho: string | undefined): ImageMetadata | undefined {
-  if (caminho === undefined) {
-    return undefined;
-  }
-  return imagens[`../../assets/${caminho}`];
-}
-
 const numero = new Intl.NumberFormat("pt-BR");
 
 function capacidadesDe(aparelhoId: string): string[] {
@@ -68,7 +54,7 @@ const pranchas = analises.map((analise, indice) => ({
   ordinal: String(indice + 1).padStart(2, "0"),
   aparelho: porId.get(analise.aparelhoId),
   capacidades: capacidadesDe(analise.aparelhoId),
-  imagem: imagemDe(analise.imagem),
+  imagem: imagemDaAnalise(analise.imagem),
 }));
 ---
 

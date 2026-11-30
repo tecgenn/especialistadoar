@@ -13,11 +13,28 @@ import grotescaLatim from "@fontsource-variable/schibsted-grotesk/files/schibste
  *  ampla dispensa o teto e alinha cabeçalho, main e rodapé na largura útil. */
 type Largura = "shell" | "leitura" | "ampla";
 
+/** Imagem social de uma rota. Só a Análise publica uma hoje: sem cartão de
+ *  marca aprovado, as demais rotas omitem `og:image` em vez de inventar uma
+ *  imagem (ticket 86). A URL chega absoluta, pronta do build. */
+interface ImagemSocial {
+  url: string;
+  alt: string;
+  tipo?: string;
+  largura?: number;
+  altura?: number;
+}
+
 interface Props {
   titulo: string;
-  descricao?: string;
+  /** Descrição da página; alimenta `description` e `og:description` em todas as
+   *  rotas (ticket 86), por isso não é opcional. */
+  descricao: string;
   /** Canonical da página; por padrão, a própria URL servida. */
   canonical?: string;
+  /** Tipo de Open Graph: `article` na Análise, `website` nas demais. */
+  tipoOg?: "website" | "article";
+  /** Imagem real da rota, quando existe. Sem ela, nenhuma imagem é anunciada. */
+  imagemSocial?: ImagemSocial;
   /** Dados estruturados (JSON-LD) da página, quando houver. Uma lista gera um
    *  `<script>` por bloco — a home publica `WebSite` + `FAQPage` (ticket 46). */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
@@ -31,6 +48,8 @@ const {
   titulo,
   descricao,
   canonical,
+  tipoOg = "website",
+  imagemSocial,
   jsonLd,
   largura = "shell",
   noindex = false,
@@ -67,15 +86,51 @@ const navegacao = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
     {noindex ? <meta name="robots" content="noindex" /> : null}
-    {descricao ? <meta name="description" content={descricao} /> : null}
+    <meta name="description" content={descricao} />
     <link rel="canonical" href={canonical ?? Astro.url.href} />
     <meta name="theme-color" content={TEMA_COR} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={tipoOg} />
     <meta property="og:title" content={titulo} />
-    {descricao ? <meta property="og:description" content={descricao} /> : null}
+    <meta property="og:description" content={descricao} />
     <meta property="og:site_name" content={NOME_DO_SITE} />
     <meta property="og:locale" content="pt_BR" />
-    <meta name="twitter:card" content="summary" />
+    {
+      imagemSocial ? (
+        <>
+          <meta property="og:image" content={imagemSocial.url} />
+          <meta property="og:image:alt" content={imagemSocial.alt} />
+          {imagemSocial.tipo ? (
+            <meta property="og:image:type" content={imagemSocial.tipo} />
+          ) : null}
+          {imagemSocial.largura ? (
+            <meta
+              property="og:image:width"
+              content={String(imagemSocial.largura)}
+            />
+          ) : null}
+          {imagemSocial.altura ? (
+            <meta
+              property="og:image:height"
+              content={String(imagemSocial.altura)}
+            />
+          ) : null}
+        </>
+      ) : null
+    }
+    <meta
+      name="twitter:card"
+      content={imagemSocial ? "summary_large_image" : "summary"}
+    />
+    <meta name="twitter:title" content={titulo} />
+    <meta name="twitter:description" content={descricao} />
+    {
+      imagemSocial ? (
+        <>
+          <meta name="twitter:image" content={imagemSocial.url} />
+          <meta name="twitter:image:alt" content={imagemSocial.alt} />
+        </>
+      ) : null
+    }
     <link
       rel="preload"
       href={grotescaLatim}

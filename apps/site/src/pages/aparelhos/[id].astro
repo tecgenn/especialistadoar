@@ -33,6 +33,7 @@ import {
   titulosDosBlocos,
 } from "../../lib/ficha.ts";
 import type { Oferta } from "../../lib/ofertas.ts";
+import { jsonLdDaTrilha } from "../../lib/seo.ts";
 
 export async function getStaticPaths() {
   const aparelhos = aparelhosJson as Aparelho[];
@@ -125,9 +126,17 @@ const indice = indiceDaFicha(secoesPresentes);
 const versao = versaoAtualDo(manifestJson as Manifest);
 
 const descricao = `${aparelho.marca} ${aparelho.modelo}: capacidade, consumo, IDRS e tensão conforme os Dados declarados do INMETRO.`;
+
+// O `BreadcrumbList` (ticket 86) sai da mesma trilha que o visitante vê: a URL
+// canônica fecha a lista, porque o último item nunca é link.
+const jsonLd = jsonLdDaTrilha(trilha, Astro.url.href, Astro.site);
 ---
 
-<Base titulo={`${aparelho.marca} ${aparelho.modelo} — Especialista do Ar`} descricao={descricao}>
+<Base
+  titulo={`${aparelho.marca} ${aparelho.modelo} — Especialista do Ar`}
+  descricao={descricao}
+  jsonLd={jsonLd}
+>
   <article class="aparelho">
     {/* Cabeçalho de impressão (ticket 78): só existe no papel, para a folha
         levar marca, modelo, Versão da tabela e origem INMETRO. */}

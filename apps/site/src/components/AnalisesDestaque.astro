@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import type { ImageMetadata } from "astro";
+import { imagemDaAnalise } from "../conteudo/imagens.ts";
 import type { DestaqueAnalise } from "../lib/analises.ts";
 import { ofertaExibida } from "../lib/ofertas.ts";
 import CabecalhoDeSecao from "./primitivos/CabecalhoDeSecao.astro";
@@ -27,20 +27,6 @@ interface Props {
 }
 
 const { destaques } = Astro.props;
-
-// As imagens de abertura vivem em `src/assets`; o frontmatter aponta o caminho
-// relativo a essa pasta e o glob resolve o arquivo (e as larguras) no build.
-const imagens = import.meta.glob<ImageMetadata>(
-  "../assets/**/*.{avif,jpeg,jpg,png,webp}",
-  { eager: true, import: "default" },
-);
-
-function imagemDe(caminho: string | undefined): ImageMetadata | undefined {
-  if (caminho === undefined) {
-    return undefined;
-  }
-  return imagens[`../assets/${caminho}`];
-}
 ---
 
 {
@@ -60,7 +46,7 @@ function imagemDe(caminho: string | undefined): ImageMetadata | undefined {
       </CabecalhoDeSecao>
       <ul class="analises-destaque-grade">
         {destaques.map(({ analise, ofertas }, indice) => {
-          const imagem = imagemDe(analise.imagem);
+          const imagem = imagemDaAnalise(analise.imagem);
           return (
             <li>
               <article class="analises-cartao">
