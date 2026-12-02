@@ -1,0 +1,98 @@
+# ADR-0026 — Direção da home da Fase 13: "Boletim de ar"
+
+## Status
+
+Aceito (Fase 13 — spec `.scratch/especialista-do-ar/spec-fase13.md`, tickets 111–117).
+
+## Contexto
+
+A Fase 12 entregou o sistema "instrumento de climatização" (ADR-0025): chão quase branco,
+hairlines, mono para medir, serifa só na leitura, azul-frio como ação e ciano como sinal. O
+sistema é correto, mas o produto avaliou a home como **sem vida**: cabeçalho de uma linha,
+hero tipográfico claro e plano, um CTA que repete a ação do simulador, cartões de aparelhos e
+de análises com imagens cortadas e duas listas de `<details>` de largura inteira (FAQ e
+metodologia) que alongam a página sem narrativa. O pedido é explícito: a home pode ser
+redesenhada de verdade — cores, fontes, ícones, imagens, layout — desde que a documentação
+acompanhe.
+
+Também há uma duplicação acumulada: "Aparelhos em destaque" só mostra modelos com Análise e/ou
+Oferta. Com duas Análises publicadas, a seção repete os mesmos dois modelos que "Análises em
+destaque" já mostra com fotografia real. Como as Ofertas existem apenas para Aparelhos com
+Análise (ADR-0023), a vitrine não acrescenta decisão nem receita.
+
+## Decisão
+
+A home da Fase 13 abandona a superfície clara e uniforme do resto do site e adota uma direção
+própria, editorial, chamada **"Boletim de ar"**: a primeira tela é um **campo atmosférico
+escuro** com curvas de nível de ar, uma leitura grande em mono e uma manchete em serifa de
+display; o resto da página alterna prancha clara, abas e uma faixa final escura. As regras:
+
+1. **Ritmo escuro → claro → escuro.** O hero e a faixa final usam o campo profundo
+   (`--profundo`, petróleo-azulado quase preto) com texto marfim. O miolo (Análises e Abas)
+   usa papel quente (`--papel`) e giz. O rodapé usa o tom mais fundo (`--tinta`). A home passa
+   a ter começo, meio e fim visíveis — o que o resto do site não precisa ter.
+2. **Campo de ar como assinatura.** O hero recebe um fundo full-bleed feito de curvas de
+   contorno (SVG inline, hairline translúcida), uma lavagem radial fria e um grão sutil. As
+   curvas derivam lentamente (24 s) e a luz respira (18 s), desligadas em
+   `prefers-reduced-motion`. O fundo é decorativo (`aria-hidden`), não carrega dado e não se
+   repete em nenhuma outra rota.
+3. **Serifa de display.** Entra **Fraunces Variable** para manchetes (H1 do hero, títulos de
+   seção e títulos de cartão editorial), com eixo óptico grande. A grotesca continua operando
+   (navegação, botões, tabela, formulários), a serifa de leitura continua explicando (corpo) e
+   o mono continua medindo. O H1 do hero ganha escala e voz; não é a mesma fonte do resto.
+4. **Um acento quente.** Além do azul-frio de ação e do ciano de sinal, a paleta da home ganha
+   **âmbar de sol** (`--sol`, `#E7A33E`) para o seletor de incidência e para marcas gráficas
+   do campo escuro. Ele nunca é usado em dado oficial, em Classe energética nem em alerta.
+5. **O console do ambiente substitui o CTA do hero.** O botão "Encontrar meu ar ideal" sai. O
+   simulador de área e sol é a ação da primeira tela e já termina em duas ações contextuais
+   ("Continuar no Assistente" e "Ver aparelhos de N BTU/h"). O hero não ganha um segundo
+   caminho para o mesmo destino.
+6. **A vitrine de aparelhos sai; a Análise fica.** A home é uma frente editorial, não uma
+   segunda prateleira de catálogo. "Aparelhos em destaque" (tickets 96/107) é removida. A
+   seção de Análises vira a única entrada de produto: prancha editorial com foto real em
+   proporção e ponto focal explícitos (`imagemFoco` no frontmatter), identificação em mono e
+   título em serifa; a primeira Análise ocupa duas colunas no desktop. A Oferta continua só
+   onde há Análise.
+7. **Navegação com identidade e menu no celular.** Cabeçalho sobre o campo escuro do hero
+   (transparente) que vira barra sólida sticky ao rolar, com símbolo da marca, ícones
+   funcionais por seção e estado ativo evidente. Abaixo de 900 px a faixa horizontal dá lugar a
+   um menu sanduíche com painel, alvos de 56 px, fechamento por `Esc` e sem rolagem horizontal.
+8. **FAQ e metodologia em abas, uma coluna.** Um controle segmentado alterna as duas listas de
+   `<details>` na mesma coluna de leitura. O texto publicado e o `FAQPage` não mudam.
+9. **Faixa final de catálogo.** Depois das abas, uma faixa escura devolve o caminho para a
+   base inteira e para o comparador, fechando a página com uma ação clara.
+
+## Razões
+
+- A home pede emoção antes de pedir comparação. Um campo escuro com ar em movimento dá
+  atmosfera e faz a leitura em mono brilhar; a manchete em serifa dá voz editorial a um site
+  cuja substância é exatamente editorial e técnica.
+- O contraste escuro/claro/escuro resolve "sem vida" sem cair em SaaS, vidro ou cartão
+  flutuante: o material continua hairline, grade e tinta, só que em escala ambiente.
+- Menos seções e mais sequência devolvem foco: console → leituras → dúvidas → catálogo.
+- A regra comercial fica mais simples: só existe Oferta onde existe Análise, e a home só
+  mostra Oferta dentro de um cartão de Análise.
+
+## Consequências
+
+- Tokens novos (`--profundo`, `--profundo-2`, `--marfim`, `--sol`, `--ar-linha`,
+  `--ar-linha-forte`, `--veu-frio`) e um token de movimento da atmosfera; a home deixa de ser
+  estritamente clara.
+- Uma família tipográfica nova (Fraunces Variable) e um orçamento de fontes revisado.
+- `HomeDestaques.astro`, o seletor de capacidade e os helpers de destaque por capacidade saem.
+- `CabecalhoDeSecao` ganha uma variante para campo escuro; o cabeçalho e o rodapé ganham marca.
+- Scripts inline pequenos: menu mobile e abas. Nenhuma ilha nova além do console já existente.
+- `DESIGN.md` é atualizado em cada ticket, no mesmo commit. Seções "Hero", "Cabeçalho",
+  "Aparelhos em destaque", "Análises em destaque", "Perguntas frequentes" e "Metodologia" são
+  reescritas para a nova direção; os "Don'ts" passam a permitir a atmosfera e a proibir sua
+  repetição fora da home.
+- O resto do site **não** muda nesta fase: catálogo, ficha, comparação, Assistente, Análises e
+  institucionais continuam com o sistema da Fase 12. A home é uma exceção declarada, não uma
+  segunda linguagem para todas as páginas.
+
+## Relações
+
+- ADR-0025 (direção visual da Fase 12, ainda válida fora da home), ADR-0023 (divulgação de
+  oferta), ADR-0015 (Análises separadas da ficha), ADR-0020 (Assistente determinístico).
+- `DESIGN.md` (contrato visual), `CONTEXT.md` (verbetes "Atmosfera" e "Análise em destaque"),
+  `.scratch/especialista-do-ar/spec-fase13.md`.

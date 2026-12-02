@@ -45,7 +45,7 @@ Um Aparelho presente na tabela que não traz Dados declarados. É um estado, nã
 _Avoid_: Produto incompleto, registro vazio
 
 **Oferta**:
-Um link comercial de afiliado para um Aparelho, exibido apenas no site e nunca misturado aos dados técnicos. Aparece com o rótulo **"Ver oferta"** — o site não exibe preços, então o link não promete nenhum — fora do badge com o logotipo oficial da loja (Mercado Livre e Amazon), que substitui o nome da loja em texto. O aviso **"link de afiliado"** fica no `title` do logo (o tooltip ao parar o ponteiro) e no nome acessível do link, nunca como texto visível do cartão (tickets 106 e 108). A divulgação tem **dois níveis**: junto do link, por esse aviso no tooltip e no nome acessível; e institucional, com a divulgação por extenso no bloco "Transparência com o Leitor" do rodapé de todas as páginas, nos Termos de Uso e no banner do topo de cada Análise. O CTA fica na ficha, na Análise, nos destaques da home e no cartão do modelo na Comparação — nunca na matriz de atributos. Ver ADR-0010 e ADR-0023.
+Um link comercial de afiliado para um Aparelho, exibido apenas no site e nunca misturado aos dados técnicos. Aparece com o rótulo **"Ver oferta"** — o site não exibe preços, então o link não promete nenhum — fora do badge com o logotipo oficial da loja (Mercado Livre e Amazon), que substitui o nome da loja em texto. O aviso **"link de afiliado"** fica no `title` do logo (o tooltip ao parar o ponteiro) e no nome acessível do link, nunca como texto visível do cartão (tickets 106 e 108). A divulgação tem **dois níveis**: junto do link, por esse aviso no tooltip e no nome acessível; e institucional, com a divulgação por extenso no bloco "Transparência com o Leitor" do rodapé de todas as páginas, nos Termos de Uso e no banner do topo de cada Análise. O CTA fica na ficha, na Análise, nos cartões de Análise da home e no cartão do modelo na Comparação — nunca na matriz de atributos. Ver ADR-0010 e ADR-0023.
 _Avoid_: Link de compra, anúncio, "Ver preço e comprar" (promete um preço que o site não mostra)
 
 **Análise**:
@@ -75,6 +75,14 @@ _Avoid_: Resultado oficial, dimensionamento definitivo, recomendação de compra
 **Simulador do hero**:
 O bloco de decisão da primeira tela da home: área do ambiente e incidência de sol viram uma capacidade comercial de ar-condicionado pelo motor puro do Assistente, com a conta aberta e a contagem de aparelhos daquela capacidade (e quantos são Classe A) calculada no build a partir do `consulta.json`. É a única leitura de escala da home (a régua de capacidade foi removida no ticket 94) e leva ao Assistente completo ou à tabela filtrada por BTU/h. Sempre acompanhado do aviso de que é uma estimativa, nunca um Valor oficial.
 _Avoid_: calculadora de carga térmica, formulário técnico, recomendação de compra
+
+**Atmosfera**:
+A camada decorativa da primeira tela da home (Fase 13): curvas de contorno de ar em hairline, uma lavagem fria e um grão sutil sobre o campo escuro, com deriva lenta. Não carrega dado, não é tema e não aparece em outra rota — existe para dar identidade e profundidade à home sem competir com a leitura. É `aria-hidden` e para por completo em `prefers-reduced-motion`.
+_Avoid_: tema escuro, gradiente de fundo, hero animada, cenário
+
+**Análise em destaque**:
+A Análise que a home apresenta em cartão editorial, com a foto de abertura real (ponto focal `imagemFoco`), a identificação do Aparelho analisado em mono (marca · modelo · capacidade) e as Ofertas do Aparelho. A mais recente abre em duas colunas no desktop. Desde a Fase 13 a home não tem vitrine de Aparelhos: o cartão de Análise é a única entrada de produto e o único lugar com Oferta na home.
+_Avoid_: aparelho em destaque, recomendado, melhor modelo
 
 **Guia**:
 Texto editorial sobre uma escolha que envolve vários Aparelhos — uma potência, um perfil de uso —, apontando para as Análises e fichas de cada um.

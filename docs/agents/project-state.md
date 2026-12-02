@@ -16,9 +16,9 @@ The issue tracker is the source of truth for ticket status. The Frontier table i
 
 ## Frontier
 
-**Fase 12 em andamento — redesign visual do site.** Spec em `.scratch/especialista-do-ar/spec-fase12.md` (tickets **#66–#110**, com o **#91** executado antes do **#69** e o **#92** criado a pedido do produto). A fase troca o sistema visual por "instrumento de climatização" em todas as rotas, com `PRODUCT.md`/`DESIGN.md` como contrato de produto e aparência; a numeração segue a sequência das fases anteriores (a Fase 11 fechou em #65).
+**Fase 13 em andamento — home "Boletim de ar".** Spec em `.scratch/especialista-do-ar/spec-fase13.md` (tickets **#111–#117**), ADR-0026 e `DESIGN.md` como contrato visual. A fase redesenha a home — campo escuro com atmosfera, serifa de display, cabeçalho com marca e menu mobile, cartões editoriais de Análise no lugar da vitrine de Aparelhos, abas de FAQ/metodologia, faixa final e rodapé assinado — mantendo o resto do site no sistema da Fase 12. A Fase 12 fechou em #110; a numeração da fase continua a sequência global.
 
-**Pronto para agente:** nenhum — todos os tickets 66–90 e 92–110 estão `done`, incluindo o **#89** (QA visual e fechamento da Fase 12; os bloqueios #86, #87, #88, #90 e #110 já estavam `done`). O **#101** (atualização da Análise Samsung WindFree AI Pro) está `claimed`.
+**Pronto para agente:** #111 (cabeçalho, tipografia de display e barra sticky) — começa imediatamente. #112–#116 dependem do #111 e o #117 fecha a série. O **#101** (atualização da Análise Samsung WindFree AI Pro) segue `claimed`, fora da fase.
 
 ## Completed
 
