@@ -2014,7 +2014,7 @@ describe("seleção para comparar (ticket 51)", () => {
     const regra =
       css.match(/\n\.consulta \.barra-selecao \{([^}]*)\}/)?.[1] ?? "";
     expect(regra).toMatch(/position:\s*sticky/);
-    expect(regra).toMatch(/top:\s*0/);
+    expect(regra).toMatch(/top:\s*var\(--altura-cabecalho-total\)/);
     expect(regra).toMatch(/background:\s*var\(--tinta\)/);
     expect(regra).toMatch(/border-radius:\s*var\(--raio-md\)/);
     expect(regra).toMatch(/z-index:\s*var\(--z-dock\)/);
@@ -2022,7 +2022,9 @@ describe("seleção para comparar (ticket 51)", () => {
 
     const barraRegra =
       css.match(/\n\.consulta \.barra-ferramentas \{([^}]*)\}/)?.[1] ?? "";
-    expect(barraRegra).toMatch(/top:\s*var\(--altura-dock/);
+    expect(barraRegra).toMatch(
+      /top:\s*calc\(var\(--altura-cabecalho-total\) \+ var\(--altura-dock/,
+    );
   });
 
   it("com 3 selecionados desabilita os demais e explica o limite", async () => {
@@ -2384,7 +2386,9 @@ describe("barra de ferramentas e painel mobile (ticket 73)", () => {
     const regra =
       css.match(/\n\.consulta \.barra-ferramentas \{([^}]*)\}/)?.[1] ?? "";
     expect(regra).toMatch(/position:\s*sticky/);
-    expect(regra).toMatch(/top:\s*var\(--altura-dock/);
+    expect(regra).toMatch(
+      /top:\s*calc\(var\(--altura-cabecalho-total\) \+ var\(--altura-dock/,
+    );
     expect(regra).toMatch(/background:\s*var\(--giz\)/);
     expect(regra).toMatch(/border-bottom:\s*1px solid var\(--linha\)/);
     expect(regra).toMatch(/z-index:\s*var\(--z-barra\)/);
@@ -2396,7 +2400,7 @@ describe("barra de ferramentas e painel mobile (ticket 73)", () => {
     // As alturas medidas do dock e da barra empurram o <thead> sticky para
     // baixo das duas.
     expect(css).toMatch(
-      /thead th\s*\{[^}]*top:\s*calc\(var\(--altura-dock, 0px\) \+ var\(--altura-barra-catalogo/,
+      /thead th\s*\{[^}]*top:\s*calc\(\s*var\(--altura-cabecalho-total\)\s*\+\s*var\(--altura-dock, 0px\)/,
     );
     // Chips de 32 px e raio de 2 px — nenhum pill, nenhum hex de Classe.
     const chip = css.match(/\n\.consulta \.chip-filtro \{([^}]*)\}/)?.[1] ?? "";

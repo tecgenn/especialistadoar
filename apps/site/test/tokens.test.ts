@@ -9,6 +9,7 @@ const fontesCss = readFileSync(join(estilosDir, "fontes.css"), "utf8");
 const baseCss = readFileSync(join(estilosDir, "base.css"), "utf8");
 const globalCss = readFileSync(join(estilosDir, "global.css"), "utf8");
 const primitivosCss = readFileSync(join(estilosDir, "primitivos.css"), "utf8");
+const designMd = readFileSync(join(raiz, "DESIGN.md"), "utf8");
 
 /** Declarações `--token: valor;` na ordem em que aparecem. */
 function declaracoes(css: string): Map<string, string> {
@@ -81,6 +82,10 @@ describe("tokens do sistema visual", () => {
       "foco",
       "foco-texto",
       "foco-lavado",
+      "foco-lavado-escuro",
+      "profundo",
+      "profundo-2",
+      "marfim",
       "azul-frio",
       "azul-frio-hover",
       "azul-frio-ativo",
@@ -100,7 +105,11 @@ describe("tokens do sistema visual", () => {
     const tipografia = [
       "fonte-interface",
       "fonte-leitura",
+      "fonte-display",
+      "fonte-marca",
       "fonte-mono",
+      "opsz-display",
+      "opsz-marca",
       "texto-display",
       "texto-manchete",
       "texto-secao",
@@ -137,9 +146,11 @@ describe("tokens do sistema visual", () => {
       "largura-catalogo",
       "calha",
       "altura-cabecalho",
+      "altura-cabecalho-total",
       "z-conteudo",
       "z-barra",
       "z-dock",
+      "z-cabecalho",
       "z-painel",
       "z-menu",
     ];
@@ -203,6 +214,12 @@ describe("contraste dos pares documentados", () => {
     ["mudo", "papel", 4.5],
     ["mudo-escuro", "tinta", 4.5],
     ["mudo-escuro", "azul-frio-escuro", 4.5],
+    // Cabeçalho da capa (ticket 111): marfim e mudo escuro sobre o campo
+    // profundo, ciano do item ativo sobre o mesmo campo.
+    ["marfim", "profundo", 12],
+    ["marfim", "profundo-2", 7],
+    ["mudo-escuro", "profundo", 4.5],
+    ["foco", "profundo", 3],
     ["frio-texto", "giz", 4.5],
     ["frio-texto", "papel", 4.5],
     ["azul-frio", "giz", 4.5],
@@ -299,38 +316,47 @@ describe("fontes self-hosted", () => {
     .map((achado) => achado[1])
     .filter((arquivo): arquivo is string => Boolean(arquivo));
 
-  it("carrega as três famílias com font-display swap", () => {
+  it("carrega as quatro famílias com font-display swap", () => {
     for (const familia of [
       "Schibsted Grotesk Variable",
       "Source Serif 4 Variable",
       "Azeret Mono Variable",
+      "Fraunces Variable",
     ]) {
       expect(fontesCss).toContain(`"${familia}"`);
     }
-    expect(fontesCss.match(/font-display:\s*swap/g)).toHaveLength(3);
+    expect(fontesCss.match(/font-display:\s*swap/g)).toHaveLength(4);
   });
 
   it("usa apenas o subset latin", () => {
-    expect(arquivos).toHaveLength(3);
+    expect(arquivos).toHaveLength(4);
     for (const arquivo of arquivos) {
-      expect(arquivo).toContain("-latin-wght-normal.woff2");
+      expect(arquivo).toMatch(/-latin-(?:wght|opsz)-normal\.woff2$/);
       expect(arquivo).not.toMatch(/latin-ext|cyrillic|greek|vietnamese/);
     }
+    // Só o Fraunces traz o eixo óptico; as outras três famílias vêm do peso.
+    expect(
+      arquivos.filter((arquivo) =>
+        arquivo.includes("-latin-opsz-normal.woff2"),
+      ),
+    ).toHaveLength(1);
   });
 
-  it("fica dentro do orçamento de 130 KB no primeiro carregamento", () => {
+  it("fica dentro do orçamento de 190 KB no primeiro carregamento", () => {
     const bytes = arquivos.reduce(
       (total, arquivo) => total + statSync(join(estilosDir, arquivo)).size,
       0,
     );
-    expect(bytes).toBeLessThanOrEqual(130 * 1024);
+    expect(bytes).toBeLessThanOrEqual(190 * 1024);
   });
 
-  it("declara fallbacks métricos para as três famílias", () => {
+  it("declara fallbacks métricos para as quatro famílias, inclusive os dois do display", () => {
     for (const fallback of [
       "Grotesca Fallback",
       "Serifa Fallback",
       "Mono Fallback",
+      "Marca Fallback",
+      "Display Fallback",
     ]) {
       const bloco = new RegExp(
         `@font-face\\s*{[^}]*"${fallback}"[^}]*}`,
@@ -343,10 +369,87 @@ describe("fontes self-hosted", () => {
     }
   });
 
+  it("calibra a marca e o display em eixos ópticos diferentes", () => {
+    const marca = /@font-face\s*{[^}]*"Marca Fallback"[^}]*}/s.exec(
+      fontesCss,
+    )?.[0];
+    const display = /@font-face\s*{[^}]*"Display Fallback"[^}]*}/s.exec(
+      fontesCss,
+    )?.[0];
+    expect(marca).not.toEqual(display);
+    expect(valor("fonte-marca")).toContain("Marca Fallback");
+    expect(valor("fonte-display")).toContain("Display Fallback");
+    expect(Number.parseInt(valor("opsz-marca"), 10)).toBeLessThan(
+      Number.parseInt(valor("opsz-display"), 10),
+    );
+  });
+
   it("não faz requisição a CDN de fontes", () => {
     for (const css of [fontesCss, baseCss, tokensCss, globalCss]) {
       expect(css).not.toMatch(/fonts\.googleapis\.com|fonts\.gstatic\.com/);
     }
+  });
+
+  it("usa o Fraunces no H1 da home e no nome da marca", () => {
+    const titulo = /\.home-titulo\s*\{([^}]*)\}/s.exec(globalCss)?.[1] ?? "";
+    expect(titulo).toContain("font-family: var(--fonte-display)");
+    expect(titulo).toContain(
+      'font-variation-settings: "opsz" var(--opsz-display)',
+    );
+    const marca = /\.marca-nome\s*\{([^}]*)\}/s.exec(globalCss)?.[1] ?? "";
+    expect(marca).toContain("font-family: var(--fonte-marca)");
+    expect(marca).toContain(
+      'font-variation-settings: "opsz" var(--opsz-marca)',
+    );
+  });
+});
+
+describe("documento normativo", () => {
+  it("o DESIGN.md documenta as cores de campo e marfim com os valores do tokens.css", () => {
+    const chaves: Array<[string, string]> = [
+      ["ink", "tinta"],
+      ["chalk", "giz"],
+      ["paper", "papel"],
+      ["focus", "foco"],
+      ["deep", "profundo"],
+      ["deep-2", "profundo-2"],
+      ["ivory", "marfim"],
+    ];
+    for (const [chave, token] of chaves) {
+      const documentado = new RegExp(
+        `^\\s{2}${chave}:\\s*"(#[0-9a-f]{6})"\\s*$`,
+        "im",
+      ).exec(designMd)?.[1];
+      expect(documentado, `DESIGN.md sem a cor ${chave}`).toBeTruthy();
+      expect(documentado?.toLowerCase(), `DESIGN.md:${chave}`).toBe(
+        valor(token).toLowerCase(),
+      );
+    }
+  });
+
+  it("o DESIGN.md registra o display Fraunces e o orçamento de 190 KB", () => {
+    expect(designMd).toContain("Fraunces Variable");
+    expect(designMd).toMatch(/190\s*KB/);
+    expect(designMd).toMatch(/\| Display da home \| Fraunces \|/);
+    expect(tokens.get("fonte-display")).toContain("Fraunces Variable");
+    expect(tokens.get("fonte-marca")).toContain("Fraunces Variable");
+  });
+
+  it("o DESIGN.md descreve a assinatura da marca com os mesmos valores do CSS", () => {
+    const bloco =
+      /^ {2}brand:\s*([\s\S]*?)^ {2}[\w-]+:/m.exec(designMd)?.[1] ?? "";
+    expect(bloco).toContain('fontSize: "1.0625rem"');
+    expect(bloco).toContain("fontWeight: 600");
+    expect(bloco).toContain("lineHeight: 1.1");
+    expect(bloco).toContain('letterSpacing: "-0.01em"');
+
+    const marca = /\.marca-nome\s*\{([^}]*)\}/s.exec(globalCss)?.[1] ?? "";
+    expect(marca).toContain("font-size: 1.0625rem");
+    expect(marca).toContain("font-weight: var(--peso-semi)");
+    expect(marca).toContain("line-height: 1.1");
+    expect(marca).toContain("letter-spacing: var(--tracking-apertado)");
+    expect(valor("peso-semi")).toBe("600");
+    expect(valor("tracking-apertado")).toBe("-0.01em");
   });
 });
 

@@ -577,6 +577,9 @@ export default function Consulta({
     const atualizar = () => {
       const estilos = getComputedStyle(raiz);
       const altura =
+        (Number.parseFloat(
+          estilos.getPropertyValue("--altura-cabecalho-total"),
+        ) || 0) +
         (Number.parseFloat(estilos.getPropertyValue("--altura-dock")) || 0) +
         (Number.parseFloat(
           estilos.getPropertyValue("--altura-barra-catalogo"),

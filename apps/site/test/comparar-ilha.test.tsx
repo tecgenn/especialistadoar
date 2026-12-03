@@ -497,10 +497,10 @@ describe("matriz e painel de instrumento (ticket 80)", () => {
     const css = cssFonte();
     const grupo = regraCss(css, ".comparar-matriz thead");
     expect(grupo).toContain("position: sticky");
-    expect(grupo).toContain("top: 0");
+    expect(grupo).toContain("top: var(--altura-cabecalho-total)");
     const cabecalho = regraCss(css, ".comparar-matriz thead th");
     expect(cabecalho).toContain("position: sticky");
-    expect(cabecalho).toContain("top: 0");
+    expect(cabecalho).toContain("top: var(--altura-cabecalho-total)");
     expect(cabecalho).toContain("background: var(--papel)");
     const container = regraCss(css, ".comparar-matriz-rolagem");
     expect(container).toContain("overflow-x: auto");

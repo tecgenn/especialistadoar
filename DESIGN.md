@@ -16,6 +16,9 @@ colors:
   focus: "#0F8FA8"
   focus-ink: "#0B6F83"
   focus-wash: "#D2E9EC"
+  deep: "#05262E"
+  deep-2: "#0B3D49"
+  ivory: "#F4F1E9"
   cold: "#2F7F8C"
   cold-ink: "#1D5B66"
   cold-wash: "#E3EFF0"
@@ -32,6 +35,12 @@ colors:
   classe-e: "#9F4529"
   classe-f: "#8E2F35"
 typography:
+  brand:
+    fontFamily: "Fraunces Variable, Georgia, serif"
+    fontSize: "1.0625rem"
+    fontWeight: 600
+    lineHeight: 1.1
+    letterSpacing: "-0.01em"
   display-home:
     fontFamily: "Schibsted Grotesk Variable, system-ui, sans-serif"
     fontSize: "clamp(2.75rem, 6.4vw, 5.25rem)"
@@ -153,13 +162,13 @@ O site é um instrumento de medição, não uma vitrine. A superfície lembra um
 
 A densidade é deliberada. O catálogo é o produto, então a tabela pode ser densa e a ficha pode ser longa; o que não pode existir é ruído. Cada ornamento tem função: a linha separa atributos, a numeração ordena listas, o mono identifica uma unidade ou uma fonte, o ciano assinala a interação e o dado analisado. O visitante deve sentir que está lendo um instrumento confiável e não uma página de marketing.
 
-A voz editorial é sóbria e brasileira. A serifa conta a análise; a grotesca organiza a interface; o mono mede. O contraste entre as três vozes é o sistema. Não há ilustração decorativa, personagem, mascote, glassmorphism, gradiente de fundo, pill, card arredondado ou selo de "melhor". O que existe é o dado, a escala e o caminho para decidir.
+A voz editorial é sóbria e brasileira. A serifa conta a análise; a grotesca organiza a interface; o mono mede; o display assina. O contraste entre as quatro vozes é o sistema. Não há ilustração decorativa, personagem, mascote, glassmorphism, gradiente de fundo, pill, card arredondado ou selo de "melhor". O que existe é o dado, a escala e o caminho para decidir.
 
 **Key Characteristics:**
 - Grade de medição visível: hairlines e numeração de 1 px.
 - Superfícies mate: chão quase branco e neutro, tinta petróleo, nenhum brilho.
 - Um acento ciano de interação e de dado analisado, um degrau mais claro e frio que a ação.
-- Três vozes tipográficas: grotesca para operar, serifa para ler, mono para medir.
+- Quatro vozes tipográficas: grotesca para operar, serifa para ler, mono para medir, display para assinar.
 - Quase nenhuma sombra; profundidade por tom e linha.
 - Cantos de 2–8 px nos componentes do sistema; nenhum pill. Etiquetas legadas em `global.css` ainda usam 999 px e estão inventariadas na spec da fase como dívida a limpar.
 - Movimento curto e funcional, sempre com alternativa sem movimento.
@@ -209,7 +218,7 @@ Cada Classe tem uma cor de texto AA sobre giz e papel, usada em ponto, borda e e
 ### Nomes dos tokens no CSS
 O frontmatter acima é a camada portátil (chaves descritivas em inglês). No CSS, os mesmos valores usam nomes em português, e essa é a única grafia aceita nos componentes:
 
-`--tinta`, `--petroleo`, `--petroleo-profundo`, `--giz`, `--papel`, `--mineral`, `--linha`, `--linha-escura`, `--grafite`, `--mudo`, `--mudo-escuro`, `--foco`, `--foco-texto`, `--foco-lavado`, `--azul-frio`, `--azul-frio-hover`, `--azul-frio-ativo`, `--azul-frio-texto`, `--azul-frio-lavado`, `--azul-frio-escuro`, `--frio`, `--frio-texto`, `--frio-lavado`, `--classe-a`…`--classe-f`, `--shell`, `--leitura`, `--calha`, `--raio-xs`, `--raio-sm`, `--raio-md`.
+`--tinta`, `--petroleo`, `--petroleo-profundo`, `--giz`, `--papel`, `--mineral`, `--linha`, `--linha-escura`, `--grafite`, `--mudo`, `--mudo-escuro`, `--foco`, `--foco-texto`, `--foco-lavado`, `--foco-lavado-escuro`, `--profundo`, `--profundo-2`, `--marfim`, `--azul-frio`, `--azul-frio-hover`, `--azul-frio-ativo`, `--azul-frio-texto`, `--azul-frio-lavado`, `--azul-frio-escuro`, `--frio`, `--frio-texto`, `--frio-lavado`, `--classe-a`…`--classe-f`, `--shell`, `--leitura`, `--calha`, `--altura-cabecalho`, `--altura-cabecalho-total`, `--raio-xs`, `--raio-sm`, `--raio-md`.
 
 Nenhum componente inventa um nome alternativo para o mesmo valor.
 
@@ -218,25 +227,30 @@ Nenhum componente inventa um nome alternativo para o mesmo valor.
 - **Azul-frio** é a cor de ação primária; ciano sinaliza interação, seleção e dado analisado, incluindo o contorno de foco de 2 px.
 - **Ciano não é texto.** Só a variante `--foco-texto` é usada como texto; as Classes A–F continuam sendo as únicas cores saturadas de dado.
 - Ciano e frio puros são cores gráficas; para texto, usar as variantes `-texto`.
+- **Campo profundo** (`--profundo`, `#05262E`) é o chão da capa da home; sobre ele o texto é **marfim** (`--marfim`, `#F4F1E9`, 14,1:1) e o secundário é **mudo escuro** (8,4:1). O ciano do item ativo alcança 4,2:1 sobre o campo.
+- Sobre o campo, o lavado do item ativo é `--foco-lavado-escuro` (ciano a 22% sobre transparente), não o `--foco-lavado` claro: misturar ciano com giz criaria um retângulo pálido no meio da banda escura.
+- Nas duas superfícies do cabeçalho os pares passam AA: tinta/grafite sobre giz (sólido) e marfim/mudo escuro sobre profundo (capa). O foco de 2 px é ciano sobre giz e marfim sobre o campo.
 - Vermelho só para erro, Classe E/F e consumo implausível. Nunca para "promoção".
 - Nenhum gradiente de fundo; não há mais escala térmica nem gradiente de dado.
 - Estados desabilitados: 45% de opacidade e cursor `not-allowed`, sem cinza extra.
 
 ## Typography
 
-Três vozes, uma hierarquia. A grotesca opera; a serifa lê; o mono mede. A escala é fixa e não cresce por vaidade: o maior título da home é o mesmo em qualquer breakpoint, só ajustado por `clamp()`.
+Quatro vozes, uma hierarquia. A grotesca opera; a serifa lê; o mono mede; o display assina. A escala é fixa e não cresce por vaidade: o maior título da home é o mesmo em qualquer breakpoint, só ajustado por `clamp()`.
 
 ### Fontes
-- **Schibsted Grotesk Variable** — display, títulos, navegação, botões, tabela e formulários. Pesos 400/500/600/700. `font-display: swap`.
+- **Schibsted Grotesk Variable** — títulos, navegação, botões, tabela e formulários. Pesos 400/500/600/700. `font-display: swap`.
 - **Source Serif 4 Variable** — corpo de leitura, análises, textos institucionais e explicações longas. Pesos 400/500/600. Itálico real para ênfase editorial.
 - **Azeret Mono Variable** — rótulos de campo, unidades, números de registro, versão da tabela, procedência e legendas de dados. Pesos 400/500/600. Sempre com `font-variant-numeric: tabular-nums` quando há colunas de números.
+- **Fraunces Variable** — display e assinatura da marca. Eixos óptico (9–144) e de peso (100–900). Entrou no ticket 111 como a quarta voz: assina o nome no cabeçalho e o H1 da home; os títulos de seção e de cartão da home a adotam nos próximos tickets da fase. `font-display: swap`.
 
-Todas são self-hosted via Fontsource, subconjunto `latin` apenas, e apenas um arquivo por família é pré-carregado (o peso 400 da grotesca). São ~121 KB no total, dentro do orçamento de 130 KB. A serifa e o mono entram depois, sem bloquear a primeira pintura. As faces de fallback (`Grotesca`, `Serifa` e `Mono Fallback`) usam `size-adjust` calibrado pela largura real de cada família para a troca não deslocar o layout (CLS, ticket 88).
+Todas são self-hosted via Fontsource, subconjunto `latin` apenas, e apenas um arquivo por família é pré-carregado. Desde o ticket 111 o pré-carregado é o Fraunces (o texto que assina a primeira tela); a grotesca, a serifa e o mono entram depois, sem bloquear a primeira pintura. O orçamento subiu de 130 KB para **190 KB** e o build mede ~187 KB nos quatro arquivos. Cada família tem uma face de fallback com `size-adjust` calibrado pela largura real, para a troca não deslocar o layout (CLS, ticket 88). O Fraunces muda de largura conforme o eixo óptico (~21% entre `opsz` 16 e 144), então tem **duas** faces: `Marca Fallback` para o nome (opsz 16) e `Display Fallback` para o display grande (opsz 144).
 
 ### Escala
 | Papel | Fonte | Tamanho | Peso | Entrelinha | Tracking |
 | --- | --- | --- | --- | --- | --- |
-| Display da home | Grotesca | `clamp(2.75rem, 6.4vw, 5.25rem)` (abaixo de 22 rem desce para o headline) | 500 | 0.98 | -0.03em |
+| Assinatura da marca | Fraunces | `1.0625rem` | 600 | 1.1 | -0.01em, `opsz` 16 |
+| Display da home | Fraunces | `clamp(2.75rem, 6.4vw, 5.25rem)` (abaixo de 22 rem desce para o headline) | 500 | 0.98 | -0.03em, `opsz` 144 |
 | Display | Grotesca | `clamp(2.75rem, 5.2vw, 4.5rem)` | 500 | 0.98 | -0.03em |
 | Headline | Grotesca | `clamp(2rem, 3.2vw, 2.75rem)` | 500 | 1.05 | -0.02em |
 | Título de seção | Grotesca | `1.5rem` | 600 | 1.15 | -0.01em |
@@ -253,7 +267,8 @@ Todas são self-hosted via Fontsource, subconjunto `latin` apenas, e apenas um a
 - Um `<h1>` por página. Na ficha, o H1 é `Marca — Modelo`; na análise, o título editorial.
 - Rótulos em mono são maiúsculos e curtos: `CAPACIDADE`, `CONSUMO ANUAL`, `REGISTRO`.
 - Números sempre com unidade e separador pt-BR: `12.000 BTU/h`, `416 kWh/ano`, `R$ 40,61`.
-- A serifa nunca é usada em botão, tabela, campo ou navegação.
+- A serifa de leitura (Source Serif 4) nunca é usada em botão, tabela, campo ou navegação. O Fraunces só assina display e a assinatura da marca; nunca o texto de interface.
+- O `opsz` acompanha o tamanho: 16 no nome da marca, 144 no display grande. Não usar o eixo óptico alto em texto pequeno.
 - O mono nunca é usado em parágrafo corrido; só em rótulo, número, unidade, código e proveniência.
 - Medida de leitura: 62–68 caracteres. Texto institucional e análise usam a coluna de leitura; a ficha usa a coluna larga com blocos de 68ch.
 
@@ -274,19 +289,20 @@ O layout é uma grade de 12 colunas com uma régua visível no topo de cada seç
 - A régua de seção é uma hairline de largura total com um rótulo mono à esquerda e, quando útil, uma contagem à direita.
 
 ### Cabeçalho e navegação
-- Altura: 64 px no celular, 72 px no desktop. Não é fixo; a barra de ferramentas do catálogo é que gruda.
-- Marca à esquerda em grotesca 600; navegação à direita em grotesca 500. O item ativo tem uma barra de 2 px ciano embaixo, não um pill.
-- No celular, a navegação é uma faixa horizontal com rolagem, sem menu hambúrguer escondido: as quatro seções cabem.
+- Altura: 64 px no celular, 72 px no desktop (65/73 px com a hairline; `--altura-cabecalho-total` é o valor que os elementos sticky descontam). A barra é `position: sticky; top: 0` em todas as rotas, com `z-index: 35` (`--z-cabecalho`), acima do dock e da barra do catálogo e abaixo do painel de filtros e do menu.
+- Marca à esquerda: símbolo desenhado de 24 px e o nome em Fraunces 600. Navegação à direita em grotesca 500, cada item com ícone de 18 px e rótulo, `padding-inline` de 4 px e 16 px de calha entre os itens para devolver o respiro que a faixa tinha sem ícone. O item ativo tem barra de 2 px ciano embaixo **e** fundo lavado; nunca um pill. Hover troca só a cor.
+- Só a home declara a página de capa: enquanto o campo do hero não existe (ticket 113), a própria barra pinta a banda `--profundo` num `::before`; a partir de 24 px de rolagem a banda some e a barra vira giz sólida, com tinta escura e hairline. A tinta sobre a banda é marfim e o item ativo usa o ciano lavado translúcido. A troca é de cor sólida em 120 ms, sem `backdrop-filter`. Sem JavaScript o estado transparente não existe: o cabeçalho nasce sólido em qualquer rota.
+- No celular, a navegação é uma faixa horizontal com rolagem e as quatro seções continuam no DOM, sem menu hambúrguer escondido (o painel móvel chega no ticket 112).
 - Skip link visível no foco, primeiro elemento do DOM.
 - **Prefetch seletivo (ticket 90):** só a navegação deliberada — header, rodapé, CTAs da home, trilha, cartões de Análise, "Comparar" e "Ver ficha" — leva `data-astro-prefetch`; o Astro usa `defaultStrategy: 'hover'` e `prefetchAll` fica `false`. A tabela do catálogo, links externos, `mailto:` e Ofertas de afiliado nunca pré-carregam; onde a composição pode herdar o atributo, ele vira `data-astro-prefetch="false"` explícito.
 
 ### Barra de ferramentas do catálogo
-- `position: sticky; top: 0`, fundo giz, hairline inferior, `z-index: 20` (`--z-barra`).
+- `position: sticky; top: var(--altura-cabecalho-total)`, fundo giz, hairline inferior, `z-index: 20` (`--z-barra`).
 - Contém a busca (rótulo só para leitor de tela), o botão "Pesquisa avançada", os chips do recorte, a contagem em mono tabular e a ordenação com direção.
-- A altura da barra é medida pela ilha e publicada em `--altura-barra-catalogo`; o `<thead>` sticky da tabela usa esse valor em `top`, para o cabeçalho parar logo abaixo da barra em vez de sumir atrás dela.
+- A altura da barra é medida pela ilha e publicada em `--altura-barra-catalogo`; o `<thead>` sticky da tabela usa esse valor em `top` somado ao cabeçalho global e ao dock, para o cabeçalho parar logo abaixo da barra em vez de sumir atrás dela.
 - No desktop são duas faixas: busca + botão; chips + contagem/ordenação.
 - No celular são três faixas compactas, todas de 44 px e sem overflow: busca + botão; chips do recorte (quebram linha); contagem + ordenação. Os chips do painel avançado também mantêm alvo de **44×44 px**, mesmo quando o rótulo é curto. O rótulo "Ordenar por" fica só no nome acessível do campo e a contagem encurta com reticências.
-- Quando a seleção para comparar tem ao menos um item, o dock sobe acima da barra, sticky em `top: 0` com `--z-dock` e a sombra única do sistema; nunca cobre a linha que está sendo lida. A ilha também mede o dock e publica `--altura-dock`: a barra gruda em `top: var(--altura-dock)` e o `<thead>` em `calc(var(--altura-dock) + var(--altura-barra-catalogo))`, então dock e barra formam um bloco só e nenhuma linha some atrás deles. Sem seleção o dock não existe e as duas alturas valem 0.
+- Quando a seleção para comparar tem ao menos um item, o dock sobe acima da barra, sticky em `top: var(--altura-cabecalho-total)` com `--z-dock` e a sombra única do sistema; nunca cobre a linha que está sendo lida. A ilha também mede o dock e publica `--altura-dock`: a barra gruda em `calc(var(--altura-cabecalho-total) + var(--altura-dock))` e o `<thead>` em `calc(var(--altura-cabecalho-total) + var(--altura-dock) + var(--altura-barra-catalogo))`, então cabeçalho, dock e barra formam um bloco só e nenhuma linha some atrás deles. Sem seleção o dock não existe e as duas alturas valem 0.
 
 ### Tabela
 - Cabeçalho em mono maiúsculo, fundo papel, hairline inferior de 1 px.
@@ -302,7 +318,7 @@ O layout é uma grade de 12 colunas com uma régua visível no topo de cada seç
 - Trilha `Aparelhos / Marca / Modelo` no primitivo `Trilha`: `nav` com `aria-label`, o Modelo como página atual e nenhuma URL antiga alterada. A Marca da trilha é a Marca de catálogo, a mesma do link de recorte. O `BreadcrumbList` estruturado repete esses três itens em URL absoluta e fecha na URL canônica do Aparelho, sem criar um caminho que a página não mostra (ticket 86).
 - Topo de datasheet: H1 `Marca — Modelo`, **etiquetas** de Classe (pelo primitivo, faixa quando as Variantes divergem), Situação e Registro(s) — rótulo mono mudo + valor em mono tabular, caixa hairline de raio 2 px, **nunca pill** —, **três leituras** (IDRS, Consumo anual, Capacidade) no primitivo `Leitura` — número mono grande, unidade em corpo menor, legenda curta e faixa quando as Variantes divergem — e **duas ações** de 44 px: "Comparar este modelo" (secundária, `?ids=<id>`) e "Imprimir ficha" (texto, com o ícone de impressora, chama `window.print()`).
 - A leitura de Consumo anual é o link para "Consumo e custo"; nenhum valor é recalculado ou arredondado diferente do dataset.
-- Índice de seções em uma **faixa horizontal sticky** abaixo do topo no desktop (fundo papel, hairlines superior e inferior, `z-index: --z-conteudo`) ou **lista quebrada, não sticky**, no celular — a lista nunca cobre o conteúdo em leitura. Só entram as seções que existem na página.
+- Índice de seções em uma **faixa horizontal sticky** abaixo do cabeçalho global no desktop (fundo papel, hairlines superior e inferior, `top: var(--altura-cabecalho-total)`, `z-index: --z-conteudo`) ou **lista quebrada, não sticky**, no celular — a lista nunca cobre o conteúdo em leitura. Só entram as seções que existem na página.
 - A seção atual é marcada por uma **barra ciano de 2 px** (`--foco`): embaixo do link na faixa, à esquerda do link na lista do celular. O estado é `aria-current="location"` na âncora, o HTML já sai com a primeira seção marcada e um script inline só corrige pela posição da rolagem; sem JavaScript todos os links funcionam.
 - Âncoras com `scroll-margin-top` — `1.5rem` na lista e o valor que desconta a faixa sticky no desktop — e contorno ciano no alvo/foco.
 - **Corpo do datasheet** (ticket 76): cada seção abre com hairline superior, `48 px` de respiro e o `h2` antes do conteúdo; nenhuma seção vira cartão decorativo. Cada seção tem `id` e `tabindex="-1"`, e o índice lista as mesmas seções na ordem do documento.
@@ -317,7 +333,7 @@ O layout é uma grade de 12 colunas com uma régua visível no topo de cada seç
 ### Comparação
 - Três slots no topo, numa lista rotulada "Modelos em comparação" (`<ol>` com índices visíveis `01`–`03`). Cada slot é uma superfície giz com hairline de 1 px e raio 4 px: **marca em mono** (`leitura-rotulo`), **modelo em grotesca** 500 de `--texto-bloco`, capacidade · tipo em mono tabular e, quando há painel de custo, um `<dl>` com os rótulos do primitivo `Leitura` e os valores em mono. As ações vêm na ordem **Oferta → Trocar → Remover**: o CTA de afiliado só existe com Oferta publicada (sem espaço reservado quando não há), e Trocar/Remover usam os botões secundário e de texto, ambos com 44 px.
 - O slot vazio é o primitivo `Campo` (rótulo mono, entrada giz de 44 px, `role="combobox"`, `aria-expanded`, `aria-controls` e `aria-activedescendant`). As sugestões ficam **no fluxo** (`position: static`), abaixo do campo, nunca sobrepostas; setas navegam, `Enter` escolhe e `Esc` fecha. Os ids descartados e o aviso de capacidades diferentes usam o primitivo `Aviso`: hairline ciano à esquerda, sem fundo amarelo legado.
-- A matriz é uma tabela dentro de uma caixa giz com hairline de 1 px e raio 4 px: a coluna de atributos é fixa à esquerda em papel/mono (`--col-atributo: 9rem`), o `<thead>` gruda em `top: 0` e as colunas de modelos têm hairlines e números mono tabulares. No celular, rola horizontalmente com a coluna fixa e um aviso em texto que some com a rolagem.
+- A matriz é uma tabela dentro de uma caixa giz com hairline de 1 px e raio 4 px: a coluna de atributos é fixa à esquerda em papel/mono (`--col-atributo: 9rem`), o `<thead>` gruda em `top: var(--altura-cabecalho-total)` e as colunas de modelos têm hairlines e números mono tabulares. No celular, rola horizontalmente com a coluna fixa e um aviso em texto que some com a rolagem.
 - O painel de custo fica acima dos slots e usa os mesmos campos da ficha. Abaixo de 900 px os slots empilham em uma coluna e mantêm o alvo de 44 px nas ações; estados de vazio, um modelo, carregamento, erro de rede e ids descartados são explícitos, sem linguagem de "melhor", vencedor ou recomendação.
 
 ### Assistente
@@ -353,13 +369,18 @@ Regras:
 - **8 px** apenas para o dock de seleção e menus. O resultado do Assistente é uma faixa de leitura com hairline superior, sem caixa, fundo ou raio próprio.
 - **Nenhum pill em componente novo**. Nenhum raio maior que 8 px. Nenhum círculo, exceto o marcador de rádio/checkbox e ícones circulares de 32 px. As 999 px legadas em `global.css` estão inventariadas na spec da fase.
 - Bordas sempre de 1 px; a única borda de 2 px é a seleção ativa e o foco.
-- Ícones de linha, 1,5 px de traço, 16/20/24 px, desenhados para a grade. Sem ícones preenchidos, coloridos ou ilustrativos. A exceção é o CTA de Oferta (tickets 106 e 108): cada loja tem um badge de 2 px de raio com a cor oficial — amarelo `#f7d032` do Mercado Livre e fundo `#221f1f` da Amazon — e o SVG da marca em 16 px de altura, proporção preservada. Os traçados vivem em `apps/site/src/assets/lojas/`; loja desconhecida cai para o nome em texto, sem badge. Nenhuma requisição externa ou pacote de logos, e nenhuma marca é redesenhada em código.
+- **Símbolo da marca:** desenhado na grade de 24 px, traço de 1,5 px arredondado e `currentColor`. Um losango aberto no vértice superior — dois traços que sobem até um vão, como uma boca de ar — e três linhas horizontais de ar dentro dele. Legível a 20 px; nunca preenchido, nunca com cor própria. Vive em `SimboloMarca.astro` e não é um logo de terceiro.
+- Ícones de linha, 1,5 px de traço, 16/18/20/24 px, desenhados para a grade. O 18 px é exclusivo da navegação do cabeçalho; o símbolo da marca usa 24 px. Sem ícones preenchidos, coloridos ou ilustrativos. A exceção é o CTA de Oferta (tickets 106 e 108): cada loja tem um badge de 2 px de raio com a cor oficial — amarelo `#f7d032` do Mercado Livre e fundo `#221f1f` da Amazon — e o SVG da marca em 16 px de altura, proporção preservada. Os traçados vivem em `apps/site/src/assets/lojas/`; loja desconhecida cai para o nome em texto, sem badge. Nenhuma requisição externa ou pacote de logos, e nenhuma marca é redesenhada em código.
 - A régua de capacidade foi **retirada no ticket 94**. Desde o #93 a leitura de escala da primeira tela é o **simulador do ambiente**, que devolve uma capacidade com a conta aberta e as contagens daquela capacidade; a régua de seis faixas repetia a mesma afirmação num segundo gráfico. Não recriar a régua em nenhuma rota — nem como gráfico, nem como trilho, nem como lista de seis linhas com barra de proporção. A descoberta por faixa continua nos chips de **Faixa de capacidade** da Pesquisa avançada do catálogo; a entrada editorial por capacidade exata da home foi entregue no #96 como lista de modelos, não como escala.
 
 ## Components
 
 ### Cabeçalho
-Faixa de 64/72 px, fundo giz, hairline inferior. Marca em grotesca 600, navegação em grotesca 500 com sublinhado ciano de 2 px no item ativo. O link "Análises" só existe quando há Análise publicada. No celular, a navegação rola horizontalmente sem esconder itens.
+Faixa de 64/72 px, `sticky` em todas as rotas. À esquerda, a marca: **símbolo desenhado** de 24 px — um losango aberto no vértice superior com três linhas de ar, traço de 1,5 px e `currentColor`, `aria-hidden` — ao lado de **"Especialista do Ar" em Fraunces 600** (`1,0625 rem`, `opsz` 16, entrelinha 1.1). O símbolo é decorativo: o nome acessível do link continua sendo só o texto. À direita, a navegação em grotesca 500, cada item com **ícone de 18 px + rótulo** (Aparelhos, Comparar, Assistente e o condicional Análises, que só existe quando há Análise publicada); os ícones são `aria-hidden` e não entram na ordem de tabulação. O item ativo tem barra de 2 px ciano embaixo **e** fundo lavado; hover troca só a cor, sem pill.
+
+Só a home declara a página de capa. Enquanto o campo do hero chega no #113, a barra pinta a própria banda `--profundo` num `::before`, com tinta marfim, mudo escuro no secundário e `--foco-lavado-escuro` no ativo; depois de 24 px de rolagem a banda some e a barra vira giz sólida, com tinta escura e hairline. A troca é de cor sólida em 120 ms, sem `backdrop-filter`, e `prefers-reduced-motion` remove a transição mantendo os estados finais. Sem JavaScript o atributo do estado visível não existe e o cabeçalho nasce sólido em qualquer rota.
+
+No celular, a navegação é uma faixa horizontal com rolagem e as quatro seções continuam no DOM, sem esconder item atrás de um menu; o painel móvel com busca chega no ticket 112.
 
 ### Rodapé
 Fundo **azul-frio escuro** (`--azul-frio-escuro`, `#084D66`), texto giz, três colunas iguais a partir de 1024 px: proveniência e Versão da tabela; navegação institucional; **Transparência com o Leitor**. Rótulos mono e parágrafos secundários usam **mudo escuro** (`--mudo-escuro`, `#A9C0C6`, 4,9:1 sobre o fundo); nenhum texto do rodapé fica abaixo de AA. Abaixo de 1024 px a grade empilha com a proveniência primeiro, e cada destino institucional mantém alvo de 44 px. A transparência é **um bloco único**, em texto e não em selo: diz que o site é um projeto técnico e editorial independente, não filiado ao INMETRO nem ao Procel, que não vende produtos diretamente, que acompanha preços em lojas parceiras e que pode receber comissão de afiliado quando alguém compra por um link, sempre sem custo adicional para o visitante. A nota de afiliado ("Alguns links deste site são de afiliado") vive dentro desse bloco, com o link para os Termos de Uso. Os links são giz com sublinhado hairline-escura e hover ciano; só o fundo vem da família azul-frio, e o rodapé não lê mais "verde-petróleo". Desde o ticket 95 a linha da **Versão da tabela** — hash curto e data de obtenção, seguidos da contagem de linhas quando disponível — aparece **uma única vez por página**, aqui, junto da proveniência, em mono de `0,75 rem` com `font-variant-numeric: tabular-nums`. A metodologia da home não repete a linha, e o hero não abre com rótulo acima do H1. Desde o ticket 109 a coluna **Proveniência** também absorve a nota de fontes que ficava no fim da metodologia: o parágrafo diz que a base é construída a partir da exportação oficial de produtos do INMETRO, **sob a Portaria INMETRO 269/2021**, e que os cálculos de custo usam o ciclo de referência de **2.080 h/ano**. A frase não duplica a Versão da tabela nem cria uma quarta coluna. A data na nota das Análises cujo Modelo saiu da tabela é o estado daquela análise, não a linha de versão, e permanece.
@@ -438,7 +459,7 @@ Duas faixas nomeadas — **Aparelho** e **Desempenho** —, cada uma com rótulo
 No desktop o painel é embutido abaixo da barra (fundo giz, hairline, raio de 4 px). No celular vira uma sobreposição de tela cheia (`position: fixed; inset: 0`, `--z-painel`, rolagem interna e `overscroll-behavior: contain`), com `role="dialog"`, `aria-modal="true"` e nome "Pesquisa avançada"; o foco entra no painel ao abrir e fica preso ali, `Esc` fecha, o foco volta ao botão que abriu e o rodapé fica fixo com a contagem e o botão "Ver N resultados". Aberto por link com filtro avançado, o painel já abre como sobreposição.
 
 ### Dock de seleção
-Decisão dos tickets 51 e 74: barra escura em **tinta** (`--tinta`), texto giz, **raio de 8 px** e a sombra única do sistema (`--sombra-sobreposicao`), sticky em `top: 0` (`--z-dock`) imediatamente **acima da barra de ferramentas**. Só é renderizada com ao menos um Aparelho marcado; sem seleção não há dock, nem espaço reservado. O conteúdo lê em uma linha no desktop: a contagem **`N de 3 modelos selecionados`** (tabular, sem caixa), os **nomes dos modelos em mono** de 0,75 rem separados por hairline escura, na ordem em que foram marcados, e à direita "Limpar seleção" como botão de texto giz (alvo de 44 px) e "Comparar" como link primário azul-frio. Com um só modelo, "Comparar" é um botão desabilitado — nunca um link para uma comparação de um. Com três, o dock avisa `Limite de 3 modelos por comparação.` e os checkboxes não marcados ficam desabilitados; ids da URL repetidos ou desconhecidos aparecem no próprio dock como aviso com contagem. No celular o dock ocupa a largura toda em duas faixas: contagem + ações na primeira e os nomes numa segunda linha que rola na horizontal em vez de crescer para três — abaixo de 360 px os nomes rolam e nenhum controle encolhe. O foco sobre a tinta é **giz** de 2 px. O dock nunca cobre a linha em leitura: a tabela e o `<thead>` descem pelas alturas medidas do dock e da barra.
+Decisão dos tickets 51 e 74: barra escura em **tinta** (`--tinta`), texto giz, **raio de 8 px** e a sombra única do sistema (`--sombra-sobreposicao`), sticky em `top: var(--altura-cabecalho-total)` (`--z-dock`) imediatamente **acima da barra de ferramentas**. Só é renderizada com ao menos um Aparelho marcado; sem seleção não há dock, nem espaço reservado. O conteúdo lê em uma linha no desktop: a contagem **`N de 3 modelos selecionados`** (tabular, sem caixa), os **nomes dos modelos em mono** de 0,75 rem separados por hairline escura, na ordem em que foram marcados, e à direita "Limpar seleção" como botão de texto giz (alvo de 44 px) e "Comparar" como link primário azul-frio. Com um só modelo, "Comparar" é um botão desabilitado — nunca um link para uma comparação de um. Com três, o dock avisa `Limite de 3 modelos por comparação.` e os checkboxes não marcados ficam desabilitados; ids da URL repetidos ou desconhecidos aparecem no próprio dock como aviso com contagem. No celular o dock ocupa a largura toda em duas faixas: contagem + ações na primeira e os nomes numa segunda linha que rola na horizontal em vez de crescer para três — abaixo de 360 px os nomes rolam e nenhum controle encolhe. O foco sobre a tinta é **giz** de 2 px. O dock nunca cobre a linha em leitura: a tabela e o `<thead>` descem pelas alturas medidas do dock e da barra.
 
 ### Vitrine de Análises (catálogo)
 Decisão dos tickets 44, 52 e 74: a vitrine "Aparelhos com análise" vive num painel de giz com hairline de 1 px, raio de 4 px, sem sombra, **fora** da tabela e acima dela. É sempre visível quando há Análise publicada e nunca entra na contagem, na ordenação nem no "Mostrar mais". Cada cartão é horizontal: a **imagem real de abertura da Análise** em 6 rem de largura e proporção 16:10 à esquerda (a versão otimizada no build; nunca fotografia inventada nem bloco de cor no lugar dela) e, à direita, a etiqueta "Análise", a Marca em mono, o título da Análise como link, a capacidade em BTU/h e o Tipo. Sem imagem, o cartão abre pelo texto e não reserva o lugar da foto. A grade é de uma coluna no celular, duas a partir de 640 px e três a partir de 1024 px, com o hover trocando só a borda para tinta e sublinhando o título. Primeiro vêm os analisados que passam no recorte (até seis, as capacidades mais compradas — 9.000, 12.000 e 18.000 BTU/h — primeiro, depois a recência); os similares de fora do recorte completam as vagas por capacidade, marca conhecida, atributos em comum e recência, com uma legenda que explica a exceção e nomeia a marca filtrada quando houver.
@@ -449,7 +470,7 @@ Fundo giz, borda hairline, raio 4 px, padding 16 px. Marca em mono maiúsculo, m
 ### Matriz de comparação (ticket 80)
 Decisão do ticket 80 com os skills `ui-ux-pro-max` ("comparison table sticky header") e `design-taste-frontend`. A matriz continua sendo tabela: os sete atributos da ficha (Tipo, Função, Capacidade, Tensão, Consumo anual, IDRS, Classe) e, com o painel ativo, as três linhas de custo (consumo mensal, custo mensal, custo anual). O contêiner `.comparar-matriz-rolagem` é uma caixa giz com hairline de 1 px e raio 4 px; `--col-atributo` é `9rem` e a largura mínima da tabela é `34rem` (um modelo não rola). `overflow-x: auto` com `overscroll-behavior-x: contain` e `overflow-y: clip` quando suportado mantém a rolagem só no eixo horizontal.
 
-A coluna de atributos é `position: sticky; left: 0` sobre `--papel`, com rótulos mono maiúsculos; as células de modelo são `--giz` com hairline à esquerda, texto `--tinta` em mono e `font-variant-numeric: tabular-nums`, sem zebra. O `<thead>` gruda em `top: 0` (grupo e células, o grupo por primeiro no Chrome) com fundo papel, texto mudo e hairline inferior; a célula de atributo do canto fica na camada de cima. A linha de seção `.comparar-matriz .comparar-secao` usa fundo `--tinta` e texto `--giz` — a especificidade de dois seletores é necessária para não ser sobrescrita por `.comparar-matriz tbody td` — e seu rótulo também gruda à esquerda.
+A coluna de atributos é `position: sticky; left: 0` sobre `--papel`, com rótulos mono maiúsculos; as células de modelo são `--giz` com hairline à esquerda, texto `--tinta` em mono e `font-variant-numeric: tabular-nums`, sem zebra. O `<thead>` gruda em `top: var(--altura-cabecalho-total)` (grupo e células, o grupo por primeiro no Chrome) com fundo papel, texto mudo e hairline inferior; a célula de atributo do canto fica na camada de cima. A linha de seção `.comparar-matriz .comparar-secao` usa fundo `--tinta` e texto `--giz` — a especificidade de dois seletores é necessária para não ser sobrescrita por `.comparar-matriz tbody td` — e seu rótulo também gruda à esquerda.
 
 A neutralidade é visual e textual: faixa de mínimo a máximo quando há Variantes, travessão em dado ausente, nenhuma célula com cor de "melhor" e nenhum elemento comercial dentro da matriz (Oferta fica só no slot). A frase de diferença anual é factual, termina em `/ano` e usa interface com números tabulares — é prosa corrida, então não entra em mono (a regra geral do capítulo de tipografia continua valendo); o aviso de capacidades diferentes lembra que custo menor não é eficiência; a nota de estimativa e a afirmação de neutralidade permanecem visíveis abaixo.
 

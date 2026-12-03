@@ -40,6 +40,15 @@ export const ICONES = {
   ],
   /** Análises em destaque: artigo editorial com linhas de texto. */
   analise: ["M6 3h9l4 4v14H6z", "M15 3v4h4", "M9 12h7", "M9 16h5"],
+  /** Menu de navegação do celular (ticket 112). */
+  menu: ["M4 7h16", "M4 12h16", "M4 17h16"],
+  /** Comparação de Aparelhos: dois painéis lado a lado. */
+  comparar: ["M3.5 5.5h7v13h-7z", "M13.5 5.5h7v13h-7z"],
+  /** Assistente: bússola com a agulha. */
+  bussola: [
+    "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z",
+    "m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z",
+  ],
   /** Perguntas frequentes: balão de fala com a interrogação. */
   perguntas: [
     "M4 5h16v11H9l-5 4z",

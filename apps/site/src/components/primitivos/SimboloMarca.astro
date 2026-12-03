@@ -1,0 +1,36 @@
+---
+/**
+ * O símbolo da marca (ticket 111). Um losango aberto — a abertura no topo é o
+ * que o torna um instrumento e não um losango fechado — com três linhas de ar
+ * dentro, desenhado na grade de 24 × 24 com traço de 1,5 px e `currentColor`.
+ *
+ * É decorativo (`aria-hidden`): quem nomeia a marca é o link, com o texto
+ * "Especialista do Ar". Nenhum arquivo externo, nenhum pacote de ícones.
+ */
+interface Props {
+  /** 20 (no rodapé e na ficha) ou 24 (no cabeçalho). */
+  tamanho?: 20 | 24;
+  class?: string;
+}
+
+const { tamanho = 24, class: classe } = Astro.props;
+---
+
+<svg
+  class:list={["simbolo-marca", classe]}
+  width={tamanho}
+  height={tamanho}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  {/* O losango: aberto no vértice de cima. */}
+  <path d="M9.4 5.6 3 12l9 9 9-9-6.4-6.4" />
+  {/* As três linhas de ar, dentro do losango. */}
+  <path d="M8 9.5h8M6.5 12h11M8 14.5h8" />
+</svg>

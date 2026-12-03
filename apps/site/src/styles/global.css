@@ -61,9 +61,47 @@ main.principal-leitura {
   transform: translateY(0);
 }
 
+/* --- Cabeçalho global (ticket 111) -------------------------------------
+   O cabeçalho gruda em todas as rotas, na altura de sempre (64/72 px). A
+   troca de estado é de cor, nunca de altura, e não usa backdrop-filter: a
+   capa começa transparente sobre a banda profunda e vira barra sólida em giz
+   com hairline a partir de 24 px de rolagem. */
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-cabecalho);
   background: var(--giz);
   border-bottom: 1px solid var(--linha);
+  color: var(--tinta);
+  transition:
+    background-color var(--mov-hover) var(--curva),
+    border-color var(--mov-hover) var(--curva),
+    color var(--mov-hover) var(--curva);
+}
+
+/* A banda profunda é pintada dentro do próprio cabeçalho (`::before`), não
+   como elemento separado: assim ela viaja com a barra e não deixa uma tira
+   de papel entre ela e a página. Sem o atributo `data-capa-visivel` — isto é,
+   sem JavaScript — ela fica em opacidade zero e o cabeçalho nasce sólido. */
+html[data-capa="sim"] .site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--profundo);
+  opacity: 0;
+  transition: opacity var(--mov-hover) var(--curva);
+}
+
+html[data-capa="sim"][data-capa-visivel="sim"] .site-header::before {
+  opacity: 1;
+}
+
+/* Na capa o cabeçalho é transparente: quem dá o fundo é a banda. */
+html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
+  background: transparent;
+  border-bottom-color: transparent;
+  color: var(--marfim);
 }
 
 .site-header-inner {
@@ -75,18 +113,30 @@ main.principal-leitura {
 }
 
 .marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-3);
   flex-shrink: 0;
-  color: var(--tinta);
-  font-family: var(--fonte-interface);
-  font-size: 1.0625rem;
-  font-weight: var(--peso-semi);
-  letter-spacing: var(--tracking-apertado);
+  /* A cor vem do cabeçalho: na capa ela é marfim, nas demais rotas é tinta. */
+  color: inherit;
   text-decoration: none;
   white-space: nowrap;
 }
 
+/* O nome da marca é a primeira voz de display do site: Fraunces com o eixo
+   óptico na medida do texto pequeno, onde a letra alta seria frágil. */
+.marca-nome {
+  font-family: var(--fonte-marca);
+  font-size: 1.0625rem;
+  font-weight: var(--peso-semi);
+  font-variation-settings: "opsz" var(--opsz-marca);
+  letter-spacing: var(--tracking-apertado);
+  line-height: 1.1;
+}
+
 /* No celular a navegação é uma faixa horizontal com rolagem: as quatro seções
-   continuam no DOM e nenhuma é escondida atrás de um menu. */
+   continuam no DOM e nenhuma é escondida atrás de um menu (o menu completo
+   chega no ticket 112). */
 .site-nav {
   min-width: 0;
   overflow-x: auto;
@@ -101,7 +151,7 @@ main.principal-leitura {
 .site-nav ul {
   display: flex;
   align-items: stretch;
-  gap: var(--esp-6);
+  gap: var(--esp-5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -111,10 +161,14 @@ main.principal-leitura {
   margin: 0;
 }
 
+/* Ícone de 18 px + rótulo. O `padding-inline` de 4 px e o `gap` de 16 px da
+   lista devolvem os 24 px de respiro que a faixa tinha sem ícone. */
 .site-nav a {
   display: inline-flex;
   align-items: center;
+  gap: var(--esp-2);
   min-height: var(--altura-cabecalho);
+  padding-inline: var(--esp-2);
   box-shadow: inset 0 -2px 0 transparent;
   color: var(--grafite);
   font-weight: var(--peso-medio);
@@ -122,6 +176,7 @@ main.principal-leitura {
   white-space: nowrap;
   transition:
     color var(--mov-hover) var(--curva),
+    background-color var(--mov-hover) var(--curva),
     box-shadow var(--mov-hover) var(--curva);
 }
 
@@ -129,10 +184,32 @@ main.principal-leitura {
   color: var(--tinta);
 }
 
-/* O item ativo tem barra ciano de 2 px embaixo — nunca um pill. */
+/* O item ativo tem barra ciano de 2 px e fundo lavado — nunca um pill. */
 .site-nav a[aria-current="page"] {
+  background: var(--foco-lavado);
   box-shadow: inset 0 -2px 0 var(--foco);
   color: var(--tinta);
+}
+
+/* Na capa o texto claro do campo é o marfim; o secundário é o mudo escuro,
+   que é AA sobre o fundo profundo. O foco também vira marfim. */
+html[data-capa="sim"][data-capa-visivel="sim"] .site-nav a {
+  color: var(--mudo-escuro);
+}
+
+html[data-capa="sim"][data-capa-visivel="sim"] .site-nav a:hover {
+  color: var(--marfim);
+}
+
+html[data-capa="sim"][data-capa-visivel="sim"]
+  .site-nav
+  a[aria-current="page"] {
+  background: var(--foco-lavado-escuro);
+  color: var(--marfim);
+}
+
+html[data-capa="sim"][data-capa-visivel="sim"] .site-header :focus-visible {
+  outline-color: var(--marfim);
 }
 
 .site-footer {
@@ -249,8 +326,9 @@ main.principal-leitura {
    logo abaixo dela (ticket 73). */
 .consulta .barra-ferramentas {
   position: sticky;
-  /* Abaixo do dock de seleção quando ele existe; sem dock, cola no topo. */
-  top: var(--altura-dock, 0px);
+  /* Abaixo do cabeçalho global (ticket 111) e do dock de seleção quando ele
+     existe; sem dock, cola logo abaixo da barra do cabeçalho. */
+  top: calc(var(--altura-cabecalho-total) + var(--altura-dock, 0px));
   z-index: var(--z-barra);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1268,10 +1346,14 @@ main.principal-leitura {
    sobrepor. Alvo de ordenação de 44 px. */
 .consulta .tabela-aparelhos thead th {
   position: sticky;
-  /* Logo abaixo da barra de ferramentas sticky — e do dock, quando há seleção
-     (tickets 73 e 74): as alturas são medidas pela ilha e publicadas no
-     contêiner; sem medida, cola no topo. */
-  top: calc(var(--altura-dock, 0px) + var(--altura-barra-catalogo, 0px));
+  /* Logo abaixo do cabeçalho global (ticket 111) e da barra de ferramentas
+     sticky — e do dock, quando há seleção (tickets 73 e 74): as alturas são
+     medidas pela ilha e publicadas no contêiner; sem medida, cola no topo. */
+  top: calc(
+    var(--altura-cabecalho-total) +
+    var(--altura-dock, 0px) +
+    var(--altura-barra-catalogo, 0px)
+  );
   z-index: 2;
   padding: 0;
   background: var(--papel);
@@ -1743,7 +1825,7 @@ main.principal-leitura {
    a única do sistema (nível 3) e o raio é o de sobreposição. */
 .consulta .barra-selecao {
   position: sticky;
-  top: 0;
+  top: var(--altura-cabecalho-total);
   z-index: var(--z-dock);
   display: flex;
   flex-wrap: wrap;
@@ -2388,12 +2470,16 @@ main.principal-leitura {
    parar atrás dela. */
 @media (width >= 56.25rem) {
   .aparelho [id] {
-    scroll-margin-top: calc(var(--esp-8) + var(--esp-1));
+    scroll-margin-top: calc(
+      var(--altura-cabecalho-total) +
+      var(--esp-8) +
+      var(--esp-1)
+    );
   }
 
   .ficha-indice {
     position: sticky;
-    top: 0;
+    top: var(--altura-cabecalho-total);
     z-index: var(--z-conteudo);
     flex-wrap: nowrap;
     padding-block: 0;
@@ -3852,13 +3938,16 @@ main.principal-leitura {
 }
 
 /* O H1 é a peça da primeira tela: a escala display abre acima do token só aqui,
-   porque é a única linha do site que precisa carregar a página inteira. No
-   celular o texto flui e quebra sozinho; no desktop ele vira duas linhas fixas,
-   cada uma com o próprio mask para a entrada. */
+   porque é a única linha do site que precisa carregar a página inteira. A voz é
+   o Fraunces (ticket 111) com o eixo óptico no tamanho grande; no celular o
+   texto flui e quebra sozinho, no desktop ele vira duas linhas fixas, cada uma
+   com o próprio mask para a entrada. */
 .home-titulo {
   margin: 0;
+  font-family: var(--fonte-display);
   font-size: clamp(2.75rem, 6.4vw, 5.25rem);
   font-weight: var(--peso-medio);
+  font-variation-settings: "opsz" var(--opsz-display);
   letter-spacing: var(--tracking-display);
   line-height: var(--entrelinha-display);
   text-wrap: balance;
@@ -4957,13 +5046,13 @@ main.principal-leitura {
    acima para o canto não se sobrepor quando as duas direções rolam. */
 .comparar-matriz thead {
   position: sticky;
-  top: 0;
+  top: var(--altura-cabecalho-total);
   z-index: 2;
 }
 
 .comparar-matriz thead th {
   position: sticky;
-  top: 0;
+  top: var(--altura-cabecalho-total);
   z-index: 2;
   background: var(--papel);
   color: var(--mudo);

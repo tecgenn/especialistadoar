@@ -206,15 +206,19 @@ function conferirShell(
   expect(posicaoHeader).toBeLessThan(posicaoMain);
   expect(corpo).toContain('href="#conteudo"');
 
-  // Header: marca, navegação e exatamente um item ativo.
+  // Header: marca com símbolo, navegação com ícone + rótulo e exatamente um
+  // item ativo (ticket 111).
   expect(html).toContain('<header class="site-header">');
-  expect(html).toContain(
-    '<a class="marca" href="/" data-astro-prefetch>Especialista do Ar</a>',
+  expect(html).toContain('<a class="marca" href="/" data-astro-prefetch>');
+  expect(html).toMatch(
+    /<a class="marca"[^>]*><svg class="simbolo-marca"[^>]*aria-hidden="true"[\s\S]*?<\/svg><span class="marca-nome">Especialista do Ar<\/span><\/a>/,
   );
   const inicioNav = html.indexOf('<nav class="site-nav"');
   const nav = html.slice(inicioNav, html.indexOf("</nav>", inicioNav));
   const ativos = [
-    ...nav.matchAll(/aria-current="page"[^>]*>([^<]+)<\/a>/g),
+    ...nav.matchAll(
+      /aria-current="page"[^>]*>[\s\S]*?<span class="site-nav-rotulo">([^<]+)<\/span>/g,
+    ),
   ].map((achado) => achado[1]);
   expect(ativos).toEqual(esperado.ativo === null ? [] : [esperado.ativo]);
 
@@ -281,6 +285,86 @@ function conferirShell(
     expect(html).not.toContain('property="og:image"');
     expect(html).not.toContain('name="twitter:image"');
   }
+}
+
+/**
+ * Cabeçalho global (ticket 111): o símbolo desenhado ao lado do nome em serifa,
+ * a navegação com ícone de 18 px + rótulo e a exceção da capa. Só a home
+ * declara `data-capa` e recebe o script que troca o estado transparente pelo
+ * sólido; nas demais rotas a barra já nasce giz.
+ */
+function conferirCabecalho(
+  html: string,
+  esperado: { capa: boolean; icones: number },
+): void {
+  const inicio = html.indexOf('<header class="site-header">');
+  expect(inicio, "cabeçalho ausente").toBeGreaterThan(-1);
+  const cabecalho = html.slice(inicio, html.indexOf("</header>", inicio));
+
+  // A marca: símbolo decorativo (aria-hidden) na grade de 24 px e o nome como
+  // única fonte do nome acessível do link.
+  const simbolo = /<svg class="simbolo-marca"[^>]*>/.exec(cabecalho)?.[0] ?? "";
+  expect(simbolo).toContain('width="24"');
+  expect(simbolo).toContain('height="24"');
+  expect(simbolo).toContain('stroke="currentColor"');
+  expect(simbolo).toContain('stroke-width="1.5"');
+  expect(simbolo).toContain('aria-hidden="true"');
+  const linkMarca =
+    /<a class="marca"[^>]*>([\s\S]*?)<\/a>/.exec(cabecalho)?.[1] ?? "";
+  expect(linkMarca.replace(/<[^>]+>/g, "").trim()).toBe("Especialista do Ar");
+  expect(linkMarca).toContain('<span class="marca-nome">');
+
+  // Cada item da navegação é ícone de 18 px + rótulo; o ícone nunca entra na
+  // ordem de tabulação nem no nome acessível.
+  const itens = [
+    ...cabecalho.matchAll(
+      /<a href="\/[\w-]+\/" data-astro-prefetch(?: aria-current="page")?><svg class="icone"[^>]*>[\s\S]*?<\/svg><span class="site-nav-rotulo">([^<]+)<\/span><\/a>/g,
+    ),
+  ];
+  expect(itens.map((achado) => achado[1])).toEqual(
+    ["Aparelhos", "Comparar", "Assistente", "Análises"].slice(
+      0,
+      esperado.icones,
+    ),
+  );
+  for (const item of itens) {
+    const svg = /<svg class="icone"[^>]*>/.exec(item[0])?.[0] ?? "";
+    expect(svg).toContain('width="18"');
+    expect(svg).toContain('height="18"');
+    expect(svg).toContain('stroke-width="1.5"');
+    expect(svg).toContain('aria-hidden="true"');
+    expect(svg).toContain('focusable="false"');
+  }
+
+  // Só a capa declara o estado transparente; sem o script (ou nas demais
+  // rotas) o cabeçalho nasce sólido.
+  if (esperado.capa) {
+    expect(html).toContain('<html lang="pt-BR" data-capa="sim">');
+    expect(html).toContain("capaVisivel");
+    expect(html).toContain("window.scrollY < 24");
+  } else {
+    expect(html).toContain('<html lang="pt-BR">');
+    expect(html).not.toContain("data-capa");
+    expect(html).not.toContain("capaVisivel");
+  }
+
+  // A troca é de cor sólida, com 120 ms e sem backdrop-filter; o cabeçalho
+  // gruda em todas as rotas.
+  const css = cssDaPagina(html);
+  expect(css).toMatch(/\.site-header\{[^}]*position:sticky/);
+  expect(css).toMatch(/\.site-header\{[^}]*top:0/);
+  expect(css).toMatch(/\.site-header\{[^}]*transition:[^}]*var\(--mov-hover\)/);
+  expect(css).toMatch(/--mov-hover:(?:120ms|\.12s)/);
+  expect(css).not.toContain("backdrop-filter");
+  expect(css).toMatch(
+    /html\[data-capa=("?)sim\1\] \.site-header:before\{[^}]*background:var\(--profundo\)/,
+  );
+  expect(css).toMatch(
+    /html\[data-capa=("?)sim\1\]\[data-capa-visivel=("?)sim\2\] \.site-header:before\{opacity:1\}/,
+  );
+  expect(css).toMatch(
+    /prefers-reduced-motion:reduce\)\{[^}]*transition-duration:\.?01ms!important/,
+  );
 }
 
 /**
@@ -1799,10 +1883,11 @@ describe("build com uma Análise de fixture", () => {
     // A home exibe a grade estática de Análises em destaque (ticket 108): as
     // três Análises mais recentes, cada uma num cartão, todos no HTML do build.
     const htmlHome = lerHtml("");
+    conferirCabecalho(htmlHome, { capa: true, icones: 4 });
     // A home virou um hub (ticket 46): os nove blocos são gerados no build.
     conferirHomeHub(htmlHome);
-    expect(htmlHome).toContain(">Aparelhos</a>");
-    expect(htmlHome).toContain(">Análises</a>");
+    expect(htmlHome).toContain(">Aparelhos</span></a>");
+    expect(htmlHome).toContain(">Análises</span></a>");
     expect(htmlHome).not.toContain("Buscar no site");
     expect(htmlHome).not.toContain('href="/busca/"');
     expect(htmlHome).not.toContain('class="tabela-aparelhos"');
@@ -1953,8 +2038,9 @@ describe("build com uma Análise de fixture", () => {
 
     // A página Aparelhos (ticket 27) mantém o menu e ganha o JSON-LD próprio.
     const htmlTabela = lerHtml("aparelhos");
-    expect(htmlTabela).toContain(">Aparelhos</a>");
-    expect(htmlTabela).toContain(">Análises</a>");
+    conferirCabecalho(htmlTabela, { capa: false, icones: 4 });
+    expect(htmlTabela).toContain(">Aparelhos</span></a>");
+    expect(htmlTabela).toContain(">Análises</span></a>");
     expect(htmlTabela).not.toContain("Buscar no site");
     const jsonLdTabela = jsonLdDaPagina(htmlTabela);
     expect(jsonLdTabela["@type"]).toBe("CollectionPage");
@@ -2100,6 +2186,7 @@ describe("build com uma Análise de fixture", () => {
       );
     }
     const htmlComparar = lerHtml("comparar");
+    conferirCabecalho(htmlComparar, { capa: false, icones: 4 });
     // A ilha não renderiza cartões no SSR: as Ofertas viajam nas props,
     // resolvidas no build, e o cliente não baixa `ofertas.json`.
     for (const ofertaPublicada of ofertasFixture) {
@@ -2139,11 +2226,11 @@ describe("build com uma Análise de fixture", () => {
     ]);
     conterDeclaracoes(cssComparar, ".comparar-matriz thead", [
       "position:sticky",
-      "top:0",
+      "top:var(--altura-cabecalho-total)",
     ]);
     conterDeclaracoes(cssComparar, ".comparar-matriz thead th", [
       "position:sticky",
-      "top:0",
+      "top:var(--altura-cabecalho-total)",
       "background:var(--papel)",
     ]);
     conterDeclaracoes(cssComparar, ".comparar-matriz .comparar-atributo", [
@@ -2310,6 +2397,7 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     expect(existsSync(join(distDir, "analises.json"))).toBe(false);
 
     const htmlHome = lerHtml("");
+    conferirCabecalho(htmlHome, { capa: true, icones: 3 });
     expect(htmlHome).not.toContain('href="/analises/"');
     expect(htmlHome).not.toContain("Análises em destaque");
     // Sem Análise, a seção não renderiza: nem grade, nem cartões, nem script.
@@ -2328,8 +2416,8 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     // A home (ticket 46) continua o hub com os nove blocos; só o de Análises em
     // destaque some quando não há nenhuma Análise publicada.
     conferirHomeHub(htmlHome);
-    expect(htmlHome).toContain(">Aparelhos</a>");
-    expect(htmlHome).not.toContain(">Análises</a>");
+    expect(htmlHome).toContain(">Aparelhos</span></a>");
+    expect(htmlHome).not.toContain(">Análises</span></a>");
     expect(htmlHome).not.toContain("Buscar no site");
     expect(htmlHome).not.toContain('class="tabela-aparelhos"');
     // Sem Análise, os blocos seguem com as Ofertas publicadas (ticket 96).
@@ -2349,6 +2437,7 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     // Aparelhos e Assistente. O canonical não leva `ids`: a seleção é estado de
     // interface, não uma página a indexar.
     const htmlComparar = lerHtml("comparar");
+    conferirCabecalho(htmlComparar, { capa: false, icones: 3 });
     expect(htmlComparar).toContain("<h1>Comparar aparelhos</h1>");
     const inicioMenu = htmlComparar.indexOf('<nav class="site-nav"');
     const menu = htmlComparar.slice(
@@ -2356,11 +2445,11 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       htmlComparar.indexOf("</nav>", inicioMenu),
     );
     conferirShell(htmlComparar, { ativo: "Comparar", largura: "shell" });
-    expect(menu.indexOf(">Aparelhos</a>")).toBeLessThan(
-      menu.indexOf(">Comparar</a>"),
+    expect(menu.indexOf(">Aparelhos</span></a>")).toBeLessThan(
+      menu.indexOf(">Comparar</span></a>"),
     );
-    expect(menu.indexOf(">Comparar</a>")).toBeLessThan(
-      menu.indexOf(">Assistente</a>"),
+    expect(menu.indexOf(">Comparar</span></a>")).toBeLessThan(
+      menu.indexOf(">Assistente</span></a>"),
     );
     expect(
       htmlComparar.match(/<link rel="canonical" href="([^"]*)"/)?.[1],
@@ -2466,7 +2555,7 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     const jsonLdAssistente = jsonLdDaPagina(htmlAssistente);
     expect(jsonLdAssistente["@type"]).toBe("WebApplication");
     expect(jsonLdAssistente.name).toBe("Calculadora de BTUs");
-    expect(htmlHome).toContain(">Assistente</a>");
+    expect(htmlHome).toContain(">Assistente</span></a>");
     // Sem nenhuma Análise publicada, o Assistente não tem cards: o resultado
     // continua oferecendo só o caminho para a tabela.
     expect(htmlAssistente).not.toContain("/analises/");
@@ -2540,6 +2629,7 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     // seletor "Ordenar por", os filtros novos e os chips; o CSS ligado esconde
     // o cabeçalho e vira cada linha em cartão abaixo de 640 px.
     const htmlTabela = lerHtml("aparelhos");
+    conferirCabecalho(htmlTabela, { capa: false, icones: 3 });
     expect(htmlTabela).toContain("<h1>Aparelhos de ar-condicionado</h1>");
     expect(htmlTabela).toContain(
       '<span class="campo-ordenar-rotulo">Ordenar por</span>',
@@ -2863,7 +2953,9 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     // empilham no celular. No desktop o índice gruda no topo e a seção atual
     // ganha a barra ciano de 2 px.
     expect(cssDaFicha).toContain("scroll-margin-top:1.5rem");
-    expect(cssDaFicha).toMatch(/scroll-margin-top:calc\(var\(--esp-8\)/);
+    expect(cssDaFicha).toMatch(
+      /scroll-margin-top:calc\(var\(--altura-cabecalho-total\) \+ var\(--esp-8\)/,
+    );
     expect(cssDaFicha).toMatch(
       /@media[^{]*\{[^@]*\.ficha-leituras\{[^}]*grid-template-columns:1fr/,
     );

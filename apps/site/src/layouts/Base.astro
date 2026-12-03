@@ -2,11 +2,14 @@
 import manifestJson from "@dados/manifest.json";
 import type { Manifest } from "@especialista-do-ar/pipeline";
 import { versaoAtualDo } from "@especialista-do-ar/pipeline";
+import Icone from "../components/primitivos/Icone.astro";
+import SimboloMarca from "../components/primitivos/SimboloMarca.astro";
 import { carregarAnalises } from "../conteudo/analises.ts";
 import { secaoVisivel } from "../lib/analises.ts";
+import type { NomeDeIcone } from "../lib/icones.ts";
 import { PAGINAS_INSTITUCIONAIS } from "../lib/institucionais.ts";
 import "../styles/global.css";
-import grotescaLatim from "@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url";
+import frauncesLatim from "@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url";
 
 /** Larguras do shell (ticket 67): o catálogo, a ficha e a home usam a largura
  *  de shell; artigos e institucionais usam a coluna de leitura; a página
@@ -42,6 +45,13 @@ interface Props {
   largura?: Largura;
   /** Página de erro que não deve ser indexada (ticket 85). */
   noindex?: boolean;
+  /**
+   * A rota é a página de capa (ticket 111): só a home declara. O cabeçalho
+   * nasce transparente com tinta marfim sobre a banda profunda e vira barra
+   * sólida a partir de 24 px de rolagem. Sem JavaScript o estado transparente
+   * não existe — o cabeçalho nasce sólido, como nas demais rotas.
+   */
+  capa?: boolean;
 }
 
 const {
@@ -53,6 +63,7 @@ const {
   jsonLd,
   largura = "shell",
   noindex = false,
+  capa = false,
 } = Astro.props;
 const blocosJsonLd =
   jsonLd === undefined ? [] : Array.isArray(jsonLd) ? jsonLd : [jsonLd];
@@ -69,18 +80,22 @@ function estaAtivo(href: string): boolean {
   return caminho === href || caminho.startsWith(href);
 }
 
-const navegacao = [
-  { href: "/aparelhos/", rotulo: "Aparelhos" },
-  { href: "/comparar/", rotulo: "Comparar" },
-  { href: "/assistente/", rotulo: "Assistente" },
+const navegacao: Array<{
+  href: string;
+  rotulo: string;
+  icone: NomeDeIcone;
+}> = [
+  { href: "/aparelhos/", rotulo: "Aparelhos", icone: "ar-condicionado" },
+  { href: "/comparar/", rotulo: "Comparar", icone: "comparar" },
+  { href: "/assistente/", rotulo: "Assistente", icone: "bussola" },
   ...(secaoVisivel(analises)
-    ? [{ href: "/analises/", rotulo: "Análises" }]
+    ? [{ href: "/analises/", rotulo: "Análises", icone: "analise" }]
     : []),
 ];
 ---
 
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-capa={capa ? "sim" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -133,11 +148,33 @@ const navegacao = [
     }
     <link
       rel="preload"
-      href={grotescaLatim}
+      href={frauncesLatim}
       as="font"
       type="font/woff2"
       crossorigin
     />
+    {
+      /* A capa (ticket 111): o cabeçalho começa transparente sobre a banda
+         profunda e troca para sólido a partir de 24 px de rolagem. O estado
+         transparente é progressivo — sem este script o atributo
+         `data-capa-visivel` não existe e o cabeçalho nasce sólido, como nas
+         demais rotas. */
+      capa && (
+        <script is:inline>
+          (() => {
+            const raiz = document.documentElement;
+            const marcar = () => {
+              const visivel = window.scrollY < 24 ? "sim" : "nao";
+              if (raiz.dataset.capaVisivel !== visivel) {
+                raiz.dataset.capaVisivel = visivel;
+              }
+            };
+            marcar();
+            window.addEventListener("scroll", marcar, { passive: true });
+          })();
+        </script>
+      )
+    }
     {
       blocosJsonLd.map((bloco) => (
         <script type="application/ld+json" set:html={JSON.stringify(bloco)} />
@@ -148,7 +185,10 @@ const navegacao = [
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <header class="site-header">
       <div class="shell site-header-inner">
-        <a class="marca" href="/" data-astro-prefetch>{NOME_DO_SITE}</a>
+        <a class="marca" href="/" data-astro-prefetch>
+          <SimboloMarca />
+          <span class="marca-nome">{NOME_DO_SITE}</span>
+        </a>
         <nav class="site-nav" aria-label="Navegação principal">
           <ul>
             {
@@ -159,7 +199,8 @@ const navegacao = [
                     data-astro-prefetch
                     aria-current={estaAtivo(item.href) ? "page" : undefined}
                   >
-                    {item.rotulo}
+                    <Icone nome={item.icone} tamanho={18} />
+                    <span class="site-nav-rotulo">{item.rotulo}</span>
                   </a>
                 </li>
               ))
