@@ -11,6 +11,7 @@
 ## Campo de ar
 
 - [ ] Faixa full-bleed na home com três camadas decorativas (`aria-hidden`): lavagem radial fria, ~6 curvas de contorno em hairline translúcida e grão SVG sutil
+- [ ] Grão estático (tile/data-URI pré-renderizado, sem animação); a deriva de 24 s e a respiração de 18 s animam só `transform`/`opacity` — nada de `filter`, `mix-blend-mode`, `background-position` ou `box-shadow` animados
 - [ ] Full-bleed sem criar rolagem horizontal: `overflow-x: clip` no documento e travessia calculada, verificada de 320 a 1920 px
 - [ ] Deriva lenta das curvas (24 s) e respiração da luz (18 s), alternadas; nada se move em `prefers-reduced-motion` nem em `forced-colors`
 - [ ] O campo só existe na home; nenhuma outra rota herda o fundo

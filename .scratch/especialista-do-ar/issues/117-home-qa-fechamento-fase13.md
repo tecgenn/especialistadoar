@@ -25,6 +25,7 @@
 ## Performance e código
 
 - [ ] Orçamento de fontes revisado e medido (Fraunces incluída); apenas um arquivo pré-carregado
+- [ ] Lighthouse mobile no build real (preset mobile, 4x CPU/4G): LCP, CLS, TBT/INP e bytes totais registrados no ticket; se não houver linha de base comparável, rodar o mesmo preset no commit de `main` anterior à fase; piso documentado (LCP ≤ 2,5 s, CLS ≤ 0,05, TBT ≤ 200 ms)
 - [ ] Nenhum pacote novo de UI, ícone ou animação; nenhuma imagem externa; nenhum JSON novo baixado pelo cliente
 - [ ] Nenhum import morto de `HomeDestaques`, destaque por capacidade, seletor ou CTA antigo
 - [ ] `grep` por "Encontrar meu ar ideal", "Aparelhos em destaque" e "duas colunas" sem sobra em código, testes e `DESIGN.md`
