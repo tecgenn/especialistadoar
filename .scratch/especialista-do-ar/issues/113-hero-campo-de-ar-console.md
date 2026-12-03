@@ -1,12 +1,16 @@
 # 113 — Hero: campo de ar e console do ambiente
 
-**What to build:** a primeira tela da home vira um **campo atmosférico**: fundo full-bleed escuro com curvas de contorno de ar, luz fria e grão, manchete em serifa de display e, ao lado, o console do ambiente como única superfície clara. O botão "Encontrar meu ar ideal" sai — o console é a ação. A pessoa informa área e sol, vê a capacidade recomendada em leitura grande, a conta aberta, a contagem real da base e as duas saídas já existentes ("Continuar no Assistente" e "Ver aparelhos de N BTU/h"). O hero precisa ser a página mais memorável do site sem virar landing page de marketing.
+**What to build:** a primeira tela da home vira um **campo atmosférico**: fundo full-bleed escuro com curvas de contorno de ar, luz fria e grão, manchete na grotesca da interface e, ao lado, o console do ambiente como única superfície clara. O botão "Encontrar meu ar ideal" sai — o console é a ação. A pessoa informa área e sol, vê a capacidade recomendada em leitura grande, a conta aberta, a contagem real da base e as duas saídas já existentes ("Continuar no Assistente" e "Ver aparelhos de N BTU/h"). O hero precisa ser a página mais memorável do site sem virar landing page de marketing.
 
 **Blocked by:** 111 (marca, tipografia de display e tokens de campo).
 
 **Skills:** `impeccable` — `reference/craft-floor.md`, `reference/bolder.md`, `reference/layout.md`, `reference/animate.md`. `design-taste-frontend` — `references/backgrounds.md`, `references/effects-creative.md`, `references/motion.md`, `references/copy.md` e `references/photos.md` (nenhuma foto inventada). `ui-ux-pro-max` — `python3 .agents/skills/ui-ux-pro-max/scripts/search.py "hero with interactive calculator dark atmospheric" --domain ux`.
 
 **Status:** ready-for-agent
+
+## Decisão do grill (2026-12-02)
+
+A paleta da fase fecha em **"brisa fria, sem âmbar"**: o campo passa a `--profundo #082A45` e `--profundo-2 #0F3D5C`; o acento `--brisa #9FE3D8` (verde-água de mar) entra no chip de sol selecionado, no marcador do console e nos detalhes do campo. O `--sol #E7A33E` **não existe**; o âmbar lia como calor/alerta. A brisa só é preenchimento/borda no campo (10,1:1 sobre `#082A45`) ou fundo de chip com tinta (11,7:1); nunca texto sobre giz. O H1 e os títulos seguem na Schibsted Grotesk; o Fraunces só assina o nome da marca.
 
 ## Campo de ar
 
@@ -15,7 +19,7 @@
 - [ ] Full-bleed sem criar rolagem horizontal: `overflow-x: clip` no documento e travessia calculada, verificada de 320 a 1920 px
 - [ ] Deriva lenta das curvas (24 s) e respiração da luz (18 s), alternadas; nada se move em `prefers-reduced-motion` nem em `forced-colors`
 - [ ] O campo só existe na home; nenhuma outra rota herda o fundo
-- [ ] Tokens da atmosfera (`--ar-linha`, `--ar-linha-forte`, `--veu-frio`, `--mov-atmosfera`) no `tokens.css` e no `DESIGN.md`
+- [ ] Tokens da atmosfera, da paleta e do painel (`--profundo #082A45`, `--profundo-2 #0F3D5C`, `--brisa #9FE3D8`, `--brisa-lavado`, `--ar-linha`, `--ar-linha-forte`, `--veu-frio`, `--mov-atmosfera`, `--raio-lg` 14 px) no `tokens.css` e no `DESIGN.md`; nenhum `--sol`
 
 ## Manchete e conteúdo
 
@@ -30,7 +34,7 @@
 
 - [ ] Painel claro (giz) sobre o campo, com hairline, raio de 14 px e a única sombra do site; cabeçalho mono "SEU AMBIENTE" e título de interface
 - [ ] Controle de área de 8–60 m² com régua de ticks (marcas a cada 4 m², rótulos nos extremos), `aria-valuetext` e preenchimento azul-frio
-- [ ] Chips de sol com ícone `sol`, `aria-pressed` e o âmbar de sol no selecionado (nunca como texto)
+- [ ] Chips de sol com ícone `sol`, `aria-pressed` e a **brisa** no selecionado (nunca como texto)
 - [ ] Leitura de capacidade em mono grande (`clamp(3rem, 6vw, 4.25rem)`), unidade menor, `aria-live` só na capacidade
 - [ ] Linha de contagem da base, `<dl>` da conta aberta (Área × sol, Capacidade calculada, Faixa comercial) e as duas ações contextuais preservadas
 - [ ] Estado padrão no HTML (20 m², tarde, 18.000 BTU/h) e funcionamento sem JavaScript; a ilha só acrescenta interação
@@ -43,7 +47,8 @@
 - [ ] Build afirma: H1 novo, ausência do CTA, console com duas ações e estado padrão, promessas, atmosfera presente e `aria-hidden`
 - [ ] `simulador-hero.test.tsx` cobre o estado padrão, o `aria-pressed` do sol e os dois links; o caso do âncora removido sai
 - [ ] Nenhum `client:load` novo; nenhum pacote de animação
-- [ ] `DESIGN.md`: "Hero" reescrita (campo, H1, lead, promessas, console, CTA removido), "Tipografia" com o papel da grotesca no H1/títulos e do Fraunces só na assinatura, "Movimento" com as durações da atmosfera, "Elevation" com a sombra do console
+- [ ] `DESIGN.md`: "Hero" reescrita (campo, H1, lead, promessas, console, CTA removido), "Cores" com `--profundo #082A45`, `--profundo-2 #0F3D5C` e `--brisa #9FE3D8` (sem âmbar), "Tipografia" com o papel da grotesca no H1/títulos e do Fraunces só na assinatura, "Radius" com `--raio-lg` 14 px em painéis (console e cartões) e 8 px em controles ("Cantos" de 2–8 px limitados a controles, "Don'ts" sem proibir o painel de 14), "Movimento" com as durações da atmosfera, "Elevation" com a sombra do console
+- [ ] `tokens.test.ts` confere `--profundo`, `--profundo-2`, `--brisa` e `--raio-lg` contra o `DESIGN.md`; nenhum `--sol` no CSS nem na doc
 - [ ] Screenshots em 1440 e 390 anexados ao ticket; `impeccable detect` sem categoria nova
 - [ ] `docs/agents/project-state.md` atualizado no fechamento; commit com `Ticket: 113` na última linha
 

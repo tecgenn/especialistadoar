@@ -266,24 +266,26 @@ nova exportação CSV
   leitura de escala da primeira tela, e a navegação por faixa continua no
   catálogo, nos chips de Faixa de capacidade. A faixa "Cobertura da base" (contagens
   de Aparelhos, marcas e capacidades) saiu no ticket 105; abaixo do hero vem a
-  seção única de **Aparelhos em destaque** (tickets 96 e 107 — substitui
+  seção única de **Aparelhos em destaque** (tickets 96, 107 e 114 — substitui
   "Capacidades populares" e "Marcas populares", e vive em
-  `components/HomeDestaques.astro`): capacidade no cabeçalho
-  (chips com 2+ capacidades, rótulo estático com uma só), todos os painéis no
-  HTML e um script inline que só esconde os inativos, e os modelos em cartões
-  separados. Depois vem a grade estática de **Análises em destaque** (ticket
-  108 — substitui o carrossel do #97): até três Análises, as mais recentes,
-  vindas de `destaquesDaHome`, cada uma num cartão com imagem 16:10 quando
-  existe, data, título, resumo e uma linha de Oferta por loja; o link “Todas
-  as análises” fica no cabeçalho e nenhum script é servido. A chamada do Assistente
-  saiu da home no ticket 98: repetia a estimativa do hero sem acrescentar
-  fatores, conta aberta por fator ou confiança. O caminho para a ferramenta
-  completa fica na ação "Continuar no Assistente" do resultado, na nota do
-  simulador e na metodologia (ticket 104), e a constante
-  `PASSOS_ASSISTENTE` foi removida. FAQ e
-  Metodologia/INMETRO em `<details>` nativo (ticket 99). O `<head>` publica
-  `WebSite` e `FAQPage`; a home não baixa JSON no cliente. A Versão da base
-  aparece apenas no footer, em fonte pequena (ticket 95). Os links antigos
+  `components/HomeDestaques.astro`): **Aparelho em destaque** é o Aparelho com
+  Análise publicada (com imagem de abertura) **e** ao menos uma Oferta; a seção
+  tem capacidade no cabeçalho (chips com 2+ capacidades, rótulo estático com uma
+  só), todos os painéis no HTML e um script inline que só esconde os inativos.
+  Os cartões são iguais dentro da capacidade (até 3, os três mais recentes em
+  Análise), com foto 4:3 da Análise, prancha, IDRS/consumo, título/resumo,
+  selo da loja + "Ver oferta" (afiliado) e "Ver ficha técnica" (Aparelho); o
+  painel fecha com "Ver todos de N BTU/h". A grade estática de **Análises em
+  destaque** e `AnalisesDestaque` saem no #114: a leitura continua em
+  `/analises/`, no menu e no cartão. A chamada do Assistente saiu da home no
+  ticket 98: repetia a estimativa do hero sem acrescentar fatores, conta aberta
+  por fator ou confiança. O caminho para a ferramenta completa fica na ação
+  "Continuar no Assistente" do resultado, na nota do simulador e na metodologia
+  (ticket 104), e a constante `PASSOS_ASSISTENTE` foi removida. FAQ e
+  Metodologia/INMETRO em `<details>` nativo (ticket 99), agora na seção
+  "Antes de decidir" com abas (ticket 115). O `<head>` publica `WebSite` e
+  `FAQPage`; a home não baixa JSON no cliente. A Versão da base aparece apenas
+  no footer, em fonte pequena (ticket 95). Os links antigos
   `/?marca=…` são levados a `/aparelhos/` com a mesma querystring por um script
   curto na home (o `_redirects` não separa a mesma URL por parâmetros), e o menu
   tem Aparelhos, Assistente e, com ≥ 1 Análise, Análises.
@@ -334,10 +336,10 @@ nova exportação CSV
   (ficha técnica no topo, Assistente depois do corpo e "Continue a pesquisa" no
   fim) ou **4** quando há Oferta ("Ver oferta" no topo e "Onde comprar" no fim);
   sem Oferta, os cartões levam à ficha, ao Assistente e à tabela, e com o
-  Aparelho Ausente, à tabela e ao índice de Análises — e a home ganha um bloco
-  estático
-  de Análises em destaque (`AnalisesDestaque`, montado no build — o cliente não
-  baixa `analises.json` nem `ofertas.json`). A ilha da tabela recebe no build o
+  Aparelho Ausente, à tabela e ao índice de Análises — e a home mostra o
+  **Aparelho em destaque** (`HomeDestaques`, montado no build — o cliente não
+  baixa `analises.json` nem `ofertas.json`): só com Análise e Oferta, com a
+  Análise como leitura e a Oferta como ação. A ilha da tabela recebe no build o
   mapa `aparelhoId → { titulo, url }`; o selo "Análise" (etiqueta de contorno)
   linka a Análise, as linhas analisadas ganham destaque e a tabela respeita a
   ordenação escolhida — sem promover analisados ao topo. Os analisados viram a
@@ -450,7 +452,8 @@ Ver ADR-0003 e ADR-0011.
   100% estática (ADR-0008). As Ofertas (links comerciais) são um insumo curado do
   site (`apps/site/ofertas.json`), validado no build e verificado sob demanda
   (ADR-0010 e ADR-0014); os componentes Astro `LogoLoja`/`OfertaCartao` e
-  `OfertaFaixa` renderizam o CTA na ficha, na Análise e nos destaques da home,
+  `OfertaFaixa` renderizam o CTA na ficha, na Análise e no cartão de Aparelho em
+  destaque da home (via `OfertaCartao`),
   enquanto a ilha usa os espelhos React `components/comparar/LogoLojaIsla.tsx`
   e `OfertaCartaoIsla.tsx` sobre o mesmo contrato puro de `lib/lojas.ts` e
   `lib/ofertas.ts` (ticket 106). `lib/lojas.ts` normaliza o nome da loja e

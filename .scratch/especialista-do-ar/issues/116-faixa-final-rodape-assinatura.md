@@ -11,6 +11,7 @@
 ## Faixa final
 
 - [ ] Faixa escura de largura total, com o eco das curvas de ar e sem os movimentos do hero (ou com um único movimento lento, desligado em `prefers-reduced-motion`)
+- [ ] O eco pode usar `--brisa` num traço fino ou numa curva, nunca como texto; nenhum âmbar `--sol`
 - [ ] Rótulo mono, manchete em Schibsted Grotesk ("Todos os modelos da tabela, com os mesmos números.") e uma frase curta de apoio
 - [ ] Ação primária "Explorar aparelhos" para o catálogo e link "Comparar modelos" para o comparador
 - [ ] Contraste AA nos dois níveis de texto; foco de 2 px marfim; alvos de 44 px

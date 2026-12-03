@@ -8,6 +8,10 @@
 
 **Status:** ready-for-agent
 
+## Decisão do grill (2026-12-02)
+
+As duas listas **não** aparecem ao mesmo tempo: há um controle segmentado com **uma lista por vez**. "Perguntas frequentes" é a primeira aba e abre ativa; "Metodologia" fica no segundo painel. As duas listas continuam inteiras no HTML — sem JS, empilhadas — e o `FAQPage` continua com as oito perguntas e a mesma ordem. O controle não vai para a URL. A seção com abas precisa ocupar menos altura que as duas listas atuais em 1440 px.
+
 ## Seção
 
 - [ ] Uma única seção com título em Schibsted Grotesk, lead curto e o controle segmentado com duas abas
@@ -21,7 +25,7 @@
 
 - [ ] `role="tablist"`, `role="tab"` com `aria-selected`, `aria-controls` e `aria-labelledby` no painel; `roving tabindex`
 - [ ] Setas esquerda/direita alternam as abas, Home vai à primeira e End à última; `Enter`/`Espaço` ativam
-- [ ] Um painel visível por vez com JavaScript; ambos visíveis sem JavaScript (as abas são progressivas, não um requisito de leitura)
+- [ ] "Perguntas frequentes" é a primeira aba e abre ativa; um painel visível por vez com JavaScript; ambos visíveis sem JavaScript (as abas são progressivas, não um requisito de leitura)
 - [ ] Estado das abas é função pura testada (próxima, anterior, Home, End) em Vitest
 - [ ] Nenhuma animação de altura; troca de painel imediata, com fade curto de 120 ms desligado em `prefers-reduced-motion`
 - [ ] Foco visível de 2 px, contraste AA nos dois estados do controle e alvos de 44 px

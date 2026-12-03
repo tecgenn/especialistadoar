@@ -104,11 +104,33 @@ A direção revisou a decisão 3 e o símbolo da marca depois do ticket 111:
   `#12405F`), mantendo marfim ≥ 12:1, mudo escuro ≥ 4,5:1 e a barra ciano ≥ 3:1.
 - O pré-carregamento passa do Fraunces para a Schibsted, que é a fonte do LCP textual da home.
 
-O restante da decisão (campo, console, atmosfera, uma vitrine, um acento quente) permanece.
+O restante da decisão (campo, console e atmosfera) permanece; a vitrine e o acento são refeitos na revisão do grill abaixo.
+
+## Revisão do grill (2026-12-02)
+
+Depois do #111, o produto revisou a vitrine e a paleta no grill da fase:
+
+- **A vitrine única é de Aparelhos, não de Análises.** A decisão 6 é invertida: "Análises em
+  destaque" sai da home e "Aparelhos em destaque" fica. Um **Aparelho em destaque** exige
+  Análise publicada (com imagem de abertura) **e** ao menos uma Oferta; o cartão usa a foto e a
+  leitura da Análise, a prancha e os dados do Aparelho e a Oferta como ação. Foto e título levam
+  à Análise; o selo da loja + "Ver oferta" levam ao afiliado; "Ver ficha técnica" leva ao
+  Aparelho. O teto é de 3 por capacidade, os três mais recentes em Análise, com "Ver todos de
+  N BTU/h" para a tabela.
+- **A paleta é "brisa fria", sem âmbar.** A decisão 4 é refeita: o campo passa a `#082A45`
+  (alto `#0F3D5C`) e o acento de brisa (`#9FE3D8`) entra no chip de sol, no console e nos
+  detalhes do campo. O `--sol` não existe; o âmbar lia como calor/alerta. O H1 e os títulos já
+  estavam na grotesca; o Fraunces fica só na assinatura.
+- **A grade é de cartões iguais.** O "primeiro cartão em duas colunas" do #114 antigo não se
+  aplica: dentro da capacidade os cartões são equivalentes, em fileira cheia. A hierarquia é a
+  capacidade, não um modelo; não há ranking.
+- **PageSpeed mobile 100/100 é piso.** A home publicada antes da fase tem a nota máxima (linha
+  de base declarada em 2026-12-02); o #117 mede antes e depois e a fase não fecha se o score
+  cair ou se LCP/CLS/TBT/bytes piorarem.
 
 ## Relações
 
 - ADR-0025 (direção visual da Fase 12, ainda válida fora da home), ADR-0023 (divulgação de
   oferta), ADR-0015 (Análises separadas da ficha), ADR-0020 (Assistente determinístico).
-- `DESIGN.md` (contrato visual), `CONTEXT.md` (verbetes "Atmosfera" e "Análise em destaque"),
+- `DESIGN.md` (contrato visual), `CONTEXT.md` (verbetes "Atmosfera" e "Aparelho em destaque"),
   `.scratch/especialista-do-ar/spec-fase13.md`.

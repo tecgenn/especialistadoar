@@ -1,6 +1,6 @@
 # Fase 13 — Home "Boletim de ar"
 
-**Status:** ready-for-agent
+**Status:** ready-for-agent (revisado no grill de 2026-12-02)
 **Escopo:** a home (`/`), o cabeçalho e o rodapé que ela usa. O resto do site continua no sistema da Fase 12.
 **Contrato visual:** `DESIGN.md` — atualizado em cada ticket, no mesmo commit.
 **Tracker:** local, `.scratch/especialista-do-ar/` — spec `spec-fase13.md`, tickets **#111–#117** (a Fase 12 fechou em #110).
@@ -30,7 +30,7 @@
 1. **Sem atmosfera.** Hero claro, plano, do mesmo tom da página inteira; nenhum fundo, nenhuma profundidade, nenhuma assinatura visual própria da home.
 2. **Cabeçalho anônimo.** Marca em texto, quatro links, nenhum ícone, nenhuma hierarquia; no celular uma faixa que rola na horizontal.
 3. **CTA redundante.** "Encontrar meu ar ideal" ancora no simulador que já é a ação e já tem duas saídas próprias.
-4. **Duas vitrines concorrentes.** "Aparelhos em destaque" mostra os mesmos dois modelos que "Análises em destaque" já mostra com foto real.
+4. **Duas vitrines concorrentes.** "Aparelhos em destaque" e "Análises em destaque" mostram os mesmos modelos: uma sem a foto da leitura, a outra sem os dados e a Oferta no mesmo cartão. A home precisa de **uma** vitrine, com a leitura editorial e a Oferta juntas.
 5. **Cartões sem prancha.** Imagem 16:10 cortando o aparelho, título e resumo com o mesmo peso, Oferta solta no rodapé, nada que pareça editorial.
 6. **Página longa e monótona.** FAQ (8 `<details>`, duas colunas) + metodologia (8 `<details>`, duas colunas) em sequência, oito linhas cada, sem alternância e sem fim.
 7. **Sem fecho.** A página termina no acordeão e cai no rodapé; não há um último convite para a base inteira.
@@ -50,30 +50,38 @@
 
 O produto autorizou seguir todas as recomendações. Cada decisão abaixo é normativa para os tickets.
 
+> **Revisão de 2026-12-02 (grill da fase, depois do #111).** O produto revisou as decisões 1,
+> 4–9, 12 e 16 e acrescentou 19–20: a vitrine única é de **Aparelhos em destaque** (Análise +
+> Oferta), os cartões são iguais por capacidade com teto de 3 e link para a tabela, a paleta é
+> **"brisa fria"** sem âmbar, o cartão tem foto/título → Análise, Oferta → afiliado e "Ver ficha
+> técnica" → Aparelho, o H1/títulos e a faixa final falam a grotesca, e a home mantém a nota
+> máxima de PageSpeed mobile. O #114 foi reescrito; os #113, #115, #116 e #117 foram ajustados;
+> `CONTEXT.md`, `architecture.md`, ADR-0026 e `project-state.md` acompanham.
+
 1. **O hero vira campanha ou continua instrumento?**
-   **Recomendação:** vira **campo atmosférico**, mas não vira landing page de marketing. Fundo full-bleed escuro, curvas de ar, manchete em serifa de display; o console claro senta no meio do campo. A home ganha emoção sem perder a promessa de medição.
+   **Recomendação:** vira **campo atmosférico**, mas não vira landing page de marketing. Fundo full-bleed escuro, curvas de ar, manchete na mesma grotesca da interface; o console claro senta no meio do campo. A home ganha emoção sem perder a promessa de medição.
 2. **O simulador continua sendo a peça central?**
    **Recomendação:** sim — e passa a ser o **único** CTA do hero. O botão "Encontrar meu ar ideal" sai. Nenhum segundo caminho para o mesmo lugar.
 3. **Há uma ideia melhor que o simulador?**
    **Recomendação:** não para esta fase. Alternativas consideradas (diagrama de ambiente interativo, comparador rápido no hero, quiz de três passos) ou exigem dados que não temos (dimensões, planta) ou repetem o Assistente. O diferencial é sair da primeira tela com um número e dois caminhos reais; o simulador já faz isso. O que muda é a **forma**: console com régua de área, leitura grande e conta aberta.
-4. **Manter "Aparelhos em destaque"?**
-   **Recomendação:** **remover.** Repete as Análises, não tem imagem própria e não tem Oferta que a Análise já não carregue. A home vira frente editorial; a prateleira é o catálogo.
-5. **Manter as duas Análises em destaque?**
-   **Recomendação:** sim. As Análises são o único conteúdo editorial com foto real e são a única superfície com Oferta — são a "vitrine" legítima. A seção passa a se chamar **"Análises"** e o cartão vira prancha.
-6. **A primeira Análise ocupa mais espaço?**
-   **Recomendação:** sim. Em ≥ 1024 px, a mais recente abre em duas colunas com imagem 16:9 e título maior; as demais ficam em uma coluna. No celular todas têm o mesmo peso, na mesma ordem.
+4. **Quem fica com a vitrine única: Aparelhos ou Análises? (revisado em 2026-12-02)**
+   **Recomendação:** **"Aparelhos em destaque"** — e a seção de Análises sai da home. A unidade da home é o **Aparelho em destaque**: um Aparelho com Análise publicada (com foto de abertura) **e** ao menos uma Oferta. O cartão usa a foto e a leitura da Análise, a prancha e os dados do Aparelho e a Oferta como ação; é a única entrada de produto e o único lugar com Oferta na home.
+5. **Manter "Análises em destaque"?**
+   **Recomendação:** **não.** A seção repetiria no mesmo cartão os Aparelhos que a vitrine já mostra; a leitura editorial continua em `/analises/`, no título de cada cartão e no menu. Com ela fora, a home deixa de ter duas fileiras dos mesmos modelos.
+6. **O primeiro cartão de cada capacidade ocupa mais espaço?**
+   **Recomendação:** **não.** Dentro de uma capacidade os cartões são equivalentes: mesma altura, foto 4:3 e mesmo peso, em fileira cheia. A hierarquia é a capacidade no seletor, não um modelo — nenhum cartão vira "o melhor". O teto é de **3 cartões por capacidade**, os três mais recentes em Análise, com o link "Ver todos de N BTU/h →" para a tabela.
 7. **O que fazer com as imagens cortadas?**
-   **Recomendação:** proporção por cartão (4:3 nas simples, 16:9 na destaque) e **ponto focal explícito** por Análise, via novo campo opcional `imagemFoco` no frontmatter (`"50% 60%"`, padrão `"50% 50%"`), validado no build e aplicado em `object-position`. Nada de `cover` no escuro: a foto inteira aparece. O índice `/analises/` herda o campo sem mudar de desenho.
+   **Recomendação:** imagem **4:3** em todos os cartões (não há cartão destaque) e **ponto focal explícito** por Análise, via novo campo opcional `imagemFoco` no frontmatter (`"50% 60%"`, padrão `"50% 50%"`), validado no build e aplicado em `object-position`. Nada de `cover` no escuro: a foto inteira aparece. O índice `/analises/` herda o campo sem mudar de desenho.
 8. **FAQ e metodologia em abas?**
-   **Recomendação:** sim, **uma seção só**, título "Antes de decidir", controle segmentado com "Perguntas frequentes" e "Metodologia", uma coluna de leitura (68ch). O texto publicado não muda, o índice `01`–`08` de cada lista se mantém e o `FAQPage` continua igual. Sem JS, as duas listas aparecem empilhadas (as abas são progressivas).
+   **Recomendação:** sim, **uma seção só**, título "Antes de decidir", controle segmentado com "Perguntas frequentes" (primeira aba, aberta) e "Metodologia", uma coluna de leitura (68ch), **uma lista por vez**. O texto publicado não muda, o índice `01`–`08` de cada lista se mantém e o `FAQPage` continua igual. Sem JS, as duas listas aparecem empilhadas (as abas são progressivas).
 9. **A ordem final da home?**
-   **Recomendação:** hero (campo + console) → Análises → Antes de decidir (abas) → faixa final para o catálogo → rodapé. Cinco blocos com ritmo escuro → claro → claro → escuro → profundo.
+   **Recomendação:** hero (campo + console) → **Aparelhos em destaque** → Antes de decidir (abas) → faixa final para o catálogo → rodapé. Cinco blocos com ritmo escuro → claro → claro → escuro → profundo.
 10. **Como resolver "sem vida" sem virar template de IA?**
     **Recomendação:** uma assinatura só, repetida com disciplina: o **campo de ar** (curvas de contorno + luz fria + grão). Nada de blobs, vidro, sombra difusa, ícones coloridos, três gradientes por seção ou ilustração decorativa. O resto do desenho é grade, hairline e tipografia.
 11. **Tipografia: trocar ou acrescentar?**
     **Recomendação (revisada em 2026-12-02):** manter o H1 e os títulos na **Schibsted Grotesk**, a mesma voz da interface; o **Fraunces Variable** entra só como assinatura da marca, em `opsz` 16. Schibsted Grotesk opera e assina, Source Serif 4 lê, Azeret Mono mede. Quatro famílias, uma hierarquia sem fonte de display estranha ao resto da página.
-12. **Cor: manter o azul-frio?**
-    **Recomendação:** manter o azul-frio como ação e o ciano como sinal, e acrescentar **um** acento quente: âmbar de sol (`--sol`) no seletor de incidência, no marcador do console e em detalhes do campo escuro. Classe A–F continua sendo a única cor de dado.
+12. **Cor: manter o azul-frio? (revisado em 2026-12-02)**
+    **Recomendação:** manter o azul-frio como ação e o ciano como sinal, e acrescentar **um** acento de **brisa** (verde-água de mar, `--brisa`) no seletor de incidência, no marcador do console e em detalhes do campo escuro. O âmbar `--sol` **não entra**: a fase fica toda fria, como ar limpo, e o âmbar lia como calor/alerta. A brisa só vive no campo escuro (10,1:1 sobre `#082A45`) e em preenchimento de chip com tinta (11,7:1); nunca como texto sobre giz. Classe A–F continua sendo a única cor de dado.
 13. **Menu no celular: sanduíche ou faixa?**
     **Recomendação:** **sanduíche** abaixo de 900 px. A faixa rolável some. Painel sólido abaixo do cabeçalho, itens de 56 px com ícone, link de busca, fechamento por `Esc` e pelo toque fora; foco vai ao primeiro item ao abrir e volta ao botão ao fechar. Zero rolagem horizontal em qualquer largura.
 14. **Cabeçalho fixo?**
@@ -81,11 +89,15 @@ O produto autorizou seguir todas as recomendações. Cada decisão abaixo é nor
 15. **Faixa final: Assistente ou catálogo?**
     **Recomendação:** **catálogo** (com um link secundário para o comparador). O Assistente já é oferecido no resultado do console e dentro da metodologia; repetir seria o mesmo erro do CTA removido. A faixa fecha a página devolvendo a base inteira.
 16. **Rodapé: mudar o que?**
-    **Recomendação:** acrescentar uma **assinatura de marca** no topo do rodapé (símbolo + nome em serifa + uma linha de propósito), "Voltar ao topo" e um eco discreto do campo de ar. Os três blocos atuais — proveniência, institucional, transparência — permanecem, com o mesmo texto e a Versão da tabela uma única vez.
+    **Recomendação:** acrescentar uma **assinatura de marca** no topo do rodapé ("Especialista do Ar" em Fraunces + uma linha de propósito, sem símbolo), "Voltar ao topo" e um eco discreto do campo de ar. Os três blocos atuais — proveniência, institucional, transparência — permanecem, com o mesmo texto e a Versão da tabela uma única vez.
 17. **Conteúdo novo: quanto?**
     **Recomendação:** só o necessário para a nova sequência: H1 e lead do hero, as três promessas do hero, leads das seções, rótulos das abas, a frase da faixa final e a linha da marca no rodapé. Nenhum texto de metodologia, FAQ, transparência ou Oferta é reescrito.
 18. **Escopo além da home?**
     **Recomendação:** nenhum layout novo em outras rotas. O que é global e melhora tudo entra: marca e ícones no cabeçalho e rodapé, `imagemFoco` no contrato das Análises e os tokens novos. Catálogo, ficha, comparação, Assistente e institucionais ficam como estão.
+19. **O cartão de Aparelho em destaque (revisado em 2026-12-02).**
+    **Recomendação:** foto e título levam à **Análise**; o selo da loja + "Ver oferta" no mesmo botão levam ao **link de afiliado**; o badge "Ver ficha técnica" leva ao **Aparelho**. O cartão mostra a prancha (marca · modelo · capacidade), a leitura da Análise como título e resumo, IDRS e consumo, e a Oferta. Não existe badge "Ver análise": o cartão já é a leitura.
+20. **Desempenho: a nota máxima de PageSpeed é piso (2026-12-02).**
+    **Recomendação:** a home publicada antes da fase tem PageSpeed Insights mobile **100/100** (linha de base declarada pelo produto; `https://especialista-do-ar.pages.dev/`, medida em 2026-12-02). A fase não pode cair: o #117 roda o PSI mobile antes e depois, registra score, LCP, CLS, TBT e bytes, e exige score 100 e métricas iguais ou melhores. Se o PSI estiver indisponível, o mesmo preset de Lighthouse mobile no build local, contra o commit de `main` anterior à fase. Nenhuma biblioteca nova, nenhuma imagem externa, nenhum JSON no cliente, apenas um arquivo pré-carregado e as imagens reais dos cartões (hoje, duas).
 
 ---
 
@@ -95,18 +107,20 @@ O visitante que chega ao Especialista do Ar encontra a base oficial do INMETRO i
 Análises com fotografia real e um simulador que responde à primeira pergunta de qualquer
 compra de ar-condicionado — quantos BTUs o ambiente precisa. Ainda assim, a home parece mais
 simples do que o produto é: um cabeçalho sem identidade, um hero claro e estático, um botão que
-repete a ação do simulador, duas seções que mostram os mesmos dois modelos e uma sequência de
-dezesseis acordeões que termina sem fecho. A página não transmite o cuidado que existe nos
-dados, e no celular a navegação vira uma faixa que rola na horizontal.
+repete a ação do simulador, duas vitrines que mostram os mesmos modelos e uma sequência de
+dezesseis acordeões que termina sem fecho. E a página precisa manter a nota máxima de
+desempenho que já tem no PageSpeed.
 
 ## Solution
 
 Redesenhar a home como um **boletim de ar**: um campo atmosférico escuro abre a página, com a
-manchete em serifa de display e o console de ambiente em destaque; abaixo, uma prancha clara
-apresenta as Análises como cartões editoriais com foto real; em seguida, uma única seção com
-abas reúne perguntas frequentes e metodologia na mesma coluna; uma faixa escura devolve o
-caminho para a base inteira; e o rodapé assina a página. No celular, a navegação vira um menu
-completo e cada bloco é desenhado para a largura da tela, sem rolagem horizontal.
+manchete na mesma grotesca da interface e o console de ambiente em destaque; abaixo, uma prancha
+clara apresenta os **Aparelhos em destaque** como cartões editoriais — foto real da Análise,
+prancha do Aparelho, leitura editorial, Oferta e ficha técnica no mesmo cartão; em seguida, uma
+única seção com abas reúne perguntas frequentes e metodologia na mesma coluna; uma faixa escura
+devolve o caminho para a base inteira; e o rodapé assina a página. No celular, a navegação vira um
+menu completo e cada bloco é desenhado para a largura da tela, sem rolagem horizontal. A home
+mantém a nota máxima de PageSpeed mobile.
 
 O resultado deve parecer um produto editorial de climatização — atmosfera, tipografia e dados
 no mesmo lugar —, não um painel administrativo com um bom banco de dados atrás.
@@ -115,14 +129,15 @@ no mesmo lugar —, não um painel administrativo com um bom banco de dados atr�
 
 **Ideia:** o site mede o ar, então a home se comporta como a primeira página de um boletim
 meteorológico bem impresso, cruzado com uma revista técnica. Campo profundo, curvas de nível,
-manchete em grotesca de display, anotações em mono, um sol âmbar. O dado não é decoração: o console é a
-manchete.
+manchete na grotesca da interface, anotações em mono, uma brisa verde-água. O dado não é
+decoração: o console é a manchete.
 
-- **Paleta:** campo `--profundo #0A2E4D` (azul de ar), campo alto `--profundo-2 #12405F`, marfim
-  `--marfim #F4F1E9`, papel quente `--papel #F7F5EF`, giz `--giz #FDFCF8`, tinta
-  `--tinta #0A1F22`, azul-frio `--azul-frio #0E6B8A` (ação), ciano `--foco #0F8FA8` (sinal;
-  sobre claro, `--foco-texto #0B6F83`), âmbar de sol `--sol #E7A33E` (só campo escuro e sol),
-  Classes A–F intactas.
+- **Paleta:** campo `--profundo #082A45` (azul de ar, revisado em 2026-12-02), campo alto
+  `--profundo-2 #0F3D5C`, marfim `--marfim #F4F1E9`, papel `--papel #F8F8F7`, giz
+  `--giz #FDFDFB`, tinta `--tinta #0A1F22`, azul-frio `--azul-frio #0E6B8A` (ação), ciano
+  `--foco #0F8FA8` (sinal; sobre claro, `--foco-texto #0B6F83`), **brisa** `--brisa #9FE3D8`
+  (só campo escuro e preenchimento de chip) e `--brisa-lavado` (chip aceso no claro), Classes
+  A–F intactas. Sem âmbar `--sol`.
 - **Tipografia:** Schibsted Grotesk (interface, H1 e títulos), Source Serif 4 (leitura),
   Azeret Mono (medida e rótulo), Fraunces Variable (só assinatura da marca, `opsz` 16). Nada
   de caixa alta em manchete.
@@ -140,12 +155,15 @@ manchete.
    abaixo.
 3. **Uma assinatura só.** O campo de ar aparece onde deve aparecer e não vira recurso de
    página.
-4. **Clareza comercial.** Oferta só dentro de Análise, com o badge da loja e o aviso acessível;
-   nenhum preço, nenhuma promessa de economia, nenhum selo de "melhor".
+4. **Clareza comercial.** Oferta só dentro de Aparelho em destaque (que tem Análise), com o
+   selo da loja e o aviso acessível; nenhum preço, nenhuma promessa de economia, nenhum selo de
+   "melhor".
 5. **Mobile é outro desenho, não o desktop espremido.** Ordem própria, alvos de 56 px, menu
    completo, imagens com ponto focal.
 6. **Movimento curto e opcional.** A entrada do hero acontece uma vez; a atmosfera deriva devagar
    e para por completo em `prefers-reduced-motion`.
+7. **Desempenho é piso.** A home já tem nota máxima no PageSpeed mobile e não pode cair; cada
+   escolha visual paga o próprio peso (fonte, imagem, script) e o #117 mede antes e depois.
 
 ---
 
@@ -154,7 +172,7 @@ manchete.
 1. Como visitante no celular, quero abrir um menu completo a partir do cabeçalho, para chegar a qualquer seção sem rolar uma faixa na horizontal.
 2. Como visitante no celular, quero que o menu feche com `Esc` ou com um toque fora, para não ficar preso nele.
 3. Como visitante no celular, quero que o foco vá ao primeiro item quando o menu abre e volte ao botão quando fecha, para continuar pelo teclado.
-4. Como visitante, quero ver a marca com um símbolo próprio, para reconhecer o site em qualquer página.
+4. Como visitante, quero o nome da marca em serifa de assinatura no cabeçalho, para reconhecer o site em qualquer página sem um símbolo provisório.
 5. Como visitante, quero ícones nas seções da navegação, para distinguir Aparelhos, Comparar, Assistente e Análises de relance.
 6. Como visitante, quero saber em qual seção estou, para não clicar no lugar onde já estou.
 7. Como visitante, quero um cabeçalho que continue disponível ao rolar, para navegar sem voltar ao topo.
@@ -167,14 +185,14 @@ manchete.
 14. Como visitante, quero ver no catálogo apenas os aparelhos da capacidade calculada, para não filtrar de novo.
 15. Como visitante sem JavaScript, quero o console já preenchido com o estado padrão e as ações funcionando, para não encontrar um bloco vazio.
 16. Como visitante, quero que o console seja a única ação do hero, para não ter dois caminhos para o mesmo lugar.
-17. Como visitante, quero ler as Análises em cartões com fotografia bem enquadrada, para reconhecer o aparelho sem cortes estranhos.
-18. Como visitante, quero que a primeira Análise tenha destaque de tamanho, para saber por onde começar a ler.
-19. Como visitante, quero ver marca, modelo e capacidade no cartão da Análise, para ligar o texto ao Aparelho da base.
-20. Como visitante, quero abrir a Análise pelo cartão inteiro, para ter um alvo de toque confortável.
-21. Como visitante, quero ver a Oferta somente quando o modelo foi analisado, para saber que aquele link tem contexto editorial.
-22. Como visitante, quero que a Oferta mostre a loja e o aviso de afiliado de forma acessível, para entender a natureza comercial do link.
-23. Como visitante, quero ir de um cartão para a ficha técnica do Aparelho analisado, para conferir os dados oficiais.
-24. Como visitante, quero que a página não repita a mesma lista de modelos em duas seções, para não perder tempo comparando blocos iguais.
+17. Como visitante, quero ver os Aparelhos em destaque em cartões com a foto real da Análise bem enquadrada, para reconhecer o modelo sem cortes estranhos.
+18. Como visitante, quero que os cartões de uma capacidade tenham o mesmo peso, para comparar modelos sem que um pareça "o melhor".
+19. Como visitante, quero ver marca, modelo, capacidade, IDRS e consumo no cartão, para ligar a leitura aos dados oficiais.
+20. Como visitante, quero abrir a Análise pela foto ou pelo título do cartão, para ter um alvo de toque confortável.
+21. Como visitante, quero ver a Oferta somente em Aparelho com Análise publicada, para saber que aquele link tem contexto editorial.
+22. Como visitante, quero que a Oferta mostre o selo da loja e o aviso de afiliado de forma acessível, para entender a natureza comercial do link.
+23. Como visitante, quero ir do cartão para a ficha técnica do Aparelho, para conferir os dados oficiais.
+24. Como visitante, quero que a home tenha uma única vitrine de produto, para não comparar a mesma lista de modelos em duas seções.
 25. Como visitante, quero alternar entre perguntas frequentes e metodologia num clique, para consultar o que preciso sem rolar dezesseis acordes.
 26. Como visitante, quero que a alternância funcione pelo teclado com as setas, para navegar como em qualquer conjunto de abas.
 27. Como visitante sem JavaScript, quero ver as duas listas na página, para não perder conteúdo.
@@ -191,6 +209,7 @@ manchete.
 38. Como visitante de link compartilhado, quero o mesmo título, description e canonical de antes, para não quebrar o resultado de busca.
 39. Como buscador, quero o H1, o `WebSite` e o `FAQPage` íntegros, para continuar indexando a home com as mesmas perguntas.
 40. Como responsável pelo produto, quero a documentação (`DESIGN.md`, `CONTEXT.md`, arquitetura, ADR, spec e estado do projeto) sincronizada no mesmo commit, para a próxima fase não trabalhar com uma especificação velha.
+41. Como responsável pelo produto, quero que a home mantenha a nota máxima de PageSpeed mobile, para não trocar atmosfera por lentidão.
 
 ---
 
@@ -199,15 +218,16 @@ manchete.
 ### Superfícies e ordem
 
 Home em cinco faixas: **hero** (campo escuro, manchete, lead, três promessas, console) →
-**Análises** (prancha clara, uma destaque + demais) → **Antes de decidir** (abas FAQ/metodologia,
-uma coluna) → **faixa final** (campo escuro, catálogo + comparador) → **rodapé** (tinta, marca,
-proveniência, institucional, transparência). Nenhuma outra rota muda de ordem ou de desenho.
+**Aparelhos em destaque** (prancha clara, cartões editoriais por capacidade) → **Antes de
+decidir** (abas FAQ/metodologia, uma coluna) → **faixa final** (campo escuro, catálogo +
+comparador) → **rodapé** (tinta, marca, proveniência, institucional, transparência). Nenhuma
+outra rota muda de ordem ou de desenho.
 
 ### Cabeçalho e navegação
 
-- A marca ganha **símbolo** desenhado em SVG inline na grade de 24 px (três linhas de ar dentro
-  de um losango/quadrado aberto, traço de 1,5 px) ao lado do nome. O símbolo é decorativo para
-  leitor de tela; o link mantém o nome acessível.
+- A marca é só o **nome** em Fraunces (`opsz` 16), sem símbolo: o losango desenhado no #111 foi
+  retirado em 2026-12-02 e o logo definitivo entra em ticket próprio, sem placeholder. O link
+  mantém "Especialista do Ar" como nome acessível.
 - Navegação com **ícone de 18 px + rótulo** por item: Aparelhos (`ar-condicionado`), Comparar
   (`comparar`, novo), Assistente (`bussola`, novo), Análises (`analise`, condicional).
 - Cabeçalho **sticky**. Sobre o hero (só na home) ele é transparente com marfim; a partir de
@@ -241,7 +261,7 @@ proveniência, institucional, transparência). Nenhuma outra rota muda de ordem 
   interativo do hero.
 - Console: **única superfície clara** do campo, feita no primitivo de painel. Cabeçalho mono
   "SEU AMBIENTE", título em interface, controle de área com **régua de ticks** (8–60 m², marcas a
-  cada 4 m² e rótulos nos extremos), chips de sol com ícone `sol` e o âmbar no selecionado;
+  cada 4 m² e rótulos nos extremos), chips de sol com ícone `sol` e a **brisa** no selecionado;
   leitura grande em mono (`clamp(3rem, 6vw, 4.25rem)`), unidade menor, a linha de contagem da
   base, a `<dl>` da conta aberta e as duas ações contextuais existentes.
 - Estados do console: default 20 m² / tarde; foco visível; `aria-valuetext`; região viva só
@@ -249,22 +269,43 @@ proveniência, institucional, transparência). Nenhuma outra rota muda de ordem 
 - Entrada: manchete sobe do mask por linha, console e promessas chegam depois; estado final no
   HTML; tudo desligado em `prefers-reduced-motion`.
 
-### Análises
+### Aparelhos em destaque
 
-- Seção renomeada para **"Análises"**, lead "Testes de uso, medidas e o que muda na prática —
-  modelo por modelo." e ação "Todas as análises →".
-- Some **"Aparelhos em destaque"**, o seletor de capacidade, os chips, o script inline e os
-  helpers de destaque por capacidade. Testes que os afirmavam são reescritos.
-- Grade: 3 colunas ≥ 1024 px, 2 ≥ 640 px, 1 abaixo. A mais recente ocupa **duas colunas** em
-  ≥ 1024 px (imagem 16:9, título maior); as demais, uma coluna (imagem 4:3).
-- Cartão: raio 14, hairline, giz, imagem com `object-fit: cover` **e** `object-position` vindo
-  de `imagemFoco`; abaixo da imagem, prancha de identificação em mono (marca · modelo ·
-  capacidade), título em Schibsted Grotesk como link do artigo inteiro, resumo em 2–3 linhas com
-  `line-clamp`, rodapé com "Ler análise" e as Ofertas (uma linha por loja, badge oficial).
-- Hover: borda mais escura, título sublinhado, imagem com `scale(1.02)` em 240 ms (parado em
-  `prefers-reduced-motion`). Sem sombra, sem overlay sobre a foto, sem preço.
-- Sem imagem: bloco tipográfico com a identificação e o título, mesma altura da fileira; nunca
+- A seção é a **única vitrine de produto** da home; **"Análises em destaque" sai** (a leitura
+  continua em `/analises/`, no título de cada cartão e no menu).
+- **Aparelho em destaque** = Aparelho com Análise publicada (com imagem de abertura) **e** ao
+  menos uma Oferta. Aparelho só com Análise ou só com Oferta não entra; sem Oferta não há cartão
+  comercial, sem Análise não há leitura.
+- Título "Aparelhos em destaque", lead "Modelos com análise publicada e oferta, por
+  capacidade." e o seletor de capacidade no slot de ações; com uma capacidade só, ela é rótulo
+  estático. O seletor, os chips, o script inline e os helpers de destaque por capacidade
+  **permanecem**.
+- Teto de **3 cartões por capacidade**, os três mais recentes em Análise; o painel fecha com
+  "Ver todos de N BTU/h →" para `/aparelhos/?btu=N`. A capacidade sem Aparelho em destaque não
+  aparece no seletor; a seção não repete a tabela, não conta aparelhos e não é ranking.
+- Grade de cartões **iguais** (sem cartão destaque): até 3 colunas ≥ 1024 px, até 2 ≥ 640 px, 1
+  abaixo; cada cartão ocupa **uma** coluna (máx. 26rem a partir de 640 px) e não estica; com 2
+  ou 3 cartões a fileira fica cheia, com 1 ele fica à esquerda. Todos com imagem 4:3 e mesma
+  altura. Padding 24/28/32 px (celular/tablet/desktop), raio 14, borda hairline e fundo giz.
+- Cartão: imagem da Análise com `astro:assets`, `widths` 360/540/720, `sizes` coerente com a
+  coluna, `loading="lazy"`, `decoding="async"`, `alt` real e `object-position` de
+  `imagemFoco`; foto e título levam à **Análise** (o link do título cobre o cartão). Abaixo, a
+  prancha em mono (marca · modelo · capacidade), o título em Schibsted Grotesk, o resumo da
+  Análise em 2–3 linhas com `line-clamp` (≤ 46ch), IDRS e consumo anual em faixa (como na
+  ficha).
+- Rodapé do cartão: o **badge de Oferta** (selo oficial da loja + "Ver oferta →" no mesmo
+  controle, `rel="sponsored nofollow noopener"`, `target="_blank"`, aviso no nome acessível) e o
+  **badge "Ver ficha técnica"** para `/aparelhos/<id>/`. Não existe badge "Ver análise": o
+  cartão já é a leitura. Uma linha por loja; sem preço, sem selo de "melhor".
+- Hover: borda mais escura, título sublinhado e imagem com `scale(1.03)` em 240 ms (parado em
+  `prefers-reduced-motion`); **sem levantar o cartão** (a prancha é apoiada, não flutua), sem
+  sombra e sem overlay sobre a foto.
+- Sem imagem não há cartão: todo Aparelho em destaque tem Análise com foto de abertura; nunca
   foto inventada.
+- O CSS de `.analises-destaque` sai com a seção; `.analises-cartao` fica só se o índice
+  `/analises/` o usar (o índice usa `.indice-prancha`, então o bloco pode sair). Os helpers
+  `destaquesDaHome`, `DestaqueAnalise` e `ofertasDoDestaque` saem ou viram o novo
+  `destaquesDeAparelhosPorCapacidade`.
 
 ### Antes de decidir
 
@@ -280,23 +321,24 @@ proveniência, institucional, transparência). Nenhuma outra rota muda de ordem 
 
 ### Faixa final e rodapé
 
-- Faixa escura com eco do campo de ar, rótulo mono "A BASE INTEIRA", manchete em Fraunces
-  ("Todos os modelos da tabela, com os mesmos números."), ação primária "Explorar aparelhos" e
-  link "Comparar modelos".
-- Rodapé: faixa de assinatura (símbolo + "Especialista do Ar" em Fraunces + uma linha de
-  propósito), hairline, depois os três blocos atuais com o mesmo texto, a Versão da tabela uma
+- Faixa escura com eco do campo de ar, rótulo mono "A BASE INTEIRA", manchete em Schibsted
+  Grotesk ("Todos os modelos da tabela, com os mesmos números."), ação primária "Explorar
+  aparelhos" e link "Comparar modelos".
+- Rodapé: faixa de assinatura ("Especialista do Ar" em Fraunces + uma linha de propósito, sem
+  símbolo), hairline, depois os três blocos atuais com o mesmo texto, a Versão da tabela uma
   única vez e "Voltar ao topo". Nenhum texto de transparência é reescrito.
 
 ### Tokens e tipografia
 
-- Tokens novos: `--profundo`, `--profundo-2`, `--marfim`, `--sol`, `--ar-linha`,
-  `--ar-linha-forte`, `--veu-frio`, `--raio-lg` (14 px) e `--mov-atmosfera` (24 s); atualizar
-  `tokens.css` **e** o frontmatter/seções do `DESIGN.md` no mesmo commit (o `tokens.test.ts`
-  compara os dois).
+- Tokens novos: `--profundo #082A45`, `--profundo-2 #0F3D5C`, `--marfim`, `--brisa #9FE3D8`,
+  `--brisa-lavado`, `--ar-linha`, `--ar-linha-forte`, `--veu-frio`, `--raio-lg` (14 px) e
+  `--mov-atmosfera` (24 s); **sem `--sol`**. Atualizar `tokens.css` **e** o
+  frontmatter/seções do `DESIGN.md` no mesmo commit (o `tokens.test.ts` compara os dois).
 - Fraunces Variable entra self-hosted via Fontsource, subconjunto latin, com fallback
-  calibrado; só a display é pré-carregada quando necessário. Orçamento de fontes revisado no
+  calibrado; **só a Schibsted é pré-carregada**. Orçamento de fontes revisado no
   `DESIGN.md` (de 130 KB para ~190 KB) e medido no build.
-- Nenhuma família removida.
+- Nenhuma família removida; o H1 e os títulos usam a Schibsted, o Fraunces só assina o nome
+  da marca.
 
 ### Movimento
 
@@ -308,8 +350,8 @@ proveniência, institucional, transparência). Nenhuma outra rota muda de ordem 
 ### Acessibilidade e contraste
 
 - Marfim sobre `--profundo` ≥ 12:1; o ciano `--foco` sobre `--profundo` é usado só como
-  contorno/barra (≥ 3:1) — texto sobre o campo é marfim; âmbar só como preenchimento e borda,
-  nunca texto pequeno; azul-frio sobre giz 5,5:1.
+  contorno/barra (≥ 3:1) — texto sobre o campo é marfim; **brisa** só como preenchimento/borda
+  no campo e em chip com tinta, nunca texto pequeno; azul-frio sobre giz 5,5:1.
 - Foco de 2 px com offset 2 px: ciano sobre claro, marfim sobre o campo.
 - O console é um `<section>` rotulado; os chips de sol usam `aria-pressed`; a régua usa
   `aria-valuetext`.
@@ -326,10 +368,34 @@ proveniência, institucional, transparência). Nenhuma outra rota muda de ordem 
 ### Dados e comércio
 
 - Nenhum campo novo em `consulta.json`, `analises.json` ou `ofertas.json`. `imagemFoco` é campo
-  editorial opcional do frontmatter da Análise, com padrão, validado no build.
+  editorial opcional do frontmatter da Análise (`"50% 60%"`, padrão `"50% 50%"`), validado no
+  build e aplicado em `object-position`.
+- **Aparelho em destaque** é derivado no build: a Análise publicada (com imagem) + a Oferta do
+  Aparelho. Nada novo é persistido; a home não baixa `analises.json` nem `ofertas.json`.
 - Oferta continua site-only, só em Aparelho com Análise, com `rel="sponsored nofollow noopener"`
-  e aviso acessível; nenhuma Oferta nova é criada nesta fase.
+  e aviso acessível; nenhuma Oferta nova é criada nesta fase. A home mostra a Oferta só no
+  cartão do Aparelho em destaque, uma linha por loja.
 - `data/build/` e `reports/` intocados.
+
+### Desempenho
+
+- Linha de base declarada: PageSpeed Insights mobile **100/100** na home publicada antes da
+  fase (`https://especialista-do-ar.pages.dev/`, 2026-12-02). A fase não fecha com score menor
+  nem com LCP, CLS, TBT/INP ou bytes piores; o #117 registra os valores antes e depois.
+- Hoje, com dois cartões, são as duas fotos reais que a home já carregava nas Análises; com
+  mais capacidades, o teto de 3 por capacidade mantém a home numa fileira de 3 e as imagens
+  seguem `loading="lazy"`, `decoding="async"`, `widths` 360/540/720, `width`/`height` e
+  `sizes`, sem `fetchpriority="high"` abaixo da dobra. O #117 mede o estado real; nenhum asset
+  externo ou inventado.
+- O orçamento de fontes sobe de 130 KB para **190 KB** (quatro arquivos, ~187 KB medidos),
+  com **um** arquivo pré-carregado (Schibsted, o LCP textual); Fraunces, Source Serif e Azeret
+  entram depois.
+- Nenhuma biblioteca de UI, ícone, animação ou aba; nenhuma imagem externa; nenhum JSON novo
+  no cliente. O script dos chips já existe; o script das abas é inline e pequeno; nada é
+  hidratado além do console.
+- O `pnpm build:site` mede as páginas e o #117 roda o PSI/Lighthouse mobile; o piso é a nota
+  100 e as métricas da linha de base, não o `LCP ≤ 2,5 s` genérico do ticket antigo. O
+  orçamento local do #88 continua.
 
 ---
 
@@ -342,21 +408,30 @@ classe interna.
 
 - **Seam principal (existente):** o build do site em diretório temporário, usado hoje por
   `apps/site/test/analises-build.test.ts` (home com fixture e no estado zero). Estender esse
-  arquivo para afirmar: cabeçalho com símbolo e ícones, ausência de "Aparelhos em destaque" e
-  do seletor, H1 novo, ausência do CTA do hero, console com duas ações, ordem hero → Análises →
-  Antes de decidir → faixa final, abas com os dois painéis no HTML e `imagemFoco` aplicado.
-- **Seam de tokens (existente):** `apps/site/test/tokens.test.ts` para os tokens novos e a
-  sincronia com o `DESIGN.md`.
+  arquivo para afirmar: cabeçalho com ícones, **seção "Aparelhos em destaque" presente e
+  "Análises em destaque" ausente**, o seletor de capacidade, H1 novo, ausência do CTA do hero,
+  console com duas ações, ordem hero → Aparelhos em destaque → Antes de decidir → faixa final,
+  cartões de Aparelho em destaque com foto/título → Análise, selo da loja + "Ver oferta" →
+  afiliado, "Ver ficha técnica" → Aparelho, `imagemFoco` aplicado, teto de 3 por capacidade e
+  link "Ver todos de N BTU/h", abas com os dois painéis no HTML.
+- **Seam de tokens (existente):** `apps/site/test/tokens.test.ts` para os tokens novos
+  (`--profundo #082A45`, `--profundo-2 #0F3D5C`, `--brisa #9FE3D8`) e a sincronia com o
+  `DESIGN.md`; nenhum `--sol`.
 - **Seam novo, o menor possível:** um módulo puro de estado das abas (`lib/abas.ts`) para a
   navegação por teclado (próxima/anterior/Home/End, sem envolver o DOM). Testado direto em
-  Vitest, no padrão de `lib/estado.ts`.
+  Vitest, no padrão de `lib/estado.ts`. A função pura dos cartões
+  (`destaquesDeAparelhosPorCapacidade`) testa a regra Análise **e** Oferta, a ordem de recência
+  e o teto de 3.
 - **Ilha:** manter `test/simulador-hero.test.tsx`; ajustar o caso do âncora removido e conferir
   o estado padrão, o `aria-pressed` do sol e os dois links contextuais.
 - **Documentação como teste:** `tokens.test.ts` e `docs/agents/project-state.md` não podem
   contradizer o `DESIGN.md`; o ticket de fechamento confere termo a termo.
 - **Verificação manual no navegador** (prior art: ticket 110): 320, 390, 768, 1024, 1440 e
   1920 px sem overflow (`scrollWidth === innerWidth`); menu e abas por teclado; foco; contraste;
-  `axe`; `impeccable detect`; screenshots antes/depois em 1440 e 390.
+  `axe`; `impeccable detect`; screenshots antes/depois em 1440 e 390. **PageSpeed Insights
+  mobile na URL publicada antes e depois (100/100 declarado em 2026-12-02), com LCP, CLS, TBT/INP
+  e bytes registrados; se o PSI estiver fora, Lighthouse mobile no build local com o mesmo preset
+  e o commit de `main` anterior como linha de base.**
 
 ---
 
@@ -367,7 +442,7 @@ classe interna.
 | 111 | Cabeçalho: marca, ícones e barra sticky | — |
 | 112 | Navegação no celular: menu sanduíche | 111 |
 | 113 | Hero: campo de ar e console do ambiente | 111 |
-| 114 | Análises: cartões editoriais e saída dos aparelhos em destaque | 111 |
+| 114 | Aparelhos em destaque: cartões editoriais e saída das Análises em destaque | 111 |
 | 115 | Antes de decidir: abas de FAQ e metodologia | 111 |
 | 116 | Faixa final e rodapé com assinatura | 111 |
 | 117 | QA visual, documentação e fechamento da Fase 13 | 112–116 |
@@ -391,8 +466,12 @@ classe interna.
 
 - O `DESIGN.md` é o contrato normativo consumido pelas skills e pelo `tokens.test.ts`; cada
   ticket atualiza a seção correspondente **no mesmo commit** e faz `grep` dos termos antigos
-  ("Aparelhos em destaque", "Encontrar meu ar ideal", "duas colunas" no FAQ) para nenhuma frase
-  sobreviver ao que saiu.
+  ("Análises em destaque", "Encontrar meu ar ideal", "--sol", "duas colunas" no FAQ) para
+  nenhuma frase sobreviver ao que saiu. "Aparelhos em destaque" é a seção real; "Aparelhos com
+  análise" é a vitrine da tabela, não a da home.
+- A linha de base de PageSpeed mobile 100/100 é declarada pelo produto (2026-12-02) e não foi
+  medida neste ambiente; o #117 é o portão que a confirma na URL publicada. O orçamento local do
+  #88 continua valendo.
 - A Fase 12 continua sendo o sistema do resto do site; a home é uma exceção declarada no ADR-0026.
   O `DESIGN.md` deve deixar isso explícito no Overview para uma pessoa nova não aplicar o campo
   escuro em todas as rotas.
