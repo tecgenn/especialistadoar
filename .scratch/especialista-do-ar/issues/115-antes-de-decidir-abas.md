@@ -10,7 +10,7 @@
 
 ## Seção
 
-- [ ] Uma única seção com título em Fraunces, lead curto e o controle segmentado com duas abas
+- [ ] Uma única seção com título em Schibsted Grotesk, lead curto e o controle segmentado com duas abas
 - [ ] Uma coluna de leitura (máx. 68ch), com hairline de seção e respiro consistente com o resto da home
 - [ ] Os oito `<details>` do FAQ e os oito da metodologia preservados, fechados por padrão, com índice `01`–`08` em mono e marcador `+`/`−`
 - [ ] Nenhum texto de pergunta, resposta ou tópico reescrito; nenhuma pergunta removida ou acrescentada

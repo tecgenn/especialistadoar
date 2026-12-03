@@ -36,7 +36,7 @@ display; o resto da página alterna prancha clara, abas e uma faixa final escura
    curvas derivam lentamente (24 s) e a luz respira (18 s), desligadas em
    `prefers-reduced-motion`. O fundo é decorativo (`aria-hidden`), não carrega dado e não se
    repete em nenhuma outra rota.
-3. **Serifa de display.** Entra **Fraunces Variable** para manchetes (H1 do hero, títulos de
+3. **Serifa de display (revista em 2026-12-02).** Entra **Fraunces Variable** para manchetes (H1 do hero, títulos de
    seção e títulos de cartão editorial), com eixo óptico grande. A grotesca continua operando
    (navegação, botões, tabela, formulários), a serifa de leitura continua explicando (corpo) e
    o mono continua medindo. O H1 do hero ganha escala e voz; não é a mesma fonte do resto.
@@ -89,6 +89,22 @@ display; o resto da página alterna prancha clara, abas e uma faixa final escura
 - O resto do site **não** muda nesta fase: catálogo, ficha, comparação, Assistente, Análises e
   institucionais continuam com o sistema da Fase 12. A home é uma exceção declarada, não uma
   segunda linguagem para todas as páginas.
+
+## Revisão (2026-12-02)
+
+A direção revisou a decisão 3 e o símbolo da marca depois do ticket 111:
+
+- O H1 e os títulos da home passam a usar a **Schibsted Grotesk**, a mesma grotesca da
+  interface. O Fraunces não abre uma família de display: fica restrito à assinatura do nome
+  no cabeçalho (e ao rodapé, quando ele chegar), em `opsz` 16. O argumento de "voz própria"
+  não compensou a leitura de fonte estranha no texto que carrega a página.
+- O losango desenhado no #111 sai do cabeçalho e não é substituído por placeholder; o próximo
+  logo da marca entra em ticket próprio.
+- O campo profundo deixa o petróleo esverdeado e passa a um azul de ar (`#0A2E4D`, alto
+  `#12405F`), mantendo marfim ≥ 12:1, mudo escuro ≥ 4,5:1 e a barra ciano ≥ 3:1.
+- O pré-carregamento passa do Fraunces para a Schibsted, que é a fonte do LCP textual da home.
+
+O restante da decisão (campo, console, atmosfera, uma vitrine, um acento quente) permanece.
 
 ## Relações
 

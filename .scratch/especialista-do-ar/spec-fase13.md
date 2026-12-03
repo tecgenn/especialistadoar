@@ -71,7 +71,7 @@ O produto autorizou seguir todas as recomendações. Cada decisão abaixo é nor
 10. **Como resolver "sem vida" sem virar template de IA?**
     **Recomendação:** uma assinatura só, repetida com disciplina: o **campo de ar** (curvas de contorno + luz fria + grão). Nada de blobs, vidro, sombra difusa, ícones coloridos, três gradientes por seção ou ilustração decorativa. O resto do desenho é grade, hairline e tipografia.
 11. **Tipografia: trocar ou acrescentar?**
-    **Recomendação:** acrescentar **Fraunces Variable** para display (H1, títulos de seção e de cartão). Schibsted Grotesk opera, Source Serif 4 lê, Azeret Mono mede. Quatro vozes, uma hierarquia clara — e o H1 deixa de parecer o mesmo título de qualquer página.
+    **Recomendação (revisada em 2026-12-02):** manter o H1 e os títulos na **Schibsted Grotesk**, a mesma voz da interface; o **Fraunces Variable** entra só como assinatura da marca, em `opsz` 16. Schibsted Grotesk opera e assina, Source Serif 4 lê, Azeret Mono mede. Quatro famílias, uma hierarquia sem fonte de display estranha ao resto da página.
 12. **Cor: manter o azul-frio?**
     **Recomendação:** manter o azul-frio como ação e o ciano como sinal, e acrescentar **um** acento quente: âmbar de sol (`--sol`) no seletor de incidência, no marcador do console e em detalhes do campo escuro. Classe A–F continua sendo a única cor de dado.
 13. **Menu no celular: sanduíche ou faixa?**
@@ -115,17 +115,17 @@ no mesmo lugar —, não um painel administrativo com um bom banco de dados atr�
 
 **Ideia:** o site mede o ar, então a home se comporta como a primeira página de um boletim
 meteorológico bem impresso, cruzado com uma revista técnica. Campo profundo, curvas de nível,
-manchete em serifa, anotações em mono, um sol âmbar. O dado não é decoração: o console é a
+manchete em grotesca de display, anotações em mono, um sol âmbar. O dado não é decoração: o console é a
 manchete.
 
-- **Paleta:** campo `--profundo #05262E`, campo alto `--profundo-2 #0B3D49`, marfim
+- **Paleta:** campo `--profundo #0A2E4D` (azul de ar), campo alto `--profundo-2 #12405F`, marfim
   `--marfim #F4F1E9`, papel quente `--papel #F7F5EF`, giz `--giz #FDFCF8`, tinta
-  `--tinta #0A1F22`, azul-frio `--azul-frio #0E6B8A` (ação), ciano `--foco #19B7C9` (sinal;
+  `--tinta #0A1F22`, azul-frio `--azul-frio #0E6B8A` (ação), ciano `--foco #0F8FA8` (sinal;
   sobre claro, `--foco-texto #0B6F83`), âmbar de sol `--sol #E7A33E` (só campo escuro e sol),
   Classes A–F intactas.
-- **Tipografia:** Fraunces Variable (display e títulos), Schibsted Grotesk (interface),
-  Source Serif 4 (leitura), Azeret Mono (medida e rótulo). Display com `opsz` alto e peso 500;
-  nada de caixa alta em manchete.
+- **Tipografia:** Schibsted Grotesk (interface, H1 e títulos), Source Serif 4 (leitura),
+  Azeret Mono (medida e rótulo), Fraunces Variable (só assinatura da marca, `opsz` 16). Nada
+  de caixa alta em manchete.
 - **Material:** hairline, grade, grão SVG; raio 14 px em cartões e 8 px em controles; uma única
   sombra (a do console sobre o campo). Sem vidro, sem blur, sem blobs, sem ícone colorido.
 - **Assinatura:** o campo de ar (curvas + luz + grão) no hero e um eco discreto na faixa final.
@@ -230,8 +230,8 @@ proveniência, institucional, transparência). Nenhuma outra rota muda de ordem 
   (não `hidden`, para não quebrar o sticky); validada de 320 a 1920 px.
 - Composição: duas colunas em ≥ 1024 px (texto 6/12, console 6/12, console alinhado ao topo do
   texto), empilhada abaixo, com o console **antes** das promessas no mobile.
-- **H1 novo:** "O ar-condicionado certo, escolhido com dados." em Fraunces, duas linhas no
-  desktop, fluxo natural no celular. O `<title>`, a description e o JSON-LD continuam citando
+- **H1 novo:** "O ar-condicionado certo, escolhido com dados." em Schibsted Grotesk, duas
+  linhas no desktop, fluxo natural no celular. O `<title>`, a description e o JSON-LD continuam citando
   ar-condicionado, BTUs e INMETRO.
 - **Lead novo:** uma frase curta sobre área, sol, BTUs e dados oficiais. Máximo de 52ch.
 - Três promessas com ícone de check (16 px): dados oficiais do INMETRO; conta aberta, sem
@@ -259,7 +259,7 @@ proveniência, institucional, transparência). Nenhuma outra rota muda de ordem 
   ≥ 1024 px (imagem 16:9, título maior); as demais, uma coluna (imagem 4:3).
 - Cartão: raio 14, hairline, giz, imagem com `object-fit: cover` **e** `object-position` vindo
   de `imagemFoco`; abaixo da imagem, prancha de identificação em mono (marca · modelo ·
-  capacidade), título em Fraunces como link do artigo inteiro, resumo em 2–3 linhas com
+  capacidade), título em Schibsted Grotesk como link do artigo inteiro, resumo em 2–3 linhas com
   `line-clamp`, rodapé com "Ler análise" e as Ofertas (uma linha por loja, badge oficial).
 - Hover: borda mais escura, título sublinhado, imagem com `scale(1.02)` em 240 ms (parado em
   `prefers-reduced-motion`). Sem sombra, sem overlay sobre a foto, sem preço.
@@ -268,7 +268,7 @@ proveniência, institucional, transparência). Nenhuma outra rota muda de ordem 
 
 ### Antes de decidir
 
-- Uma seção só, título em Fraunces, lead curto, controle segmentado com duas abas:
+- Uma seção só, título em Schibsted Grotesk, lead curto, controle segmentado com duas abas:
   "Perguntas frequentes" e "Metodologia".
 - **Uma coluna** de leitura (máx. 68ch), com o índice `01`–`08` de cada lista preservado e o
   mesmo texto de hoje, incluindo os oito tópicos de metodologia.
@@ -307,9 +307,9 @@ proveniência, institucional, transparência). Nenhuma outra rota muda de ordem 
 
 ### Acessibilidade e contraste
 
-- Marfim sobre `--profundo` ≥ 12:1; ciano `--foco` sobre `--profundo` ≥ 4,5:1 para texto e ≥ 3:1
-  para contorno; âmbar só como preenchimento e borda, nunca texto pequeno; azul-frio sobre giz
-  5,5:1.
+- Marfim sobre `--profundo` ≥ 12:1; o ciano `--foco` sobre `--profundo` é usado só como
+  contorno/barra (≥ 3:1) — texto sobre o campo é marfim; âmbar só como preenchimento e borda,
+  nunca texto pequeno; azul-frio sobre giz 5,5:1.
 - Foco de 2 px com offset 2 px: ciano sobre claro, marfim sobre o campo.
 - O console é um `<section>` rotulado; os chips de sol usam `aria-pressed`; a régua usa
   `aria-valuetext`.

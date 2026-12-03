@@ -105,10 +105,8 @@ describe("tokens do sistema visual", () => {
     const tipografia = [
       "fonte-interface",
       "fonte-leitura",
-      "fonte-display",
       "fonte-marca",
       "fonte-mono",
-      "opsz-display",
       "opsz-marca",
       "texto-display",
       "texto-manchete",
@@ -350,13 +348,12 @@ describe("fontes self-hosted", () => {
     expect(bytes).toBeLessThanOrEqual(190 * 1024);
   });
 
-  it("declara fallbacks métricos para as quatro famílias, inclusive os dois do display", () => {
+  it("declara fallbacks métricos para as quatro famílias", () => {
     for (const fallback of [
       "Grotesca Fallback",
       "Serifa Fallback",
       "Mono Fallback",
       "Marca Fallback",
-      "Display Fallback",
     ]) {
       const bloco = new RegExp(
         `@font-face\\s*{[^}]*"${fallback}"[^}]*}`,
@@ -369,19 +366,13 @@ describe("fontes self-hosted", () => {
     }
   });
 
-  it("calibra a marca e o display em eixos ópticos diferentes", () => {
-    const marca = /@font-face\s*{[^}]*"Marca Fallback"[^}]*}/s.exec(
-      fontesCss,
-    )?.[0];
-    const display = /@font-face\s*{[^}]*"Display Fallback"[^}]*}/s.exec(
-      fontesCss,
-    )?.[0];
-    expect(marca).not.toEqual(display);
+  it("calibra o Fraunces no eixo óptico da assinatura da marca", () => {
+    expect(fontesCss).toContain('"Marca Fallback"');
+    expect(fontesCss).not.toContain('"Display Fallback"');
     expect(valor("fonte-marca")).toContain("Marca Fallback");
-    expect(valor("fonte-display")).toContain("Display Fallback");
-    expect(Number.parseInt(valor("opsz-marca"), 10)).toBeLessThan(
-      Number.parseInt(valor("opsz-display"), 10),
-    );
+    expect(valor("opsz-marca")).toBe("16");
+    expect(tokens.has("fonte-display")).toBe(false);
+    expect(tokens.has("opsz-display")).toBe(false);
   });
 
   it("não faz requisição a CDN de fontes", () => {
@@ -390,12 +381,10 @@ describe("fontes self-hosted", () => {
     }
   });
 
-  it("usa o Fraunces no H1 da home e no nome da marca", () => {
+  it("usa a grotesca no H1 e o Fraunces só no nome da marca", () => {
     const titulo = /\.home-titulo\s*\{([^}]*)\}/s.exec(globalCss)?.[1] ?? "";
-    expect(titulo).toContain("font-family: var(--fonte-display)");
-    expect(titulo).toContain(
-      'font-variation-settings: "opsz" var(--opsz-display)',
-    );
+    expect(titulo).toContain("font-family: var(--fonte-interface)");
+    expect(titulo).not.toContain("font-variation-settings");
     const marca = /\.marca-nome\s*\{([^}]*)\}/s.exec(globalCss)?.[1] ?? "";
     expect(marca).toContain("font-family: var(--fonte-marca)");
     expect(marca).toContain(
@@ -427,11 +416,11 @@ describe("documento normativo", () => {
     }
   });
 
-  it("o DESIGN.md registra o display Fraunces e o orçamento de 190 KB", () => {
+  it("o DESIGN.md registra a grotesca no display e o Fraunces só na marca", () => {
     expect(designMd).toContain("Fraunces Variable");
     expect(designMd).toMatch(/190\s*KB/);
-    expect(designMd).toMatch(/\| Display da home \| Fraunces \|/);
-    expect(tokens.get("fonte-display")).toContain("Fraunces Variable");
+    expect(designMd).toMatch(/\| Display da home \| Grotesca \|/);
+    expect(tokens.has("fonte-display")).toBe(false);
     expect(tokens.get("fonte-marca")).toContain("Fraunces Variable");
   });
 

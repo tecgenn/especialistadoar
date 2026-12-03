@@ -123,8 +123,8 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   white-space: nowrap;
 }
 
-/* O nome da marca é a primeira voz de display do site: Fraunces com o eixo
-   óptico na medida do texto pequeno, onde a letra alta seria frágil. */
+/* O nome da marca é o único lugar do Fraunces: eixo óptico na medida do texto
+   pequeno, onde a letra alta seria frágil. */
 .marca-nome {
   font-family: var(--fonte-marca);
   font-size: 1.0625rem;
@@ -3939,15 +3939,15 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header :focus-visible {
 
 /* O H1 é a peça da primeira tela: a escala display abre acima do token só aqui,
    porque é a única linha do site que precisa carregar a página inteira. A voz é
-   o Fraunces (ticket 111) com o eixo óptico no tamanho grande; no celular o
-   texto flui e quebra sozinho, no desktop ele vira duas linhas fixas, cada uma
-   com o próprio mask para a entrada. */
+   a grotesca da interface (revisão de 2026-12-02): o H1 não estreia uma família
+   estranha ao resto da página; no celular o texto flui e quebra sozinho, no
+   desktop ele vira duas linhas fixas, cada uma com o próprio mask para a
+   entrada. */
 .home-titulo {
   margin: 0;
-  font-family: var(--fonte-display);
+  font-family: var(--fonte-interface);
   font-size: clamp(2.75rem, 6.4vw, 5.25rem);
   font-weight: var(--peso-medio);
-  font-variation-settings: "opsz" var(--opsz-display);
   letter-spacing: var(--tracking-display);
   line-height: var(--entrelinha-display);
   text-wrap: balance;

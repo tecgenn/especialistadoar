@@ -35,7 +35,7 @@
 
 ## Documentação
 
-- [ ] `DESIGN.md` sem contradição: campo escuro só na home, Fraunces no display, âmbar de sol só no campo, tokens novos, cabeçalho, hero, Análises, abas, faixa final, rodapé, movimento e `Don'ts`
+- [ ] `DESIGN.md` sem contradição: campo escuro só na home, H1 e títulos na grotesca, Fraunces só na assinatura, âmbar de sol só no campo, tokens novos, cabeçalho, hero, Análises, abas, faixa final, rodapé, movimento e `Don'ts`
 - [ ] `docs/agents/architecture.md`: home com a nova ordem, componentes que entraram e saíram, `imagemFoco` no contrato das Análises
 - [ ] `CONTEXT.md`: "Atmosfera" e "Análise em destaque" com o vocabulário final
 - [ ] `docs/adr/0026-home-editorial-com-atmosfera.md`: decisão confirmada com o que foi entregue

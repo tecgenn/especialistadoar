@@ -16,8 +16,8 @@ colors:
   focus: "#0F8FA8"
   focus-ink: "#0B6F83"
   focus-wash: "#D2E9EC"
-  deep: "#05262E"
-  deep-2: "#0B3D49"
+  deep: "#0A2E4D"
+  deep-2: "#12405F"
   ivory: "#F4F1E9"
   cold: "#2F7F8C"
   cold-ink: "#1D5B66"
@@ -227,7 +227,7 @@ Nenhum componente inventa um nome alternativo para o mesmo valor.
 - **Azul-frio** é a cor de ação primária; ciano sinaliza interação, seleção e dado analisado, incluindo o contorno de foco de 2 px.
 - **Ciano não é texto.** Só a variante `--foco-texto` é usada como texto; as Classes A–F continuam sendo as únicas cores saturadas de dado.
 - Ciano e frio puros são cores gráficas; para texto, usar as variantes `-texto`.
-- **Campo profundo** (`--profundo`, `#05262E`) é o chão da capa da home; sobre ele o texto é **marfim** (`--marfim`, `#F4F1E9`, 14,1:1) e o secundário é **mudo escuro** (8,4:1). O ciano do item ativo alcança 4,2:1 sobre o campo.
+- **Campo profundo** (`--profundo`, `#0A2E4D`) é o chão da capa da home; sobre ele o texto é **marfim** (`--marfim`, `#F4F1E9`, 12,3:1) e o secundário é **mudo escuro** (7,3:1). A barra ciano do item ativo alcança 3,7:1 sobre o campo (contorno); o texto do item ativo é marfim.
 - Sobre o campo, o lavado do item ativo é `--foco-lavado-escuro` (ciano a 22% sobre transparente), não o `--foco-lavado` claro: misturar ciano com giz criaria um retângulo pálido no meio da banda escura.
 - Nas duas superfícies do cabeçalho os pares passam AA: tinta/grafite sobre giz (sólido) e marfim/mudo escuro sobre profundo (capa). O foco de 2 px é ciano sobre giz e marfim sobre o campo.
 - Vermelho só para erro, Classe E/F e consumo implausível. Nunca para "promoção".
@@ -242,15 +242,15 @@ Quatro vozes, uma hierarquia. A grotesca opera; a serifa lê; o mono mede; o dis
 - **Schibsted Grotesk Variable** — títulos, navegação, botões, tabela e formulários. Pesos 400/500/600/700. `font-display: swap`.
 - **Source Serif 4 Variable** — corpo de leitura, análises, textos institucionais e explicações longas. Pesos 400/500/600. Itálico real para ênfase editorial.
 - **Azeret Mono Variable** — rótulos de campo, unidades, números de registro, versão da tabela, procedência e legendas de dados. Pesos 400/500/600. Sempre com `font-variant-numeric: tabular-nums` quando há colunas de números.
-- **Fraunces Variable** — display e assinatura da marca. Eixos óptico (9–144) e de peso (100–900). Entrou no ticket 111 como a quarta voz: assina o nome no cabeçalho e o H1 da home; os títulos de seção e de cartão da home a adotam nos próximos tickets da fase. `font-display: swap`.
+- **Fraunces Variable** — só a assinatura da marca. Eixos óptico (9–144) e de peso (100–900). Entrou no ticket 111 como a quarta voz, mas a revisão de 2026-12-02 restringiu o papel ao nome no cabeçalho: o H1 e os títulos usam a grotesca, como o resto da página. `font-display: swap`.
 
-Todas são self-hosted via Fontsource, subconjunto `latin` apenas, e apenas um arquivo por família é pré-carregado. Desde o ticket 111 o pré-carregado é o Fraunces (o texto que assina a primeira tela); a grotesca, a serifa e o mono entram depois, sem bloquear a primeira pintura. O orçamento subiu de 130 KB para **190 KB** e o build mede ~187 KB nos quatro arquivos. Cada família tem uma face de fallback com `size-adjust` calibrado pela largura real, para a troca não deslocar o layout (CLS, ticket 88). O Fraunces muda de largura conforme o eixo óptico (~21% entre `opsz` 16 e 144), então tem **duas** faces: `Marca Fallback` para o nome (opsz 16) e `Display Fallback` para o display grande (opsz 144).
+Todas são self-hosted via Fontsource, subconjunto `latin` apenas, e apenas um arquivo por família é pré-carregado. Desde a revisão de 2026-12-02 o pré-carregado é a **Schibsted Grotesk** (a voz do H1 e da interface da primeira tela); o Fraunces, a serifa e o mono entram depois, sem bloquear a primeira pintura. O orçamento segue em **190 KB** e o build mede ~187 KB nos quatro arquivos. Cada família tem uma face de fallback com `size-adjust` calibrado pela largura real, para a troca não deslocar o layout (CLS, ticket 88). O Fraunces só é usado no nome da marca, em `opsz` 16, e por isso tem **uma** face: `Marca Fallback`.
 
 ### Escala
 | Papel | Fonte | Tamanho | Peso | Entrelinha | Tracking |
 | --- | --- | --- | --- | --- | --- |
 | Assinatura da marca | Fraunces | `1.0625rem` | 600 | 1.1 | -0.01em, `opsz` 16 |
-| Display da home | Fraunces | `clamp(2.75rem, 6.4vw, 5.25rem)` (abaixo de 22 rem desce para o headline) | 500 | 0.98 | -0.03em, `opsz` 144 |
+| Display da home | Grotesca | `clamp(2.75rem, 6.4vw, 5.25rem)` (abaixo de 22 rem desce para o headline) | 500 | 0.98 | -0.03em |
 | Display | Grotesca | `clamp(2.75rem, 5.2vw, 4.5rem)` | 500 | 0.98 | -0.03em |
 | Headline | Grotesca | `clamp(2rem, 3.2vw, 2.75rem)` | 500 | 1.05 | -0.02em |
 | Título de seção | Grotesca | `1.5rem` | 600 | 1.15 | -0.01em |
@@ -267,8 +267,8 @@ Todas são self-hosted via Fontsource, subconjunto `latin` apenas, e apenas um a
 - Um `<h1>` por página. Na ficha, o H1 é `Marca — Modelo`; na análise, o título editorial.
 - Rótulos em mono são maiúsculos e curtos: `CAPACIDADE`, `CONSUMO ANUAL`, `REGISTRO`.
 - Números sempre com unidade e separador pt-BR: `12.000 BTU/h`, `416 kWh/ano`, `R$ 40,61`.
-- A serifa de leitura (Source Serif 4) nunca é usada em botão, tabela, campo ou navegação. O Fraunces só assina display e a assinatura da marca; nunca o texto de interface.
-- O `opsz` acompanha o tamanho: 16 no nome da marca, 144 no display grande. Não usar o eixo óptico alto em texto pequeno.
+- A serifa de leitura (Source Serif 4) nunca é usada em botão, tabela, campo ou navegação. O Fraunces só assina o nome da marca; nunca display, títulos ou texto de interface.
+- O `opsz` do Fraunces fica em 16, o do nome da marca; não há uso em display.
 - O mono nunca é usado em parágrafo corrido; só em rótulo, número, unidade, código e proveniência.
 - Medida de leitura: 62–68 caracteres. Texto institucional e análise usam a coluna de leitura; a ficha usa a coluna larga com blocos de 68ch.
 
@@ -290,7 +290,7 @@ O layout é uma grade de 12 colunas com uma régua visível no topo de cada seç
 
 ### Cabeçalho e navegação
 - Altura: 64 px no celular, 72 px no desktop (65/73 px com a hairline; `--altura-cabecalho-total` é o valor que os elementos sticky descontam). A barra é `position: sticky; top: 0` em todas as rotas, com `z-index: 35` (`--z-cabecalho`), acima do dock e da barra do catálogo e abaixo do painel de filtros e do menu.
-- Marca à esquerda: símbolo desenhado de 24 px e o nome em Fraunces 600. Navegação à direita em grotesca 500, cada item com ícone de 18 px e rótulo, `padding-inline` de 4 px e 16 px de calha entre os itens para devolver o respiro que a faixa tinha sem ícone. O item ativo tem barra de 2 px ciano embaixo **e** fundo lavado; nunca um pill. Hover troca só a cor.
+- Marca à esquerda: só o nome em Fraunces 600 (o símbolo anterior foi retirado em 2026-12-02; o próximo logo entra depois, sem placeholder). Navegação à direita em grotesca 500, cada item com ícone de 18 px e rótulo, `padding-inline` de 4 px e 16 px de calha entre os itens para devolver o respiro que a faixa tinha sem ícone. O item ativo tem barra de 2 px ciano embaixo **e** fundo lavado; nunca um pill. Hover troca só a cor.
 - Só a home declara a página de capa: enquanto o campo do hero não existe (ticket 113), a própria barra pinta a banda `--profundo` num `::before`; a partir de 24 px de rolagem a banda some e a barra vira giz sólida, com tinta escura e hairline. A tinta sobre a banda é marfim e o item ativo usa o ciano lavado translúcido. A troca é de cor sólida em 120 ms, sem `backdrop-filter`. Sem JavaScript o estado transparente não existe: o cabeçalho nasce sólido em qualquer rota.
 - No celular, a navegação é uma faixa horizontal com rolagem e as quatro seções continuam no DOM, sem menu hambúrguer escondido (o painel móvel chega no ticket 112).
 - Skip link visível no foco, primeiro elemento do DOM.
@@ -369,14 +369,14 @@ Regras:
 - **8 px** apenas para o dock de seleção e menus. O resultado do Assistente é uma faixa de leitura com hairline superior, sem caixa, fundo ou raio próprio.
 - **Nenhum pill em componente novo**. Nenhum raio maior que 8 px. Nenhum círculo, exceto o marcador de rádio/checkbox e ícones circulares de 32 px. As 999 px legadas em `global.css` estão inventariadas na spec da fase.
 - Bordas sempre de 1 px; a única borda de 2 px é a seleção ativa e o foco.
-- **Símbolo da marca:** desenhado na grade de 24 px, traço de 1,5 px arredondado e `currentColor`. Um losango aberto no vértice superior — dois traços que sobem até um vão, como uma boca de ar — e três linhas horizontais de ar dentro dele. Legível a 20 px; nunca preenchido, nunca com cor própria. Vive em `SimboloMarca.astro` e não é um logo de terceiro.
-- Ícones de linha, 1,5 px de traço, 16/18/20/24 px, desenhados para a grade. O 18 px é exclusivo da navegação do cabeçalho; o símbolo da marca usa 24 px. Sem ícones preenchidos, coloridos ou ilustrativos. A exceção é o CTA de Oferta (tickets 106 e 108): cada loja tem um badge de 2 px de raio com a cor oficial — amarelo `#f7d032` do Mercado Livre e fundo `#221f1f` da Amazon — e o SVG da marca em 16 px de altura, proporção preservada. Os traçados vivem em `apps/site/src/assets/lojas/`; loja desconhecida cai para o nome em texto, sem badge. Nenhuma requisição externa ou pacote de logos, e nenhuma marca é redesenhada em código.
+- **Símbolo da marca:** o losango aberto do ticket 111 foi retirado em 2026-12-02, a pedido da direção; o próximo logo entra depois. Não há placeholder no cabeçalho nem no rodapé até lá.
+- Ícones de linha, 1,5 px de traço, 16/18/20/24 px, desenhados para a grade. O 18 px é exclusivo da navegação do cabeçalho. Sem ícones preenchidos, coloridos ou ilustrativos. A exceção é o CTA de Oferta (tickets 106 e 108): cada loja tem um badge de 2 px de raio com a cor oficial — amarelo `#f7d032` do Mercado Livre e fundo `#221f1f` da Amazon — e o SVG da marca em 16 px de altura, proporção preservada. Os traçados vivem em `apps/site/src/assets/lojas/`; loja desconhecida cai para o nome em texto, sem badge. Nenhuma requisição externa ou pacote de logos, e nenhuma marca é redesenhada em código.
 - A régua de capacidade foi **retirada no ticket 94**. Desde o #93 a leitura de escala da primeira tela é o **simulador do ambiente**, que devolve uma capacidade com a conta aberta e as contagens daquela capacidade; a régua de seis faixas repetia a mesma afirmação num segundo gráfico. Não recriar a régua em nenhuma rota — nem como gráfico, nem como trilho, nem como lista de seis linhas com barra de proporção. A descoberta por faixa continua nos chips de **Faixa de capacidade** da Pesquisa avançada do catálogo; a entrada editorial por capacidade exata da home foi entregue no #96 como lista de modelos, não como escala.
 
 ## Components
 
 ### Cabeçalho
-Faixa de 64/72 px, `sticky` em todas as rotas. À esquerda, a marca: **símbolo desenhado** de 24 px — um losango aberto no vértice superior com três linhas de ar, traço de 1,5 px e `currentColor`, `aria-hidden` — ao lado de **"Especialista do Ar" em Fraunces 600** (`1,0625 rem`, `opsz` 16, entrelinha 1.1). O símbolo é decorativo: o nome acessível do link continua sendo só o texto. À direita, a navegação em grotesca 500, cada item com **ícone de 18 px + rótulo** (Aparelhos, Comparar, Assistente e o condicional Análises, que só existe quando há Análise publicada); os ícones são `aria-hidden` e não entram na ordem de tabulação. O item ativo tem barra de 2 px ciano embaixo **e** fundo lavado; hover troca só a cor, sem pill.
+Faixa de 64/72 px, `sticky` em todas as rotas. À esquerda, a marca: **"Especialista do Ar" em Fraunces 600** (`1,0625 rem`, `opsz` 16, entrelinha 1.1), sem símbolo e sem placeholder até o próximo logo. O nome acessível do link é o próprio texto. À direita, a navegação em grotesca 500, cada item com **ícone de 18 px + rótulo** (Aparelhos, Comparar, Assistente e o condicional Análises, que só existe quando há Análise publicada); os ícones são `aria-hidden` e não entram na ordem de tabulação. O item ativo tem barra de 2 px ciano embaixo **e** fundo lavado; hover troca só a cor, sem pill.
 
 Só a home declara a página de capa. Enquanto o campo do hero chega no #113, a barra pinta a própria banda `--profundo` num `::before`, com tinta marfim, mudo escuro no secundário e `--foco-lavado-escuro` no ativo; depois de 24 px de rolagem a banda some e a barra vira giz sólida, com tinta escura e hairline. A troca é de cor sólida em 120 ms, sem `backdrop-filter`, e `prefers-reduced-motion` remove a transição mantendo os estados finais. Sem JavaScript o atributo do estado visível não existe e o cabeçalho nasce sólido em qualquer rota.
 

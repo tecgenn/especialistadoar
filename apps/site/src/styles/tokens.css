@@ -41,12 +41,13 @@
      viraria um retângulo claro no campo da capa (ticket 111). */
   --foco-lavado-escuro: color-mix(in srgb, var(--foco) 22%, transparent);
 
-  /* Campo escuro e marfim (ticket 111): o chão da capa da home. A atmosfera
-     completa — curvas de ar, luz e grão — chega no #113; aqui ficam o fundo que
-     o cabeçalho da capa usa, o campo alto reservado para o hero e os pares que
-     o teste de contraste confere. */
-  --profundo: #05262e;
-  --profundo-2: #0b3d49;
+  /* Campo escuro e marfim (ticket 111; azul revisado em 2026-12-02): o chão da
+     capa da home é um azul de ar profundo, frio mas claramente azul, e não o
+     petróleo esverdeado. A atmosfera completa — curvas de ar, luz e grão —
+     chega no #113; aqui ficam o fundo que o cabeçalho da capa usa, o campo alto
+     reservado para o hero e os pares que o teste de contraste confere. */
+  --profundo: #0a2e4d;
+  --profundo-2: #12405f;
   --marfim: #f4f1e9;
 
   /* Azul-frio / gelo: família primária do sistema "instrumento de climatização".
@@ -83,20 +84,17 @@
   --fonte-interface:
     "Schibsted Grotesk Variable", "Grotesca Fallback", system-ui, sans-serif;
   --fonte-leitura: "Source Serif 4 Variable", "Serifa Fallback", Georgia, serif;
-  /* A display é a quarta voz (ticket 111): Fraunces entra só para manchete,
-     título e assinatura da marca. Cada face de fallback é calibrada para o
-     eixo óptico em que a família é usada — o da marca e o do display. */
-  --fonte-display:
-    "Fraunces Variable", "Display Fallback", Georgia, "Times New Roman", serif;
+  /* A assinatura da marca é o único lugar do Fraunces (ticket 111): H1 e
+     títulos falam a grotesca, como o resto da página. A fallback é calibrada
+     para o eixo óptico 16, o do nome assinado. */
   --fonte-marca:
     "Fraunces Variable", "Marca Fallback", Georgia, "Times New Roman", serif;
   --fonte-mono:
     "Azeret Mono Variable", "Mono Fallback", ui-monospace, SFMono-Regular,
     Menlo, monospace;
 
-  /* Eixo óptico do Fraunces: 144 no display grande, 16 no nome da marca, onde
-     a letra alta e fina seria frágil. */
-  --opsz-display: 144;
+  /* Eixo óptico do Fraunces: 16 no nome da marca, onde a letra alta e fina
+     seria frágil. */
   --opsz-marca: 16;
 
   --texto-display: clamp(2.75rem, 5.2vw, 4.5rem);

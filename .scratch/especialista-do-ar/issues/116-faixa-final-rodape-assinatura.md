@@ -11,7 +11,7 @@
 ## Faixa final
 
 - [ ] Faixa escura de largura total, com o eco das curvas de ar e sem os movimentos do hero (ou com um único movimento lento, desligado em `prefers-reduced-motion`)
-- [ ] Rótulo mono, manchete em Fraunces ("Todos os modelos da tabela, com os mesmos números.") e uma frase curta de apoio
+- [ ] Rótulo mono, manchete em Schibsted Grotesk ("Todos os modelos da tabela, com os mesmos números.") e uma frase curta de apoio
 - [ ] Ação primária "Explorar aparelhos" para o catálogo e link "Comparar modelos" para o comparador
 - [ ] Contraste AA nos dois níveis de texto; foco de 2 px marfim; alvos de 44 px
 - [ ] No celular, empilha com a manchete antes das ações e sem overflow horizontal em 320 px
@@ -19,7 +19,7 @@
 
 ## Rodapé
 
-- [ ] Faixa de assinatura no topo: símbolo, "Especialista do Ar" em Fraunces e uma linha de propósito
+- [ ] Faixa de assinatura no topo: "Especialista do Ar" em Fraunces e uma linha de propósito, sem símbolo (o próximo logo entra depois, em ticket próprio)
 - [ ] Hairline separando a assinatura dos três blocos atuais
 - [ ] "Voltar ao topo" em mono, com âncora e foco devolvido ao início do conteúdo
 - [ ] Proveniência, Versão da tabela (uma única vez), institucional e Transparência com o texto atual, sem reescrita

@@ -24,7 +24,7 @@
 - [ ] Campo opcional `imagemFoco` no frontmatter da Análise (`"50% 60%"`, padrão `"50% 50%"`), validado no build e aplicado em `object-position`; nada de `cover` com corte no topo do aparelho
 - [ ] A imagem usa `astro:assets`, `widths`/`sizes` coerentes com a coluna, `loading="lazy"` nas demais e `alt` real
 - [ ] Prancha de identificação em mono sobre hairline: marca · modelo · capacidade do Aparelho analisado
-- [ ] Título em Fraunces como link do artigo (link cobrindo o cartão, com alvo de 44 px), resumo em 2–3 linhas com `line-clamp` que não corte sentido
+- [ ] Título em Schibsted Grotesk como link do artigo (link cobrindo o cartão, com alvo de 44 px), resumo em 2–3 linhas com `line-clamp` que não corte sentido
 - [ ] Rodapé do cartão com "Ler análise" e as Ofertas do Aparelho, uma linha por loja, badge oficial e "Ver oferta →" fora do badge
 - [ ] A Oferta aparece **somente** em cartão de Análise; nenhum Aparelho sem Análise ganha cartão ou link comercial na home
 - [ ] Sem imagem, o cartão abre pela prancha e pelo título, com a mesma altura da fileira; nenhuma foto inventada ou bloco de cor fingindo foto

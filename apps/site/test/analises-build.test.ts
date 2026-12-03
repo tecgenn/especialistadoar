@@ -206,12 +206,12 @@ function conferirShell(
   expect(posicaoHeader).toBeLessThan(posicaoMain);
   expect(corpo).toContain('href="#conteudo"');
 
-  // Header: marca com símbolo, navegação com ícone + rótulo e exatamente um
-  // item ativo (ticket 111).
+  // Header: marca só com o nome, navegação com ícone + rótulo e exatamente um
+  // item ativo (ticket 111; símbolo retirado em 2026-12-02).
   expect(html).toContain('<header class="site-header">');
   expect(html).toContain('<a class="marca" href="/" data-astro-prefetch>');
   expect(html).toMatch(
-    /<a class="marca"[^>]*><svg class="simbolo-marca"[^>]*aria-hidden="true"[\s\S]*?<\/svg><span class="marca-nome">Especialista do Ar<\/span><\/a>/,
+    /<a class="marca"[^>]*><span class="marca-nome">Especialista do Ar<\/span><\/a>/,
   );
   const inicioNav = html.indexOf('<nav class="site-nav"');
   const nav = html.slice(inicioNav, html.indexOf("</nav>", inicioNav));
@@ -301,16 +301,11 @@ function conferirCabecalho(
   expect(inicio, "cabeçalho ausente").toBeGreaterThan(-1);
   const cabecalho = html.slice(inicio, html.indexOf("</header>", inicio));
 
-  // A marca: símbolo decorativo (aria-hidden) na grade de 24 px e o nome como
-  // única fonte do nome acessível do link.
-  const simbolo = /<svg class="simbolo-marca"[^>]*>/.exec(cabecalho)?.[0] ?? "";
-  expect(simbolo).toContain('width="24"');
-  expect(simbolo).toContain('height="24"');
-  expect(simbolo).toContain('stroke="currentColor"');
-  expect(simbolo).toContain('stroke-width="1.5"');
-  expect(simbolo).toContain('aria-hidden="true"');
+  // A marca (revisão de 2026-12-02): só o nome. O símbolo anterior foi
+  // retirado e o próximo logo entra depois, sem placeholder no cabeçalho.
   const linkMarca =
     /<a class="marca"[^>]*>([\s\S]*?)<\/a>/.exec(cabecalho)?.[1] ?? "";
+  expect(linkMarca).not.toContain("simbolo-marca");
   expect(linkMarca.replace(/<[^>]+>/g, "").trim()).toBe("Especialista do Ar");
   expect(linkMarca).toContain('<span class="marca-nome">');
 

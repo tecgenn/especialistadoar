@@ -15,14 +15,6 @@
   vertical-align: middle;
 }
 
-/* Símbolo da marca (ticket 111): desenhado em `currentColor`, decorativo e
-   nunca encolhido ao lado do nome. */
-.simbolo-marca {
-  display: inline-block;
-  flex-shrink: 0;
-  vertical-align: middle;
-}
-
 /* --- Cabeçalho de seção ------------------------------------------------
    Ícone de linha em tile hairline ao lado do `h2`, lead opcional e ações à
    direita. O tile não é um selo colorido: fundo giz, borda hairline e ícone

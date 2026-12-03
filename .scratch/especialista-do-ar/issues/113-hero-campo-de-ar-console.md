@@ -19,7 +19,7 @@
 
 ## Manchete e conteúdo
 
-- [ ] H1 novo em Fraunces: "O ar-condicionado certo, escolhido com dados." — duas linhas no desktop, fluxo natural no celular, sem overflow em 320 px
+- [ ] H1 novo em Schibsted Grotesk (a voz da interface): "O ar-condicionado certo, escolhido com dados." — duas linhas no desktop, fluxo natural no celular, sem overflow em 320 px
 - [ ] Lead novo, até 52ch, em Source Serif 4, dizendo o que a pessoa recebe (área + sol → BTUs + modelos da faixa) e citando o INMETRO
 - [ ] Três promessas com check de 16 px: dados oficiais do INMETRO; conta aberta, sem chute; oferta só onde há análise
 - [ ] CTA "Encontrar meu ar ideal" removido do HTML e do CSS; teste que o afirma reescrito
@@ -43,7 +43,7 @@
 - [ ] Build afirma: H1 novo, ausência do CTA, console com duas ações e estado padrão, promessas, atmosfera presente e `aria-hidden`
 - [ ] `simulador-hero.test.tsx` cobre o estado padrão, o `aria-pressed` do sol e os dois links; o caso do âncora removido sai
 - [ ] Nenhum `client:load` novo; nenhum pacote de animação
-- [ ] `DESIGN.md`: "Hero" reescrita (campo, H1, lead, promessas, console, CTA removido), "Tipografia" com o papel da Fraunces, "Movimento" com as durações da atmosfera, "Elevation" com a sombra do console
+- [ ] `DESIGN.md`: "Hero" reescrita (campo, H1, lead, promessas, console, CTA removido), "Tipografia" com o papel da grotesca no H1/títulos e do Fraunces só na assinatura, "Movimento" com as durações da atmosfera, "Elevation" com a sombra do console
 - [ ] Screenshots em 1440 e 390 anexados ao ticket; `impeccable detect` sem categoria nova
 - [ ] `docs/agents/project-state.md` atualizado no fechamento; commit com `Ticket: 113` na última linha
 
