@@ -331,6 +331,38 @@ function conferirCabecalho(
     expect(svg).toContain('focusable="false"');
   }
 
+  // Menu sanduíche do celular (ticket 112): o botão nasce fechado e aponta
+  // para o painel, que traz as mesmas seções da navegação, o atalho de busca
+  // e os destinos institucionais no HTML — sem JavaScript ele fica estático,
+  // no fluxo, e todos os links continuam alcançáveis.
+  const botaoMenu =
+    /<button[^>]*data-menu-botao[^>]*>([\s\S]*?)<\/button>/.exec(
+      cabecalho,
+    )?.[0];
+  expect(botaoMenu, "botão de menu ausente").toBeTruthy();
+  expect(botaoMenu).toContain('aria-expanded="false"');
+  expect(botaoMenu).toContain('aria-controls="menu-navegacao"');
+  expect(botaoMenu).toContain('aria-label="Abrir menu de navegação"');
+  // Os dois glifos do botão têm 24 px: o menu fechado e o X aberto.
+  expect(botaoMenu?.match(/width="24" height="24"/g)).toHaveLength(2);
+
+  const painel = /<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(
+    cabecalho,
+  )?.[1];
+  expect(painel, "painel de navegação ausente").toBeTruthy();
+  expect(cabecalho).toContain('id="menu-navegacao"');
+  for (const item of itens) {
+    const href = /href="([^"]+)"/.exec(item[0])?.[1];
+    expect(painel).toContain(`href="${href}"`);
+  }
+  const busca = /<a class="menu-busca"[^>]*>([\s\S]*?)<\/a>/.exec(painel ?? "");
+  expect(busca, "link de busca ausente").toBeTruthy();
+  expect(busca?.[0]).toContain('href="/aparelhos/"');
+  expect(busca?.[0]).toContain('width="18"');
+  for (const pagina of Object.values(PAGINAS_INSTITUCIONAIS)) {
+    expect(painel).toContain(`href="${pagina.href}"`);
+  }
+
   // Só a capa declara o estado transparente; sem o script (ou nas demais
   // rotas) o cabeçalho nasce sólido.
   if (esperado.capa) {
@@ -360,6 +392,29 @@ function conferirCabecalho(
   expect(css).toMatch(
     /prefers-reduced-motion:reduce\)\{[^}]*transition-duration:\.?01ms!important/,
   );
+
+  // O menu do celular só existe abaixo de 900 px e com JavaScript; o painel
+  // fica oculto até abrir, por visibilidade e opacidade (nunca altura).
+  expect(css).toMatch(
+    /\.menu-botao,\.menu-busca,\.menu-institucional\{display:none\}/,
+  );
+  expect(css).toMatch(
+    /html\[data-menu=("?)js\1\] \.menu-botao\{[^}]*width:44px[^}]*height:44px/,
+  );
+  expect(css).toMatch(
+    /html\[data-menu=("?)js\1\] \.site-nav\{[^}]*visibility:hidden/,
+  );
+  expect(css).toMatch(
+    /html\[data-menu=("?)js\1\]\[data-menu-aberto=("?)(sim)\2\] \.site-nav\{[^}]*visibility:visible/,
+  );
+  expect(css).toMatch(
+    /html\[data-menu=("?)js\1\] \.site-nav\{[^}]*transition:opacity[^}]*var\(--mov-hover\)/,
+  );
+  expect(css).toMatch(/\.menu-secoes a\{[^}]*min-height:56px/);
+  // A faixa rolável do #73 deu lugar ao menu: nada de rolagem horizontal no
+  // cabeçalho.
+  expect(css).not.toMatch(/\.site-nav\{[^}]*overflow-x:auto/);
+  expect(html).toContain('dataset.menu = "js"');
 }
 
 /**

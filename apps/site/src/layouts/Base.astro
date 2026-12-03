@@ -153,6 +153,14 @@ const navegacao: Array<{
       crossorigin
     />
     {
+      /* O menu do celular (ticket 112) precisa saber que há JavaScript antes
+         da primeira pintura: com o flag, o painel nasce fechado; sem ele, o
+         painel fica estático no fluxo, com todos os links visíveis. */
+    }
+    <script is:inline>
+      document.documentElement.dataset.menu = "js";
+    </script>
+    {
       /* A capa (ticket 111): o cabeçalho começa transparente sobre a banda
          profunda e troca para sólido a partir de 24 px de rolagem. O estado
          transparente é progressivo — sem este script o atributo
@@ -187,8 +195,27 @@ const navegacao: Array<{
         <a class="marca" href="/" data-astro-prefetch>
           <span class="marca-nome">{NOME_DO_SITE}</span>
         </a>
-        <nav class="site-nav" aria-label="Navegação principal">
-          <ul>
+        {
+          /* Botão do menu sanduíche (ticket 112): só existe abaixo de 900 px e
+             só com JavaScript — sem ele o painel é uma lista no fluxo. */
+        }
+        <button
+          type="button"
+          class="menu-botao"
+          data-menu-botao
+          aria-expanded="false"
+          aria-controls="menu-navegacao"
+          aria-label="Abrir menu de navegação"
+        >
+          <Icone nome="menu" tamanho={24} class="icone-abrir" />
+          <Icone nome="x" tamanho={24} class="icone-fechar" />
+        </button>
+        <nav
+          class="site-nav"
+          id="menu-navegacao"
+          aria-label="Navegação principal"
+        >
+          <ul class="menu-secoes">
             {
               navegacao.map((item) => (
                 <li>
@@ -204,9 +231,96 @@ const navegacao: Array<{
               ))
             }
           </ul>
+          <a class="menu-busca" href="/aparelhos/" data-astro-prefetch>
+            <Icone nome="lupa" tamanho={18} />
+            <span>Buscar aparelhos</span>
+          </a>
+          <ul class="menu-institucional">
+            {
+              Object.values(PAGINAS_INSTITUCIONAIS).map((pagina) => (
+                <li>
+                  <a
+                    href={pagina.href}
+                    data-astro-prefetch
+                    aria-current={caminho === pagina.href ? "page" : undefined}
+                  >
+                    {pagina.rotuloRodape}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
         </nav>
       </div>
     </header>
+    {
+      /* Menu sanduíche do celular (ticket 112). Sem biblioteca: o estado vive
+         em `data-menu-aberto` no documento, então o CSS cuida da visibilidade
+         e do fade; o botão anuncia o estado e o foco entra no primeiro item ao
+         abrir e volta ao botão ao fechar pelo botão ou por `Esc`. O painel não
+         prende o foco e a página continua rolando — nenhum `overflow: hidden`. */
+    }
+    <script is:inline>
+      (() => {
+        const raiz = document.documentElement;
+        const botao = document.querySelector("[data-menu-botao]");
+        const painel = document.getElementById("menu-navegacao");
+        if (!botao || !painel) return;
+
+        const ROTULO_ABRIR = "Abrir menu de navegação";
+        const ROTULO_FECHAR = "Fechar menu de navegação";
+        const aberto = () => raiz.dataset.menuAberto === "sim";
+
+        const definir = (estado, devolverFoco) => {
+          raiz.dataset.menuAberto = estado ? "sim" : "nao";
+          botao.setAttribute("aria-expanded", estado ? "true" : "false");
+          botao.setAttribute(
+            "aria-label",
+            estado ? ROTULO_FECHAR : ROTULO_ABRIR,
+          );
+          if (!estado && devolverFoco) botao.focus();
+        };
+
+        botao.addEventListener("click", () => {
+          if (aberto()) {
+            definir(false, true);
+            return;
+          }
+          definir(true, false);
+          const primeiro = painel.querySelector("a");
+          if (primeiro) requestAnimationFrame(() => primeiro.focus());
+        });
+
+        document.addEventListener("keydown", (evento) => {
+          if (evento.key === "Escape" && aberto()) definir(false, true);
+        });
+
+        // Toque ou clique fora do cabeçalho fecha sem roubar o foco de quem
+        // tocou. O clique no próprio botão é ignorado aqui: quem alterna é o
+        // listener de `click` acima.
+        document.addEventListener("pointerdown", (evento) => {
+          if (!aberto() || !(evento.target instanceof Element)) return;
+          const alvo = evento.target;
+          if (alvo.closest("#menu-navegacao") || alvo.closest("[data-menu-botao]")) {
+            return;
+          }
+          definir(false, false);
+        });
+
+        painel.addEventListener("click", (evento) => {
+          if (!aberto() || !(evento.target instanceof Element)) return;
+          if (evento.target.closest("a")) definir(false, false);
+        });
+
+        // Ao passar para o desktop, o painel deixa de existir no layout e o
+        // estado não pode continuar "aberto".
+        window
+          .matchMedia("(min-width: 56.25rem)")
+          .addEventListener("change", (evento) => {
+            if (evento.matches && aberto()) definir(false, false);
+          });
+      })();
+    </script>
     <main
       id="conteudo"
       class:list={["shell", `principal-${largura}`]}
