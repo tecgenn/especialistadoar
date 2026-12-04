@@ -4187,6 +4187,27 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   opacity: 0.16;
 }
 
+/* Imagem de fundo do hero (ticket 113): AVIF primário, WebP fallback,
+   desktop acima de 1023 px e mobile abaixo. Fica atrás das camadas
+   decorativas (luz, curvas e grão) que seguem no HTML. Carrega imediatamente
+   — é acima da dobra, nunca lazy. */
+.home-hero-imagem {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  overflow: clip;
+}
+
+.home-hero-imagem img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
 .home-hero-grade {
   position: relative;
   z-index: 1;

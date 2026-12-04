@@ -1,6 +1,13 @@
 ---
 import consultaJson from "@dados/consulta.json";
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
+// Imagens de fundo do hero (ticket 113): AVIF como fonte primária, WebP como
+// fallback, desktop acima de 1023 px e mobile abaixo. Carregam imediatamente
+// (acima da dobra) com decoding assíncrono — sem lazy loading.
+import heroDesktopAvif from "../assets/hero/hero-desktop.avif";
+import heroDesktopWebp from "../assets/hero/hero-desktop.webp";
+import heroMobileAvif from "../assets/hero/hero-mobile.avif";
+import heroMobileWebp from "../assets/hero/hero-mobile.webp";
 import AnalisesDestaque from "../components/AnalisesDestaque.astro";
 import HomeDestaques from "../components/HomeDestaques.astro";
 import CabecalhoDeSecao from "../components/primitivos/CabecalhoDeSecao.astro";
@@ -105,6 +112,22 @@ const jsonLd: Record<string, unknown>[] = [
         transform/opacity; o grão é um tile SVG estático. A camada é
         `aria-hidden`: nada aqui carrega informação. */}
     <div class="home-hero-campo" aria-hidden="true">
+      {/* Imagem de fundo do hero (ticket 113): AVIF primário, WebP fallback,
+          desktop acima de 1023 px e mobile abaixo. Carregada imediatamente
+          (acima da dobra), sem lazy loading. As camadas decorativas seguem
+          por cima e continuam aria-hidden. */}
+      <picture class="home-hero-imagem" aria-hidden="true">
+        <source media="(max-width: 1023px)" type="image/avif" srcset={heroMobileAvif.src} />
+        <source media="(max-width: 1023px)" type="image/webp" srcset={heroMobileWebp.src} />
+        <source type="image/avif" srcset={heroDesktopAvif.src} />
+        <source type="image/webp" srcset={heroDesktopWebp.src} />
+        <img
+          src={heroDesktopWebp.src}
+          alt=""
+          decoding="async"
+          aria-hidden="true"
+        />
+      </picture>
       <div class="home-hero-luz"></div>
       <svg
         class="home-hero-curvas"
