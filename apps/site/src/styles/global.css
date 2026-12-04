@@ -4194,7 +4194,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   grid-template-areas:
     "texto"
     "console"
-    "promessas";
+    "confianca";
   gap: var(--esp-6);
   align-items: start;
 }
@@ -4251,43 +4251,32 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   line-height: var(--entrelinha-corpo);
 }
 
-/* As três promessas: check gráfico de 16 px em brisa, texto em marfim. A
-   brisa não vira texto; ela só preenche o traço do check. */
-.home-promessas {
-  grid-area: promessas;
-  display: grid;
+/* A prova de confiança: ícone discreto de escudo com check ao lado do texto.
+   O ícone não é um selo nem uma certificação do INMETRO — apenas indica a
+   origem dos dados. O texto é o elemento principal, mas em tom secundário e
+   tamanho menor, como a nota de estimativa do simulador. */
+.home-confianca {
+  grid-area: confianca;
+  display: inline-flex;
+  align-items: center;
   gap: var(--esp-3);
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.home-promessa {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--esp-3);
-  color: var(--marfim);
+  color: var(--mudo-escuro);
   font-family: var(--fonte-interface);
   font-size: var(--texto-pequeno);
   line-height: var(--entrelinha-pequena);
 }
 
-.home-promessa-icone {
+.home-confianca-icone {
   flex: none;
-  margin-block-start: 0.18em;
-  color: var(--brisa);
-}
-
-.home-promessas li + li {
-  margin-block-start: 0;
 }
 
 /* --- Console do ambiente no hero (tickets 93, 104 e 113) -----------------
    A promessa da home executada na primeira tela: área + sol viram capacidade
    comercial, com a conta aberta e a contagem real de Aparelhos. É a única
    superfície clara do campo: painel giz de raio 14 px, hairline e a única
-   sombra do site. O cabeçalho mono "SEU AMBIENTE" identifica o instrumento; a
-   leitura grande fica em mono.                                            */
+   sombra do site. O console traz título de interface, conta aberta e a
+   contagem real de Aparelhos.                                            */
 .hero-simulador {
   display: grid;
   gap: var(--esp-6);
@@ -4302,17 +4291,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 .hero-simulador-cabecalho {
   display: grid;
   gap: var(--esp-2);
-}
-
-.hero-simulador-sobretitulo {
-  margin: 0;
-  color: var(--azul-frio-texto);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-  font-weight: 500;
-  letter-spacing: var(--tracking-rotulo);
-  line-height: var(--entrelinha-rotulo);
-  text-transform: uppercase;
 }
 
 /* O título é interface em caixa de frase, no tamanho de seção: a promessa do
@@ -4638,14 +4616,19 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .hero-simulador-acoes {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: var(--esp-3);
   margin-top: var(--esp-2);
 }
 
+.hero-simulador-acoes .botao {
+  width: 100%;
+}
+
 .hero-simulador-nota {
-  max-width: 46ch;
+  grid-column: 1 / -1;
+  max-width: none;
   color: var(--mudo);
   font-size: var(--texto-unidade);
   letter-spacing: var(--tracking-unidade);
@@ -4723,7 +4706,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     animation: hero-entra 520ms var(--curva) 340ms both;
   }
 
-  .home-promessas {
+  .home-confianca {
     animation: hero-entra 520ms var(--curva) 420ms both;
   }
 }
@@ -4737,7 +4720,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   .home-titulo-texto,
   .home-hero-lead,
   .home-hero-console,
-  .home-promessas,
+  .home-confianca,
   .hero-simulador-numero {
     animation: none;
   }
@@ -4759,7 +4742,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     grid-template-rows: auto 1fr;
     grid-template-areas:
       "texto texto texto texto texto texto console console console console console console"
-      "promessas promessas promessas promessas promessas promessas console console console console console console";
+      "confianca confianca confianca confianca confianca confianca console console console console console console";
     column-gap: var(--esp-8);
     row-gap: var(--esp-6);
   }
@@ -4811,7 +4794,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
       animation-delay: 360ms;
     }
 
-    .home-promessas {
+    .home-confianca {
       animation-delay: 440ms;
     }
   }
@@ -5175,11 +5158,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 @media (max-width: 40rem) {
   .hero-simulador {
     padding: var(--esp-5);
-  }
-
-  .hero-simulador-acoes {
-    flex-direction: column;
-    align-items: stretch;
   }
 
   .home-destaques-cartoes {

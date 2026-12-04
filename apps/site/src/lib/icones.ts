@@ -30,6 +30,11 @@ export const ICONES = {
   filtro: ["M3 5h18", "M6 12h12", "M10 19h4"],
   /** Confirmação de etapa e resultado. */
   check: ["m4 12 5 5L20 6"],
+  /** Indicador discreto de procedência: escudo com check, ao lado de um texto. */
+  "escudo-check": [
+    "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",
+    "m9 12 2 2 4-4",
+  ],
   /** Aparelhos em destaque: identificação da seção de modelos. */
   "ar-condicionado": [
     "M4 6h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z",

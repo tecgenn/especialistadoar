@@ -13,6 +13,7 @@ import SimuladorHero from "../src/components/SimuladorHero.tsx";
 
 /** Contagens de fixture: uma por capacidade comercial usada nos testes. */
 const RESUMOS = {
+  "12000": { total: 420, classeA: 340 },
   "18000": { total: 318, classeA: 256 },
   "24000": { total: 210, classeA: 150 },
 };
@@ -30,19 +31,19 @@ afterEach(() => {
 });
 
 describe("console do hero", () => {
-  it("abre com 20 m² e sol à tarde, devolvendo 18.000 BTU/h", () => {
+  it("abre com 16 m² e sol à tarde, devolvendo 12.000 BTU/h", () => {
     abrir();
 
-    expect((area() as HTMLInputElement).value).toBe("20");
+    expect((area() as HTMLInputElement).value).toBe("16");
     expect(screen.getByText("Tarde").getAttribute("aria-pressed")).toBe("true");
     expect(document.querySelector(".hero-simulador-leitura")?.textContent).toBe(
-      "18.000BTU/h",
+      "12.000BTU/h",
     );
     expect(
       screen
         .getByRole("link", { name: /Continuar no Assistente/ })
         .getAttribute("href"),
-    ).toBe("/assistente/?forma=metros&area=20&sol=tarde");
+    ).toBe("/assistente/?forma=metros&area=16&sol=tarde");
     expect(
       screen
         .getByRole("link", { name: /Continuar no Assistente/ })
@@ -50,12 +51,12 @@ describe("console do hero", () => {
     ).toBe("");
     expect(
       screen
-        .getByRole("link", { name: /Ver aparelhos de 18.000 BTU\/h/ })
+        .getByRole("link", { name: /Ver aparelhos de 12.000 BTU\/h/ })
         .getAttribute("href"),
-    ).toBe("/aparelhos/?btu=18000");
+    ).toBe("/aparelhos/?btu=12000");
     expect(
       screen
-        .getByRole("link", { name: /Ver aparelhos de 18.000 BTU\/h/ })
+        .getByRole("link", { name: /Ver aparelhos de 12.000 BTU\/h/ })
         .getAttribute("data-astro-prefetch"),
     ).toBe("");
   });
@@ -65,7 +66,7 @@ describe("console do hero", () => {
 
     const anuncio = document.querySelector('[role="status"]') as HTMLElement;
     expect(anuncio.getAttribute("role")).toBe("status");
-    expect(anuncio.textContent).toBe("Capacidade recomendada: 18.000 BTU/h");
+    expect(anuncio.textContent).toBe("Capacidade recomendada: 12.000 BTU/h");
     const resultado = document.querySelector(".hero-simulador-resultado");
     expect(resultado?.contains(anuncio)).toBe(true);
     expect(resultado?.getAttribute("aria-live")).toBeNull();
@@ -91,11 +92,11 @@ describe("console do hero", () => {
       screen
         .getByRole("link", { name: /Continuar no Assistente/ })
         .getAttribute("href"),
-    ).toBe("/assistente/?forma=metros&area=20&sol=manha");
+    ).toBe("/assistente/?forma=metros&area=16&sol=manha");
     expect(
       screen
-        .getByRole("link", { name: /Ver aparelhos de 18.000 BTU\/h/ })
+        .getByRole("link", { name: /Ver aparelhos de 12.000 BTU\/h/ })
         .getAttribute("href"),
-    ).toBe("/aparelhos/?btu=18000");
+    ).toBe("/aparelhos/?btu=12000");
   });
 });

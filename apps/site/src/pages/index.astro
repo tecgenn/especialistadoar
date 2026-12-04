@@ -134,17 +134,17 @@ const jsonLd: Record<string, unknown>[] = [
             entrada; no celular o texto flui e quebra sozinho. */}
         <h1 id="home-titulo" class="home-titulo">
           <span class="home-titulo-linha">
-            <span class="home-titulo-texto">O ar-condicionado certo,</span>
+            <span class="home-titulo-texto">Seu conforto começa</span>
           </span>
           {/* Abaixo do desktop as linhas são inline: o espaço explícito impede
-              "certo,escolhido" quando o Astro remove o espaço entre as tags. */}{" "}
+              "começapela" quando o Astro remove o espaço entre as tags. */}{" "}
           <span class="home-titulo-linha">
-            <span class="home-titulo-texto">escolhido com dados.</span>
+            <span class="home-titulo-texto">pela escolha certa.</span>
           </span>
         </h1>
         <p class="home-hero-lead intro">
-          Com a área e o sol do ambiente, você vê quantos BTUs precisa e os
-          modelos daquela faixa, a partir dos dados oficiais do INMETRO.
+          Descubra quantos BTUs seu ambiente precisa e compare modelos de
+          ar-condicionado por capacidade, consumo e eficiência energética.
         </p>
       </div>
 
@@ -152,20 +152,10 @@ const jsonLd: Record<string, unknown>[] = [
         <SimuladorHero client:load resumos={resumosComerciais} />
       </div>
 
-      <ul class="home-promessas" aria-label="O que a recomendação entrega">
-        <li class="home-promessa">
-          <Icone nome="check" tamanho={16} class="home-promessa-icone" />
-          <span>Dados oficiais do INMETRO</span>
-        </li>
-        <li class="home-promessa">
-          <Icone nome="check" tamanho={16} class="home-promessa-icone" />
-          <span>Conta aberta, sem chute</span>
-        </li>
-        <li class="home-promessa">
-          <Icone nome="check" tamanho={16} class="home-promessa-icone" />
-          <span>Oferta só onde há análise</span>
-        </li>
-      </ul>
+      <p class="home-confianca" aria-label="Proveniência dos dados técnicos">
+        <Icone nome="escudo-check" tamanho={18} class="home-confianca-icone" />
+        <span>Informações técnicas baseadas em dados oficiais do INMETRO.</span>
+      </p>
     </div>
   </section>
 

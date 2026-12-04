@@ -706,29 +706,22 @@ function conferirHomeHub(html: string): void {
   const curadoria = curadoriaPresente();
   const numero = new Intl.NumberFormat("pt-BR");
 
-  // 1. Hero do ticket 113: manchete em grotesca, lead funcional e as três
-  //    promessas. O CTA "Encontrar meu ar ideal" saiu: o console é a ação.
+  // 1. Hero do ticket 113 (revisão): manchete restaurada, lead funcional e a
+  //    prova de confiança com o ícone escudo-check no lugar das promessas.
   expect(html).toContain('id="home-titulo"');
-  expect(html).toContain("O ar-condicionado certo,");
-  expect(html).toContain("escolhido com dados.");
+  expect(html).toContain("Seu conforto começa");
+  expect(html).toContain("pela escolha certa.");
   expect(html).toContain(
-    "Com a área e o sol do ambiente, você vê quantos BTUs precisa e os modelos daquela faixa, a partir dos dados oficiais do INMETRO.",
+    "Descubra quantos BTUs seu ambiente precisa e compare modelos de ar-condicionado por capacidade, consumo e eficiência energética.",
   );
   expect(html).not.toContain("Encontrar meu ar ideal");
   expect(html).not.toContain('href="#simulador"');
   expect(html).not.toContain('id="simulador"');
-  expect(html).toContain('class="home-promessas"');
-  expect(html.match(/class="home-promessa"/g) ?? []).toHaveLength(3);
-  expect(html.match(/class="icone home-promessa-icone"/g) ?? []).toHaveLength(
-    3,
+  expect(html).toContain('class="home-confianca"');
+  expect(html).toContain('class="icone home-confianca-icone"');
+  expect(html).toContain(
+    "Informações técnicas baseadas em dados oficiais do INMETRO.",
   );
-  for (const promessa of [
-    "Dados oficiais do INMETRO",
-    "Conta aberta, sem chute",
-    "Oferta só onde há análise",
-  ]) {
-    expect(html).toContain(promessa);
-  }
 
   // 1a. O campo de ar: três camadas decorativas presas ao hero da home. A
   //     camada inteira é `aria-hidden`; nenhuma informação mora nela.
@@ -740,20 +733,19 @@ function conferirHomeHub(html: string): void {
   expect(html).toContain('class="home-hero-grao"');
 
   // 2. Console do ambiente (tickets 104 e 113): o painel claro sobre o campo,
-  //    com cabeçalho mono, régua de área, chips de sol e duas ações com a URL
-  //    preenchida pelo estado padrão (20 m², sol à tarde).
+  //    com régua de área, chips de sol e duas ações com a URL preenchida pelo
+  //    estado padrão (16 m², sol à tarde).
   const inicioSimulador = html.indexOf('class="hero-simulador"');
   expect(inicioSimulador).toBeGreaterThan(-1);
   const simulador = html.slice(
     inicioSimulador,
     html.indexOf("</section>", inicioSimulador),
   );
-  expect(simulador).toContain("SEU AMBIENTE");
   expect(simulador).toContain('id="hero-area"');
   expect(simulador).toContain('type="range"');
   expect(simulador).toContain('min="8"');
   expect(simulador).toContain('max="60"');
-  expect(simulador).toContain('aria-valuetext="20 metros quadrados"');
+  expect(simulador).toContain('aria-valuetext="16 metros quadrados"');
   expect(simulador).toContain('class="hero-area-marcas"');
   expect(simulador.match(/style="left:/g) ?? []).toHaveLength(14);
   expect(simulador).toContain("Descubra quantos BTUs o seu ambiente precisa");
@@ -764,26 +756,26 @@ function conferirHomeHub(html: string): void {
   expect(simulador).toContain("Capacidade recomendada");
   // O texto como o leitor de tela o monta: o React separa nós com comentários.
   const textoSimulador = textoDaPagina(simulador.replace(/<[^>]+>/g, " "));
-  expect(textoSimulador).toContain("20 m²");
-  expect(textoSimulador).toContain("18.000 BTU/h");
+  expect(textoSimulador).toContain("16 m²");
+  expect(textoSimulador).toContain("12.000 BTU/h");
   // A conta aberta é um `<dl>` de três linhas, com os rótulos do ticket.
   expect(simulador).toContain('class="hero-simulador-calculo"');
   expect(simulador.match(/<dt>/g) ?? []).toHaveLength(3);
   expect(simulador).toContain("Área × sol");
   expect(simulador).toContain("Capacidade calculada");
   expect(simulador).toContain("Faixa comercial");
-  expect(textoSimulador).toContain("15.000 BTU/h");
+  expect(textoSimulador).toContain("12.000 BTU/h");
   expect(textoSimulador).toMatch(
-    /\d+ aparelhos de 18\.000 BTU\/h · \d+ com Classe A/,
+    /\d+ aparelhos de 12\.000 BTU\/h · \d+ com Classe A/,
   );
   // A ação primária leva ao Assistente com área e sol já preenchidos; a
   // secundária abre o recorte exato da capacidade.
   expect(simulador).toMatch(
-    /<a class="botao botao-primario" href="\/assistente\/\?forma=metros&amp;area=20&amp;sol=tarde" data-astro-prefetch="">/,
+    /<a class="botao botao-primario" href="\/assistente\/\?forma=metros&amp;area=16&amp;sol=tarde" data-astro-prefetch="">/,
   );
   expect(simulador).toContain("Continuar no Assistente");
-  expect(simulador).toContain('href="/aparelhos/?btu=18000"');
-  expect(textoSimulador).toContain("Ver aparelhos de 18.000 BTU/h");
+  expect(simulador).toContain('href="/aparelhos/?btu=12000"');
+  expect(textoSimulador).toContain("Ver aparelhos de 12.000 BTU/h");
   expect(simulador.match(/class="hero-sol-opcao"/g) ?? []).toHaveLength(4);
   expect(simulador).toContain('aria-pressed="true">Tarde</button>');
   // A região viva é só a capacidade; a conta aberta fica fora dela.
@@ -811,7 +803,7 @@ function conferirHomeHub(html: string): void {
   );
   expect(titulo.match(/class="home-titulo-linha"/g) ?? []).toHaveLength(2);
   expect(textoDaPagina(titulo.replace(/<[^>]+>/g, " ")).trim()).toBe(
-    "O ar-condicionado certo, escolhido com dados.",
+    "Seu conforto começa pela escolha certa.",
   );
 
   // A entrada é opt-in (só com no-preference); a atmosfera anima só
@@ -872,12 +864,12 @@ function conferirHomeHub(html: string): void {
   // 3. A faixa "Cobertura da base" saiu do meio da home no ticket 105: nenhuma
   //    contagem de aparelhos, marcas ou capacidades volta como bloco, e a
   //    Versão da tabela segue só no footer (ticket 95), uma vez, em mono.
-  expect(html).not.toContain("home-confianca");
+  expect(html).toContain("home-confianca");
   expect(html).not.toContain("Cobertura da base");
   expect(html).not.toContain(`<strong>${contagens.aparelhos}</strong>`);
   expect(html).not.toContain(`<strong>${contagens.marcas}</strong>`);
   expect(html).not.toContain(`<strong>${contagens.capacidades}</strong>`);
-  expect(css).not.toMatch(/home-confianca/);
+  expect(css).toMatch(/home-confianca/);
   // A seção seguinte ao hero assume a hairline superior: o respiro entre o
   // simulador e os destaques não dobra.
   expect(css).toMatch(
@@ -1002,7 +994,7 @@ function conferirHomeHub(html: string): void {
   expect(html).not.toContain("home-links");
 
   // 7. A chamada do Assistente saiu da home no ticket 98: ela repetia a mesma
-  //    estimativa de 20 m² do hero sem acrescentar fatores, conta aberta por
+  //    estimativa de 16 m² do hero sem acrescentar fatores, conta aberta por
   //    fator ou confiança. O caminho para a ferramenta completa fica na nota do
   //    simulador e na metodologia — não num segundo CTA disfarçado de seção.
   for (const trecho of [

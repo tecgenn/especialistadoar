@@ -23,33 +23,36 @@ A paleta da fase fecha em **"brisa fria, sem âmbar"**: o campo passa a `--profu
 
 ## Manchete e conteúdo
 
-- [x] H1 novo em Schibsted Grotesk (a voz da interface): "O ar-condicionado certo, escolhido com dados." — duas linhas no desktop, fluxo natural no celular, sem overflow em 320 px
-- [x] Lead novo, até 52ch, em Source Serif 4, dizendo o que a pessoa recebe (área + sol → BTUs + modelos da faixa) e citando o INMETRO
-- [x] Três promessas com check de 16 px: dados oficiais do INMETRO; conta aberta, sem chute; oferta só onde há análise
+- [x] H1 restaurado em Schibsted Grotesk (a voz da interface): "Seu conforto começa pela escolha certa." — duas linhas no desktop ("Seu conforto começa" / "pela escolha certa."), fluxo natural no celular, sem overflow em 320 px; escala `clamp(2.5rem, 3.9vw, 3.5rem)` mantida
+- [x] Lead restaurado, até 52ch, em Source Serif 4: "Descubra quantos BTUs seu ambiente precisa e compare modelos de ar-condicionado por capacidade, consumo e eficiência energética."
+- [x] As três promessas saem; no lugar fica a prova de confiança com ícone discreto de escudo com check (`escudo-check`, 16 px) ao lado de "Informações técnicas baseadas em dados oficiais do INMETRO." — o ícone indica a origem dos dados e não se apresenta como selo ou certificação do INMETRO; o texto é o elemento principal
 - [x] CTA "Encontrar meu ar ideal" removido do HTML e do CSS; teste que o afirma reescrito
 - [x] `<title>`, description, canonical, `WebSite` e `FAQPage` preservados
 - [x] Nenhuma contagem da base no corpo do hero além da linha de resultado do console
 
 ## Console
 
-- [x] Painel claro (giz) sobre o campo, com hairline, raio de 14 px e a única sombra do site; cabeçalho mono "SEU AMBIENTE" e título de interface
+- [x] Painel claro (giz) sobre o campo, com hairline, raio de 14 px e a única sombra do site; **sobretítulo mono "SEU AMBIENTE" removido** e título de interface "Descubra quantos BTUs o seu ambiente precisa"
 - [x] Controle de área de 8–60 m² com régua de ticks (marcas a cada 4 m², rótulos nos extremos), `aria-valuetext` e preenchimento azul-frio
 - [x] Chips de sol com ícone `sol`, `aria-pressed` e a **brisa** no selecionado (nunca como texto)
 - [x] Leitura de capacidade em mono grande (`clamp(3rem, 6vw, 4.25rem)`), unidade menor, `aria-live` só na capacidade
 - [x] Linha de contagem da base, `<dl>` da conta aberta (Área × sol, Capacidade calculada, Faixa comercial) e as duas ações contextuais preservadas
-- [x] Estado padrão no HTML (20 m², tarde, 18.000 BTU/h) e funcionamento sem JavaScript; a ilha só acrescenta interação
-- [x] Composição: texto 6/12 e console 6/12 em ≥ 1024 px; no mobile o console vem antes das promessas
-- [x] Entrada: linhas da manchete sobem do mask, console e promessas chegam em 12 px de subida; estado final no HTML e tudo parado em `prefers-reduced-motion`
+- [x] As duas ações ficam lado a lado, com igual tamanho, em grid de duas colunas; a nota abaixo ocupa a largura combinada dos dois botões
+- [x] Estado padrão no HTML (16 m², sol à tarde, 12.000 BTU/h) e funcionamento sem JavaScript; a ilha só acrescenta interação
+- [x] Composição: texto 6/12 e console 6/12 em ≥ 1024 px; no mobile o console vem antes da prova de confiança
+- [x] Entrada: linhas da manchete sobem do mask, console e prova de confiança chegam em 12 px de subida; estado final no HTML e tudo parado em `prefers-reduced-motion`
 - [x] Foco de 2 px marfim/ciano conforme a superfície; alvos de 44 px; hover/press só com ponteiro fino
 
 ## Testes e documentos
 
-- [x] Build afirma: H1 novo, ausência do CTA, console com duas ações e estado padrão, promessas, atmosfera presente e `aria-hidden`
-- [x] `simulador-hero.test.tsx` cobre o estado padrão, o `aria-pressed` do sol e os dois links; o caso do âncora removido sai
+- [x] Build afirma: H1 restaurado ("Seu conforto começa" / "pela escolha certa."), lead restaurado, ausência do CTA e de "SEU AMBIENTE", console com duas ações lado a lado e estado padrão (16 m² / 12.000 BTU/h), prova de confiança com `escudo-check`, atmosfera presente e `aria-hidden`
+- [x] `simulador-hero.test.tsx` cobre o estado padrão (16 m², `area=16`, `btu=12000`), o `aria-pressed` do sol e os dois links; fixture `12000` adicionada
+- [x] `analises-build.test.ts` afirma H1, lead, prova de confiança, ausência de sobtítulo e promessas, 16 m² / 12.000 BTU/h, counts e links
 - [x] Nenhum `client:load` novo; nenhum pacote de animação
-- [x] `DESIGN.md`: "Hero" reescrita (campo, H1, lead, promessas, console, CTA removido), "Cores" com `--profundo #082A45`, `--profundo-2 #0F3D5C` e `--brisa #9FE3D8` (sem âmbar), "Tipografia" com o papel da grotesca no H1/títulos e do Fraunces só na assinatura, "Radius" com `--raio-lg` 14 px em painéis (console e cartões) e 8 px em controles ("Cantos" de 2–8 px limitados a controles, "Don'ts" sem proibir o painel de 14), "Movimento" com as durações da atmosfera, "Elevation" com a sombra do console
+- [x] `DESIGN.md`: "Hero" (H1 restaurado, lead, prova de confiança com `escudo-check`) e "Simulador do hero" (sobtítulo removido, default 16 m² / 12.000 BTU/h, ações lado a lado, nota com largura combinada)
+- [x] `docs/agents/architecture.md` e `docs/agents/project-state.md` atualizados para a revisão
 - [x] `tokens.test.ts` confere `--profundo`, `--profundo-2`, `--brisa` e `--raio-lg` contra o `DESIGN.md`; nenhum `--sol` no CSS nem na doc
-- [x] Screenshots em 1440 e 390 anexados ao ticket; `impeccable detect` sem categoria nova
+- [x] Screenshots em 1440/1024/390/320 anexados ao ticket (mantidos untracked); `impeccable detect` sem categoria nova
 - [x] `docs/agents/project-state.md` atualizado no fechamento; commit com `Ticket: 113` na última linha
 
 ## Notas

@@ -259,11 +259,14 @@ nova exportação CSV
   o lead preservados, um **hero de campo de ar** (tickets 93 e 113): a primeira
   tela é um campo full-bleed em `--profundo` com luz, seis curvas e grão
   decorativos (`aria-hidden`), H1 em duas linhas fixas na grotesca com entrada
-  por mask, lead em serifa e as três promessas. Ao lado, o **console do
-  ambiente** é a única superfície clara: área (8–60 m²) e sol viram
-  capacidade comercial pelo motor puro do Assistente, com a conta aberta e as
-  contagens daquela capacidade e de Classe A calculadas no build a partir do
-  `consulta.json`. O CTA "Encontrar meu ar ideal" e a âncora `#simulador` saíram
+  por mask ("Seu conforto começa" / "pela escolha certa."), lead em serifa
+  ("Descubra quantos BTUs seu ambiente precisa e compare modelos de
+  ar-condicionado por capacidade, consumo e eficiência energética.") e a prova
+  de confiança com o ícone `escudo-check` no lugar das promessas. Ao lado, o
+  **console do ambiente** é a única superfície clara: área (8–60 m²) e sol
+  viram capacidade comercial pelo motor puro do Assistente, com a conta aberta
+  e as contagens daquela capacidade e de Classe A calculadas no build a partir
+  do `consulta.json`. O estado padrão é 16 m² com sol à tarde (12.000 BTU/h). O CTA "Encontrar meu ar ideal" e a âncora `#simulador` saíram
   no #113; as saídas nascem do resultado. A **régua de capacidade** do ticket 70 foi removida no
   ticket 94 (componente, módulo puro, teste e CSS): o simulador é a única
   leitura de escala da primeira tela, e a navegação por faixa continua no

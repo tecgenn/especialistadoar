@@ -19,12 +19,12 @@ import { caminhosDoIcone } from "../lib/icones.ts";
  *
  * A ilha não calcula nada por conta própria: `calcularAssistente` é a mesma
  * função pura do Assistente (ADR-0020), e as contagens vêm do build. Sem
- * JavaScript, o HTML já traz o estado padrão (20 m², sol à tarde) com o
+ * JavaScript, o HTML já traz o estado padrão (16 m², sol à tarde) com o
  * resultado e as ações; a ilha só acrescenta a interação.
  */
 const AREA_MINIMA = 8;
 const AREA_MAXIMA = 60;
-const AREA_PADRAO = 20;
+const AREA_PADRAO = 16;
 const SOL_PADRAO: IncidenciaSolar = "tarde";
 const CAMINHOS_SOL = caminhosDoIcone("sol");
 const CAMINHOS_SETA = caminhosDoIcone("seta-direita");
@@ -99,7 +99,6 @@ export default function SimuladorHero({ resumos }: Props) {
   return (
     <section className="hero-simulador" aria-labelledby="hero-simulador-titulo">
       <div className="hero-simulador-cabecalho">
-        <p className="hero-simulador-sobretitulo">SEU AMBIENTE</p>
         <h2 className="hero-simulador-titulo" id="hero-simulador-titulo">
           Descubra quantos BTUs o seu ambiente precisa
         </h2>
@@ -255,13 +254,13 @@ export default function SimuladorHero({ resumos }: Props) {
           >
             Ver aparelhos de {formatarBtu(capacidade)} BTU/h
           </a>
+          <p className="hero-simulador-nota">
+            Estimativa de mercado, não é cálculo de carga térmica.{" "}
+            <a href="/assistente/" data-astro-prefetch="">
+              Ajustar os outros fatores no Assistente
+            </a>
+          </p>
         </div>
-        <p className="hero-simulador-nota">
-          Estimativa de mercado, não é cálculo de carga térmica.{" "}
-          <a href="/assistente/" data-astro-prefetch="">
-            Ajustar os outros fatores no Assistente
-          </a>
-        </p>
       </div>
     </section>
   );
