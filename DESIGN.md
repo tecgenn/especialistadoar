@@ -16,8 +16,9 @@ colors:
   focus: "#0F8FA8"
   focus-ink: "#0B6F83"
   focus-wash: "#D2E9EC"
-  deep: "#0A2E4D"
-  deep-2: "#12405F"
+  deep: "#082A45"
+  deep-2: "#0F3D5C"
+  breeze: "#9FE3D8"
   ivory: "#F4F1E9"
   cold: "#2F7F8C"
   cold-ink: "#1D5B66"
@@ -43,7 +44,7 @@ typography:
     letterSpacing: "-0.01em"
   display-home:
     fontFamily: "Schibsted Grotesk Variable, system-ui, sans-serif"
-    fontSize: "clamp(2.75rem, 6.4vw, 5.25rem)"
+    fontSize: "clamp(2.5rem, 3.9vw, 3.5rem)"
     fontWeight: 500
     lineHeight: 0.98
     letterSpacing: "-0.03em"
@@ -93,6 +94,7 @@ rounded:
   xs: "2px"
   sm: "4px"
   md: "8px"
+  lg: "14px"
 spacing:
   "1": "2px"
   "2": "4px"
@@ -162,22 +164,22 @@ O site é um instrumento de medição, não uma vitrine. A superfície lembra um
 
 A densidade é deliberada. O catálogo é o produto, então a tabela pode ser densa e a ficha pode ser longa; o que não pode existir é ruído. Cada ornamento tem função: a linha separa atributos, a numeração ordena listas, o mono identifica uma unidade ou uma fonte, o ciano assinala a interação e o dado analisado. O visitante deve sentir que está lendo um instrumento confiável e não uma página de marketing.
 
-A voz editorial é sóbria e brasileira. A serifa conta a análise; a grotesca organiza a interface; o mono mede; o display assina. O contraste entre as quatro vozes é o sistema. Não há ilustração decorativa, personagem, mascote, glassmorphism, gradiente de fundo, pill, card arredondado ou selo de "melhor". O que existe é o dado, a escala e o caminho para decidir.
+A voz editorial é sóbria e brasileira. A serifa conta a análise; a grotesca organiza a interface; o mono mede; o display assina. O contraste entre as quatro vozes é o sistema. Não há ilustração decorativa, personagem, mascote, glassmorphism, gradiente de página, pill, card arredondado ou selo de "melhor". O que existe é o dado, a escala e o caminho para decidir. A única exceção é o campo de ar da capa: na home, a primeira tela é um céu profundo com luz, curvas e grão, e o console do ambiente é a superfície clara que ancora a leitura.
 
 **Key Characteristics:**
 - Grade de medição visível: hairlines e numeração de 1 px.
-- Superfícies mate: chão quase branco e neutro, tinta petróleo, nenhum brilho.
-- Um acento ciano de interação e de dado analisado, um degrau mais claro e frio que a ação.
+- Superfícies mate: chão quase branco e neutro, tinta petróleo, nenhum brilho. Só a capa da home troca o papel pelo campo profundo.
+- Um acento de brisa fria no campo (preenchimento e detalhe) e um acento ciano de interação e de dado analisado no chão claro.
 - Quatro vozes tipográficas: grotesca para operar, serifa para ler, mono para medir, display para assinar.
-- Quase nenhuma sombra; profundidade por tom e linha.
-- Cantos de 2–8 px nos componentes do sistema; nenhum pill. Etiquetas legadas em `global.css` ainda usam 999 px e estão inventariadas na spec da fase como dívida a limpar.
-- Movimento curto e funcional, sempre com alternativa sem movimento.
+- Quase nenhuma sombra; profundidade por tom e linha. O console do hero é a única superfície que ganha sombra própria.
+- Cantos de 2–8 px nos controles do sistema e **14 px** nos painéis; nenhum pill. Etiquetas legadas em `global.css` ainda usam 999 px e estão inventariadas na spec da fase como dívida a limpar.
+- Movimento curto e funcional, sempre com alternativa sem movimento. A atmosfera do hero é a exceção lenta: 24 s de deriva e 18 s de respiração.
 
-**Modo:** somente claro nesta fase. Os tokens são organizados para permitir uma camada escura futura sem refazer componentes, mas não há seletor de tema nem `prefers-color-scheme` no escopo atual.
+**Modo:** claro no site inteiro, com uma única exceção de campo: a capa da home é escura (`--profundo`). Os tokens são organizados para permitir uma camada escura futura sem refazer componentes, mas não há seletor de tema nem `prefers-color-scheme` no escopo atual.
 
 ## Colors
 
-A paleta é clara e fria: chão quase branco e neutro, azul-frio/gelo como cor de ação, petróleo profundo como legado, grafite e um único ciano de interação. As cores de Classe energética são as únicas cores saturadas de dado; o ciano é o sinal, um degrau mais claro e mais frio que a ação.
+A paleta é clara e fria: chão quase branco e neutro, azul-frio/gelo como cor de ação, petróleo profundo como legado, grafite e um único ciano de interação. A capa da home é o único campo escuro: um azul de ar profundo com brisa fria, sem âmbar. As cores de Classe energética são as únicas cores saturadas de dado; o ciano é o sinal, um degrau mais claro e mais frio que a ação.
 
 ### Primary (Azul-frio / Gelo — climatização)
 - **Azul-frio** (`#0E6B8A`): cor de ação primária do sistema — botões primários, links, chips ativos, badges de destaque. Azul puro, sem viés esverdeado, AA (4.5:1) sobre giz e papel. Texto branco sobre a base (7.4:1). O contorno de foco é ciano (ticket 102), não azul-frio.
@@ -191,6 +193,13 @@ A paleta é clara e fria: chão quase branco e neutro, azul-frio/gelo como cor d
 - **Tinta petróleo** (`#0A1F22`): texto principal. É o "preto" do sistema, com subtom verde-azulado; o cabeçalho da tabela usa grafite sobre papel.
 - **Petróleo** (`#123F45`): mantido no contrato como legado; não é mais hover de botão primário nem cor de ação.
 - **Petróleo profundo** (`#0B2C30`): mantido no contrato como legado; não é mais fundo de seções escuras nem dock.
+
+### Campo (brisa fria — só na capa da home)
+- **Profundo** (`#082A45`): chão do campo de ar da capa e banda do cabeçalho antes da rolagem. O texto sobre ele é marfim; o secundário é mudo escuro.
+- **Profundo 2** (`#0F3D5C`): segunda luz do campo, usada no radial de base e nas curvas. Não é cor de texto nem de ação.
+- **Brisa** (`#9FE3D8`): acento do campo. Preenche o check das promessas, a borda/preenchimento das curvas, o chip de sol selecionado e o marcador do controle de área. Sobre `--profundo` dá 10,1:1; como fundo de chip com a tinta por cima dá 11,7:1. **Nunca é texto sobre giz.**
+- **Brisa lavada** / **véu frio** / **linha de ar**: derivações translúcidas (`color-mix`) para a luz, o grão e as hairlines das curvas. São grafismo do campo, não cores de interface. O véu parte de `#D9F6F1` a 22%.
+- O âmbar de sol **não existe** nesta fase: lia como calor/alerta e foi substituído pela brisa.
 
 ### Secondary
 - **Ciano de foco** (`#0F8FA8`): contorno de 2 px, item ativo da navegação, seleção de texto, marcador da linha analisada, borda da nota de transparência e `+`/`−` do acordeão. Tem 3,8:1 sobre giz e papel — passa o mínimo de 3:1 para contorno, sublinhado e marcador, e **não serve para texto**. Desde o ticket 102 substitui o âmbar: o site lê como climatização, não como alerta.
@@ -218,7 +227,7 @@ Cada Classe tem uma cor de texto AA sobre giz e papel, usada em ponto, borda e e
 ### Nomes dos tokens no CSS
 O frontmatter acima é a camada portátil (chaves descritivas em inglês). No CSS, os mesmos valores usam nomes em português, e essa é a única grafia aceita nos componentes:
 
-`--tinta`, `--petroleo`, `--petroleo-profundo`, `--giz`, `--papel`, `--mineral`, `--linha`, `--linha-escura`, `--grafite`, `--mudo`, `--mudo-escuro`, `--foco`, `--foco-texto`, `--foco-lavado`, `--foco-lavado-escuro`, `--profundo`, `--profundo-2`, `--marfim`, `--azul-frio`, `--azul-frio-hover`, `--azul-frio-ativo`, `--azul-frio-texto`, `--azul-frio-lavado`, `--azul-frio-escuro`, `--frio`, `--frio-texto`, `--frio-lavado`, `--classe-a`…`--classe-f`, `--shell`, `--leitura`, `--calha`, `--altura-cabecalho`, `--altura-cabecalho-total`, `--raio-xs`, `--raio-sm`, `--raio-md`.
+`--tinta`, `--petroleo`, `--petroleo-profundo`, `--giz`, `--papel`, `--mineral`, `--linha`, `--linha-escura`, `--grafite`, `--mudo`, `--mudo-escuro`, `--foco`, `--foco-texto`, `--foco-lavado`, `--foco-lavado-escuro`, `--profundo`, `--profundo-2`, `--brisa`, `--brisa-lavado`, `--veu-frio`, `--ar-linha`, `--ar-linha-forte`, `--marfim`, `--azul-frio`, `--azul-frio-hover`, `--azul-frio-ativo`, `--azul-frio-texto`, `--azul-frio-lavado`, `--azul-frio-escuro`, `--frio`, `--frio-texto`, `--frio-lavado`, `--classe-a`…`--classe-f`, `--shell`, `--leitura`, `--calha`, `--altura-cabecalho`, `--altura-cabecalho-total`, `--raio-xs`, `--raio-sm`, `--raio-md`, `--raio-lg`, `--sombra-console`, `--mov-atmosfera`, `--mov-respiro`.
 
 Nenhum componente inventa um nome alternativo para o mesmo valor.
 
@@ -227,11 +236,11 @@ Nenhum componente inventa um nome alternativo para o mesmo valor.
 - **Azul-frio** é a cor de ação primária; ciano sinaliza interação, seleção e dado analisado, incluindo o contorno de foco de 2 px.
 - **Ciano não é texto.** Só a variante `--foco-texto` é usada como texto; as Classes A–F continuam sendo as únicas cores saturadas de dado.
 - Ciano e frio puros são cores gráficas; para texto, usar as variantes `-texto`.
-- **Campo profundo** (`--profundo`, `#0A2E4D`) é o chão da capa da home; sobre ele o texto é **marfim** (`--marfim`, `#F4F1E9`, 12,3:1) e o secundário é **mudo escuro** (7,3:1). A barra ciano do item ativo alcança 3,7:1 sobre o campo (contorno); o texto do item ativo é marfim.
+- **Campo profundo** (`--profundo`, `#082A45`) é o chão da capa da home; sobre ele o texto é **marfim** (`--marfim`, `#F4F1E9`) e o secundário é **mudo escuro**. A brisa (`--brisa`, `#9FE3D8`) só entra como preenchimento/borda no campo ou como fundo de chip com a tinta por cima. A barra ciano do item ativo alcança o mínimo de contorno sobre o campo; o texto do item ativo é marfim.
 - Sobre o campo, o lavado do item ativo é `--foco-lavado-escuro` (ciano a 22% sobre transparente), não o `--foco-lavado` claro: misturar ciano com giz criaria um retângulo pálido no meio da banda escura.
-- Nas duas superfícies do cabeçalho os pares passam AA: tinta/grafite sobre giz (sólido) e marfim/mudo escuro sobre profundo (capa). O foco de 2 px é ciano sobre giz e marfim sobre o campo.
+- Nas duas superfícies do cabeçalho os pares passam AA: tinta/grafite sobre giz (sólido) e marfim/mudo escuro sobre profundo (capa). O foco de 2 px é ciano sobre giz, marfim sobre o campo e ciano dentro do console claro.
 - Vermelho só para erro, Classe E/F e consumo implausível. Nunca para "promoção".
-- Nenhum gradiente de fundo; não há mais escala térmica nem gradiente de dado.
+- Nenhum gradiente de página; a única luz é a atmosfera do campo da capa (radial frio, curvas e grão), que não é tema nem se repete em outra rota. Não há mais escala térmica nem gradiente de dado.
 - Estados desabilitados: 45% de opacidade e cursor `not-allowed`, sem cinza extra.
 
 ## Typography
@@ -250,7 +259,7 @@ Todas são self-hosted via Fontsource, subconjunto `latin` apenas, e apenas um a
 | Papel | Fonte | Tamanho | Peso | Entrelinha | Tracking |
 | --- | --- | --- | --- | --- | --- |
 | Assinatura da marca | Fraunces | `1.0625rem` | 600 | 1.1 | -0.01em, `opsz` 16 |
-| Display da home | Grotesca | `clamp(2.75rem, 6.4vw, 5.25rem)` (abaixo de 22 rem desce para o headline) | 500 | 0.98 | -0.03em |
+| Display da home | Grotesca | `clamp(2.5rem, 3.9vw, 3.5rem)` (abaixo de 22 rem desce para o headline) | 500 | 0.98 | -0.03em |
 | Display | Grotesca | `clamp(2.75rem, 5.2vw, 4.5rem)` | 500 | 0.98 | -0.03em |
 | Headline | Grotesca | `clamp(2rem, 3.2vw, 2.75rem)` | 500 | 1.05 | -0.02em |
 | Título de seção | Grotesca | `1.5rem` | 600 | 1.15 | -0.01em |
@@ -260,8 +269,12 @@ Todas são self-hosted via Fontsource, subconjunto `latin` apenas, e apenas um a
 | Corpo pequeno | Grotesca | `0.875rem` | 400 | 1.5 | 0 |
 | Rótulo | Mono | `0.75rem` | 500 | 1.2 | 0.08em, maiúsculas |
 | Leitura de dado | Mono | `clamp(1.75rem, 3vw, 2.5rem)` | 500 | 1 | -0.02em |
+| Leitura do console | Mono | `clamp(3rem, 6vw, 4.25rem)` | 500 | 0.95 | -0.03em |
 | Unidade | Mono | `0.75rem` | 500 | 1.2 | 0.02em |
+| Unidade do console | Mono | `0.875rem` | 500 | 1.2 | 0.02em |
 | Nota de rodapé | Mono | `0.75rem` | 400 | 1.45 | 0.02em |
+
+A leitura do console do hero é a exceção da escala: o número sobe para `clamp(3rem, 6vw, 4.25rem)` com entrelinha `0.95` e a unidade acompanha em `0.875rem`. É a única leitura maior que o token de dado, porque é o resultado da primeira tela.
 
 ### Regras
 - Um `<h1>` por página. Na ficha, o H1 é `Marca — Modelo`; na análise, o título editorial.
@@ -291,7 +304,7 @@ O layout é uma grade de 12 colunas com uma régua visível no topo de cada seç
 ### Cabeçalho e navegação
 - Altura: 64 px no celular, 72 px no desktop (65/73 px com a hairline; `--altura-cabecalho-total` é o valor que os elementos sticky descontam). A barra é `position: sticky; top: 0` em todas as rotas, com `z-index: 35` (`--z-cabecalho`), acima do dock e da barra do catálogo e abaixo do painel de filtros e do menu.
 - Marca à esquerda: só o nome em Fraunces 600 (o símbolo anterior foi retirado em 2026-12-02; o próximo logo entra depois, sem placeholder). Navegação à direita em grotesca 500, cada item com ícone de 18 px e rótulo, `padding-inline` de 4 px e 16 px de calha entre os itens para devolver o respiro que a faixa tinha sem ícone. O item ativo tem barra de 2 px ciano embaixo **e** fundo lavado; nunca um pill. Hover troca só a cor.
-- Só a home declara a página de capa: enquanto o campo do hero não existe (ticket 113), a própria barra pinta a banda `--profundo` num `::before`; a partir de 24 px de rolagem a banda some e a barra vira giz sólida, com tinta escura e hairline. A tinta sobre a banda é marfim e o item ativo usa o ciano lavado translúcido. A troca é de cor sólida em 120 ms, sem `backdrop-filter`. Sem JavaScript o estado transparente não existe: o cabeçalho nasce sólido em qualquer rota.
+- Só a home declara a página de capa: o cabeçalho pinta a própria banda `--profundo` num `::before` para continuar o campo do hero (ticket 113) sem uma tira de papel entre os dois; a partir de 24 px de rolagem a banda some e a barra vira giz sólida, com tinta escura e hairline. A tinta sobre a banda é marfim e o item ativo usa o ciano lavado translúcido. A troca é de cor sólida em 120 ms, sem `backdrop-filter`. Sem JavaScript o estado transparente não existe: o cabeçalho nasce sólido em qualquer rota.
 - Abaixo de 900 px a fileira horizontal dá lugar a um **menu sanduíche** (ticket 112). O botão tem **44 × 44 px** com ícone de 24 px, `aria-expanded`, `aria-controls="menu-navegacao"` e nome acessível que alterna **“Abrir menu de navegação”** / **“Fechar menu de navegação”**; o glifo troca dos três traços para o X pelo estado `data-menu-aberto`. O painel abre logo abaixo do cabeçalho, **sólido em `--giz`** com a sombra única de sobreposição e sem `backdrop-filter`: as seções em linhas de **56 px** com ícone de 18 px + rótulo, na ordem do desktop (Análises só quando há Análise publicada), o link **“Buscar aparelhos”** com a lupa levando ao catálogo e uma linha com **Contato, Política de Privacidade e Termos de Uso**, cada destino com alvo de 44 px. O painel não cobre a página inteira: a altura máxima é a da janela menos o cabeçalho, com rolagem interna, e o `body` não ganha `overflow: hidden`.
 - O painel fecha com `Esc`, com toque ou clique fora e ao escolher um destino. Ao abrir, o foco vai ao **primeiro item**; ao fechar pelo botão ou por `Esc`, volta ao **botão**. O foco não fica preso: sem `tabindex` negativo, `Tab` segue para o conteúdo da página. A abertura e o fechamento são de **visibilidade + opacidade em 120 ms** (`--mov-hover`), nunca de altura, e `prefers-reduced-motion` zera o fade e o atraso.
 - Sem JavaScript o botão não aparece e o painel fica **estático, numa segunda linha do cabeçalho**: as seções, a busca e os institucionais continuam no fluxo e alcançáveis. O flag `data-menu="js"` é gravado por um script inline no `<head>`, antes da primeira pintura.
@@ -356,21 +369,21 @@ O sistema é quase plano. Profundidade vem de tom, hairline e sobreposição só
 - **Nível 0** — página em papel quase branco.
 - **Nível 1** — giz com hairline de 1 px: cartões, tabela, campos, painéis.
 - **Nível 2** — **azul-frio escuro** (`--azul-frio-escuro`): rodapé. Cabeçalhos de tabela são claros (papel, texto grafite). O petróleo (`--petroleo-profundo`) permanece como legado mas não é usado em superfícies novas.
-- **Nível 3** — sobreposição: somente o dock de seleção, o painel de filtros aberto no celular, menus e tooltips.
+- **Nível 2.0** — **console do hero**: giz sobre o campo profundo, hairline, raio de 14 px e a sombra do painel (`--sombra-console`). É a única superfície de conteúdo com sombra no site.
+- **Nível 3** — sobreposição: dock de seleção, painel de filtros aberto no celular, menus e tooltips.
 
 Regras:
-- Nenhuma sombra em repouso. A única sombra permitida é a do nível 3: `0 1px 0 var(--linha), 0 16px 40px rgb(10 31 34 / 0.10)`.
+- Nenhuma sombra em repouso, exceto o console do hero. A sobreposição usa `0 1px 0 var(--linha), 0 16px 40px rgb(10 31 34 / 0.10)`; o console usa `--sombra-console`, calibrada contra o campo escuro.
 - Sem `backdrop-filter`, sem vidro, sem blur.
 - Nunca usar sombra para compensar falta de contraste; usar hairline e tom.
-- O foco é sempre visível: contorno de 2 px **ciano** (`var(--foco)`) com `outline-offset: 2px` (com exceções de offset em âncoras e controles específicos) e, sobre tinta, contorno giz.
+- O foco é sempre visível: contorno de 2 px **ciano** (`var(--foco)`) com `outline-offset: 2px` (com exceções de offset em âncoras e controles específicos) e, sobre tinta ou campo, contorno marfim.
 - A `::selection` usa o **ciano lavado** (`--foco-lavado`) com a tinta como texto: o ciano cheio com texto claro perde legibilidade.
 
 ## Shapes
 
-- Raio padrão: **2 px** para botões, campos, chips, etiquetas e células.
-- **4 px** para painéis e cartões.
-- **8 px** apenas para o dock de seleção e menus. O resultado do Assistente é uma faixa de leitura com hairline superior, sem caixa, fundo ou raio próprio.
-- **Nenhum pill em componente novo**. Nenhum raio maior que 8 px. Nenhum círculo, exceto o marcador de rádio/checkbox e ícones circulares de 32 px. As 999 px legadas em `global.css` estão inventariadas na spec da fase.
+- Raio padrão: **2 px** para botões, campos, etiquetas, células e chips do catálogo; **8 px** para os controles do console (chips de sol) e sobreposições (dock, menus).
+- **14 px** (`--raio-lg`) para painéis de conteúdo — o console do hero é o primeiro. Os cartões da home continuam em 4 px; o painel de 14 não se espalha para componente pequeno.
+- **Nenhum pill em componente novo**. Nenhum raio maior que 14 px. Nenhum círculo, exceto o marcador de rádio/checkbox e ícones circulares de 32 px. As 999 px legadas em `global.css` estão inventariadas na spec da fase.
 - Bordas sempre de 1 px; a única borda de 2 px é a seleção ativa e o foco.
 - **Símbolo da marca:** o losango aberto do ticket 111 foi retirado em 2026-12-02, a pedido da direção; o próximo logo entra depois. Não há placeholder no cabeçalho nem no rodapé até lá.
 - Ícones de linha, 1,5 px de traço, 16/18/20/24 px, desenhados para a grade. O 18 px é exclusivo da navegação do cabeçalho. Sem ícones preenchidos, coloridos ou ilustrativos. A exceção é o CTA de Oferta (tickets 106 e 108): cada loja tem um badge de 2 px de raio com a cor oficial — amarelo `#f7d032` do Mercado Livre e fundo `#221f1f` da Amazon — e o SVG da marca em 16 px de altura, proporção preservada. Os traçados vivem em `apps/site/src/assets/lojas/`; loja desconhecida cai para o nome em texto, sem badge. Nenhuma requisição externa ou pacote de logos, e nenhuma marca é redesenhada em código.
@@ -410,15 +423,19 @@ Letra A–F em mono 600, cor da Classe, fundo tonal a 10%, borda de 1 px na cor 
 Rótulo mono maiúsculo, valor em mono 1,75–2,5 rem, unidade em mono 0,75 rem, legenda em grotesca pequena. Sem caixa; a hierarquia vem do tamanho e da hairline acima. É o componente que substitui o "card de estatística" genérico.
 
 ### Hero
-Decisão dos tickets 93, 95, 102 e 103: o topo da home é tipográfico e funcional. A fita de calibração saiu no ticket 95 junto com a Versão da tabela: o H1 em grotesca display — até 5,25 rem, acima do token, só aqui — abre a página sem kicker acima dele, e a linha da versão vive apenas no rodapé. **O título exato é "Seu conforto começa pela escolha certa"**, em duas linhas fixas no desktop ("Seu conforto começa" / "pela escolha certa") e fluxo natural no celular: o H1 vende a decisão, não o banco de dados. O lead em serifa assume a promessa funcional exata — "Descubra quantos BTUs seu ambiente precisa e compare modelos de ar-condicionado por capacidade, consumo e eficiência energética, com base em dados oficiais do INMETRO." — em no máximo 56 ch. Logo abaixo vem o **CTA único "Encontrar meu ar ideal"**, primário, com a seta desenhada do ícone `seta-direita`, alvo de 44 px e `href="#simulador"`: a primeira pergunta do visitante é quantos BTUs ele precisa, e a resposta começa no simulador, sem trocar de página (o Assistente completo é o passo seguinte, oferecido no resultado). Ao abrir `#simulador`, o foco vai para o controle de área (`#hero-area`), não para o topo da página: a tecla seguinte continua dentro do simulador, e o foco programático não refaz a rolagem que o `scroll-margin-top` já resolveu (ticket 110). Depois do CTA vem o **simulador do ambiente**, com `id="simulador"`, que é a única leitura de escala da primeira tela. Não existe painel lateral, escala decorativa, linha animada nem régua de capacidade (ticket 94), e a página segue daí para os Aparelhos em destaque — a faixa "Cobertura da base" saiu no ticket 105. O traço de 2 px acima do título saiu no ticket 102: o hero nasce sem kicker e sem marcador. Nada de conteúdo depende de Análise publicada.
+Decisão dos tickets 113 (sobre 93, 95, 102 e 103): a primeira tela da home é um **campo de ar full-bleed**. O `main` da capa perde o teto e o padding (`largura="capa"`), o hero pinta `--profundo` de borda a borda e o conteúdo volta à shell por dentro; o resto da home segue num `.shell` normal. Três camadas decorativas presas ao hero, todas `aria-hidden`: uma lavagem radial fria, **seis curvas de contorno** em hairline translúcida e um **grão SVG estático** (tile em data-URI, sem animação). A luz respira em **18 s** (`--mov-respiro`) e as curvas derivam em **24 s** (`--mov-atmosfera`), alternadas, animando só `transform`/`opacity`; nada de `filter`, `mix-blend-mode`, `background-position` ou `box-shadow` animados. Com `prefers-reduced-motion` ou `forced-colors`, tudo para no estado final. O documento usa `overflow-x: clip` e a travessia foi verificada de 320 a 1920 px; o campo só existe na home.
 
-A entrada é uma só: cada linha do título sobe do próprio mask e o lead, o CTA e o simulador chegam em 12 px de subida; o estado final já está no HTML e `prefers-reduced-motion` desliga tudo. O `title` da aba, a description, o canonical e o JSON-LD continuam citando "Ar-condicionado", "BTUs" e INMETRO — a palavra-chave sai do H1 visual, não da intenção de busca.
+**O título exato é "O ar-condicionado certo, escolhido com dados."**, em duas linhas fixas no desktop ("O ar-condicionado certo," / "escolhido com dados.") e fluxo natural no celular, sem overflow em 320 px: o H1 vende a decisão, não o banco de dados. A voz é a **Schibsted Grotesk** — a mesma da interface —, sem kicker, eyebrow ou traço acima dele (ticket 95 e 102); a escala `clamp(2.5rem, 3.9vw, 3.5rem)` é calibrada para cada metade do título caber numa linha da coluna 6/12 a partir de 1024 px. O lead em Source Serif 4, em no máximo **52 ch**, diz o que a pessoa recebe: "Com a área e o sol do ambiente, você vê quantos BTUs precisa e os modelos daquela faixa, a partir dos dados oficiais do INMETRO." Abaixo dele vêm **três promessas** com check de 16 px em brisa: dados oficiais do INMETRO; conta aberta, sem chute; oferta só onde há análise. **O CTA "Encontrar meu ar ideal" saiu do HTML e do CSS**: o console é a ação, e não existe um segundo CTA na primeira tela.
+
+A composição é **texto 6/12 e console 6/12** a partir de 1024 px, com o console alinhado ao topo do texto; abaixo disso o console vem **antes das promessas**, na ordem do HTML. A entrada é uma só: cada linha do título sobe do próprio mask e o console e as promessas chegam em 12 px de subida; o estado final já está no HTML e `prefers-reduced-motion` desliga tudo. O foco é de 2 px, marfim sobre o campo e ciano dentro do painel; os alvos têm no mínimo 44 px e hover/press só existe com ponteiro fino. O `title` da aba, a description, o canonical e os dois JSON-LD (`WebSite` e `FAQPage`) continuam citando "Ar-condicionado", "BTUs" e INMETRO — a palavra-chave sai do H1 visual, não da intenção de busca. Nenhuma contagem da base aparece no corpo do hero além da linha de resultado do console.
+
+A atmosfera é assinatura, não tema: nenhuma outra rota ganha fundo escuro nesta fase. O campo é o único lugar do site onde curvas, luz e grão aparecem, e o console é a única superfície clara dentro dele.
 
 ### Cabeçalho de seção (home)
 Decisão do ticket 102: as seções da home compartilham um único cabeçalho. Um ícone de linha de **20 px** dentro de um tile de **32 px** com hairline de 1 px (fundo giz, borda `--linha`, ícone `--azul-frio-texto`) fica ao lado do `h2` com `id`; abaixo dele pode vir um lead em uma linha de 62ch. As ações da seção — o link “Todas as análises” e o seletor de capacidade de Aparelhos em destaque — vivem no slot à direita e descem para baixo do título abaixo de 640 px. O tile não é selo, chip colorido nem ícone preenchido: identifica a seção, nunca decora. O mesmo componente é usado por **Aparelhos em destaque**, **Análises em destaque**, **FAQ** e **Metodologia**; as seções que os tickets seguintes reescreverem reutilizam o mesmo primitivo, enquanto a ficha, o catálogo e o Assistente mantêm os cabeçalhos próprios já documentados.
 
 ### Simulador do hero
-Decisão dos tickets 93 e 104: a promessa da home executada na primeira tela. A pessoa move a área (8–60 m²) e escolhe a incidência de sol; o motor puro do Assistente devolve a capacidade comercial, com a conta aberta e o que a base tem naquela capacidade. O bloco é uma faixa de instrumento, não um card: hairline superior, leitura do resultado em mono 2,5 rem, chips de 32 px (44 px no celular) e o controle deslizante com trilho de 1 px e preenchimento de 2 px em azul-frio — sem gradiente, sem sombra. Desde o #104 o topo do simulador fala a língua da interface, não a do formulário técnico: o título exato é **"Descubra quantos BTUs o seu ambiente precisa"**, em `--texto-secao` (1,5 rem), caixa de frase e fonte de interface; sob ele vem a linha de apoio "A área e o sol já bastam para uma primeira estimativa.", em 0,875 rem e `--mudo`. "Incidência de sol" sobe ao mesmo peso de interface (1 rem, 500) e ganha o ícone `sol` de 16 px — o único pictograma do bloco; os quatro chips continuam texto puro, com `aria-pressed` e alvo de 44 px. O resultado mantém a leitura grande e ganha hierarquia: o rótulo é **"Capacidade recomendada"**, a conta aberta vira um `<dl>` de três linhas — **Área × sol**, **Capacidade calculada** e **Faixa comercial** —, com os rótulos em mudo e os valores em mono tabular alinhados à direita, e a contagem do catálogo ocupa uma linha só ("318 aparelhos de 18.000 BTU/h · 256 com Classe A"). As duas ações são contextuais: a primária é **"Continuar no Assistente →"**, com a seta desenhada, e leva a `/assistente/?forma=metros&area=<area>&sol=<sol>` (o contrato existente do Assistente, sem chave nova); a secundária é **"Ver aparelhos de 18.000 BTU/h"** e abre o recorte exato (`/aparelhos/?btu=`). O Assistente completo continua linkado na nota de rodapé, que também declara a estimativa. O HTML já traz o estado padrão (20 m², sol à tarde, 18.000 BTU/h), então o bloco funciona sem JavaScript; a ilha só acrescenta a interação.
+Decisão dos tickets 104 e 113 (sobre 93): o **console do ambiente** é a promessa da home executada na primeira tela e a única superfície clara do campo. A pessoa move a área (8–60 m²) e escolhe a incidência de sol; o motor puro do Assistente devolve a capacidade comercial, com a conta aberta e o que a base tem naquela capacidade. O painel é giz, com hairline, raio de **14 px** (`--raio-lg`) e a sombra do console (`--sombra-console`). O cabeçalho abre em mono com **"SEU AMBIENTE"** e o título de interface **"Descubra quantos BTUs o seu ambiente precisa"** em `--texto-secao`; sob ele vem "A área e o sol já bastam para uma primeira estimativa." O controle de área tem trilho de 1 px, preenchimento de 2 px em azul-frio, marcador em brisa com contorno azul-frio, `aria-valuetext` e uma **régua de marcas a cada 4 m²**, com os rótulos 8 m²/60 m² nos extremos. Régua e preenchimento usam a mesma posição do centro do polegar (18 px), então os traços não descolam do marcador nas pontas. "Incidência de sol" mantém o ícone `sol` de 16 px; os quatro chips têm 44 px, `aria-pressed` e o selecionado é **preenchimento de brisa com a tinta por cima** — a brisa nunca vira texto. A leitura de capacidade é mono em `clamp(3rem, 6vw, 4.25rem)`, com a unidade menor, e **só ela** entra em `aria-live`; a conta aberta fica fora da região viva. Abaixo da leitura vêm a linha de contagem ("N aparelhos de 18.000 BTU/h · N com Classe A") e o `<dl>` de três linhas — **Área × sol**, **Capacidade calculada** e **Faixa comercial** —, com os rótulos em mudo e os valores em mono tabular à direita. As duas ações são contextuais: a primária é **"Continuar no Assistente →"**, com a seta desenhada, e leva a `/assistente/?forma=metros&area=<area>&sol=<sol>`; a secundária é **"Ver aparelhos de 18.000 BTU/h"** e abre `/aparelhos/?btu=`. O Assistente completo continua linkado na nota, que também declara a estimativa. O HTML já traz o estado padrão (20 m², sol à tarde, 18.000 BTU/h), então o console funciona sem JavaScript; a ilha só acrescenta a interação. O antigo `id="simulador"` e o foco por fragmento saíram com o CTA do #113: não há mais âncora para o console.
 
 **Decisão do ticket 98:** a antiga seção "Descubra quantos BTUs você precisa" saiu da home. Ela repetia a mesma estimativa de 20 m² do simulador e não trazia os fatores que ele não pergunta (pessoas, eletrônicos, lâmpadas e janelas), a conta aberta fator por fator nem a confiança. O Assistente completo continua em `/assistente/`, linkado na ação "Continuar no Assistente" do resultado (ticket 104), na nota do simulador e na metodologia. Não recriar passos numerados, CTA "Usar o Assistente" nem um segundo resumo do método na home.
 
@@ -515,9 +532,10 @@ Título em grotesca 1,25 rem, uma frase em serifa, uma ação primária. Sem ilu
 Página de leitura com o título "Fora da escala" (`--texto-display` em grotesca, peso 500), a frase "Esta página não está neste endereço. Escolha um destino para continuar." em serifa e links claros para Aparelhos, Assistente, Comparar e Home, nessa ordem. A moldura é a mesma das outras rotas (`.shell`, skip link, cabeçalho e rodapé), com `largura="leitura"`; o H1 usa `text-wrap: balance`. O caminho de volta é uma lista de destinos separada por hairlines de 1 px, cada link com rótulo em grotesca, nota curta em serifa e alvo mínimo de **44 px**; a grade é de uma coluna com `minmax(0, 1fr)` e `overflow-wrap: anywhere`, sem rolagem horizontal em 320 ou 390 px. Sem régua, sem gráfico de recuperação, sem ilustração e sem humor forçado: o caminho de volta é uma lista de destinos, não uma segunda escala. A rota sai como `404.html`, com `noindex` e fora do sitemap.
 
 ### Movimento
-- Durações: 120 ms (hover/foco e preenchimento do trilho), 180 ms (abertura de painel), 240 ms (dock, resultado e troca do número do simulador); o menu do celular (ticket 112) abre e fecha por opacidade em 120 ms, sem animar altura; na entrada do hero, 700 ms por linha do título e 520 ms no lead e no simulador (a fita foi removida no ticket 95).
+- Durações: 120 ms (hover/foco, chips e preenchimento do trilho), 180 ms (abertura de painel), 240 ms (dock, resultado e troca do número do console); o menu do celular (ticket 112) abre e fecha por opacidade em 120 ms, sem animar altura.
+- **Atmosfera do hero (ticket 113):** as curvas derivam em **24 s** (`--mov-atmosfera`) e a luz respira em **18 s** (`--mov-respiro`), ambas `ease-in-out` e alternadas. Só `transform` e `opacity` entram na animação; `filter`, `mix-blend-mode`, `background-position` e `box-shadow` ficam de fora. Em `prefers-reduced-motion` e `forced-colors`, a atmosfera para no estado final.
 - Curva: `cubic-bezier(0.2, 0, 0, 1)`.
-- Uma entrada no hero, em sequência: cada linha do título sobe do próprio mask em 700 ms, 80 ms uma da outra; o lead e o simulador entram com 12 px de subida em 520 ms quando a segunda linha está assentando (340 ms no celular, 400 ms no desktop). No simulador, o preenchimento do trilho acompanha o controle em 120 ms e o número do resultado entra de novo em 240 ms a cada mudança.
+- Uma entrada no hero, em sequência: cada linha do título sobe do próprio mask em 700 ms, 80 ms uma da outra; o lead, o console e as promessas entram com 12 px de subida em 520 ms quando a segunda linha está assentando (300–440 ms de atraso no desktop). Abaixo do desktop o título entra inteiro. No console, o preenchimento do trilho acompanha o controle em 120 ms e o número do resultado entra de novo em 240 ms a cada mudança.
 - Nenhuma seção da home gira, desliza ou se revela com o scroll: desde o ticket 108 a grade de Análises em destaque é estática, sem carrossel, controles ou rotação automática.
 - Todo o resto é feedback imediato.
 - O estado final já está no HTML: a animação só descreve a chegada sob `prefers-reduced-motion: no-preference`. Com `prefers-reduced-motion: reduce` ou `forced-colors: active`, nada se move e nada fica oculto.
@@ -534,13 +552,14 @@ Página de leitura com o título "Fora da escala" (`--texto-display` em grotesca
 - Verifique contraste real (4,5:1 texto, 3:1 não texto) e alvos de 44 px.
 - Use o cabeçalho de seção com ícone na home: o mesmo primitivo, um ícone funcional por seção e as ações no slot.
 - Teste 320 px, 390 px, 768 px, 1024 px, 1440 px e 1920 px.
+- Use a brisa só como preenchimento ou borda no campo e como fundo de chip com a tinta por cima; nunca como texto sobre giz.
 - Preserve a URL, o canonical, o JSON-LD e o conteúdo crawlável em toda mudança.
 
 ### Don't
-- Não devolva o papel mineral esverdeado nem escureça o chão da página; superfície escura é só rodapé, linha de seção da matriz e dock de seleção.
-- Não use gradiente de fundo, glassmorphism, blur, sombra difusa ou card flutuante.
-- Não use pill ou raio maior que 8 px em componente novo (as 999 px legadas em `global.css` estão inventariadas na spec da fase), ícone colorido ou ilustração decorativa — exceto os badges de marca do CTA de Oferta, documentados em Shapes e Oferta (tickets 106 e 108).
-- Não use roxo, azul genérico de SaaS, verde "sustentável" de marca, laranja ou âmbar de urgência/alerta, nem petróleo esverdeado como cor de ação.
+- Não devolva o papel mineral esverdeado nem escureça o chão do site; superfície escura é o rodapé, a linha de seção da matriz, o dock de seleção e o **campo da capa da home**. Nenhuma outra rota herda o fundo escuro.
+- Não use gradiente de página, glassmorphism, blur, sombra difusa ou card flutuante. A única luz é a atmosfera do campo da capa (radial frio, curvas e grão) e a única sombra de conteúdo é a do console.
+- Não use pill ou raio maior que 14 px em componente novo (as 999 px legadas em `global.css` estão inventariadas na spec da fase), ícone colorido ou ilustração decorativa — exceto os badges de marca do CTA de Oferta, documentados em Shapes e Oferta (tickets 106 e 108).
+- Não use roxo, azul genérico de SaaS, verde "sustentável" de marca, laranja ou âmbar de urgência/alerta, nem petróleo esverdeado como cor de ação. O âmbar de sol não existe.
 - Não use "melhor", "campeão", estrelas, nota, ranking ou selo de recomendação.
 - Não prometa preço, desconto, economia ou prazo.
 - Não esconda conteúdo atrás de animação ou scroll-jacking, e não reintroduza carrossel na home: Análises em destaque é uma grade estática de até três cartões, sem controles de anterior/próxima e sem script (ticket 108).

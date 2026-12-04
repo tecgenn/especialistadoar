@@ -85,6 +85,11 @@ describe("tokens do sistema visual", () => {
       "foco-lavado-escuro",
       "profundo",
       "profundo-2",
+      "brisa",
+      "brisa-lavado",
+      "veu-frio",
+      "ar-linha",
+      "ar-linha-forte",
       "marfim",
       "azul-frio",
       "azul-frio-hover",
@@ -134,10 +139,14 @@ describe("tokens do sistema visual", () => {
       "raio-xs",
       "raio-sm",
       "raio-md",
+      "raio-lg",
       "sombra-sobreposicao",
+      "sombra-console",
       "mov-hover",
       "mov-painel",
       "mov-destaque",
+      "mov-atmosfera",
+      "mov-respiro",
       "curva",
       "largura-shell",
       "largura-leitura",
@@ -165,7 +174,7 @@ describe("tokens do sistema visual", () => {
     expect(medidas).toEqual([2, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128]);
   });
 
-  it("aposentou o âmbar de sinal e a escala térmica", () => {
+  it("aposentou o âmbar de sinal, a escala térmica e o --sol", () => {
     for (const token of [
       "sinal",
       "sinal-texto",
@@ -174,12 +183,14 @@ describe("tokens do sistema visual", () => {
       "escala-neutro",
       "escala-morno",
       "escala-quente",
+      "sol",
     ]) {
       expect(tokens.has(token), `--${token} ainda declarado`).toBe(false);
     }
     for (const css of [tokensCss, baseCss, primitivosCss, globalCss]) {
-      expect(css).not.toMatch(/--sinal|--escala-/);
+      expect(css).not.toMatch(/--sinal|--escala-|--sol\b/);
     }
+    expect(designMd).not.toMatch(/--sol\b/);
   });
 
   it("usa o nome legado apenas como alias dos tokens novos", () => {
@@ -218,6 +229,10 @@ describe("contraste dos pares documentados", () => {
     ["marfim", "profundo-2", 7],
     ["mudo-escuro", "profundo", 4.5],
     ["foco", "profundo", 3],
+    // A brisa é preenchimento/borda no campo (10:1) e fundo de chip com a
+    // tinta por cima; nunca texto sobre giz.
+    ["brisa", "profundo", 4.5],
+    ["tinta", "brisa", 4.5],
     ["frio-texto", "giz", 4.5],
     ["frio-texto", "papel", 4.5],
     ["azul-frio", "giz", 4.5],
@@ -402,6 +417,7 @@ describe("documento normativo", () => {
       ["focus", "foco"],
       ["deep", "profundo"],
       ["deep-2", "profundo-2"],
+      ["breeze", "brisa"],
       ["ivory", "marfim"],
     ];
     for (const [chave, token] of chaves) {
@@ -414,6 +430,13 @@ describe("documento normativo", () => {
         valor(token).toLowerCase(),
       );
     }
+  });
+
+  it("o DESIGN.md registra o raio do painel e a ausência do --sol", () => {
+    const documentado = /^\s{2}lg:\s*"(14px)"\s*$/m.exec(designMd)?.[1];
+    expect(documentado).toBe(valor("raio-lg"));
+    expect(designMd).not.toMatch(/--sol\b/);
+    expect(tokens.has("sol")).toBe(false);
   });
 
   it("o DESIGN.md registra a grotesca no display e o Fraunces só na marca", () => {

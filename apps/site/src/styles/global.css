@@ -38,6 +38,15 @@ main.principal-leitura {
   max-width: calc(var(--largura-leitura) + 2 * var(--calha));
 }
 
+/* A capa (ticket 113): o main perde o teto e o padding para o campo do hero
+   atravessar a viewport. O hero devolve o conteúdo à shell por dentro; o resto
+   da home volta a um `.shell` normal. */
+main.principal-capa {
+  max-width: none;
+  padding-block: 0 var(--esp-9);
+  padding-inline: 0;
+}
+
 /* Skip link: primeiro focável do DOM, visível só no foco, leva ao main. */
 .skip-link {
   position: absolute;
@@ -4105,31 +4114,112 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   }
 }
 
-/* Home como hub (ticket 46): hero, leitura de cobertura, capacidades em destaque,
-   Análises em destaque, FAQ e metodologia.
-   Tudo é gerado no build — nada depende de JSON no cliente. O topo foi refeito
-   no ticket 93: o H1 é o elemento gráfico da primeira tela — display grande em
-   duas linhas, com entrada por mask — e o simulador de ambiente é a única
-   leitura de escala (ticket 94 removeu a régua de capacidade). Não há painel
-   lateral nem linha decorativa animada. Nada depende de Análise para o hero
-   existir. */
+/* Home como hub (ticket 46): hero, Aparelhos em destaque, Análises em
+   destaque, FAQ e metodologia. Tudo é gerado no build — nada depende de JSON
+   no cliente.
+
+   O topo foi refeito no ticket 113: a primeira tela é um campo de ar escuro
+   full-bleed com três camadas decorativas (luz fria, curvas de contorno e
+   grão estático) e, ao lado do texto, o console do ambiente como única
+   superfície clara. O CTA "Encontrar meu ar ideal" saiu: o console é a ação. */
 .home-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--esp-6);
-  margin-bottom: var(--esp-8);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block: var(--esp-8) var(--esp-10);
+  background: var(--profundo);
+  color: var(--marfim);
 }
 
-/* O H1 é a peça da primeira tela: a escala display abre acima do token só aqui,
-   porque é a única linha do site que precisa carregar a página inteira. A voz é
-   a grotesca da interface (revisão de 2026-12-02): o H1 não estreia uma família
-   estranha ao resto da página; no celular o texto flui e quebra sozinho, no
-   desktop ele vira duas linhas fixas, cada uma com o próprio mask para a
-   entrada. */
+/* Sobre o campo, o foco é marfim; dentro do painel claro, volta ao ciano. */
+.home-hero :focus-visible {
+  outline-color: var(--marfim);
+}
+
+.home-hero .hero-simulador :focus-visible {
+  outline-color: var(--foco);
+}
+
+/* As três camadas ficam atrás do conteúdo e não recebem ponteiro. A luz
+   respira (18 s, opacidade) e as curvas derivam (24 s, transform); o grão é
+   um tile SVG estático. Nada anima filter, mix-blend-mode, background-position
+   ou box-shadow. */
+.home-hero-campo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.home-hero-luz {
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(120% 90% at 78% 0%, var(--veu-frio) 0%, transparent 58%),
+    radial-gradient(80% 70% at 12% 100%, var(--profundo-2) 0%, transparent 64%);
+  opacity: 0.8;
+}
+
+.home-hero-curvas {
+  position: absolute;
+  inset: -6% -4%;
+  width: 108%;
+  height: 112%;
+  color: var(--ar-linha);
+}
+
+.home-hero-curvas path {
+  stroke: currentColor;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.home-hero-curvas .home-hero-curva-forte {
+  color: var(--ar-linha-forte);
+}
+
+.home-hero-grao {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.5'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  opacity: 0.16;
+}
+
+.home-hero-grade {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-areas:
+    "texto"
+    "console"
+    "promessas";
+  gap: var(--esp-6);
+  align-items: start;
+}
+
+.home-hero-texto {
+  grid-area: texto;
+  display: grid;
+  gap: var(--esp-5);
+  min-width: 0;
+}
+
+.home-hero-console {
+  grid-area: console;
+  min-width: 0;
+}
+
+/* O H1 é a peça da primeira tela: a escala display abre acima do token só
+   aqui. A voz é a grotesca da interface; no celular o texto flui e quebra
+   sozinho, no desktop ele vira duas linhas fixas, cada uma com o próprio mask
+   para a entrada. */
 .home-titulo {
   margin: 0;
+  color: var(--marfim);
   font-family: var(--fonte-interface);
-  font-size: clamp(2.75rem, 6.4vw, 5.25rem);
+  font-size: clamp(2.5rem, 3.9vw, 3.5rem);
   font-weight: var(--peso-medio);
   letter-spacing: var(--tracking-display);
   line-height: var(--entrelinha-display);
@@ -4153,32 +4243,98 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .home-hero-lead {
-  max-width: 56ch;
+  max-width: 52ch;
   margin: 0;
+  color: var(--mudo-escuro);
   font-family: var(--fonte-leitura);
   font-size: var(--texto-bloco);
   line-height: var(--entrelinha-corpo);
 }
 
-/* Ação única do hero (ticket 103): ancora no simulador, que abre a resposta
-   para a primeira pergunta do visitante. O alvo de 44 px vem do primitivo
-   `.botao`; aqui só o respiro até o simulador. */
-.home-hero-acao {
-  display: flex;
+/* As três promessas: check gráfico de 16 px em brisa, texto em marfim. A
+   brisa não vira texto; ela só preenche o traço do check. */
+.home-promessas {
+  grid-area: promessas;
+  display: grid;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* --- Simulador do hero (tickets 93 e 104) -------------------------------
-   A promessa da home executada: área + sol viram capacidade comercial, com a
-   conta aberta e a contagem real de Aparelhos. É instrumento, não card: uma
-   hairline abre o bloco e a leitura grande fica em mono. O título e o rótulo
-   de "Incidência de sol" falam a língua da interface — o simulador é o
-   primeiro instrumento de decisão da página, não um formulário técnico.     */
+.home-promessa {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-3);
+  color: var(--marfim);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
+}
+
+.home-promessa-icone {
+  flex: none;
+  margin-block-start: 0.18em;
+  color: var(--brisa);
+}
+
+.home-promessas li + li {
+  margin-block-start: 0;
+}
+
+/* --- Console do ambiente no hero (tickets 93, 104 e 113) -----------------
+   A promessa da home executada na primeira tela: área + sol viram capacidade
+   comercial, com a conta aberta e a contagem real de Aparelhos. É a única
+   superfície clara do campo: painel giz de raio 14 px, hairline e a única
+   sombra do site. O cabeçalho mono "SEU AMBIENTE" identifica o instrumento; a
+   leitura grande fica em mono.                                            */
 .hero-simulador {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-6);
-  padding-top: var(--esp-6);
-  border-top: 1px solid var(--linha);
+  padding: var(--esp-6);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-lg);
+  background: var(--giz);
+  color: var(--tinta);
+  box-shadow: var(--sombra-console);
+}
+
+.hero-simulador-cabecalho {
+  display: grid;
+  gap: var(--esp-2);
+}
+
+.hero-simulador-sobretitulo {
+  margin: 0;
+  color: var(--azul-frio-texto);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: 500;
+  letter-spacing: var(--tracking-rotulo);
+  line-height: var(--entrelinha-rotulo);
+  text-transform: uppercase;
+}
+
+/* O título é interface em caixa de frase, no tamanho de seção: a promessa do
+   bloco antes do controle, não um rótulo mono em caixa alta. */
+.hero-simulador-titulo {
+  margin: 0;
+  color: var(--tinta);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-secao);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-apertado);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.hero-simulador-apoio {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--mudo);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
 }
 
 .hero-simulador-controles {
@@ -4197,33 +4353,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   font-size: var(--texto-rotulo);
   letter-spacing: var(--tracking-rotulo);
   line-height: var(--entrelinha-rotulo);
-}
-
-.hero-simulador-cabecalho {
-  display: grid;
-  gap: var(--esp-2);
-}
-
-/* O título é interface em caixa de frase, no tamanho de seção: a promessa do
-   bloco antes do controle, não um rótulo mono em caixa alta. */
-.hero-simulador-titulo {
-  margin: 0;
-  color: var(--tinta);
-  font-family: var(--fonte-interface);
-  font-size: var(--texto-secao);
-  font-weight: var(--peso-medio);
-  letter-spacing: var(--tracking-apertado);
-  line-height: 1.2;
-  text-wrap: balance;
-}
-
-.hero-simulador-apoio {
-  max-width: 46ch;
-  margin: 0;
-  color: var(--mudo);
-  font-family: var(--fonte-interface);
-  font-size: var(--texto-pequeno);
-  line-height: var(--entrelinha-pequena);
 }
 
 .hero-simulador-etiqueta {
@@ -4274,8 +4403,9 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   letter-spacing: var(--tracking-unidade);
 }
 
-/* Trilho e preenchimento em duas camadas: o controle nativo fica transparente
-   por cima, então não há gradiente nem pseudo-trilho de navegador diferente. */
+/* Trilho e preenchimento em camadas: o controle nativo fica transparente por
+   cima, então não há gradiente nem pseudo-trilho de navegador diferente. As
+   marcas da régua são a cada 4 m², com os extremos em traço mais alto. */
 .hero-area-trilho {
   position: relative;
   display: flex;
@@ -4296,14 +4426,38 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   position: absolute;
   left: 0;
   top: 50%;
+  z-index: 0;
   height: 2px;
   background: var(--azul-frio);
   transform: translateY(-50%);
   transition: width 120ms var(--curva);
 }
 
+.hero-area-marcas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero-area-marcas span {
+  position: absolute;
+  top: 50%;
+  width: 1px;
+  height: 7px;
+  background: var(--linha);
+  transform: translate(-50%, -50%);
+}
+
+.hero-area-marcas span:first-child,
+.hero-area-marcas span:last-child {
+  height: 11px;
+  background: var(--grafite);
+}
+
 .hero-area-campo {
   position: relative;
+  z-index: 2;
   width: 100%;
   height: 44px;
   margin: 0;
@@ -4317,6 +4471,8 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   background: transparent;
 }
 
+/* O marcador é o detalhe de brisa do console: preenchimento frio com o
+   contorno azul-frio, que sustenta o alvo sobre o giz. */
 .hero-area-campo::-webkit-slider-thumb {
   appearance: none;
   width: 18px;
@@ -4324,7 +4480,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   margin-top: 13px;
   border: 2px solid var(--azul-frio);
   border-radius: 50%;
-  background: var(--giz);
+  background: var(--brisa);
 }
 
 .hero-area-campo::-moz-range-track {
@@ -4337,7 +4493,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   height: 14px;
   border: 2px solid var(--azul-frio);
   border-radius: 50%;
-  background: var(--giz);
+  background: var(--brisa);
 }
 
 .hero-area-limites {
@@ -4365,10 +4521,10 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .hero-sol-opcao {
-  min-height: 32px;
+  min-height: 44px;
   padding: 0 var(--esp-4);
   border: 1px solid var(--linha);
-  border-radius: var(--raio-xs);
+  border-radius: var(--raio-md);
   background: var(--giz);
   color: var(--grafite);
   font-family: var(--fonte-interface);
@@ -4379,14 +4535,22 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     border-color 120ms var(--curva);
 }
 
-.hero-sol-opcao:hover {
-  border-color: var(--grafite);
+/* O selecionado é preenchimento de brisa com tinta por cima (11,7:1). A
+   brisa nunca aparece como texto sobre giz. */
+.hero-sol-opcao[aria-pressed="true"] {
+  border-color: var(--brisa);
+  background: var(--brisa);
+  color: var(--tinta);
 }
 
-.hero-sol-opcao[aria-pressed="true"] {
-  border-color: var(--tinta);
-  background: var(--tinta);
-  color: var(--giz);
+@media (hover: hover) and (pointer: fine) {
+  .hero-sol-opcao:hover {
+    border-color: var(--azul-frio);
+  }
+
+  .hero-sol-opcao[aria-pressed="true"]:hover {
+    border-color: var(--brisa);
+  }
 }
 
 .hero-simulador-resultado {
@@ -4394,23 +4558,28 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   align-content: start;
   gap: var(--esp-3);
   min-width: 0;
+  padding-top: var(--esp-5);
+  border-top: 1px solid var(--linha);
 }
 
 .hero-simulador-leitura {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--esp-2);
+  gap: var(--esp-3);
   margin: 0;
   font-family: var(--fonte-mono);
   font-variant-numeric: tabular-nums;
 }
 
+/* A leitura é o centro do console: mono grande, com a unidade um degrau
+   abaixo, no tamanho pedido pelo ticket (3rem–4.25rem). */
 .hero-simulador-numero {
-  font-size: var(--texto-leitura);
+  color: var(--tinta);
+  font-size: clamp(3rem, 6vw, 4.25rem);
   font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
 }
 
 /* O número entra de novo a cada mudança: um passo de 12 px que acompanha o
@@ -4423,7 +4592,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
 .hero-simulador-unidade {
   color: var(--mudo);
-  font-size: var(--texto-unidade);
+  font-size: var(--texto-pequeno);
   letter-spacing: var(--tracking-unidade);
 }
 
@@ -4483,11 +4652,32 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   line-height: var(--entrelinha-pequena);
 }
 
+/* Atmosfera: a luz respira em 18 s e as curvas derivam em 24 s, alternadas.
+   Só opacidade e transform entram na animação. */
+@keyframes hero-deriva {
+  from {
+    transform: translate3d(-1.4%, 0.6%, 0) scale(1.02);
+  }
+
+  to {
+    transform: translate3d(1.4%, -0.8%, 0) scale(1.04);
+  }
+}
+
+@keyframes hero-respira {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 0.95;
+  }
+}
+
 /* Entrada única do hero: o conteúdo já nasce no estado final no HTML; a
    animação só descreve a chegada quando o visitante permite movimento. O
-   título sobe linha a linha do mask (700 ms cada, 80 ms de intervalo) e a leitura
-   e as ações chegam enquanto a última linha assenta, com 12 px de subida. É a
-   única sequência orquestrada da página. */
+   título sobe linha a linha do mask (700 ms cada, 80 ms de intervalo); o
+   console e as promessas chegam com 12 px de subida. */
 @keyframes hero-entra {
   from {
     opacity: 0;
@@ -4511,6 +4701,15 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .home-hero-luz {
+    animation: hero-respira var(--mov-respiro) ease-in-out infinite alternate;
+  }
+
+  .home-hero-curvas-grupo {
+    transform-origin: 50% 50%;
+    animation: hero-deriva var(--mov-atmosfera) ease-in-out infinite alternate;
+  }
+
   /* Abaixo do desktop o título entra inteiro; aqui ele sobe linha a linha. */
   .home-titulo {
     animation: hero-entra 520ms var(--curva) 80ms both;
@@ -4520,35 +4719,53 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     animation: hero-entra 520ms var(--curva) 260ms both;
   }
 
-  .home-hero-acao {
-    animation: hero-entra 520ms var(--curva) 300ms both;
+  .home-hero-console {
+    animation: hero-entra 520ms var(--curva) 340ms both;
   }
 
-  .hero-simulador {
-    animation: hero-entra 520ms var(--curva) 340ms both;
+  .home-promessas {
+    animation: hero-entra 520ms var(--curva) 420ms both;
   }
 }
 
-/* Cores forçadas não têm opacidade intermediária confiável: mostra o final. */
+/* Cores forçadas não têm opacidade intermediária confiável: mostra o final e
+   para a atmosfera. */
 @media (forced-colors: active) {
+  .home-hero-luz,
+  .home-hero-curvas-grupo,
   .home-titulo,
   .home-titulo-texto,
   .home-hero-lead,
-  .home-hero-acao,
-  .hero-simulador {
+  .home-hero-console,
+  .home-promessas,
+  .hero-simulador-numero {
     animation: none;
   }
 }
 
-/* Desktop (ticket 93): o título ocupa a largura toda e a leitura divide a linha
-   com as ações, alinhadas à direita na base da coluna. As colunas usam
-   minmax(0, …) para nenhuma marca longa empurrar a página para fora da
-   viewport em 1024 px. */
+/* Desktop (ticket 113): texto 6/12 e console 6/12, com o console alinhado ao
+   topo do texto. As colunas usam minmax(0, …) para nenhuma marca longa
+   empurrar a página para fora da viewport em 1024 px. */
 @media (min-width: 64rem) {
   .home-hero {
-    gap: var(--esp-8);
-    margin-bottom: var(--esp-9);
-    padding-top: var(--esp-5);
+    padding-block: var(--esp-9) var(--esp-10);
+  }
+
+  .home-hero-grade {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    /* A primeira linha mede só o texto; o console, que ocupa as duas, fica com
+       a sobra. Assim as promessas começam logo abaixo do lead, sem o vão que
+       um item que atravessa as linhas abriria na primeira. */
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "texto texto texto texto texto texto console console console console console console"
+      "promessas promessas promessas promessas promessas promessas console console console console console console";
+    column-gap: var(--esp-8);
+    row-gap: var(--esp-6);
+  }
+
+  .home-hero-console {
+    align-self: start;
   }
 
   /* Duas linhas fixas, cada uma num mask próprio: o título sobe de baixo do
@@ -4565,18 +4782,13 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     display: block;
   }
 
-  /* Controles à esquerda, leitura e ação à direita: a linha fecha no mesmo
-     eixo da régua abaixo. */
   .hero-simulador {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    column-gap: var(--esp-8);
-    row-gap: var(--esp-5);
-    align-items: start;
+    padding: var(--esp-7);
   }
 }
 
 /* No desktop as duas linhas fixas sobem do próprio mask, 80 ms uma da outra;
-   a leitura e as ações chegam quando a segunda já está assentando. */
+   o console e as promessas chegam quando a segunda já está assentando. */
 @media (min-width: 64rem) {
   @media (prefers-reduced-motion: no-preference) {
     .home-titulo {
@@ -4592,15 +4804,15 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     }
 
     .home-hero-lead {
-      animation-delay: 340ms;
+      animation-delay: 300ms;
     }
 
-    .home-hero-acao {
-      animation-delay: 380ms;
+    .home-hero-console {
+      animation-delay: 360ms;
     }
 
-    .hero-simulador {
-      animation-delay: 400ms;
+    .home-promessas {
+      animation-delay: 440ms;
     }
   }
 }
@@ -4961,18 +5173,13 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 @media (max-width: 40rem) {
-  .home-hero {
-    gap: var(--esp-5);
-    margin-bottom: var(--esp-7);
+  .hero-simulador {
+    padding: var(--esp-5);
   }
 
   .hero-simulador-acoes {
     flex-direction: column;
     align-items: stretch;
-  }
-
-  .hero-sol-opcao {
-    min-height: 44px;
   }
 
   .home-destaques-cartoes {

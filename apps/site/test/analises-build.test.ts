@@ -186,7 +186,7 @@ function conferirShell(
   html: string,
   esperado: {
     ativo: ItemDeNavegacao | null;
-    largura: "shell" | "leitura" | "ampla";
+    largura: "shell" | "leitura" | "ampla" | "capa";
     /** Tipo de Open Graph da rota: `article` na Análise, `website` nas demais. */
     tipoOg?: "website" | "article";
     /** A Análise com imagem de abertura publica `og:image`; as demais não. */
@@ -706,31 +706,56 @@ function conferirHomeHub(html: string): void {
   const curadoria = curadoriaPresente();
   const numero = new Intl.NumberFormat("pt-BR");
 
-  // 1. Hero do ticket 103: o H1 vende a decisão e o lead assume a promessa
-  //    funcional exata. "Ar-condicionado" sai do H1 visual, mas continua no
-  //    `title` e na description (checados mais abaixo).
+  // 1. Hero do ticket 113: manchete em grotesca, lead funcional e as três
+  //    promessas. O CTA "Encontrar meu ar ideal" saiu: o console é a ação.
   expect(html).toContain('id="home-titulo"');
-  expect(html).toContain("Seu conforto começa");
+  expect(html).toContain("O ar-condicionado certo,");
+  expect(html).toContain("escolhido com dados.");
   expect(html).toContain(
-    "Descubra quantos BTUs seu ambiente precisa e compare modelos de ar-condicionado por capacidade, consumo e eficiência energética, com base em dados oficiais do INMETRO.",
+    "Com a área e o sol do ambiente, você vê quantos BTUs precisa e os modelos daquela faixa, a partir dos dados oficiais do INMETRO.",
   );
-  // O CTA ancora no simulador, com a seta desenhada pelo ícone do primitivo.
-  expect(html).toMatch(
-    /<a class="botao botao-primario" href="#simulador">\s*Encontrar meu ar ideal\s*<svg/,
+  expect(html).not.toContain("Encontrar meu ar ideal");
+  expect(html).not.toContain('href="#simulador"');
+  expect(html).not.toContain('id="simulador"');
+  expect(html).toContain('class="home-promessas"');
+  expect(html.match(/class="home-promessa"/g) ?? []).toHaveLength(3);
+  expect(html.match(/class="icone home-promessa-icone"/g) ?? []).toHaveLength(
+    3,
   );
+  for (const promessa of [
+    "Dados oficiais do INMETRO",
+    "Conta aberta, sem chute",
+    "Oferta só onde há análise",
+  ]) {
+    expect(html).toContain(promessa);
+  }
 
-  // 2. Simulador do hero (ticket 104): título de interface, conta aberta em
-  //    lista de três linhas e duas ações com a URL preenchida pelo estado
-  //    padrão (20 m², sol à tarde).
-  const inicioSimulador = html.indexOf('id="simulador"');
+  // 1a. O campo de ar: três camadas decorativas presas ao hero da home. A
+  //     camada inteira é `aria-hidden`; nenhuma informação mora nela.
+  expect(html).toContain('class="home-hero-campo" aria-hidden="true"');
+  expect(html).toContain('class="home-hero-luz"');
+  expect(html).toContain('class="home-hero-curvas"');
+  expect(html).toContain('class="home-hero-curvas-grupo"');
+  expect(html.match(/class="home-hero-curva-forte"/g) ?? []).toHaveLength(1);
+  expect(html).toContain('class="home-hero-grao"');
+
+  // 2. Console do ambiente (tickets 104 e 113): o painel claro sobre o campo,
+  //    com cabeçalho mono, régua de área, chips de sol e duas ações com a URL
+  //    preenchida pelo estado padrão (20 m², sol à tarde).
+  const inicioSimulador = html.indexOf('class="hero-simulador"');
   expect(inicioSimulador).toBeGreaterThan(-1);
-  expect(html).toContain('class="hero-simulador"');
   const simulador = html.slice(
     inicioSimulador,
     html.indexOf("</section>", inicioSimulador),
   );
+  expect(simulador).toContain("SEU AMBIENTE");
   expect(simulador).toContain('id="hero-area"');
   expect(simulador).toContain('type="range"');
+  expect(simulador).toContain('min="8"');
+  expect(simulador).toContain('max="60"');
+  expect(simulador).toContain('aria-valuetext="20 metros quadrados"');
+  expect(simulador).toContain('class="hero-area-marcas"');
+  expect(simulador.match(/style="left:/g) ?? []).toHaveLength(14);
   expect(simulador).toContain("Descubra quantos BTUs o seu ambiente precisa");
   expect(simulador).toContain(
     "A área e o sol já bastam para uma primeira estimativa.",
@@ -761,6 +786,8 @@ function conferirHomeHub(html: string): void {
   expect(textoSimulador).toContain("Ver aparelhos de 18.000 BTU/h");
   expect(simulador.match(/class="hero-sol-opcao"/g) ?? []).toHaveLength(4);
   expect(simulador).toContain('aria-pressed="true">Tarde</button>');
+  // A região viva é só a capacidade; a conta aberta fica fora dela.
+  expect(simulador.match(/aria-live=/g) ?? []).toHaveLength(1);
   expect(html).toContain("botao-primario");
   expect(html).toContain("botao-secundario");
   expect(html).not.toContain("Simule o seu ambiente");
@@ -770,15 +797,13 @@ function conferirHomeHub(html: string): void {
   expect(html).not.toContain("Calcular BTUs");
   expect(html).not.toContain("Dimensionar meu ambiente");
 
-  // 2a. Hero do ticket 93, refeito: o H1 grande é o elemento gráfico da primeira
-  //     tela, em duas linhas com mask para a entrada; não há painel de escala
-  //     lateral nem linha decorativa animada, e a régua é a única leitura de
-  //     escala. O bloco existe até no build sem nenhuma Análise publicada.
+  // 2a. O H1 grande continua sendo o elemento gráfico da primeira tela, em
+  //     duas linhas com mask para a entrada. O campo full-bleed não cria
+  //     rolagem horizontal e o hero é a única rota com fundo escuro.
   expect(html).toContain('class="home-hero"');
-  expect(html).toContain('id="home-titulo"');
   expect(html).toContain('class="home-titulo"');
+  expect(html).toContain('class="home-hero-texto"');
   expect(html).not.toContain('class="home-escala"');
-  expect(html).not.toContain("home-hero-texto");
   const inicioTitulo = html.indexOf('class="home-titulo"');
   const titulo = html.slice(
     html.indexOf(">", inicioTitulo) + 1,
@@ -786,16 +811,23 @@ function conferirHomeHub(html: string): void {
   );
   expect(titulo.match(/class="home-titulo-linha"/g) ?? []).toHaveLength(2);
   expect(textoDaPagina(titulo.replace(/<[^>]+>/g, " ")).trim()).toBe(
-    "Seu conforto começa pela escolha certa",
+    "O ar-condicionado certo, escolhido com dados.",
   );
 
-  // A entrada é opt-in (só com no-preference) e o estado final já vem no CSS:
-  // título sobe do mask, leitura e ações entram depois. Foco ciano de 2 px e
-  // alvo mínimo de 44 px nos botões.
+  // A entrada é opt-in (só com no-preference); a atmosfera anima só
+  // transform/opacity e para em movimento reduzido e cores forçadas.
   const css = cssDaPagina(html);
   expect(css).toMatch(/@keyframes\s+hero-linha-sobe/);
   expect(css).toMatch(/@keyframes\s+hero-entra/);
+  expect(css).toMatch(/@keyframes\s+hero-deriva/);
+  expect(css).toMatch(/@keyframes\s+hero-respira/);
   expect(css).toMatch(/prefers-reduced-motion:\s*no-preference/);
+  expect(css).toMatch(/@media\s*\(forced-colors:\s*active\)/);
+  expect(css).toMatch(/--mov-atmosfera:\s*24s/);
+  expect(css).toMatch(/--mov-respiro:\s*18s/);
+  // Full-bleed sem rolagem: o documento usa clip, nunca hidden.
+  expect(css).toMatch(/overflow-x:\s*clip/);
+  expect(css).not.toMatch(/overflow-x:\s*hidden/);
   // Abaixo de 22 rem o display desce para o token de manchete. Um var() de
   // token inexistente cairia no tamanho herdado do corpo (17 px) em 320 px.
   expect(css).toMatch(
@@ -803,17 +835,30 @@ function conferirHomeHub(html: string): void {
   );
   expect(css).not.toMatch(/home-escala/);
   expect(css).toMatch(/outline:\s*2px solid var\(--foco\)/);
+  expect(css).toMatch(/outline-color:\s*var\(--marfim\)/);
   expect(css).not.toMatch(/outline:\s*2px solid var\(--primaria\)/);
   // O marcador da linha analisada usa o mesmo ciano de 2 px do foco (ticket
   // 102); o antigo traço de 3 px em azul-frio não pode voltar.
   expect(css).toMatch(/border-left:\s*2px solid var\(--foco\)/);
   expect(css).not.toMatch(/border-left:\s*3px solid var\(--primaria\)/);
   expect(css).toMatch(/min-height:\s*44px/);
-  // As duas colunas do desktop começam em minmax(0, …): nenhuma palavra longa
-  // do título pode empurrar a página para fora da viewport em 1024/1440 px.
+  // Texto 6/12 e console 6/12 no desktop, ambos em minmax(0, …).
   expect(css).toMatch(
-    /grid-template-columns:\s*minmax\(0,\s*7fr\)\s+minmax\(0,\s*5fr\)/,
+    /grid-template-columns:\s*repeat\(12,\s*minmax\(0,\s*1fr\)\)/,
   );
+  expect(css).toMatch(
+    /grid-template-areas:[^;]*texto texto texto texto texto texto console console console console console console/,
+  );
+  // O console é a única superfície clara: painel giz de 14 px com hairline e
+  // a sombra do painel; o CTA antigo não volta.
+  const painel = /\.hero-simulador\{[^}]*\}/.exec(css)?.[0] ?? "";
+  expect(painel).toContain("background:var(--giz)");
+  expect(painel).toContain("border:1px solid var(--linha)");
+  expect(painel).toContain("border-radius:var(--raio-lg)");
+  expect(painel).toContain("box-shadow:var(--sombra-console)");
+  expect(css).toMatch(/--raio-lg:\s*14px/);
+  expect(css).not.toMatch(/\.home-hero-acao/);
+  expect(html).not.toContain("home-hero-acao");
 
   // 2b. A régua de capacidade saiu da home (ticket 94): o simulador é a única
   //     leitura de escala, sem segundo gráfico, sem ticks e sem link de faixa
@@ -2472,9 +2517,10 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     expect(htmlHome).not.toContain('class="tabela-aparelhos"');
     // Sem Análise, os blocos seguem com as Ofertas publicadas (ticket 96).
     expect(htmlHome).toContain('id="capacidade-12000"');
-    // A home usa a largura de shell (ticket 67).
-    expect(htmlHome).toContain('<body data-largura="shell">');
-    conferirShell(htmlHome, { ativo: null, largura: "shell" });
+    // A home usa a largura de capa (ticket 113): o campo do hero atravessa a
+    // viewport e o conteúdo interno volta à shell.
+    expect(htmlHome).toContain('<body data-largura="capa">');
+    conferirShell(htmlHome, { ativo: null, largura: "capa" });
     const jsonLdHome = jsonLdDaPagina(htmlHome);
     expect(jsonLdHome["@type"]).toBe("WebSite");
 

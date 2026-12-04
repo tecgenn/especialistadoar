@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   calcularAssistente,
   escreverEstadoAssistente,
@@ -12,10 +12,10 @@ import {
 import { caminhosDoIcone } from "../lib/icones.ts";
 
 /**
- * Simulador do hero (tickets 93 e 104). É a promessa da home executada na
- * primeira tela: a pessoa move a área, escolhe a incidência de sol e vê a
- * capacidade comercial que o motor do Assistente calcula — com a conta aberta
- * e a quantidade real de Aparelhos naquela capacidade no catálogo.
+ * Console do ambiente no hero (tickets 93, 104 e 113). É a promessa da home
+ * executada na primeira tela: a pessoa move a área, escolhe a incidência de sol
+ * e vê a capacidade comercial que o motor do Assistente calcula — com a conta
+ * aberta e a quantidade real de Aparelhos naquela capacidade no catálogo.
  *
  * A ilha não calcula nada por conta própria: `calcularAssistente` é a mesma
  * função pura do Assistente (ADR-0020), e as contagens vêm do build. Sem
@@ -28,6 +28,23 @@ const AREA_PADRAO = 20;
 const SOL_PADRAO: IncidenciaSolar = "tarde";
 const CAMINHOS_SOL = caminhosDoIcone("sol");
 const CAMINHOS_SETA = caminhosDoIcone("seta-direita");
+/** Marcas da régua a cada 4 m², de 8 a 60: 14 traços, sem inventar escala. */
+const MARCAS_AREA = Array.from(
+  { length: (AREA_MAXIMA - AREA_MINIMA) / 4 + 1 },
+  (_, indice) => AREA_MINIMA + indice * 4,
+);
+
+/**
+ * O polegar nativo tem 18 px de diâmetro e o centro dele percorre o trilho
+ * entre as duas metades, nunca até a borda. Régua e preenchimento usam a mesma
+ * posição para os traços caírem sob o centro do polegar em qualquer área.
+ */
+const POLEGAR = 18;
+
+function posicaoNoTrilho(valor: number): string {
+  const fracao = (valor - AREA_MINIMA) / (AREA_MAXIMA - AREA_MINIMA);
+  return `calc(${POLEGAR / 2}px + (100% - ${POLEGAR}px) * ${fracao})`;
+}
 
 /** Rótulos curtos dos chips: o texto completo do Assistente não cabe aqui. */
 const ROTULOS_SOL_CURTOS: Record<IncidenciaSolar, string> = {
@@ -73,62 +90,45 @@ function hrefDoAssistente(area: number, sol: IncidenciaSolar): string {
 export default function SimuladorHero({ resumos }: Props) {
   const [area, setArea] = useState(AREA_PADRAO);
   const [sol, setSol] = useState<IncidenciaSolar>(SOL_PADRAO);
-  const campoArea = useRef<HTMLInputElement>(null);
-
-  // O CTA do hero aponta para `#simulador`; o fragmento sozinho só move o ponto
-  // de partida do Tab. O primeiro controle do simulador recebe o foco de fato,
-  // sem pular a rolagem que o `scroll-margin-top` já resolveu (ticket 110).
-  useEffect(() => {
-    const focarArea = () => {
-      if (window.location.hash !== "#simulador") return;
-      campoArea.current?.focus({ preventScroll: true });
-    };
-    focarArea();
-    window.addEventListener("hashchange", focarArea);
-    return () => window.removeEventListener("hashchange", focarArea);
-  }, []);
 
   const recomendacao = calcularAssistente(respostasPara(area, sol));
   const capacidade = recomendacao.capacidadeRecomendadaBtu ?? 60000;
   const resumo = resumos[String(capacidade)] ?? { total: 0, classeA: 0 };
   const hrefCatalogo = `/aparelhos/?btu=${capacidade}`;
-  const preenchimento =
-    ((area - AREA_MINIMA) / (AREA_MAXIMA - AREA_MINIMA)) * 100;
 
   return (
-    <section
-      id="simulador"
-      className="hero-simulador"
-      aria-labelledby="hero-simulador-titulo"
-    >
-      <div className="hero-simulador-controles">
-        <div className="hero-simulador-cabecalho">
-          <h2 className="hero-simulador-titulo" id="hero-simulador-titulo">
-            Descubra quantos BTUs o seu ambiente precisa
-          </h2>
-          <p className="hero-simulador-apoio">
-            A área e o sol já bastam para uma primeira estimativa.
-          </p>
-        </div>
+    <section className="hero-simulador" aria-labelledby="hero-simulador-titulo">
+      <div className="hero-simulador-cabecalho">
+        <p className="hero-simulador-sobretitulo">SEU AMBIENTE</p>
+        <h2 className="hero-simulador-titulo" id="hero-simulador-titulo">
+          Descubra quantos BTUs o seu ambiente precisa
+        </h2>
+        <p className="hero-simulador-apoio">
+          A área e o sol já bastam para uma primeira estimativa.
+        </p>
+      </div>
 
+      <div className="hero-simulador-controles">
         <div className="hero-area">
           <div className="hero-area-topo">
             <label className="hero-area-rotulo" htmlFor="hero-area">
               Área
             </label>
-            <output className="hero-area-valor" htmlFor="hero-area">
-              {formatarNumero(area)} m²
-            </output>
+            <span className="hero-area-valor">{formatarNumero(area)} m²</span>
           </div>
           <div className="hero-area-trilho">
             <span
               className="hero-area-preenchimento"
-              style={{ width: `${preenchimento}%` }}
+              style={{ width: posicaoNoTrilho(area) }}
               aria-hidden="true"
             />
+            <span className="hero-area-marcas" aria-hidden="true">
+              {MARCAS_AREA.map((marca) => (
+                <span key={marca} style={{ left: posicaoNoTrilho(marca) }} />
+              ))}
+            </span>
             <input
               id="hero-area"
-              ref={campoArea}
               className="hero-area-campo"
               type="range"
               min={AREA_MINIMA}
@@ -186,7 +186,7 @@ export default function SimuladorHero({ resumos }: Props) {
         {/* A capacidade é o único dado que muda com o controle; a conta
             aberta fica fora da região viva para não ser relida a cada passo. */}
         <p
-          className="hero-simulador-anuncio sr-only"
+          className="sr-only"
           role="status"
           aria-live="polite"
           aria-atomic="true"
@@ -199,6 +199,13 @@ export default function SimuladorHero({ resumos }: Props) {
             {formatarBtu(capacidade)}
           </strong>
           <span className="hero-simulador-unidade">BTU/h</span>
+        </p>
+        <p className="hero-simulador-contagem">
+          {`${formatarBtu(resumo.total)} ${
+            resumo.total === 1 ? "aparelho" : "aparelhos"
+          } de ${formatarBtu(capacidade)} BTU/h · ${formatarBtu(
+            resumo.classeA,
+          )} com Classe A`}
         </p>
         <dl className="hero-simulador-calculo">
           <div>
@@ -216,13 +223,6 @@ export default function SimuladorHero({ resumos }: Props) {
             <dd>{formatarBtu(capacidade)} BTU/h</dd>
           </div>
         </dl>
-        <p className="hero-simulador-contagem">
-          {`${formatarBtu(resumo.total)} ${
-            resumo.total === 1 ? "aparelho" : "aparelhos"
-          } de ${formatarBtu(capacidade)} BTU/h · ${formatarBtu(
-            resumo.classeA,
-          )} com Classe A`}
-        </p>
         <div className="hero-simulador-acoes">
           <a
             className="botao botao-primario"

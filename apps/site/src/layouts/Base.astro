@@ -10,10 +10,12 @@ import { PAGINAS_INSTITUCIONAIS } from "../lib/institucionais.ts";
 import "../styles/global.css";
 import schibstedLatim from "@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url";
 
-/** Larguras do shell (ticket 67): o catálogo, a ficha e a home usam a largura
- *  de shell; artigos e institucionais usam a coluna de leitura; a página
- *  ampla dispensa o teto e alinha cabeçalho, main e rodapé na largura útil. */
-type Largura = "shell" | "leitura" | "ampla";
+/** Larguras do shell (tickets 67 e 113): o catálogo, a ficha e as demais
+ *  rotas usam a largura de shell; artigos e institucionais usam a coluna de
+ *  leitura; a página ampla dispensa o teto; a capa da home também dispensa o
+ *  teto e o padding para o campo do hero atravessar a viewport, com o conteúdo
+ *  interno de volta à shell. */
+type Largura = "shell" | "leitura" | "ampla" | "capa";
 
 /** Imagem social de uma rota. Só a Análise publica uma hoje: sem cartão de
  *  marca aprovado, as demais rotas omitem `og:image` em vez de inventar uma

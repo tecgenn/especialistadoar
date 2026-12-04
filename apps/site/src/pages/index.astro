@@ -3,8 +3,8 @@ import consultaJson from "@dados/consulta.json";
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
 import AnalisesDestaque from "../components/AnalisesDestaque.astro";
 import HomeDestaques from "../components/HomeDestaques.astro";
-import Botao from "../components/primitivos/Botao.astro";
 import CabecalhoDeSecao from "../components/primitivos/CabecalhoDeSecao.astro";
+import Icone from "../components/primitivos/Icone.astro";
 import SimuladorHero from "../components/SimuladorHero.tsx";
 import { carregarAnalises } from "../conteudo/analises.ts";
 import { carregarFiltros } from "../conteudo/filtros.ts";
@@ -96,43 +96,83 @@ const jsonLd: Record<string, unknown>[] = [
   titulo="Ar-condicionado e BTUs: compare aparelhos com dados do INMETRO — Especialista do Ar"
   descricao={descricao}
   jsonLd={jsonLd}
+  largura="capa"
   capa
 >
   <section class="home-hero" aria-labelledby="home-titulo">
-    {/* O título é grande de propósito: esta é a única tela do site em que a
-        escala display abre acima do token, com duas linhas fixas para que a
-        entrada possa subir cada uma do próprio mask. O #103 trocou o título
-        que vendia a base por um que vende a decisão: “Ar-condicionado” sai do
-        H1 visual e continua no `title`, na description e no texto da página. */}
-    <h1 id="home-titulo" class="home-titulo">
-      <span class="home-titulo-linha">
-        <span class="home-titulo-texto">Seu conforto começa</span>
-      </span>
-      {/* Abaixo do desktop as linhas são inline: o espaço explícito impede
-          "começapela" quando o Astro remove o espaço entre as tags. */}{" "}
-      <span class="home-titulo-linha">
-        <span class="home-titulo-texto">pela escolha certa</span>
-      </span>
-    </h1>
-    <p class="home-hero-lead intro">
-      Descubra quantos BTUs seu ambiente precisa e compare modelos de
-      ar-condicionado por capacidade, consumo e eficiência energética, com base
-      em dados oficiais do INMETRO.
-    </p>
-    {/* A primeira pergunta do visitante é quantos BTUs ele precisa: o CTA
-        ancora no simulador em vez de pular direto para `/assistente/`, que é
-        o passo seguinte oferecido no resultado. */}
-    <div class="home-hero-acao">
-      <Botao href="#simulador" icone="seta-direita">
-        Encontrar meu ar ideal
-      </Botao>
+    {/* O campo de ar (ticket 113): três camadas decorativas presas ao hero da
+        home. A luz respira em 18 s e as curvas derivam em 24 s, sempre só com
+        transform/opacity; o grão é um tile SVG estático. A camada é
+        `aria-hidden`: nada aqui carrega informação. */}
+    <div class="home-hero-campo" aria-hidden="true">
+      <div class="home-hero-luz"></div>
+      <svg
+        class="home-hero-curvas"
+        viewBox="0 0 1440 820"
+        preserveAspectRatio="xMidYMid slice"
+        fill="none"
+        focusable="false"
+      >
+        <g class="home-hero-curvas-grupo">
+          <path d="M -60 700 C 220 610 400 760 720 660 S 1180 540 1500 650" />
+          <path d="M -60 610 C 230 520 430 670 740 570 S 1200 450 1500 560" />
+          <path d="M -60 520 C 240 430 440 580 760 480 S 1220 360 1500 470" />
+          <path d="M 80 430 C 330 350 510 500 810 400 S 1250 290 1480 380" />
+          <path d="M 180 340 C 400 270 560 410 860 310 S 1270 200 1460 290" />
+          <path
+            class="home-hero-curva-forte"
+            d="M 300 250 C 500 190 640 320 920 230 S 1300 130 1480 210"
+          />
+        </g>
+      </svg>
+      <div class="home-hero-grao"></div>
     </div>
-    <SimuladorHero client:load resumos={resumosComerciais} />
+
+    <div class="shell home-hero-grade">
+      <div class="home-hero-texto">
+        {/* Duas linhas fixas no desktop, cada uma com o próprio mask para a
+            entrada; no celular o texto flui e quebra sozinho. */}
+        <h1 id="home-titulo" class="home-titulo">
+          <span class="home-titulo-linha">
+            <span class="home-titulo-texto">O ar-condicionado certo,</span>
+          </span>
+          {/* Abaixo do desktop as linhas são inline: o espaço explícito impede
+              "certo,escolhido" quando o Astro remove o espaço entre as tags. */}{" "}
+          <span class="home-titulo-linha">
+            <span class="home-titulo-texto">escolhido com dados.</span>
+          </span>
+        </h1>
+        <p class="home-hero-lead intro">
+          Com a área e o sol do ambiente, você vê quantos BTUs precisa e os
+          modelos daquela faixa, a partir dos dados oficiais do INMETRO.
+        </p>
+      </div>
+
+      <div class="home-hero-console">
+        <SimuladorHero client:load resumos={resumosComerciais} />
+      </div>
+
+      <ul class="home-promessas" aria-label="O que a recomendação entrega">
+        <li class="home-promessa">
+          <Icone nome="check" tamanho={16} class="home-promessa-icone" />
+          <span>Dados oficiais do INMETRO</span>
+        </li>
+        <li class="home-promessa">
+          <Icone nome="check" tamanho={16} class="home-promessa-icone" />
+          <span>Conta aberta, sem chute</span>
+        </li>
+        <li class="home-promessa">
+          <Icone nome="check" tamanho={16} class="home-promessa-icone" />
+          <span>Oferta só onde há análise</span>
+        </li>
+      </ul>
+    </div>
   </section>
 
-  {blocosDestaque.length > 0 && <HomeDestaques blocos={blocosDestaque} />}
+  <div class="shell">
+    {blocosDestaque.length > 0 && <HomeDestaques blocos={blocosDestaque} />}
 
-  <AnalisesDestaque destaques={destaques} />
+    <AnalisesDestaque destaques={destaques} />
 
   {/* Ticket 109: FAQ e metodologia em grade de duas colunas a partir de 900 px,
       com o índice em mono. A numeração sai da posição na lista, não de um
@@ -268,6 +308,7 @@ const jsonLd: Record<string, unknown>[] = [
       </details>
     </div>
   </section>
+  </div>
 
   <script>
     import { redirecionarFiltrosAntigos } from "../lib/redirect.ts";

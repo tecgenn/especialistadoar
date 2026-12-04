@@ -41,13 +41,19 @@
      viraria um retângulo claro no campo da capa (ticket 111). */
   --foco-lavado-escuro: color-mix(in srgb, var(--foco) 22%, transparent);
 
-  /* Campo escuro e marfim (ticket 111; azul revisado em 2026-12-02): o chão da
-     capa da home é um azul de ar profundo, frio mas claramente azul, e não o
-     petróleo esverdeado. A atmosfera completa — curvas de ar, luz e grão —
-     chega no #113; aqui ficam o fundo que o cabeçalho da capa usa, o campo alto
-     reservado para o hero e os pares que o teste de contraste confere. */
-  --profundo: #0a2e4d;
-  --profundo-2: #12405f;
+  /* Campo escuro e marfim (tickets 111 e 113; paleta "brisa fria" de
+     2026-12-02): o chão da capa da home é um azul de ar profundo, frio mas
+     claramente azul, e não o petróleo esverdeado. A atmosfera completa — curvas
+     de ar, luz e grão — vive no hero do #113. O âmbar de sol foi aposentado: o
+     acento é a brisa, que só aparece como preenchimento/borda no campo ou como
+     fundo de chip com a tinta por cima, nunca como texto sobre giz. */
+  --profundo: #082a45;
+  --profundo-2: #0f3d5c;
+  --brisa: #9fe3d8;
+  --brisa-lavado: color-mix(in srgb, var(--brisa) 16%, transparent);
+  --veu-frio: color-mix(in srgb, #d9f6f1 22%, transparent);
+  --ar-linha: color-mix(in srgb, var(--brisa) 18%, transparent);
+  --ar-linha-forte: color-mix(in srgb, var(--brisa) 38%, transparent);
   --marfim: #f4f1e9;
 
   /* Azul-frio / gelo: família primária do sistema "instrumento de climatização".
@@ -141,18 +147,27 @@
   --esp-10: 96px;
   --esp-11: 128px;
 
-  /* --- Raio: 2 px em controles, 4 px em painéis, 8 px em sobreposição -- */
+  /* --- Raio: 2 px em controles, 8 px em sobreposição, 14 px em painéis ---- */
   --raio-xs: 2px;
   --raio-sm: 4px;
   --raio-md: 8px;
+  --raio-lg: 14px;
 
-  /* --- Elevação: quase plana; a única sombra é a de sobreposição ------- */
+  /* --- Elevação: quase plana; sobreposição e o console do hero ----------- */
   --sombra-sobreposicao: 0 1px 0 var(--linha), 0 16px 40px rgb(10 31 34 / 0.1);
+  /* O console é a única superfície clara dentro do campo escuro do hero; a
+     sombra nasce do contraste com o fundo, não decora o painel. */
+  --sombra-console:
+    0 1px 0 rgb(255 255 255 / 0.08), 0 32px 80px rgb(2 16 28 / 0.45);
 
   /* --- Movimento ------------------------------------------------------ */
   --mov-hover: 120ms;
   --mov-painel: 180ms;
   --mov-destaque: 240ms;
+  /* A atmosfera do hero é lenta de propósito: 24 s de deriva das curvas e
+     18 s de respiração da luz, ambas alternadas e só de transform/opacity. */
+  --mov-atmosfera: 24s;
+  --mov-respiro: 18s;
   --curva: cubic-bezier(0.2, 0, 0, 1);
 
   /* --- Larguras e ritmo ----------------------------------------------- */

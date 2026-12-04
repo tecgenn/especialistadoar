@@ -6,7 +6,7 @@
 
 **Skills:** `impeccable` — `reference/craft-floor.md`, `reference/bolder.md`, `reference/layout.md`, `reference/animate.md`. `design-taste-frontend` — `references/backgrounds.md`, `references/effects-creative.md`, `references/motion.md`, `references/copy.md` e `references/photos.md` (nenhuma foto inventada). `ui-ux-pro-max` — `python3 .agents/skills/ui-ux-pro-max/scripts/search.py "hero with interactive calculator dark atmospheric" --domain ux`.
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Decisão do grill (2026-12-02)
 
@@ -14,45 +14,57 @@ A paleta da fase fecha em **"brisa fria, sem âmbar"**: o campo passa a `--profu
 
 ## Campo de ar
 
-- [ ] Faixa full-bleed na home com três camadas decorativas (`aria-hidden`): lavagem radial fria, ~6 curvas de contorno em hairline translúcida e grão SVG sutil
-- [ ] Grão estático (tile/data-URI pré-renderizado, sem animação); a deriva de 24 s e a respiração de 18 s animam só `transform`/`opacity` — nada de `filter`, `mix-blend-mode`, `background-position` ou `box-shadow` animados
-- [ ] Full-bleed sem criar rolagem horizontal: `overflow-x: clip` no documento e travessia calculada, verificada de 320 a 1920 px
-- [ ] Deriva lenta das curvas (24 s) e respiração da luz (18 s), alternadas; nada se move em `prefers-reduced-motion` nem em `forced-colors`
-- [ ] O campo só existe na home; nenhuma outra rota herda o fundo
-- [ ] Tokens da atmosfera, da paleta e do painel (`--profundo #082A45`, `--profundo-2 #0F3D5C`, `--brisa #9FE3D8`, `--brisa-lavado`, `--ar-linha`, `--ar-linha-forte`, `--veu-frio`, `--mov-atmosfera`, `--raio-lg` 14 px) no `tokens.css` e no `DESIGN.md`; nenhum `--sol`
+- [x] Faixa full-bleed na home com três camadas decorativas (`aria-hidden`): lavagem radial fria, ~6 curvas de contorno em hairline translúcida e grão SVG sutil
+- [x] Grão estático (tile/data-URI pré-renderizado, sem animação); a deriva de 24 s e a respiração de 18 s animam só `transform`/`opacity` — nada de `filter`, `mix-blend-mode`, `background-position` ou `box-shadow` animados
+- [x] Full-bleed sem criar rolagem horizontal: `overflow-x: clip` no documento e travessia calculada, verificada de 320 a 1920 px
+- [x] Deriva lenta das curvas (24 s) e respiração da luz (18 s), alternadas; nada se move em `prefers-reduced-motion` nem em `forced-colors`
+- [x] O campo só existe na home; nenhuma outra rota herda o fundo
+- [x] Tokens da atmosfera, da paleta e do painel (`--profundo #082A45`, `--profundo-2 #0F3D5C`, `--brisa #9FE3D8`, `--brisa-lavado`, `--ar-linha`, `--ar-linha-forte`, `--veu-frio`, `--mov-atmosfera`, `--raio-lg` 14 px) no `tokens.css` e no `DESIGN.md`; nenhum `--sol`
 
 ## Manchete e conteúdo
 
-- [ ] H1 novo em Schibsted Grotesk (a voz da interface): "O ar-condicionado certo, escolhido com dados." — duas linhas no desktop, fluxo natural no celular, sem overflow em 320 px
-- [ ] Lead novo, até 52ch, em Source Serif 4, dizendo o que a pessoa recebe (área + sol → BTUs + modelos da faixa) e citando o INMETRO
-- [ ] Três promessas com check de 16 px: dados oficiais do INMETRO; conta aberta, sem chute; oferta só onde há análise
-- [ ] CTA "Encontrar meu ar ideal" removido do HTML e do CSS; teste que o afirma reescrito
-- [ ] `<title>`, description, canonical, `WebSite` e `FAQPage` preservados
-- [ ] Nenhuma contagem da base no corpo do hero além da linha de resultado do console
+- [x] H1 novo em Schibsted Grotesk (a voz da interface): "O ar-condicionado certo, escolhido com dados." — duas linhas no desktop, fluxo natural no celular, sem overflow em 320 px
+- [x] Lead novo, até 52ch, em Source Serif 4, dizendo o que a pessoa recebe (área + sol → BTUs + modelos da faixa) e citando o INMETRO
+- [x] Três promessas com check de 16 px: dados oficiais do INMETRO; conta aberta, sem chute; oferta só onde há análise
+- [x] CTA "Encontrar meu ar ideal" removido do HTML e do CSS; teste que o afirma reescrito
+- [x] `<title>`, description, canonical, `WebSite` e `FAQPage` preservados
+- [x] Nenhuma contagem da base no corpo do hero além da linha de resultado do console
 
 ## Console
 
-- [ ] Painel claro (giz) sobre o campo, com hairline, raio de 14 px e a única sombra do site; cabeçalho mono "SEU AMBIENTE" e título de interface
-- [ ] Controle de área de 8–60 m² com régua de ticks (marcas a cada 4 m², rótulos nos extremos), `aria-valuetext` e preenchimento azul-frio
-- [ ] Chips de sol com ícone `sol`, `aria-pressed` e a **brisa** no selecionado (nunca como texto)
-- [ ] Leitura de capacidade em mono grande (`clamp(3rem, 6vw, 4.25rem)`), unidade menor, `aria-live` só na capacidade
-- [ ] Linha de contagem da base, `<dl>` da conta aberta (Área × sol, Capacidade calculada, Faixa comercial) e as duas ações contextuais preservadas
-- [ ] Estado padrão no HTML (20 m², tarde, 18.000 BTU/h) e funcionamento sem JavaScript; a ilha só acrescenta interação
-- [ ] Composição: texto 6/12 e console 6/12 em ≥ 1024 px; no mobile o console vem antes das promessas
-- [ ] Entrada: linhas da manchete sobem do mask, console e promessas chegam em 12 px de subida; estado final no HTML e tudo parado em `prefers-reduced-motion`
-- [ ] Foco de 2 px marfim/ciano conforme a superfície; alvos de 44 px; hover/press só com ponteiro fino
+- [x] Painel claro (giz) sobre o campo, com hairline, raio de 14 px e a única sombra do site; cabeçalho mono "SEU AMBIENTE" e título de interface
+- [x] Controle de área de 8–60 m² com régua de ticks (marcas a cada 4 m², rótulos nos extremos), `aria-valuetext` e preenchimento azul-frio
+- [x] Chips de sol com ícone `sol`, `aria-pressed` e a **brisa** no selecionado (nunca como texto)
+- [x] Leitura de capacidade em mono grande (`clamp(3rem, 6vw, 4.25rem)`), unidade menor, `aria-live` só na capacidade
+- [x] Linha de contagem da base, `<dl>` da conta aberta (Área × sol, Capacidade calculada, Faixa comercial) e as duas ações contextuais preservadas
+- [x] Estado padrão no HTML (20 m², tarde, 18.000 BTU/h) e funcionamento sem JavaScript; a ilha só acrescenta interação
+- [x] Composição: texto 6/12 e console 6/12 em ≥ 1024 px; no mobile o console vem antes das promessas
+- [x] Entrada: linhas da manchete sobem do mask, console e promessas chegam em 12 px de subida; estado final no HTML e tudo parado em `prefers-reduced-motion`
+- [x] Foco de 2 px marfim/ciano conforme a superfície; alvos de 44 px; hover/press só com ponteiro fino
 
 ## Testes e documentos
 
-- [ ] Build afirma: H1 novo, ausência do CTA, console com duas ações e estado padrão, promessas, atmosfera presente e `aria-hidden`
-- [ ] `simulador-hero.test.tsx` cobre o estado padrão, o `aria-pressed` do sol e os dois links; o caso do âncora removido sai
-- [ ] Nenhum `client:load` novo; nenhum pacote de animação
-- [ ] `DESIGN.md`: "Hero" reescrita (campo, H1, lead, promessas, console, CTA removido), "Cores" com `--profundo #082A45`, `--profundo-2 #0F3D5C` e `--brisa #9FE3D8` (sem âmbar), "Tipografia" com o papel da grotesca no H1/títulos e do Fraunces só na assinatura, "Radius" com `--raio-lg` 14 px em painéis (console e cartões) e 8 px em controles ("Cantos" de 2–8 px limitados a controles, "Don'ts" sem proibir o painel de 14), "Movimento" com as durações da atmosfera, "Elevation" com a sombra do console
-- [ ] `tokens.test.ts` confere `--profundo`, `--profundo-2`, `--brisa` e `--raio-lg` contra o `DESIGN.md`; nenhum `--sol` no CSS nem na doc
-- [ ] Screenshots em 1440 e 390 anexados ao ticket; `impeccable detect` sem categoria nova
-- [ ] `docs/agents/project-state.md` atualizado no fechamento; commit com `Ticket: 113` na última linha
+- [x] Build afirma: H1 novo, ausência do CTA, console com duas ações e estado padrão, promessas, atmosfera presente e `aria-hidden`
+- [x] `simulador-hero.test.tsx` cobre o estado padrão, o `aria-pressed` do sol e os dois links; o caso do âncora removido sai
+- [x] Nenhum `client:load` novo; nenhum pacote de animação
+- [x] `DESIGN.md`: "Hero" reescrita (campo, H1, lead, promessas, console, CTA removido), "Cores" com `--profundo #082A45`, `--profundo-2 #0F3D5C` e `--brisa #9FE3D8` (sem âmbar), "Tipografia" com o papel da grotesca no H1/títulos e do Fraunces só na assinatura, "Radius" com `--raio-lg` 14 px em painéis (console e cartões) e 8 px em controles ("Cantos" de 2–8 px limitados a controles, "Don'ts" sem proibir o painel de 14), "Movimento" com as durações da atmosfera, "Elevation" com a sombra do console
+- [x] `tokens.test.ts` confere `--profundo`, `--profundo-2`, `--brisa` e `--raio-lg` contra o `DESIGN.md`; nenhum `--sol` no CSS nem na doc
+- [x] Screenshots em 1440 e 390 anexados ao ticket; `impeccable detect` sem categoria nova
+- [x] `docs/agents/project-state.md` atualizado no fechamento; commit com `Ticket: 113` na última linha
 
 ## Notas
 
 - O hero continua sem segundo CTA: o caminho para o Assistente e para o catálogo nasce do resultado.
 - A atmosfera é assinatura, não tema: nenhuma outra rota ganha fundo escuro nesta fase.
+
+## Comments
+
+**Fechamento (2026-12-03).** Hero entregue e verificado no build servido (preview local em `127.0.0.1:4321`) com screenshots em `.scratch/especialista-do-ar/issues/screenshots/113/` — `hero-1440.png` e `hero-390.png`, mais `hero-1024.png` e `hero-320.png` como conferência de breakpoint. As capturas usam `prefers-reduced-motion` só para congelar a entrada; o layout e o estado final são os servidos.
+
+**Navegador.** Zero overflow horizontal em 320/340/351/352/360/375/390/430/639/767/768/900/1023/1024/1100/1200/1279/1440/1920 px (`scrollWidth === innerWidth`, `overflow-x: clip` no `html`). O H1 mantém duas linhas fixas de 1024 a 1920 px e fluxo natural abaixo disso; a escala `clamp(2.5rem, 3.9vw, 3.5rem)` foi calibrada para cada metade caber na coluna 6/12 (a 1024 px, 40 px por linha), e a 320 px o display desce para `--texto-manchete` sem overflow. O console abre em 20 m²/tarde, 18.000 BTU/h, conta aberta e 344 aparelhos (280 Classe A); "Manhã" troca `aria-pressed`, recalcula para 13.000 BTU/h e reescreve os dois links (`sol=manha` e `btu=18000`). O estado padrão está no HTML e funciona sem JavaScript.
+
+**Movimento e foco.** Em `no-preference`, a luz respira em 18 s (`hero-respira`, opacidade), as curvas derivam em 24 s (`hero-deriva`, transform), cada linha do título sobe do mask em 700 ms (80 ms de intervalo) e console/promessas entram em 520 ms com 12 px de subida. Em `reduce` e `forced-colors`, todas as animações ficam `none` e opacidade/transform finais são 1/0. Tab real: links do cabeçalho com foco marfim de 2 px, slider e chips do console com foco ciano de 2 px; slider, chips e ações medem 44 px. Hover de chip só existe em `(hover: hover) and (pointer: fine)`.
+
+**Revisão final.** A régua e o preenchimento do slider passaram a usar o centro do polegar (18 px), então os traços não descolam do marcador nas pontas; o marcador ganhou preenchimento de brisa com contorno azul-frio. O anúncio de capacidade virou um `span` — sem o `role=status` implícito de `<output>` — e a grade do desktop fixou `auto 1fr`, deixando as promessas logo abaixo do lead. `DESIGN.md` e `docs/agents/architecture.md` acompanham o console, a `largura="capa"` e o menu do #112.
+
+**Testes.** `pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test` verdes — 2.434 páginas, 55 arquivos / **857 testes**, 0 erros de lint (78 warnings e 1 info legados), `data/build` e `reports` intocados. `impeccable detect --changed`: 7 anti-patterns, todos de categorias pré-existentes (1 `side-tab` antigo em `global.css` e 6 falsos positivos de regex de `font-family` nos testes), mais advisories; nenhuma categoria nova. O `DESIGN.md` acompanha a escala real do display (`clamp(2.5rem, 3.9vw, 3.5rem)`) e a base documentada do véu frio.
