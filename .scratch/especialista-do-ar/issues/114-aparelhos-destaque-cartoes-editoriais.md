@@ -17,6 +17,14 @@
 - Cartões **iguais** dentro da capacidade (até 3 colunas, sem esticar; fileira cheia com 2 ou 3 e alinhados à esquerda com 1); o "primeiro cartão em duas colunas" do #114 antigo não se aplica.
 - O seletor de capacidade, os chips, o script inline e os helpers de destaque por capacidade **permanecem**.
 
+## Revisão (2026-12-04): a marca em SVG nos cartões e CTAs
+
+- [ ] Nos cartões de Aparelho em destaque, a prancha troca o nome da marca em texto pelo **logotipo SVG oficial** de `apps/site/src/assets/marcas/<marca>-codigo.svg` (Daikin, Elgin, Gree, Hisense, LG, Midea, Samsung e TCL), com o nome da marca no `alt`; sem SVG para a marca do Aparelho, o nome em texto permanece.
+- [ ] Os **CTAs de produto dentro da Análise** (oferta e ficha técnica) exibem o mesmo logotipo no topo do cartão, ao lado do título, para identificar o modelo sem repetir o nome da marca em texto.
+- [ ] A **tabela de Aparelhos**, a ficha e o índice de Análises continuam com a marca em texto; a troca vale só para os cartões da home e os CTAs da Análise.
+- [ ] O logotipo entra como `<img>` com `width`/`height` intrínsecos, `loading="lazy"`, `decoding="async"`, altura óptica de 18–20 px e `alt` com o nome da marca — não é decorativo.
+- [ ] Build afirma o SVG da marca no cartão e no CTA de produto, e que o nome da marca não aparece como texto no cartão.
+
 ## Saída das Análises em destaque
 
 - [ ] "Análises em destaque" não é renderizada em nenhum estado, mesmo com Análise e Oferta publicadas
@@ -43,7 +51,8 @@
 - [ ] Padding 24/28/32 px (celular/tablet/desktop), raio 14, borda hairline, fundo giz, sem sombra em repouso
 - [ ] Foto real da Análise com `astro:assets`, `widths` 360/540/720, `sizes` coerente com a coluna, `loading="lazy"`, `decoding="async"`, `alt` real, `width`/`height` e `object-position` de `imagemFoco`
 - [ ] Foto e título no mesmo link para a Análise; o link do título cobre o cartão (alvo ≥ 44 px), sem segundo link para a mesma Análise
-- [ ] Prancha em mono sobre hairline: marca · modelo · capacidade; título em Schibsted Grotesk; resumo da Análise em 2–3 linhas com `line-clamp` (≤ 46ch)
+- [ ] Prancha em mono sobre hairline: marca (logotipo SVG) · modelo · capacidade; título em Schibsted Grotesk; resumo da Análise em 2–3 linhas com `line-clamp` (≤ 46ch)
+- [ ] O logotipo da marca usa o SVG oficial de `src/assets/marcas/`, com `alt` do nome; quando não há SVG, o nome da marca aparece em texto
 - [ ] IDRS e consumo anual em faixa, como na ficha; nenhum preço, nenhuma promessa de economia
 - [ ] Rodapé: selo oficial da loja + "Ver oferta →" no mesmo controle (uma linha por loja, `rel="sponsored nofollow noopener"`, `target="_blank"`, aviso no nome acessível) e badge "Ver ficha técnica" para `/aparelhos/<id>/`
 - [ ] Não existe badge "Ver análise"; o cartão já leva à Análise

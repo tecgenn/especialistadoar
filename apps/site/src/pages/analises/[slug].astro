@@ -190,11 +190,13 @@ const jsonLd: Record<string, unknown> = {
           titulo={ROTULO_OFERTA_PADRAO}
           descricao="Onde encontrar este modelo — a compra acontece na loja."
           ofertas={ofertas}
+          marca={aparelho.marca}
         />
       ) : (
         <CtaCartao
           titulo="Ver ficha técnica"
           descricao="Capacidade, consumo, IDRS, Classe e tensão nos dados oficiais do INMETRO."
+          marca={aparelho.marca}
         >
           <Botao href={`/aparelhos/${aparelho.id}/`} variante="secundario">
             Abrir ficha técnica
@@ -255,6 +257,7 @@ const jsonLd: Record<string, unknown> = {
           titulo="Onde comprar"
           descricao="Confira a tensão e a instalação antes de comprar na loja."
           ofertas={ofertas}
+          marca={aparelho.marca}
         />
       ) : null
     }

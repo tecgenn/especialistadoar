@@ -1,19 +1,25 @@
 ---
+import { Image } from "astro:assets";
+import { imagemDaAnalise } from "../conteudo/imagens.ts";
+import { focoDaImagem } from "../lib/analises.ts";
 import { formatarFaixa } from "../lib/ficha.ts";
 import {
   type BlocoDestaquePorCapacidade,
   formatarCapacidade,
 } from "../lib/home.ts";
 import CabecalhoDeSecao from "./primitivos/CabecalhoDeSecao.astro";
+import LogoMarca from "./primitivos/LogoMarca.astro";
 import OfertaCartao from "./primitivos/OfertaCartao.astro";
 
 /**
- * Entrada editorial da home (tickets 96 e 107): uma única seção de Aparelhos em
- * destaque, com os modelos com Análise publicada e/ou Oferta separados em
- * cartões. Com duas ou mais capacidades, os chips trocam o painel visível; com
- * uma só, a capacidade vira rótulo estático — o componente nunca nasce com um
- * controle de um item só. O HTML traz todos os painéis: o script apenas esconde
- * os inativos, então nada depende de hidratação.
+ * A vitrine única da home (ticket 114): **Aparelhos em destaque**, com os
+ * modelos que têm Análise publicada com imagem **e** ao menos uma Oferta. Cada
+ * cartão é uma leitura editorial: a foto e o texto levam à Análise, a Oferta
+ * leva à loja e "Ver ficha técnica" leva ao Aparelho. Com duas ou mais
+ * capacidades, os chips trocam o painel visível; com uma só, a capacidade vira
+ * rótulo estático — o componente nunca nasce com um controle de um item só. O
+ * HTML traz todos os painéis: o script apenas esconde os inativos, então nada
+ * depende de hidratação.
  */
 interface Props {
   blocos: BlocoDestaquePorCapacidade[];
@@ -23,6 +29,14 @@ const { blocos } = Astro.props;
 const multiplasCapacidades = blocos.length > 1;
 const capacidadeUnica = blocos[0]?.capacidadeBtu;
 const idDoPainel = (capacidadeBtu: number) => `capacidade-${capacidadeBtu}`;
+
+const pranchas = blocos.map((bloco) => ({
+  bloco,
+  cartoes: bloco.cartoes.map((cartao) => ({
+    cartao,
+    imagem: imagemDaAnalise(cartao.analise.imagem),
+  })),
+}));
 ---
 
 <section
@@ -34,7 +48,7 @@ const idDoPainel = (capacidadeBtu: number) => `capacidade-${capacidadeBtu}`;
     icone="ar-condicionado"
     id="home-destaques-titulo"
     titulo="Aparelhos em destaque"
-    lead="Modelos com análise publicada ou oferta, por capacidade."
+    lead="Modelos com análise publicada e oferta, por capacidade."
   >
     <div class="home-destaques-seletor" slot="acoes">
       {
@@ -68,58 +82,101 @@ const idDoPainel = (capacidadeBtu: number) => `capacidade-${capacidadeBtu}`;
     </div>
   </CabecalhoDeSecao>
   {
-    blocos.map((bloco) => (
+    pranchas.map(({ bloco, cartoes }) => (
       <div
         class="home-destaques-painel"
         data-home-destaques-painel
         id={idDoPainel(bloco.capacidadeBtu)}
       >
         <ul class="home-destaques-cartoes">
-          {bloco.cartoes.map((cartao) => (
+          {cartoes.map(({ cartao, imagem }) => (
             <li class="home-destaque-cartao">
-              <article>
-                <p class="home-destaque-identidade">
-                  <span class="home-destaque-marca">{cartao.marca}</span>
-                  <strong class="home-destaque-modelo">
-                    <a href={`/aparelhos/${cartao.aparelhoId}/`} data-astro-prefetch>
-                      {cartao.modelo}
-                    </a>
-                  </strong>
-                </p>
-                <p class="home-destaque-atributos">
-                  <span>{formatarCapacidade(cartao.capacidadeBtu)}</span>
-                  <span>{cartao.tipo ?? "Tipo não informado"}</span>
-                </p>
-                <dl class="home-destaque-leituras">
-                  <div>
-                    <dt>IDRS</dt>
-                    <dd>{formatarFaixa(cartao.idrs)}</dd>
-                  </div>
-                  <div>
-                    <dt>Consumo anual</dt>
-                    <dd>{formatarFaixa(cartao.consumoAnualKwh, " kWh/ano")}</dd>
-                  </div>
-                </dl>
-                <div class="home-destaque-acoes">
-                  {cartao.analise ? (
-                    <a class="home-destaque-analise" href={cartao.analise.url} data-astro-prefetch>
-                      Ler análise
-                    </a>
+              <article class="home-destaque">
+                {/* Uma única âncora envolve foto, prancha e leituras: o cartão
+                    inteiro abre a Análise, sem um segundo link para o mesmo
+                    destino. O nome acessível é o título da Análise, não a
+                    concatenação de tudo o que a âncora contém. */}
+                <a
+                  class="home-destaque-analise"
+                  href={cartao.analise.url}
+                  aria-label={cartao.analise.titulo}
+                  data-astro-prefetch
+                >
+                  {imagem ? (
+                    <span class="home-destaque-imagem">
+                      <Image
+                        src={imagem}
+                        alt={cartao.analise.imagemAlt ?? ""}
+                        widths={[360, 540, 720]}
+                        sizes="(min-width: 64rem) 26rem, (min-width: 40rem) 45vw, 100vw"
+                        loading="lazy"
+                        decoding="async"
+                        style={`object-position:${focoDaImagem(cartao.analise)}`}
+                      />
+                    </span>
                   ) : null}
-                  {cartao.ofertas.length > 0 ? (
-                    <ul class="home-destaque-ofertas">
-                      {cartao.ofertas.map((oferta) => (
-                        <li>
-                          <OfertaCartao oferta={oferta} />
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
+                  <span class="home-destaque-texto">
+                    <span class="home-destaque-prancha">
+                      <LogoMarca marca={cartao.marca} />
+                      <span aria-hidden="true">·</span>
+                      <span class="home-destaque-modelo">{cartao.modelo}</span>
+                      <span aria-hidden="true">·</span>
+                      <span class="home-destaque-capacidade">
+                        {formatarCapacidade(cartao.capacidadeBtu)}
+                      </span>
+                    </span>
+                    <span class="home-destaque-titulo">
+                      {cartao.analise.titulo}
+                    </span>
+                    <span class="home-destaque-resumo">
+                      {cartao.analise.descricao}
+                    </span>
+                    <span class="home-destaque-leituras">
+                      <span class="home-destaque-leitura">
+                        <span class="home-destaque-rotulo">IDRS</span>
+                        <span class="home-destaque-valor">
+                          {formatarFaixa(cartao.idrs)}
+                        </span>
+                      </span>
+                      <span class="home-destaque-leitura">
+                        <span class="home-destaque-rotulo">Consumo anual</span>
+                        <span class="home-destaque-valor">
+                          {formatarFaixa(cartao.consumoAnualKwh, " kWh/ano")}
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </a>
+                <div class="home-destaque-rodape">
+                  <ul class="home-destaque-ofertas">
+                    {cartao.ofertas.map((oferta) => (
+                      <li>
+                        <OfertaCartao oferta={oferta} />
+                      </li>
+                    ))}
+                  </ul>
+                  <a
+                    class="home-destaque-ficha"
+                    href={`/aparelhos/${cartao.aparelhoId}/`}
+                    data-astro-prefetch
+                  >
+                    Ver ficha técnica
+                  </a>
                 </div>
               </article>
             </li>
           ))}
         </ul>
+        <a
+          class="home-destaques-ver-todos"
+          href={`/aparelhos/?btu=${bloco.capacidadeBtu}`}
+          data-astro-prefetch
+        >
+          <span>
+            Ver todos de {formatarCapacidade(bloco.capacidadeBtu)}
+          </span>
+          <span aria-hidden="true">→</span>
+        </a>
       </div>
     ))
   }

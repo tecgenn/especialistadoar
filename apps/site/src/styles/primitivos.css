@@ -638,3 +638,29 @@
   flex-wrap: wrap;
   gap: var(--esp-3);
 }
+
+/* --- Marca com logotipo ------------------------------------------------ */
+
+/* O SVG oficial da Marca (ticket 114) substitui o nome em texto no cartão de
+   Aparelho em destaque e nos CTAs de produto da Análise. A altura óptica é
+   única (18 px); a largura acompanha o `viewBox` de cada arquivo. Sem SVG, o
+   nome volta em texto, na mesma voz mono da prancha. */
+.marca-logo {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.marca-logo-imagem {
+  display: block;
+  width: auto;
+  height: 18px;
+}
+
+.marca-logo-fallback {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  letter-spacing: var(--tracking-rotulo);
+  line-height: var(--entrelinha-rotulo);
+  text-transform: uppercase;
+}

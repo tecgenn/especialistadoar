@@ -7,7 +7,11 @@ import Icone from "../../components/primitivos/Icone.astro";
 import { carregarAnalises } from "../../conteudo/analises.ts";
 import { imagemDaAnalise } from "../../conteudo/imagens.ts";
 import Base from "../../layouts/Base.astro";
-import { type Analise, secaoVisivel } from "../../lib/analises.ts";
+import {
+  type Analise,
+  focoDaImagem,
+  secaoVisivel,
+} from "../../lib/analises.ts";
 
 /**
  * Índice de Análises. Sem Análise publicada, `getStaticPaths` devolve `[]` e a
@@ -55,6 +59,7 @@ const pranchas = analises.map((analise, indice) => ({
   aparelho: porId.get(analise.aparelhoId),
   capacidades: capacidadesDe(analise.aparelhoId),
   imagem: imagemDaAnalise(analise.imagem),
+  foco: focoDaImagem(analise),
 }));
 ---
 
@@ -71,7 +76,7 @@ const pranchas = analises.map((analise, indice) => ({
   <div class="indice-analises">
     <ol class="indice-analises-lista">
       {
-        pranchas.map(({ analise, ordinal, aparelho, capacidades, imagem }) => (
+        pranchas.map(({ analise, ordinal, aparelho, capacidades, imagem, foco }) => (
           <li class="indice-analises-item">
             <article
               class:list={[
@@ -95,6 +100,7 @@ const pranchas = analises.map((analise, indice) => ({
                       sizes="(min-width: 56.25rem) 19rem, 100vw"
                       loading="lazy"
                       decoding="async"
+                      style={`object-position:${foco}`}
                     />
                   </a>
                 </div>

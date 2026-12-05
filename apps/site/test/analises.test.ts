@@ -7,21 +7,19 @@ import {
   type AparelhoComCapacidades,
   agruparAnalisadosPorCapacidade,
   aparelhosDaAnalise,
-  DESTAQUES_HOME_MAXIMO,
-  destaquesDaHome,
+  FOCO_PADRAO,
+  focoDaImagem,
   indexarAnalises,
   linksDaTabelaPorCapacidade,
   listaAnalisesJson,
   mapaPorAparelho,
   montarAnalises,
   montarVitrine,
-  ofertasDoDestaque,
   secaoVisivel,
   tempoDeLeituraMinutos,
   VITRINE_MAXIMO,
   validarAnalises,
 } from "../src/lib/analises.ts";
-import type { Oferta } from "../src/lib/ofertas.ts";
 
 function analise(over: Partial<AnaliseFrontmatter> = {}): AnaliseFrontmatter {
   return {
@@ -193,32 +191,6 @@ describe("validarAnalises", () => {
     ).toThrow(/repetido/);
   });
 
-  it("soma as Ofertas do Aparelho principal e dos comparados no destaque", () => {
-    const oferta = (aparelhoId: string, url: string): Oferta => ({
-      aparelhoId,
-      loja: "Loja de teste",
-      url,
-    });
-    const porAparelho = new Map<string, Oferta[]>([
-      ["ap-aaaaaaaaaaaa", [oferta("ap-aaaaaaaaaaaa", "https://loja.test/a")]],
-      ["ap-bbbbbbbbbbbb", [oferta("ap-bbbbbbbbbbbb", "https://loja.test/b")]],
-    ]);
-    const comparada = montada({ aparelhosComparados: ["ap-bbbbbbbbbbbb"] });
-
-    expect(
-      ofertasDoDestaque(comparada, porAparelho).map((item) => item.url),
-    ).toEqual(["https://loja.test/a", "https://loja.test/b"]);
-    // Aparelho sem Oferta não deixa buraco nem erro.
-    expect(
-      ofertasDoDestaque(
-        comparada,
-        new Map([
-          ["ap-aaaaaaaaaaaa", porAparelho.get("ap-aaaaaaaaaaaa") ?? []],
-        ]),
-      ).map((item) => item.url),
-    ).toEqual(["https://loja.test/a"]);
-  });
-
   it("recusa slug repetido", () => {
     expect(() =>
       validarAnalises([analise(), analise({ aparelhoId: "ap-bbbbbbbbbbbb" })]),
@@ -266,31 +238,22 @@ describe("montarAnalises", () => {
   });
 });
 
-describe("destaquesDaHome", () => {
-  it("ordena da mais recente para a mais antiga e corta em três", () => {
-    const [d1, d2, d3, d4] = [
-      montada({ slug: "d1", data: "2026-10-17" }),
-      montada({ slug: "d2", data: "2026-10-20" }),
-      montada({ slug: "d3", data: "2026-10-18" }),
-      montada({ slug: "d4", data: "2026-10-19" }),
-    ];
-    const lista = [d1, d2, d3, d4];
-    expect(destaquesDaHome(lista).map((item) => item.slug)).toEqual([
-      "d2",
-      "d4",
-      "d3",
-    ]);
-    expect(DESTAQUES_HOME_MAXIMO).toBe(3);
+describe("ponto focal da imagem de abertura", () => {
+  it("usa o centro quando o campo opcional não existe", () => {
+    expect(FOCO_PADRAO).toBe("50% 50%");
+    expect(focoDaImagem({})).toBe("50% 50%");
+    expect(focoDaImagem({ imagemFoco: "50% 35%" })).toBe("50% 35%");
   });
 
-  it("não altera a lista recebida", () => {
-    const original = [
-      montada({ slug: "antiga", data: "2026-10-01" }),
-      montada({ slug: "recente", data: "2026-10-20" }),
-    ];
-    const copia = structuredClone(original);
-    destaquesDaHome(original);
-    expect(original).toEqual(copia);
+  it("recusa foco fora do formato ou da faixa de 0 a 100", () => {
+    for (const imagemFoco of ["50%", "50% 35px", "120% 50%", "-10% 50%"]) {
+      expect(() => validarAnalises([analise({ imagemFoco })])).toThrow(
+        /imagemFoco/,
+      );
+    }
+    expect(() =>
+      validarAnalises([analise({ imagemFoco: "0% 100%" })]),
+    ).not.toThrow();
   });
 });
 

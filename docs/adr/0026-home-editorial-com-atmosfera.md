@@ -47,12 +47,16 @@ display; o resto da página alterna prancha clara, abas e uma faixa final escura
    simulador de área e sol é a ação da primeira tela e já termina em duas ações contextuais
    ("Continuar no Assistente" e "Ver aparelhos de N BTU/h"). O hero não ganha um segundo
    caminho para o mesmo destino.
-6. **A vitrine de aparelhos sai; a Análise fica.** A home é uma frente editorial, não uma
-   segunda prateleira de catálogo. "Aparelhos em destaque" (tickets 96/107) é removida. A
-   seção de Análises vira a única entrada de produto: prancha editorial com foto real em
-   proporção e ponto focal explícitos (`imagemFoco` no frontmatter), identificação em mono e
-   título em serifa; a primeira Análise ocupa duas colunas no desktop. A Oferta continua só
-   onde há Análise.
+6. **A vitrine de aparelhos sai; a Análise fica (revisado no grill, ticket 114).** A decisão
+   original retirava "Aparelhos em destaque" (tickets 96/107), mas o grill da Fase 13 inverteu:
+   a home fica com **uma única vitrine de produto**, "Aparelhos em destaque", e sai a grade de
+   "Análises em destaque". Um **Aparelho em destaque** exige Análise publicada (com imagem de
+   abertura) **e** ao menos uma Oferta; o cartão usa a foto e a leitura da Análise, a prancha e
+   os dados do Aparelho e a Oferta como ação. Foto e título levam à Análise; o selo da loja +
+   "Ver oferta" levam ao afiliado; "Ver ficha técnica" leva ao Aparelho. O teto é de 3 por
+   capacidade, os três mais recentes em Análise, com "Ver todos de N BTU/h" para a tabela.
+   A seção de Análises continua como única entrada de produto editorial, com `imagemFoco` no
+   frontmatter; a Oferta continua só onde há Análise. (Detalhe na "Revisão do grill", abaixo.)
 7. **Navegação com identidade e menu no celular.** Cabeçalho sobre o campo escuro do hero
    (transparente) que vira barra sólida sticky ao rolar, com símbolo da marca, ícones
    funcionais por seção e estado ativo evidente. Abaixo de 900 px a faixa horizontal dá lugar a

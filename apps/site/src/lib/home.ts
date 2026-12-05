@@ -10,6 +10,7 @@
  * capacidade sem nenhum Aparelho com Análise publicada ou Oferta.
  */
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
+import type { Analise } from "./analises.ts";
 import type { FiltrosCurados } from "./filtros.ts";
 import type { Oferta, OfertaExibida } from "./ofertas.ts";
 import { ofertaExibida } from "./ofertas.ts";
@@ -129,10 +130,12 @@ export function jsonLdPerguntasFrequentes(
 }
 
 /**
- * Um cartão da entrada editorial por capacidade da home (ticket 96). Os valores
- * técnicos são os oficiais do `consulta.json`; a Análise e a Oferta são site-only
- * e chegam indexadas pelo build. Nunca há um cartão só com Oferta órfã, porque
- * o glue das Ofertas valida os ids antes de indexar.
+ * Um cartão da vitrine única da home (ticket 114). Um **Aparelho em destaque**
+ * exige uma Análise publicada com imagem de abertura **e** ao menos uma Oferta:
+ * os dados técnicos são os oficiais do `consulta.json`, e a leitura é a própria
+ * Análise. Nunca há um cartão só com Oferta órfã, porque o glue das Ofertas
+ * valida os ids antes de indexar — e nunca um cartão só com Análise, porque a
+ * regra também exige a Oferta.
  */
 export interface CartaoDestaquePorCapacidade {
   aparelhoId: string;
@@ -140,21 +143,21 @@ export interface CartaoDestaquePorCapacidade {
   modelo: string;
   /** A capacidade exata do bloco, não a lista de Variantes do Aparelho. */
   capacidadeBtu: number;
-  tipo: string | null;
   /** Todos os IDRS declarados: a ficha mostra faixa quando as Variantes divergem. */
   idrs: readonly number[];
   /** Todos os consumos anuais declarados, em kWh/ano. */
   consumoAnualKwh: readonly number[];
-  analise: { titulo: string; url: string } | null;
-  /** Todas as Ofertas do Aparelho, na ordem do arquivo — nunca só a primeira. */
+  /** A Análise publicada que dá título, foto e resumo ao cartão. */
+  analise: Analise;
+  /** Todas as Ofertas do Aparelho principal, na ordem do arquivo. */
   ofertas: readonly OfertaExibida[];
 }
 
 /** Os índices site-only que o build junta ao dataset de consulta. */
 export interface IndiceDestaquesHome {
   dataset: readonly ItemConsulta[];
-  /** Análises publicadas, indexadas pelo `aparelhoId`. */
-  analisesPorAparelho: ReadonlyMap<string, { titulo: string; url: string }>;
+  /** Análises publicadas, indexadas pelo `aparelhoId` do Aparelho principal. */
+  analisesPorAparelho: ReadonlyMap<string, Analise>;
   /** Ofertas publicadas e validadas, indexadas pelo `aparelhoId`. */
   ofertasPorAparelho: ReadonlyMap<string, readonly Oferta[]>;
 }
@@ -162,11 +165,13 @@ export interface IndiceDestaquesHome {
 const MAXIMO_CARTOES_POR_CAPACIDADE = 3;
 
 /**
- * Seleciona até três Aparelhos de uma capacidade que tenham Análise publicada
- * e/ou Oferta. Não é um ranking: os analisados abrem e os demais seguem a ordem
- * do dataset, sem promessa de serem "os melhores". Um Aparelho com as duas
- * coisas ocupa um único cartão. IDRS e consumo seguem declarados como faixa
- * quando as Variantes divergem, como na ficha — não vale só a última.
+ * Seleciona até três **Aparelhos em destaque** de uma capacidade: os que têm
+ * Análise publicada com imagem de abertura **e** ao menos uma Oferta. A ordem é
+ * a recência da Análise, da mais nova para a mais antiga — nunca um ranking de
+ * qualidade. Um Aparelho só com Análise ou só com Oferta não entra; a
+ * comparação de Aparelhos usa as Ofertas do principal, não as do comparado.
+ * IDRS e consumo seguem declarados como faixa quando as Variantes divergem,
+ * como na ficha.
  */
 export function destaquesPorCapacidade(
   indice: IndiceDestaquesHome,
@@ -174,39 +179,37 @@ export function destaquesPorCapacidade(
 ): CartaoDestaquePorCapacidade[] {
   const { dataset, analisesPorAparelho, ofertasPorAparelho } = indice;
   return dataset
-    .map((item, ordem) => ({ item, ordem }))
-    .filter(({ item }) => {
-      if (!item.capacidadesBtu.includes(capacidadeBtu)) {
-        return false;
-      }
-      return (
-        analisesPorAparelho.has(item.id) ||
-        (ofertasPorAparelho.get(item.id)?.length ?? 0) > 0
-      );
-    })
-    .sort((a, b) => {
-      const analiseA = analisesPorAparelho.has(a.item.id) ? 0 : 1;
-      const analiseB = analisesPorAparelho.has(b.item.id) ? 0 : 1;
-      return analiseA - analiseB || a.ordem - b.ordem;
-    })
-    .slice(0, MAXIMO_CARTOES_POR_CAPACIDADE)
-    .map(({ item }) => {
+    .filter((item) => item.capacidadesBtu.includes(capacidadeBtu))
+    .flatMap((item) => {
       const analise = analisesPorAparelho.get(item.id);
-      return {
-        aparelhoId: item.id,
-        marca: item.marca,
-        modelo: item.modelo,
-        capacidadeBtu,
-        tipo: item.tipo,
-        idrs: item.idrs,
-        consumoAnualKwh: item.consumosKwh,
-        analise:
-          analise === undefined
-            ? null
-            : { titulo: analise.titulo, url: analise.url },
-        ofertas: (ofertasPorAparelho.get(item.id) ?? []).map(ofertaExibida),
-      };
-    });
+      const ofertas = ofertasPorAparelho.get(item.id) ?? [];
+      if (
+        analise === undefined ||
+        analise.imagem === undefined ||
+        ofertas.length === 0
+      ) {
+        return [];
+      }
+      return [{ item, analise, ofertas }];
+    })
+    .sort((a, b) =>
+      a.analise.data === b.analise.data
+        ? 0
+        : a.analise.data < b.analise.data
+          ? 1
+          : -1,
+    )
+    .slice(0, MAXIMO_CARTOES_POR_CAPACIDADE)
+    .map(({ item, analise, ofertas }) => ({
+      aparelhoId: item.id,
+      marca: item.marca,
+      modelo: item.modelo,
+      capacidadeBtu,
+      idrs: item.idrs,
+      consumoAnualKwh: item.consumosKwh,
+      analise,
+      ofertas: ofertas.map(ofertaExibida),
+    }));
 }
 
 export interface BlocoDestaquePorCapacidade {
@@ -216,9 +219,9 @@ export interface BlocoDestaquePorCapacidade {
 
 /**
  * As capacidades exatas da curadoria que existem na base e têm pelo menos um
- * Aparelho com Análise ou Oferta, na ordem da curadoria. Não há teto de blocos:
- * toda capacidade com conteúdo aparece. Uma capacidade sem destaque não vira
- * bloco vazio — o recorte segue disponível na tabela, caminho completo da base.
+ * Aparelho em destaque, na ordem da curadoria. Não há teto de blocos: toda
+ * capacidade com conteúdo aparece. Uma capacidade sem destaque não vira bloco
+ * vazio — o recorte segue disponível na tabela, caminho completo da base.
  */
 export function capacidadesComDestaque(
   indice: IndiceDestaquesHome,

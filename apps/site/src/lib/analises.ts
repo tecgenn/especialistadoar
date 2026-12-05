@@ -9,16 +9,15 @@ import type {
   FiltrosConsulta,
   ItemConsulta,
 } from "@especialista-do-ar/api/consulta";
-import type { Oferta } from "./ofertas.ts";
 
 export interface AnaliseFrontmatter {
   /** O `id` do Aparelho (`ap-<12 hex>`) ao qual a Análise se refere. */
   aparelhoId: string;
   /**
    * Os outros Aparelhos que a Análise compara com o principal (ticket 97).
-   * Opcional: sem a lista, a Análise fala de um único Aparelho. O destaque da
-   * home mostra as Ofertas de todos eles, mas só o principal vira "Aparelho
-   * analisado" — a comparação não publica uma segunda Análise nem ganha ficha.
+   * Opcional: sem a lista, a Análise fala de um único Aparelho. O cartão de
+   * Aparelho em destaque é do principal e usa só as Ofertas dele — o comparado
+   * continua na leitura, sem ganhar um segundo cartão nem ficha.
    */
   aparelhosComparados?: string[];
   /** O identificador da URL pública (`/analises/<slug>/`). */
@@ -38,6 +37,13 @@ export interface AnaliseFrontmatter {
   imagem?: string;
   /** O texto alternativo da imagem de abertura; obrigatório quando há imagem. */
   imagemAlt?: string;
+  /**
+   * O ponto focal da imagem de abertura, no formato `object-position`
+   * (`"50% 60%"`). Opcional: sem ele, vale `"50% 50%"`. A home e o índice de
+   * Análises aplicam o mesmo valor, então a foto não muda de enquadramento
+   * entre os dois (ticket 114).
+   */
+  imagemFoco?: string;
 }
 
 export interface Analise extends AnaliseFrontmatter {
@@ -46,23 +52,8 @@ export interface Analise extends AnaliseFrontmatter {
 }
 
 /**
- * Uma Análise em destaque na home, com as Ofertas do seu Aparelho já resolvidas
- * no build. Um Aparelho fora da base servida (Ausente) fica sem Oferta: nunca há
- * CTA para um Aparelho que não está na Versão atual.
- */
-export interface DestaqueAnalise {
-  analise: Analise;
-  /**
-   * As Ofertas do Aparelho principal e dos comparados, na ordem da Análise —
-   * uma Análise que compara dois modelos mostra o link de afiliado de ambos
-   * (ticket 97). Aparelho sem Oferta simplesmente não entra na lista.
-   */
-  ofertas: Oferta[];
-}
-
-/**
  * Os Aparelhos citados por uma Análise: o principal primeiro, depois os
- * comparados. É a lista que o destaque da home usa para resolver as Ofertas.
+ * comparados. É a lista que a Análise usa para resolver as Ofertas do produto.
  */
 export function aparelhosDaAnalise(
   analise: Pick<Analise, "aparelhoId" | "aparelhosComparados">,
@@ -70,21 +61,20 @@ export function aparelhosDaAnalise(
   return [analise.aparelhoId, ...(analise.aparelhosComparados ?? [])];
 }
 
-/**
- * As Ofertas de todos os Aparelhos citados pela Análise, na ordem em que ela
- * os cita — o principal primeiro. Aparelho sem Oferta não deixa buraco na lista.
- */
-export function ofertasDoDestaque(
-  analise: Pick<Analise, "aparelhoId" | "aparelhosComparados">,
-  ofertasPorAparelho: ReadonlyMap<string, readonly Oferta[]>,
-): Oferta[] {
-  return aparelhosDaAnalise(analise).flatMap(
-    (aparelhoId) => ofertasPorAparelho.get(aparelhoId) ?? [],
-  );
-}
-
 const FORMATO_APARELHO_ID = /^ap-[0-9a-f]{12}$/;
 const FORMATO_DATA = /^\d{4}-\d{2}-\d{2}$/;
+const FORMATO_FOCO = /^(\d{1,3})% (\d{1,3})%$/;
+
+/** O ponto focal padrão da imagem de abertura. */
+export const FOCO_PADRAO = "50% 50%";
+
+/**
+ * O `object-position` da imagem de abertura: o campo opcional ou o centro.
+ * O build valida o formato antes de publicar; o componente não recalcula.
+ */
+export function focoDaImagem(analise: Pick<Analise, "imagemFoco">): string {
+  return analise.imagemFoco ?? FOCO_PADRAO;
+}
 
 function campoEmBranco(valor: unknown): boolean {
   return typeof valor !== "string" || valor.trim() === "";
@@ -150,6 +140,24 @@ export function validarAnalises(analises: readonly AnaliseFrontmatter[]): void {
       throw new Error(
         `${onde}: \`imagemAlt\` é obrigatório quando há \`imagem\`.`,
       );
+    }
+    if (analise.imagemFoco !== undefined) {
+      const foco = FORMATO_FOCO.exec(analise.imagemFoco);
+      const horizontal = Number(foco?.[1]);
+      const vertical = Number(foco?.[2]);
+      if (
+        foco === null ||
+        !Number.isInteger(horizontal) ||
+        !Number.isInteger(vertical) ||
+        horizontal < 0 ||
+        horizontal > 100 ||
+        vertical < 0 ||
+        vertical > 100
+      ) {
+        throw new Error(
+          `${onde}: \`imagemFoco\` precisa seguir "X% Y%" com valores de 0 a 100: ${analise.imagemFoco}`,
+        );
+      }
     }
     if (analise.aparelhosComparados !== undefined) {
       if (!Array.isArray(analise.aparelhosComparados)) {
@@ -228,17 +236,6 @@ export function tempoDeLeituraMinutos(conteudoMdx: string): number {
     .split(/\s+/u)
     .filter((parte) => /\p{L}/u.test(parte)).length;
   return Math.max(1, Math.ceil(palavras / PALAVRAS_POR_MINUTO));
-}
-
-/** Quantos cartões a grade de Análises em destaque exibe no máximo (ticket 108). */
-export const DESTAQUES_HOME_MAXIMO = 3;
-
-/**
- * Os cartões da home: as Análises mais recentes, cortadas em três. O restante
- * continua em `/analises/`; a função não altera a lista recebida.
- */
-export function destaquesDaHome(analises: readonly Analise[]): Analise[] {
-  return [...analises].sort(porDataDecrescente).slice(0, DESTAQUES_HOME_MAXIMO);
 }
 
 function indexarPor(

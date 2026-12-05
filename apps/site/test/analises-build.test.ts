@@ -11,7 +11,12 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import type { AnaliseFrontmatter } from "../src/lib/analises.ts";
+import {
+  type AnaliseFrontmatter,
+  FOCO_PADRAO,
+} from "../src/lib/analises.ts";
+import { formatarFaixa } from "../src/lib/ficha.ts";
+import { formatarCapacidade } from "../src/lib/home.ts";
 import {
   ASSUNTOS_CONTATO,
   PAGINAS_INSTITUCIONAIS,
@@ -906,91 +911,15 @@ function conferirHomeHub(html: string): void {
   );
   expect(css).toMatch(/\.rodape-institucional a\s*\{[^}]*min-height:\s*44px/);
 
-  // 4–5. As listas de capacidades e marcas populares deram lugar a uma única
-  //      seção de Aparelhos em destaque (tickets 96 e 107), com os modelos em
-  //      cartões separados e a capacidade no cabeçalho. As capacidades são
-  //      curadas, mas só aparecem quando há Análise ou Oferta na base.
+  // 4. As listas de capacidades e marcas populares deram lugar a uma única
+  //    vitrine de produto (ticket 114), conferida à parte quando há destaque.
+  //    "Análises em destaque" saiu da home e do repositório; a leitura continua
+  //    em `/analises/`.
   expect(html).not.toContain("Capacidades populares");
   expect(html).not.toContain("Marcas populares");
   expect(html).not.toContain("home-populares");
-  expect(html.match(/class="home-destaques"/g) ?? []).toHaveLength(1);
-  expect(html).toContain('id="home-destaques-titulo"');
-  expect(html).toContain('aria-labelledby="home-destaques-titulo"');
-  const inicioDestaques = html.indexOf('class="home-destaques"');
-  const secaoDestaques = html.slice(
-    inicioDestaques,
-    html.indexOf("</section>", inicioDestaques),
-  );
-  const textoDestaques = textoDaPagina(secaoDestaques);
-  expect(textoDestaques).toContain("Aparelhos em destaque");
-  expect(textoDestaques).toContain(
-    "Modelos com análise publicada ou oferta, por capacidade.",
-  );
-  const capacidades = [
-    ...html.matchAll(/data-home-destaques-painel[^>]*id="capacidade-(\d+)"/g),
-  ].map((achado) => Number(achado[1]));
-  expect(capacidades.length).toBeGreaterThan(0);
-  expect(capacidades).toContain(12000);
-  if (capacidades.length === 1) {
-    // Com uma só capacidade, a capacidade é rótulo estático: sem chips e sem
-    // botão desabilitado.
-    expect(secaoDestaques).not.toContain("data-home-destaques-chip");
-    expect(secaoDestaques).not.toContain("aria-pressed");
-    expect(secaoDestaques).toContain('class="home-destaques-rotulo"');
-    expect(textoDestaques).toContain(
-      `${numero.format(capacidades[0] ?? 0)} BTU/h`,
-    );
-  } else {
-    expect(secaoDestaques).toContain("data-home-destaques-chip");
-    expect(secaoDestaques).toContain('aria-pressed="true"');
-    expect(secaoDestaques).not.toContain('class="home-destaques-rotulo"');
-  }
-  for (const btu of capacidades) {
-    expect(curadoria.btus).toContain(btu);
-    const inicio = html.indexOf(`id="capacidade-${btu}"`);
-    const bloco = html.slice(inicio, html.indexOf("</section>", inicio));
-    const texto = textoDaPagina(bloco);
-    const cartoes = bloco.match(/class="home-destaque-cartao"/g) ?? [];
-    expect(cartoes.length).toBeGreaterThan(0);
-    expect(cartoes.length).toBeLessThanOrEqual(3);
-    expect(texto).toContain("IDRS");
-    expect(texto).toContain("Consumo anual");
-    // O aviso vive no `title` do logo, fora do texto visível (ticket 108).
-    expect(bloco).toContain('title="link de afiliado"');
-    expect(bloco).toMatch(/href="\/aparelhos\/ap-[^"]+\/"/);
-    expect(bloco).toContain("home-destaque-ofertas");
-    // A seção é uma entrada editorial: nem contagem, nem atalho para a tabela.
-    expect(texto).not.toContain("aparelhos nesta capacidade");
-    expect(bloco).not.toMatch(/href="\/aparelhos\/\?btu=/);
-  }
-  if (secaoDestaques.includes('href="/analises/')) {
-    expect(textoDestaques).toContain("Ler análise");
-  }
-  expect(html).not.toContain("Aparelhos de 12.000 BTUs em destaque");
-  expect(html).not.toContain("home-destaques-total");
-  expect(css).not.toMatch(/home-destaques-contagem|home-destaques-total/);
-  // Cartões separados: 3 colunas a partir de 1024 px, 2 a partir de 640 px, 1
-  // abaixo; fundo giz, borda hairline, raio de painel e hover de tinta.
-  expect(css).toMatch(
-    /@media \((?:min-width:\s*|width>=)64rem\)[^{]*\{[^}]*\.home-destaques-cartoes[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/,
-  );
-  expect(css).toMatch(
-    /@media \((?:min-width:\s*|width>=)40rem\)[^{]*\{[^}]*\.home-destaques-cartoes[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/,
-  );
-  const regraCartao = /\.home-destaque-cartao\{[^}]*\}/.exec(css)?.[0] ?? "";
-  expect(regraCartao).toContain("background:var(--giz)");
-  expect(regraCartao).toContain("border:1px solid var(--linha)");
-  expect(regraCartao).toContain("border-radius:var(--raio-sm)");
-  expect(regraCartao).toContain("padding:var(--esp-6)");
-  expect(css).toMatch(
-    /\.home-destaque-cartao:hover\{[^}]*border-color:var\(--tinta\)/,
-  );
-  // O chip do seletor é botão de 44 px com `aria-pressed`, foco herdado e
-  // rolagem horizontal no celular.
-  expect(css).toMatch(/\.home-destaques-chip\{[^}]*min-height:\s*44px/);
-  expect(css).toMatch(/\.home-destaques-chips\{[^}]*overflow-x:\s*auto/);
-  // Entrada estática: nem carrossel automático nem lista de links soltos.
-  expect(html).not.toMatch(/home-destaques-carrossel|autoplay/);
+  expect(html).not.toContain("Análises em destaque");
+  expect(html).not.toContain("analises-destaque");
   expect(html).not.toContain("home-links");
 
   // 7. A chamada do Assistente saiu da home no ticket 98: ela repetia a mesma
@@ -1043,12 +972,11 @@ function conferirHomeHub(html: string): void {
   expect(html).not.toContain('<details class="home-pergunta" open');
 
   // 9. Cabeçalho de seção padrão da home (ticket 102): o mesmo primitivo em
-  //    Aparelhos em destaque, Análises em destaque, FAQ e Metodologia — ícone
-  //    de 20 px num tile hairline de 32 px ao lado do `h2`, com lead opcional.
-  // Com zero Análises a seção de Análises não existe: sobram os três
-  // cabeçalhos de Aparelhos, FAQ e Metodologia.
+  //    Aparelhos em destaque, FAQ e Metodologia — ícone de 20 px num tile
+  //    hairline de 32 px ao lado do `h2`, com lead opcional. Sem nenhum Aparelho
+  //    em destaque sobram os dois cabeçalhos do FAQ e da metodologia.
   const cabecalhos = html.match(/class="cabecalho-secao-icone"/g) ?? [];
-  expect(cabecalhos.length).toBeGreaterThanOrEqual(3);
+  expect(cabecalhos.length).toBeGreaterThanOrEqual(2);
   const tile = /\.cabecalho-secao-icone\{[^}]*\}/.exec(css)?.[0] ?? "";
   expect(tile).toContain("width:32px");
   expect(tile).toContain("height:32px");
@@ -1057,9 +985,7 @@ function conferirHomeHub(html: string): void {
   expect(html).toContain('aria-labelledby="home-faq-titulo"');
   expect(html).toContain('id="home-metodologia-titulo"');
   expect(html).toContain('aria-labelledby="home-metodologia-titulo"');
-  if (html.includes('id="analises-destaque-titulo"')) {
-    expect(html).toContain('aria-labelledby="analises-destaque-titulo"');
-  }
+  expect(html).not.toContain('id="analises-destaque-titulo"');
   // O traço de 2 px acima do H1 saiu junto com o acento âmbar (ticket 102).
   expect(css).not.toMatch(/home-titulo::before/);
   expect(css).not.toMatch(/--sinal|--escala-/);
@@ -1255,6 +1181,191 @@ function conferirHomeHub(html: string): void {
 }
 
 /**
+ * A vitrine única de produto da home (ticket 114). Um **Aparelho em destaque**
+ * tem Análise publicada com imagem de abertura **e** ao menos uma Oferta; o
+ * cartão leva à Análise pela foto e pelo texto, e separa a Oferta e a ficha como
+ * controles próprios. A marca aparece como logotipo quando há SVG e como texto
+ * quando não há — nunca um placeholder. O teste olha só o HTML publicado.
+ */
+interface CartaoDestaqueEsperado {
+  aparelhoId: string;
+  slug: string;
+  titulo: string;
+  descricao: string;
+  marca: string;
+  /** O nome no `alt` do logotipo; ausente quando a marca cai no texto. */
+  logotipo?: string;
+  capacidadeBtu: number;
+  /** As URLs das Ofertas do Aparelho, na ordem do arquivo. */
+  ofertas: string[];
+  /** O `object-position` aplicado à foto. */
+  foco: string;
+}
+
+function conferirAparelhosEmDestaque(
+  html: string,
+  esperado: {
+    capacidades: number[];
+    capacidadesAusentes?: number[];
+    cartoes: CartaoDestaqueEsperado[];
+  },
+): void {
+  const inicio = html.indexOf('<section class="home-destaques"');
+  expect(inicio, "seção Aparelhos em destaque ausente").toBeGreaterThan(-1);
+  const secao = html.slice(inicio, html.indexOf("</section>", inicio));
+
+  expect(secao).toContain('aria-labelledby="home-destaques-titulo"');
+  expect(secao).toContain('id="home-destaques-titulo"');
+  expect(secao).toContain("Aparelhos em destaque");
+  expect(secao).toContain(
+    "Modelos com análise publicada e oferta, por capacidade.",
+  );
+  expect(secao).not.toContain("Análises em destaque");
+  expect(secao).not.toContain("analises-destaque");
+  // O cartão não republica a data de publicação nem inventa um CTA de leitura.
+  expect(secao).not.toContain("<time");
+  expect(secao).not.toContain("datetime=");
+  expect(secao).not.toContain("Ler análise");
+
+  // Um painel por capacidade com conteúdo, na ordem da curadoria.
+  expect(
+    secao.match(/class="home-destaques-painel"/g) ?? [],
+  ).toHaveLength(esperado.capacidades.length);
+  for (const capacidade of esperado.capacidades) {
+    expect(secao).toContain(`id="capacidade-${capacidade}"`);
+    expect(secao).toContain(
+      `Ver todos de ${formatarCapacidade(capacidade)}`,
+    );
+    expect(secao).toContain(`href="/aparelhos/?btu=${capacidade}"`);
+  }
+  // Capacidade só com Oferta (ou sem cartão) não vira painel vazio.
+  for (const capacidade of esperado.capacidadesAusentes ?? []) {
+    expect(secao).not.toContain(`id="capacidade-${capacidade}"`);
+    expect(secao).not.toContain(
+      `Ver todos de ${formatarCapacidade(capacidade)}`,
+    );
+  }
+
+  // Com duas ou mais capacidades o seletor nasce em chips; com uma só, a
+  // capacidade é um rótulo estático.
+  const chips = secao.match(/class="home-destaques-chip"/g) ?? [];
+  if (esperado.capacidades.length > 1) {
+    expect(chips).toHaveLength(esperado.capacidades.length);
+    expect(secao).toContain('aria-pressed="true"');
+    // O spec exige <button aria-pressed>, não um span ou div com o atributo.
+    expect(secao).toContain('<button type="button" class="home-destaques-chip"');
+  } else {
+    expect(chips).toHaveLength(0);
+  }
+
+  const cartoes = [
+    ...secao.matchAll(/<article class="home-destaque">[\s\S]*?<\/article>/g),
+  ].map((achado) => achado[0]);
+  expect(cartoes).toHaveLength(esperado.cartoes.length);
+
+  // A ordem é a das Análises, da mais recente para a mais antiga, por painel.
+  const posicoes = esperado.cartoes.map((cartao) =>
+    secao.indexOf(`href="/analises/${cartao.slug}/"`),
+  );
+  expect(posicoes.every((posicao) => posicao >= 0)).toBe(true);
+  expect(posicoes).toEqual([...posicoes].sort((a, b) => a - b));
+
+  for (const esperadoDoCartao of esperado.cartoes) {
+    const cartao = cartoes.find((htmlCartao) =>
+      htmlCartao.includes(`href="/analises/${esperadoDoCartao.slug}/"`),
+    );
+    expect(cartao, `cartão de ${esperadoDoCartao.slug} ausente`).toBeTruthy();
+    const htmlCartao = cartao as string;
+    const texto = textoDaPagina(htmlCartao);
+    const dados = dadosDoAparelhoNaBase(esperadoDoCartao.aparelhoId);
+    const leituras = valoresDoAparelho(esperadoDoCartao.aparelhoId);
+    expect(dados, `Aparelho ${esperadoDoCartao.aparelhoId} fora da base`).toBeDefined();
+    expect(leituras).toBeDefined();
+
+    // Uma única âncora cobre foto, prancha, título e leituras; o cartão inteiro
+    // é o alvo, nomeado pelo título da Análise.
+    expect(htmlCartao).toContain('class="home-destaque-analise"');
+    expect(htmlCartao).toContain(`aria-label="${esperadoDoCartao.titulo}"`);
+    expect(texto).toContain(esperadoDoCartao.titulo);
+    expect(texto).toContain(esperadoDoCartao.descricao);
+    expect(texto).toContain(dados?.modelo as string);
+    expect(texto).toContain(formatarCapacidade(esperadoDoCartao.capacidadeBtu));
+    expect(texto).toContain("IDRS");
+    expect(texto).toContain(leituras?.idrs as string);
+    expect(texto).toContain("Consumo anual");
+    expect(texto).toContain(leituras?.consumo as string);
+    expect(htmlCartao).toMatch(
+      new RegExp(`style="[^"]*object-position:${esperadoDoCartao.foco}"`),
+    );
+
+    // Marca: logotipo oficial com o nome no `alt`, ou o nome em texto quando
+    // não existe arquivo — sem placeholder.
+    if (esperadoDoCartao.logotipo !== undefined) {
+      expect(htmlCartao).toContain('class="marca-logo-imagem"');
+      expect(htmlCartao).toContain(
+        `alt="${esperadoDoCartao.logotipo}"`,
+      );
+      // O nome da marca não aparece como texto na prancha: só no `alt` do
+      // logotipo SVG. O título da Análise pode conter o nome, mas a prancha não.
+      const pranchaHtml = htmlCartao.match(
+        /<span class="home-destaque-prancha">[\s\S]*?<\/span>/,
+      )?.[0] ?? "";
+      expect(pranchaHtml).not.toContain(`>${esperadoDoCartao.logotipo}<`);
+    } else {
+      expect(htmlCartao).toContain(
+        `class="marca-logo-fallback">${esperadoDoCartao.marca}<`,
+      );
+      expect(htmlCartao).not.toContain('class="marca-logo-imagem"');
+    }
+
+    // O rodapé comercial fica fora da âncora da leitura.
+    expect(htmlCartao).toContain(
+      `href="/aparelhos/${esperadoDoCartao.aparelhoId}/"`,
+    );
+    expect(htmlCartao).toContain("Ver ficha técnica");
+    for (const url of esperadoDoCartao.ofertas) {
+      expect(htmlCartao).toContain(`href="${url}"`);
+    }
+    expect(htmlCartao).toContain('rel="sponsored nofollow noopener"');
+    expect(htmlCartao).toContain('target="_blank"');
+  }
+
+  const css = cssDaPagina(html);
+  // Grade 1/2/3 colunas com cartões de no máximo 26rem; o padding cresce com o
+  // breakpoint e o cartão é giz com hairline, sem sombra.
+  conterDeclaracoes(css, ".home-destaques-cartoes", [
+    "grid-template-columns:minmax(0,1fr)",
+    "justify-content:start",
+  ]);
+  expect(css).toMatch(
+    /@media \(width>=40rem\)\{\.home-destaques-cartoes\{grid-template-columns:repeat\(2,minmax\(0,26rem\)\)\}\}/,
+  );
+  expect(css).toMatch(
+    /@media \(width>=64rem\)\{\.home-destaques-cartoes\{grid-template-columns:repeat\(3,minmax\(0,26rem\)\)\}\}/,
+  );
+  conterDeclaracoes(css, ".home-destaque", [
+    "background:var(--giz)",
+    "border:1px solid var(--linha)",
+    "border-radius:var(--raio-lg)",
+    "padding:var(--esp-6)",
+  ]);
+  const regraCartao = regraCss(css, ".home-destaque").join(";");
+  expect(regraCartao).not.toContain("box-shadow");
+  expect(regraCartao).not.toContain("translateY");
+  conterDeclaracoes(css, ".home-destaque-imagem img", [
+    "aspect-ratio:4/3",
+    "object-fit:cover",
+  ]);
+  expect(css).toMatch(
+    /@media \(prefers-reduced-motion:no-preference\)\{\.home-destaque-imagem img\{transition:transform var\(--mov-destaque\)/,
+  );
+  conterDeclaracoes(css, ".home-destaque-analise", ["min-height:44px"]);
+  conterDeclaracoes(css, ".home-destaque-ficha", ["min-height:44px"]);
+  conterDeclaracoes(css, ".home-destaques-ver-todos", ["min-height:44px"]);
+}
+
+
+/**
  * Índice editorial (ticket 82, refeito): todas as Análises em pranchas iguais,
  * com a imagem real e a legenda em mono, e nenhuma data de publicação na rota.
  * A prova lê só o HTML e o CSS publicados — nenhum dado ou foto é inventado.
@@ -1311,11 +1422,17 @@ function conferirIndiceEditorial(
     }
 
     // A imagem de abertura é a real, com o alt do frontmatter; sem imagem, a
-    // prancha fica só com texto (nada de foto inventada).
+    // prancha fica só com texto (nada de foto inventada). O ponto focal é o
+    // mesmo da home: `imagemFoco` ou o centro.
     if (analise.imagem !== undefined) {
       expect(html).toMatch(
         new RegExp(
           `<img[^>]+alt="${(analise.imagemAlt ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`,
+        ),
+      );
+      expect(html).toMatch(
+        new RegExp(
+          `style="[^"]*object-position:${analise.imagemFoco ?? FOCO_PADRAO}"`,
         ),
       );
     }
@@ -1366,13 +1483,17 @@ function mdx(analise: AnaliseFixture, corpo: string): string {
     analise.imagem === undefined
       ? ""
       : `imagem: ${analise.imagem}\nimagemAlt: "${analise.imagemAlt ?? ""}"\n`;
+  const foco =
+    analise.imagemFoco === undefined
+      ? ""
+      : `imagemFoco: "${analise.imagemFoco}"\n`;
   return `---
 aparelhoId: ${analise.aparelhoId}
 slug: ${analise.slug}
 titulo: "${analise.titulo}"
 descricao: "${analise.descricao}"
 data: ${analise.data}
-${imagem}---
+${imagem}${foco}---
 
 ${corpo}
 `;
@@ -1619,22 +1740,71 @@ function dadosDoAparelhoNaBase(
 }
 
 /**
- * Dois Aparelhos distintos de 12.000 BTU/h: o build de fixture continua
- * exercitando o painel curado de 12.000 mesmo quando a ordem do CSV muda de
- * Versão. O seletor de duas capacidades vem da Oferta em 9.000 abaixo.
+ * As duas leituras técnicas que o cartão de destaque imprime, no mesmo formato
+ * da ficha — lidas do `consulta.json` publicado para o teste não repetir número.
  */
-const [aparelho, outroAparelho] = aparelhosNaCapacidade(12000);
-if (aparelho === undefined || outroAparelho === undefined) {
-  throw new Error(
-    "data/build/consulta.json precisa de dois Aparelhos de 12.000 BTU/h.",
-  );
+function valoresDoAparelho(
+  id: string,
+): { idrs: string; consumo: string } | undefined {
+  const itens = JSON.parse(
+    readFileSync(join(dataBuildDir, "consulta.json"), "utf8"),
+  ) as Array<{ id: string; idrs: number[]; consumosKwh: number[] }>;
+  const item = itens.find((candidato) => candidato.id === id);
+  if (item === undefined) {
+    return undefined;
+  }
+  return {
+    idrs: formatarFaixa(item.idrs),
+    consumo: formatarFaixa(item.consumosKwh, " kWh/ano"),
+  };
 }
-const idsConhecidos = new Set([aparelho.id, outroAparelho.id]);
 
 /**
- * Um Aparelho de uma segunda capacidade curada (9.000 BTU/h) e sem 12.000, para
- * o build de fixture exercitar o seletor de capacidade da home com dois
- * painéis — o dado publicado tem uma capacidade só com destaque.
+ * Os Aparelhos de fixture saem da base publicada, não de ids escritos à mão.
+ * São quatro de 12.000 BTU/h com Análise, imagem e Oferta (um com logotipo
+ * GREE e os outros sem SVG), mais um de 12.000 sem Oferta, um de 12.000 só com
+ * Oferta (sem imagem) e um fora da tabela. A concorrência de 12.000 exercita o
+ * teto de três cartões por capacidade; os 9.000 dão o segundo painel; os 18.000
+ * provam que uma capacidade só com Oferta não vira bloco. Só entra Aparelho cuja
+ * lista de Variantes é exatamente a capacidade pedida: um modelo que também
+ * declare 9.000 apareceria nos dois painéis.
+ */
+function aparelhoDaFixture(capacidadeBtu: number, marca: string): AparelhoDaBase {
+  const capacidadesPorId = new Map(
+    (
+      JSON.parse(
+        readFileSync(join(dataBuildDir, "consulta.json"), "utf8"),
+      ) as Array<{ id: string; capacidadesBtu: number[] }>
+    ).map((item) => [item.id, item.capacidadesBtu]),
+  );
+  const encontrado = aparelhosNaCapacidade(capacidadeBtu).find(
+    (item) =>
+      item.marca === marca &&
+      capacidadesPorId.get(item.id)?.length === 1 &&
+      capacidadesPorId.get(item.id)?.[0] === capacidadeBtu,
+  );
+  if (encontrado === undefined) {
+    throw new Error(
+      `data/build/consulta.json precisa de um Aparelho de ${capacidadeBtu} BTU/h da marca ${marca}.`,
+    );
+  }
+  return encontrado;
+}
+
+const aparelho = aparelhoDaFixture(12000, "SPRINGER MIDEA");
+const outroAparelho = aparelhoDaFixture(12000, "CONSUL");
+const greeAparelho = aparelhoDaFixture(12000, "GREE");
+const aufitAparelho = aparelhoDaFixture(12000, "AUFIT");
+const kianAparelho = aparelhoDaFixture(12000, "KIAN");
+const lifeAparelho = aparelhoDaFixture(12000, "LIFE");
+
+const idsConhecidos = new Set(
+  aparelhosNaCapacidade(12000).map((item) => item.id),
+);
+
+/**
+ * Um Aparelho de outra capacidade curada (9.000 e 18.000 BTU/h) e sem 12.000,
+ * para o build exercitar o segundo painel e a capacidade que só tem Oferta.
  */
 function idNaCapacidade(capacidadeBtu: number): string {
   const itens = JSON.parse(
@@ -1653,33 +1823,105 @@ function idNaCapacidade(capacidadeBtu: number): string {
   }
   return encontrado.id;
 }
+
+function aparelhoPorId(id: string): AparelhoDaBase {
+  const encontrado = aparelhosDaBase().find((item) => item.id === id);
+  if (encontrado === undefined) {
+    throw new Error(`Aparelho ausente de data/build/aparelhos.json: ${id}`);
+  }
+  return encontrado;
+}
+
+const aparelho9000 = aparelhoPorId(idNaCapacidade(9000));
+const aparelho18000 = aparelhoPorId(idNaCapacidade(18000));
+
+const imagemPrincipal =
+  "analises/samsung-windfree-ai-pro-12000/abertura.webp";
+const imagemSecundaria =
+  "analises/samsung-windfree-ai-pro-12000/windfree.webp";
+
 const valida: AnaliseFixture = {
   aparelhoId: aparelho.id,
   slug: "analise-fixture-decisao",
   titulo: "Vale a pena a análise de fixture?",
   descricao: "Uma leitura editorial do Aparelho de fixture.",
   data: "2026-10-20",
-  // A Análise mais recente da fixture tem imagem real; as outras duas
-  // exercitam o cartão que abre pela data e pelo título (ticket 108).
-  imagem: "analises/samsung-windfree-ai-pro-12000/abertura.webp",
+  imagem: imagemPrincipal,
   imagemAlt: "Abertura da análise de fixture",
 };
-const ausente: AnaliseFixture = {
-  aparelhoId: "ap-000000000000",
-  slug: "analise-fixture-ausente",
-  titulo: "Um modelo fora da tabela atual",
-  descricao: "Análise de um Aparelho que não consta na Versão atual.",
+const validaGree: AnaliseFixture = {
+  aparelhoId: greeAparelho.id,
+  slug: "analise-fixture-gree",
+  titulo: "A Gree no teste de fixture",
+  descricao: "Uma leitura editorial do Aparelho de 12.000 BTU/h da Gree.",
   data: "2026-10-19",
-  imagem: "analises/samsung-windfree-ai-pro-12000/windfree.webp",
-  imagemAlt: "Abertura da segunda análise de fixture",
+  imagem: imagemSecundaria,
+  imagemAlt: "Abertura da análise da Gree",
+  imagemFoco: "30% 40%",
+};
+const validaAufit: AnaliseFixture = {
+  aparelhoId: aufitAparelho.id,
+  slug: "analise-fixture-aufit",
+  titulo: "A AUFIT no teste de fixture",
+  descricao: "Uma leitura editorial do Aparelho de 12.000 BTU/h da AUFIT.",
+  data: "2026-10-18",
+  imagem: imagemPrincipal,
+  imagemAlt: "Abertura da análise da AUFIT",
+};
+const validaKian: AnaliseFixture = {
+  aparelhoId: kianAparelho.id,
+  slug: "analise-fixture-kian",
+  titulo: "A KIAN no teste de fixture",
+  descricao: "Uma leitura editorial do Aparelho de 12.000 BTU/h da KIAN.",
+  data: "2026-10-17",
+  imagem: imagemSecundaria,
+  imagemAlt: "Abertura da análise da KIAN",
 };
 const semOferta: AnaliseFixture = {
   aparelhoId: outroAparelho.id,
   slug: "analise-fixture-sem-oferta",
   titulo: "Um Aparelho sem Oferta",
   descricao: "Análise de um Aparelho que não tem Oferta cadastrada.",
-  data: "2026-10-18",
+  data: "2026-10-16",
 };
+const semImagem: AnaliseFixture = {
+  aparelhoId: lifeAparelho.id,
+  slug: "analise-fixture-sem-imagem",
+  titulo: "Um Aparelho com Oferta e sem imagem",
+  descricao: "Análise sem imagem de abertura, que não vira cartão de destaque.",
+  data: "2026-10-15",
+};
+const ausente: AnaliseFixture = {
+  aparelhoId: "ap-000000000000",
+  slug: "analise-fixture-ausente",
+  titulo: "Um modelo fora da tabela atual",
+  descricao: "Análise de um Aparelho que não consta na Versão atual.",
+  data: "2026-10-14",
+  imagem: imagemSecundaria,
+  imagemAlt: "Abertura da segunda análise de fixture",
+};
+const valida9000: AnaliseFixture = {
+  aparelhoId: aparelho9000.id,
+  slug: "analise-fixture-9000",
+  titulo: "O Aparelho de 9.000 BTU/h",
+  descricao: "Uma leitura editorial do Aparelho de 9.000 BTU/h.",
+  data: "2026-10-13",
+  imagem: imagemPrincipal,
+  imagemAlt: "Abertura da análise de 9.000 BTU/h",
+};
+
+/** As oito Análises da fixture, da mais recente para a mais antiga. */
+const analisesFixture: AnaliseFixture[] = [
+  valida,
+  validaGree,
+  validaAufit,
+  validaKian,
+  semOferta,
+  semImagem,
+  ausente,
+  valida9000,
+];
+
 const oferta: Oferta = {
   aparelhoId: aparelho.id,
   loja: "Mercado Livre",
@@ -1690,12 +1932,46 @@ const ofertaAmazon: Oferta = {
   loja: "Amazon",
   url: "https://www.amazon.com.br/aparelho-fixture",
 };
+const ofertaGree: Oferta = {
+  aparelhoId: greeAparelho.id,
+  loja: "Amazon",
+  url: "https://www.amazon.com.br/aparelho-fixture-gree",
+};
+const ofertaAufit: Oferta = {
+  aparelhoId: aufitAparelho.id,
+  loja: "Mercado Livre",
+  url: "https://www.mercadolivre.com.br/aparelho-fixture-aufit",
+};
+const ofertaKian: Oferta = {
+  aparelhoId: kianAparelho.id,
+  loja: "Amazon",
+  url: "https://www.amazon.com.br/aparelho-fixture-kian",
+};
+const ofertaSemImagem: Oferta = {
+  aparelhoId: lifeAparelho.id,
+  loja: "Amazon",
+  url: "https://www.amazon.com.br/aparelho-fixture-sem-imagem",
+};
 const ofertaOutraCapacidade: Oferta = {
-  aparelhoId: idNaCapacidade(9000),
+  aparelhoId: aparelho9000.id,
   loja: "Amazon",
   url: "https://www.amazon.com.br/aparelho-fixture-9000",
 };
+const ofertaSemDestaque: Oferta = {
+  aparelhoId: aparelho18000.id,
+  loja: "Amazon",
+  url: "https://www.amazon.com.br/aparelho-fixture-18000",
+};
 const ofertasFixture: Oferta[] = [oferta, ofertaAmazon];
+const ofertasDoBuild: Oferta[] = [
+  ...ofertasFixture,
+  ofertaGree,
+  ofertaAufit,
+  ofertaKian,
+  ofertaSemImagem,
+  ofertaOutraCapacidade,
+  ofertaSemDestaque,
+];
 
 const diretoriosTemporarios: string[] = [];
 
@@ -1721,7 +1997,7 @@ describe("build com uma Análise de fixture", () => {
     const ofertasJson = join(fixtureBase, "ofertas-fixture.json");
     writeFileSync(
       ofertasJson,
-      JSON.stringify([...ofertasFixture, ofertaOutraCapacidade], null, 2),
+      JSON.stringify(ofertasDoBuild, null, 2),
     );
     writeFileSync(
       join(fixtureBase, "valida.mdx"),
@@ -1780,14 +2056,16 @@ describe("build com uma Análise de fixture", () => {
         ].join("\n"),
       ),
     );
-    writeFileSync(
-      join(fixtureBase, "ausente.mdx"),
-      mdx(ausente, "O conteúdo editorial continua publicado."),
-    );
-    writeFileSync(
-      join(fixtureBase, "sem-oferta.mdx"),
-      mdx(semOferta, "Um Aparelho que não tem Oferta cadastrada."),
-    );
+    // As demais Análises cobrem os estados de exclusão e a segunda capacidade:
+    // sem Oferta, sem imagem, fora da tabela, quarto de 12.000 e um de 9.000.
+    for (const analise of analisesFixture.filter(
+      (candidata) => candidata.slug !== valida.slug,
+    )) {
+      writeFileSync(
+        join(fixtureBase, `${analise.slug}.mdx`),
+        mdx(analise, `Corpo editorial da fixture: ${analise.titulo}`),
+      );
+    }
 
     buildarSite(fixtureBase, ofertasJson);
 
@@ -1875,6 +2153,33 @@ describe("build com uma Análise de fixture", () => {
     // antigo (`.cta-acao`) não existe mais no HTML.
     expect(htmlValida).not.toContain('class="cta-acao"');
     expect(htmlValida).toContain('class="botao botao-secundario"');
+    // Os CTAs de produto identificam a Marca (ticket 114): o SPRINGER MIDEA
+    // não tem SVG e aparece em texto; os CTAs genéricos não ganham marca.
+    const ctasValida = [
+      ...htmlValida.matchAll(/<section class="cta-cartao">[\s\S]*?<\/section>/g),
+    ].map((achado) => achado[0]);
+    const ctaOfertaValida = ctasValida.find((cta) =>
+      cta.includes("Ver oferta"),
+    );
+    expect(ctaOfertaValida).toContain(
+      'class="marca-logo-fallback">SPRINGER MIDEA<',
+    );
+    const ctaAssistenteValida = ctasValida.find((cta) =>
+      cta.includes("Calcular os BTUs do meu ambiente"),
+    );
+    expect(ctaAssistenteValida).not.toContain("marca-logo");
+
+    // A Análise de uma Marca com SVG publica o desenho no CTA de produto.
+    const htmlGreeAnalise = lerHtml("analises", validaGree.slug);
+    const ctaGree = [
+      ...htmlGreeAnalise.matchAll(
+        /<section class="cta-cartao">[\s\S]*?<\/section>/g,
+      ),
+    ]
+      .map((achado) => achado[0])
+      .find((cta) => cta.includes("Ver oferta"));
+    expect(ctaGree).toContain('class="marca-logo-imagem"');
+    expect(ctaGree).toContain('alt="Gree"');
     // O CTA de Oferta leva ao link afiliado com o logotipo da loja e o nome
     // acessível completo; o aviso visível saiu do cartão (ticket 108) e ficou
     // no `title` do logo. As duas lojas usam o SVG oficial em cartão de marca.
@@ -1965,13 +2270,14 @@ describe("build com uma Análise de fixture", () => {
       "Não fazem parte dos dados técnicos do INMETRO",
     );
 
-    conferirIndiceEditorial(lerHtml("analises"), [valida, ausente, semOferta]);
+    conferirIndiceEditorial(lerHtml("analises"), analisesFixture);
 
-    // A home exibe a grade estática de Análises em destaque (ticket 108): as
-    // três Análises mais recentes, cada uma num cartão, todos no HTML do build.
+    // A home tem uma única vitrine de produto (ticket 114): **Aparelhos em
+    // destaque**, com os modelos que têm Análise publicada com imagem **e** ao
+    // menos uma Oferta. "Análises em destaque" saiu da home e do repositório.
     const htmlHome = lerHtml("");
     conferirCabecalho(htmlHome, { capa: true, icones: 4 });
-    // A home virou um hub (ticket 46): os nove blocos são gerados no build.
+    // A home virou um hub (ticket 46): os blocos são gerados no build.
     conferirHomeHub(htmlHome);
     expect(htmlHome).toContain(">Aparelhos</span></a>");
     expect(htmlHome).toContain(">Análises</span></a>");
@@ -1990,127 +2296,99 @@ describe("build com uma Análise de fixture", () => {
     const jsonLdHome = jsonLdDaPagina(htmlHome);
     expect(jsonLdHome["@type"]).toBe("WebSite");
     expect(jsonLdHome.name).toBe("Especialista do Ar");
-    expect(htmlHome).toContain("Análises em destaque");
+    expect(htmlHome).not.toContain("Análises em destaque");
+    expect(htmlHome).not.toContain("analises-destaque");
     expect(htmlHome).toContain('href="/analises/"');
-    for (const analise of [valida, ausente, semOferta]) {
-      expect(htmlHome).toContain(`href="/analises/${analise.slug}/"`);
-      expect(htmlHome).toContain(analise.titulo);
-      expect(htmlHome).toContain(analise.descricao);
-    }
 
-    // Com três Análises publicadas, a grade tem três cartões — um por Análise,
-    // na ordem da mais recente para a mais antiga — e nenhum markup ou script
-    // de carrossel. O link “Todas as análises” fica uma vez só, no cabeçalho.
-    expect(htmlHome).toContain('class="analises-destaque"');
-    expect(htmlHome).not.toContain("data-carrossel");
-    expect(htmlHome).not.toContain("aria-roledescription");
-    expect(htmlHome).not.toContain("Pausar");
-    expect(htmlHome).not.toContain("1 / 3");
-    expect(htmlHome).not.toContain("AnalisesCarrossel");
-    expect(htmlHome.match(/Todas as análises/g) ?? []).toHaveLength(1);
-    const inicioDestaques = htmlHome.indexOf('class="analises-destaque"');
-    const destaquesHtml = htmlHome.slice(
-      inicioDestaques,
-      htmlHome.indexOf("</section>", inicioDestaques),
-    );
-    expect(destaquesHtml).toContain('class="analises-destaque-grade"');
-    expect(destaquesHtml.match(/class="analises-cartao"/g) ?? []).toHaveLength(
-      3,
-    );
-    expect(destaquesHtml).toContain('href="/analises/"');
-    expect(destaquesHtml).toContain("Todas as análises");
-    // A ordem da grade é a ordem das datas, decrescente.
-    const posicoes = [valida, ausente, semOferta].map((analise) =>
-      destaquesHtml.indexOf(`href="/analises/${analise.slug}/"`),
-    );
-    expect(posicoes.every((posicao) => posicao >= 0)).toBe(true);
-    expect(posicoes[0]).toBeLessThan(posicoes[1] as number);
-    expect(posicoes[1]).toBeLessThan(posicoes[2] as number);
-    // Duas Análises com imagem real abrem pelo cartão de imagem; a seção fica
-    // abaixo da dobra, então as duas carregam de forma lazy (ticket 88). A
-    // terceira, sem imagem, abre pelo título.
-    expect(destaquesHtml.match(/analises-cartao-imagem/g) ?? []).toHaveLength(
-      2,
-    );
-    expect(destaquesHtml).toContain('alt="Abertura da análise de fixture"');
-    expect(destaquesHtml).toContain(
-      'alt="Abertura da segunda análise de fixture"',
-    );
-    expect(destaquesHtml).not.toContain('loading="eager"');
-    expect(destaquesHtml).toContain('loading="lazy"');
-    // A terceira Análise não tem imagem: o cartão abre pelo título, sem
-    // fotografia inventada nem bloco decorativo.
-    const cartoesDestaque = [
-      ...destaquesHtml.matchAll(
-        /<article class="analises-cartao">[\s\S]*?<\/article>/g,
-      ),
-    ].map((match) => match[0]);
-    expect(cartoesDestaque).toHaveLength(3);
-    const cartaoSemImagem = cartoesDestaque[2] ?? "";
-    expect(cartaoSemImagem).not.toContain("analises-cartao-imagem");
-    expect(cartaoSemImagem).toContain(`>${semOferta.titulo}</a>`);
-    // Nenhum cartão publica a data de publicação: ela só ordena o build.
-    expect(destaquesHtml).not.toContain("<time");
-    expect(destaquesHtml).not.toContain("datetime=");
-    expect(destaquesHtml).not.toContain("analises-destaque-data");
-    for (const analise of [valida, ausente, semOferta]) {
-      expect(destaquesHtml).not.toContain(analise.data);
+    // Quatro Análises de 12.000 têm imagem e Oferta, mas o teto é três: a mais
+    // antiga (KIAN) fica fora. A de 9.000 abre o segundo painel.
+    conferirAparelhosEmDestaque(htmlHome, {
+      capacidades: [9000, 12000],
+      capacidadesAusentes: [18000],
+      cartoes: [
+        {
+          aparelhoId: aparelho9000.id,
+          slug: valida9000.slug,
+          titulo: valida9000.titulo,
+          descricao: valida9000.descricao,
+          marca: aparelho9000.marca,
+          capacidadeBtu: 9000,
+          ofertas: [ofertaOutraCapacidade.url],
+          foco: FOCO_PADRAO,
+        },
+        {
+          aparelhoId: aparelho.id,
+          slug: valida.slug,
+          titulo: valida.titulo,
+          descricao: valida.descricao,
+          marca: aparelho.marca,
+          capacidadeBtu: 12000,
+          ofertas: [oferta.url, ofertaAmazon.url],
+          foco: FOCO_PADRAO,
+        },
+        {
+          aparelhoId: greeAparelho.id,
+          slug: validaGree.slug,
+          titulo: validaGree.titulo,
+          descricao: validaGree.descricao,
+          marca: greeAparelho.marca,
+          logotipo: "Gree",
+          capacidadeBtu: 12000,
+          ofertas: [ofertaGree.url],
+          foco: "30% 40%",
+        },
+        {
+          aparelhoId: aufitAparelho.id,
+          slug: validaAufit.slug,
+          titulo: validaAufit.titulo,
+          descricao: validaAufit.descricao,
+          marca: aufitAparelho.marca,
+          capacidadeBtu: 12000,
+          ofertas: [ofertaAufit.url],
+          foco: FOCO_PADRAO,
+        },
+      ],
+    });
+    // Quem está fora do teto, sem imagem, sem Oferta ou fora da tabela continua
+    // no índice de Análises, mas não vira cartão nem publica a Oferta na home.
+    for (const analise of [validaKian, semImagem, semOferta, ausente]) {
+      expect(htmlHome).not.toContain(`href="/analises/${analise.slug}/"`);
     }
-    // A Oferta é uma linha por loja, com o aviso no tooltip do logo; o título
-    // “Onde comprar” e o parágrafo de divulgação não existem mais no cartão.
-    expect(destaquesHtml).toContain('title="link de afiliado"');
-    expect(destaquesHtml).toContain('rel="sponsored nofollow noopener"');
-    expect(destaquesHtml).not.toContain("Onde comprar");
+    expect(htmlHome).not.toContain(ofertaKian.url);
+    expect(htmlHome).not.toContain(ofertaSemImagem.url);
+    // Capacidade só com Oferta não vira bloco nem publica o link comercial.
+    expect(htmlHome).not.toContain(ofertaSemDestaque.url);
 
-    // O bloco da capacidade (ticket 96) traz o Aparelho da fixture no mesmo
-    // cartão: identidade, dados técnicos, link da Análise e link de afiliado.
-    const inicioBloco = htmlHome.indexOf('id="capacidade-12000"');
-    const blocoCapacidade = htmlHome.slice(
-      inicioBloco,
-      htmlHome.indexOf("</section>", inicioBloco),
-    );
-    expect(blocoCapacidade).toContain(`href="/aparelhos/${aparelho.id}/"`);
-    expect(blocoCapacidade).toContain(`href="/analises/${valida.slug}/"`);
-    for (const ofertaPublicada of ofertasFixture) {
-      expect(blocoCapacidade).toContain(`href="${ofertaPublicada.url}"`);
-    }
-    expect(textoDaPagina(blocoCapacidade)).toContain(aparelho.marca);
-    expect(textoDaPagina(blocoCapacidade)).toContain(aparelho.modelo);
-    expect(blocoCapacidade).toContain('alt="Mercado Livre"');
-    expect(blocoCapacidade).toContain('alt="Amazon"');
-    expect(blocoCapacidade).not.toContain(">Mercado Livre<");
-    expect(blocoCapacidade).not.toContain(">Amazon<");
-    expect(blocoCapacidade).toContain('title="link de afiliado"');
-
-    // Duas capacidades com conteúdo no build de fixture (9.000 e 12.000): o
-    // seletor nasce em chips, na ordem da curadoria, com o primeiro painel
-    // ativo, e o HTML traz os dois painéis sem `hidden` — o script inline só
-    // esconde o inativo depois de inicializar, então sem JavaScript a lista
-    // aparece inteira.
+    // Duas capacidades com cartões (9.000 e 12.000): o seletor nasce em chips,
+    // na ordem da curadoria, com o primeiro painel ativo, e o HTML traz os dois
+    // painéis sem `hidden` — o script inline só esconde o inativo depois de
+    // inicializar, então sem JavaScript a lista aparece inteira.
     expect(htmlHome).toContain('class="home-destaques-seletor-rotulo"');
     expect(htmlHome).not.toContain('class="home-destaques-rotulo"');
-    expect(htmlHome.match(/class="home-destaques-chip"/g) ?? []).toHaveLength(
-      2,
-    );
     expect(htmlHome).toContain(
       'data-painel="capacidade-9000" aria-pressed="true"',
     );
     expect(htmlHome).toContain(
       'data-painel="capacidade-12000" aria-pressed="false"',
     );
-    expect(htmlHome.match(/class="home-destaques-painel"/g) ?? []).toHaveLength(
-      2,
-    );
     expect(htmlHome).not.toMatch(/class="home-destaques-painel"[^>]*hidden/);
-    expect(htmlHome).toContain('id="capacidade-9000"');
     const inicio9000 = htmlHome.indexOf('id="capacidade-9000"');
     const painel9000 = htmlHome.slice(
       inicio9000,
-      htmlHome.indexOf('class="home-destaques-painel"', inicio9000),
+      htmlHome.indexOf('id="capacidade-12000"', inicio9000),
     );
-    expect(painel9000).toContain('class="home-destaque-cartao"');
-    expect(painel9000).toContain(`href="${ofertaOutraCapacidade.url}"`);
-    expect(painel9000).not.toContain('href="/analises/');
+    expect(painel9000.match(/class="home-destaque-cartao"/g) ?? []).toHaveLength(
+      1,
+    );
+    expect(painel9000).toContain(`href="/analises/${valida9000.slug}/"`);
+    const inicio12000 = htmlHome.indexOf('id="capacidade-12000"');
+    const painel12000 = htmlHome.slice(
+      inicio12000,
+      htmlHome.indexOf("</section>", inicio12000),
+    );
+    expect(
+      painel12000.match(/class="home-destaque-cartao"/g) ?? [],
+    ).toHaveLength(3);
 
     // Os cards de Aparelhos analisados do Assistente (ticket 42) são montados
     // no build: o mapa capacidade → analisados viaja nas props da ilha, então a
@@ -2136,19 +2414,19 @@ describe("build com uma Análise de fixture", () => {
       "https://especialista-do-ar.pages.dev/aparelhos/",
     );
 
-    // Na home, só o Aparelho na Versão atual e com Oferta ganha CTA — o Ausente e
-    // o Aparelho sem Oferta não geram link comercial nenhum.
+    // Na home, só o Aparelho com Análise e Oferta ganha link comercial — o
+    // Ausente, o sem Oferta e o sem imagem não geram CTA.
     for (const ofertaPublicada of ofertasFixture) {
       expect(htmlHome).toContain(`href="${ofertaPublicada.url}"`);
     }
     expect(htmlHome).toContain('rel="sponsored nofollow noopener"');
     expect(htmlHome).toContain('target="_blank"');
-    // O cartão de Análise não abre uma seção “Onde comprar”: a Oferta é uma
-    // linha de loja no rodapé do cartão (ticket 108).
+    // O cartão de destaque não abre uma seção “Onde comprar”: a Oferta é uma
+    // linha de loja no rodapé do cartão (ticket 114).
     expect(htmlHome).not.toContain("Onde comprar");
-    // Duas Ofertas no destaque da Análise, duas no cartão de 12.000 (que
-    // carrega todas as Ofertas do Aparelho, ticket 106) e uma no cartão da
-    // segunda capacidade.
+    // Duas Ofertas no cartão de 12.000 mais recente (o principal carrega todas
+    // as Ofertas do Aparelho, ticket 106), uma no da GREE, uma no da AUFIT e
+    // uma no de 9.000: cinco links comerciais, sem os cartões cortados.
     expect(htmlHome.match(/rel="sponsored/g) ?? []).toHaveLength(5);
 
     // O bloco é gerado no build: o cliente não baixa `ofertas.json` nem
@@ -2169,32 +2447,18 @@ describe("build com uma Análise de fixture", () => {
     const inventario = JSON.parse(
       readFileSync(join(distDir, "analises.json"), "utf8"),
     ) as Array<Record<string, string>>;
-    expect(inventario).toEqual([
-      {
-        slug: valida.slug,
-        url: `/analises/${valida.slug}/`,
-        aparelhoId: valida.aparelhoId,
-        titulo: valida.titulo,
-        descricao: valida.descricao,
-        data: valida.data,
-      },
-      {
-        slug: ausente.slug,
-        url: `/analises/${ausente.slug}/`,
-        aparelhoId: ausente.aparelhoId,
-        titulo: ausente.titulo,
-        descricao: ausente.descricao,
-        data: ausente.data,
-      },
-      {
-        slug: semOferta.slug,
-        url: `/analises/${semOferta.slug}/`,
-        aparelhoId: semOferta.aparelhoId,
-        titulo: semOferta.titulo,
-        descricao: semOferta.descricao,
-        data: semOferta.data,
-      },
-    ]);
+    // O `analises.json` publica as oito Análises na ordem do carregador
+    // (data decrescente), sem o campo da imagem, que é site-only.
+    expect(inventario).toEqual(
+      analisesFixture.map((analise) => ({
+        slug: analise.slug,
+        url: `/analises/${analise.slug}/`,
+        aparelhoId: analise.aparelhoId,
+        titulo: analise.titulo,
+        descricao: analise.descricao,
+        data: analise.data,
+      })),
+    );
 
     const htmlAusente = lerHtml("analises", ausente.slug);
     expect(htmlAusente).toContain("não consta na Versão atual");
@@ -2374,8 +2638,8 @@ describe("build com uma Análise de fixture", () => {
     // e os links antigos são redirecionados para a tabela de Aparelhos.
     esperarSemBuscaAntiga();
     conferirPagina404();
-    // As páginas base mais as 3 Análises da fixture e o índice `/analises/`.
-    expect(contarHtml(distDir)).toBe(PAGINAS_BASE + 3 + 1);
+    // As páginas base mais as 8 Análises da fixture e o índice `/analises/`.
+    expect(contarHtml(distDir)).toBe(PAGINAS_BASE + 8 + 1);
   }, 600_000);
 
   it("pré-carrega só a navegação deliberada, nunca a tabela nem a Oferta (ticket 90)", () => {
@@ -2398,7 +2662,8 @@ describe("build com uma Análise de fixture", () => {
       expect(rodape).toContain(`href="${pagina.href}" data-astro-prefetch`);
     }
 
-    // CTAs do hero (ilha React), cartões de Aparelho e cartões de Análise.
+    // CTAs do hero (ilha React) e os três destinos do cartão de Aparelho em
+    // destaque: a Análise, o "Ver todos" da capacidade e a ficha técnica.
     expect(home).toMatch(
       /class="botao botao-primario" href="\/assistente\/\?[^"]*" data-astro-prefetch=""/,
     );
@@ -2406,12 +2671,14 @@ describe("build com uma Análise de fixture", () => {
       /class="botao botao-secundario" href="\/aparelhos\/\?btu=\d+" data-astro-prefetch=""/,
     );
     expect(home).toMatch(
-      /<a href="\/aparelhos\/ap-[^"]+\/" data-astro-prefetch>/,
+      /<a class="home-destaques-ver-todos" href="\/aparelhos\/\?btu=\d+" data-astro-prefetch/,
     );
-    expect(home).toContain(
-      '<a class="analises-destaque-todas" href="/analises/" data-astro-prefetch',
+    expect(home).toMatch(
+      /<a class="home-destaque-analise" href="\/analises\/[^"]+"[^>]*data-astro-prefetch/,
     );
-    expect(home).toMatch(/<a href="\/analises\/[^"]+" data-astro-prefetch>/);
+    expect(home).toMatch(
+      /<a class="home-destaque-ficha" href="\/aparelhos\/ap-[^"]+" data-astro-prefetch>/,
+    );
 
     // Cartões do índice: a foto também navega para a Análise.
     const indice = lerHtml("analises");
@@ -2487,28 +2754,22 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     conferirCabecalho(htmlHome, { capa: true, icones: 3 });
     expect(htmlHome).not.toContain('href="/analises/"');
     expect(htmlHome).not.toContain("Análises em destaque");
-    // Sem Análise, a seção não renderiza: nem grade, nem cartões, nem script.
-    expect(htmlHome).not.toContain('<section class="analises-destaque"');
-    expect(htmlHome).not.toContain("analises-destaque-grade");
-    expect(htmlHome).not.toContain("data-carrossel");
-    // Sem Análise, o único link comercial da home é o do bloco de capacidade,
-    // que segue com a Oferta publicada em `ofertas.json` (ticket 96).
-    const inicioBlocoSemAnalise = htmlHome.indexOf('id="capacidade-12000"');
-    const blocoSemAnalise = htmlHome.slice(
-      inicioBlocoSemAnalise,
-      htmlHome.indexOf("</section>", inicioBlocoSemAnalise),
-    );
-    expect(blocoSemAnalise.match(/rel="sponsored/g) ?? []).toHaveLength(1);
+    // Sem Análise, a vitrine inteira não renderiza: nem seção, nem painel, nem
+    // cartão, nem link comercial. "Análises em destaque" também não volta.
+    expect(htmlHome).not.toContain('class="home-destaques"');
+    expect(htmlHome).not.toContain("Aparelhos em destaque");
+    expect(htmlHome).not.toContain("home-destaques-painel");
+    expect(htmlHome).not.toContain('class="home-destaque-cartao"');
+    expect(htmlHome).not.toContain("analises-destaque");
+    expect(htmlHome).not.toContain('rel="sponsored');
 
-    // A home (ticket 46) continua o hub com os nove blocos; só o de Análises em
-    // destaque some quando não há nenhuma Análise publicada.
+    // A home (ticket 46) continua o hub; a vitrine de Aparelhos em destaque é
+    // a única seção que depende de Análise publicada.
     conferirHomeHub(htmlHome);
     expect(htmlHome).toContain(">Aparelhos</span></a>");
     expect(htmlHome).not.toContain(">Análises</span></a>");
     expect(htmlHome).not.toContain("Buscar no site");
     expect(htmlHome).not.toContain('class="tabela-aparelhos"');
-    // Sem Análise, os blocos seguem com as Ofertas publicadas (ticket 96).
-    expect(htmlHome).toContain('id="capacidade-12000"');
     // A home usa a largura de capa (ticket 113): o campo do hero atravessa a
     // viewport e o conteúdo interno volta à shell.
     expect(htmlHome).toContain('<body data-largura="capa">');

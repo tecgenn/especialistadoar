@@ -1,5 +1,6 @@
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
 import { describe, expect, it } from "vitest";
+import type { Analise } from "../src/lib/analises.ts";
 import {
   capacidadesComDestaque,
   contarBase,
@@ -146,7 +147,7 @@ describe("FAQ e JSON-LD", () => {
   });
 });
 
-describe("destaques por capacidade (ticket 96)", () => {
+describe("destaques por capacidade (ticket 114)", () => {
   function oferta(
     aparelhoId: string,
     titulo?: string,
@@ -161,30 +162,51 @@ describe("destaques por capacidade (ticket 96)", () => {
     };
   }
 
-  it("só inclui Aparelhos da capacidade com Análise publicada ou Oferta", () => {
+  function analise(over: Partial<Analise> = {}): Analise {
+    return {
+      aparelhoId: "ap-aaaaaaaaaaaa",
+      slug: "analise-a",
+      titulo: "Análise A",
+      descricao: "Resumo da Análise A.",
+      data: "2026-10-20",
+      url: "/analises/analise-a/",
+      imagem: "analises/a/abertura.webp",
+      imagemAlt: "Abertura da Análise A",
+      ...over,
+    };
+  }
+
+  it("só inclui Aparelho com Análise publicada com imagem e ao menos uma Oferta", () => {
     const dataset = [
       item({ id: "sem", capacidadesBtu: [9000] }),
-      item({ id: "analisado", capacidadesBtu: [9000] }),
-      item({ id: "ofertado", capacidadesBtu: [9000] }),
-      item({ id: "outra", capacidadesBtu: [12000] }),
+      item({ id: "valido", capacidadesBtu: [9000] }),
+      item({ id: "sem-oferta", capacidadesBtu: [9000] }),
+      item({ id: "sem-imagem", capacidadesBtu: [9000] }),
+      item({ id: "so-oferta", capacidadesBtu: [9000] }),
     ];
     const cartoes = destaquesPorCapacidade(
       {
         dataset,
         analisesPorAparelho: new Map([
-          ["analisado", { titulo: "Análise A", url: "/analises/a/" }],
+          ["valido", analise({ aparelhoId: "valido" })],
+          ["sem-oferta", analise({ aparelhoId: "sem-oferta" })],
+          [
+            "sem-imagem",
+            analise({ aparelhoId: "sem-imagem", imagem: undefined }),
+          ],
         ]),
-        ofertasPorAparelho: new Map([["ofertado", [oferta("ofertado")]]]),
+        ofertasPorAparelho: new Map([
+          ["valido", [oferta("valido")]],
+          ["sem-imagem", [oferta("sem-imagem")]],
+          ["so-oferta", [oferta("so-oferta")]],
+        ]),
       },
       9000,
     );
-    expect(cartoes.map((cartao) => cartao.aparelhoId)).toEqual([
-      "analisado",
-      "ofertado",
-    ]);
+    expect(cartoes.map((cartao) => cartao.aparelhoId)).toEqual(["valido"]);
   });
 
-  it("limita a três cartões e não repete um Aparelho com Análise e Oferta", () => {
+  it("ordena pela recência da Análise e limita a três cartões", () => {
     const dataset = ["a", "b", "c", "d", "e"].map((id) =>
       item({ id, capacidadesBtu: [12000] }),
     );
@@ -192,7 +214,11 @@ describe("destaques por capacidade (ticket 96)", () => {
       {
         dataset,
         analisesPorAparelho: new Map([
-          ["a", { titulo: "Análise A", url: "/analises/a/" }],
+          ["a", analise({ aparelhoId: "a", data: "2026-10-10" })],
+          ["b", analise({ aparelhoId: "b", data: "2026-10-24" })],
+          ["c", analise({ aparelhoId: "c", data: "2026-10-22" })],
+          ["d", analise({ aparelhoId: "d", data: "2026-10-23" })],
+          ["e", analise({ aparelhoId: "e", data: "2026-10-21" })],
         ]),
         ofertasPorAparelho: new Map(
           ["a", "b", "c", "d", "e"].map((id) => [id, [oferta(id)]]),
@@ -200,36 +226,32 @@ describe("destaques por capacidade (ticket 96)", () => {
       },
       12000,
     );
-    expect(cartoes.map((cartao) => cartao.aparelhoId)).toEqual(["a", "b", "c"]);
+    expect(cartoes.map((cartao) => cartao.aparelhoId)).toEqual(["b", "d", "c"]);
   });
 
-  it("abre com os analisados e depois mantém a ordem da base", () => {
+  it("não altera a ordem recebida no empate de datas", () => {
     const dataset = [
-      item({ id: "ofertado-1", capacidadesBtu: [9000] }),
-      item({ id: "analisado", capacidadesBtu: [9000] }),
-      item({ id: "ofertado-2", capacidadesBtu: [9000] }),
+      item({ id: "a", capacidadesBtu: [9000] }),
+      item({ id: "b", capacidadesBtu: [9000] }),
     ];
     const cartoes = destaquesPorCapacidade(
       {
         dataset,
         analisesPorAparelho: new Map([
-          ["analisado", { titulo: "Análise A", url: "/analises/a/" }],
+          ["a", analise({ aparelhoId: "a", data: "2026-10-20" })],
+          ["b", analise({ aparelhoId: "b", data: "2026-10-20" })],
         ]),
         ofertasPorAparelho: new Map([
-          ["ofertado-1", [oferta("ofertado-1")]],
-          ["ofertado-2", [oferta("ofertado-2")]],
+          ["a", [oferta("a")]],
+          ["b", [oferta("b")]],
         ]),
       },
       9000,
     );
-    expect(cartoes.map((cartao) => cartao.aparelhoId)).toEqual([
-      "analisado",
-      "ofertado-1",
-      "ofertado-2",
-    ]);
+    expect(cartoes.map((cartao) => cartao.aparelhoId)).toEqual(["a", "b"]);
   });
 
-  it("expõe marca, modelo, capacidade, tipo, IDRS, consumo e os links", () => {
+  it("expõe marca, modelo, capacidade, IDRS, consumo, Análise e Ofertas", () => {
     const [cartao] = destaquesPorCapacidade(
       {
         dataset: [
@@ -238,14 +260,11 @@ describe("destaques por capacidade (ticket 96)", () => {
             marca: "MIDEA",
             modelo: "Modelo A",
             capacidadesBtu: [12000],
-            tipo: "Split Hi-Wall",
             idrs: [3.5, 4.2],
             consumosKwh: [300, 420],
           }),
         ],
-        analisesPorAparelho: new Map([
-          ["a", { titulo: "Análise A", url: "/analises/a/" }],
-        ]),
+        analisesPorAparelho: new Map([["a", analise({ aparelhoId: "a" })]]),
         ofertasPorAparelho: new Map([["a", [oferta("a", "Comprar na Loja")]]]),
       },
       12000,
@@ -255,10 +274,9 @@ describe("destaques por capacidade (ticket 96)", () => {
       marca: "MIDEA",
       modelo: "Modelo A",
       capacidadeBtu: 12000,
-      tipo: "Split Hi-Wall",
       idrs: [3.5, 4.2],
       consumoAnualKwh: [300, 420],
-      analise: { titulo: "Análise A", url: "/analises/a/" },
+      analise: analise({ aparelhoId: "a" }),
       ofertas: [
         {
           url: "https://loja.example.com/a",
@@ -269,31 +287,11 @@ describe("destaques por capacidade (ticket 96)", () => {
     });
   });
 
-  it("entrega uma única Oferta como uma lista de um, sem descartá-la", () => {
-    const [cartao] = destaquesPorCapacidade(
-      {
-        dataset: [item({ id: "a", capacidadesBtu: [12000] })],
-        analisesPorAparelho: new Map(),
-        ofertasPorAparelho: new Map([
-          ["a", [oferta("a", undefined, "Mercado Livre")]],
-        ]),
-      },
-      12000,
-    );
-    expect(cartao?.ofertas).toEqual([
-      {
-        url: "https://loja.example.com/a",
-        loja: "Mercado Livre",
-        rotulo: "Ver oferta",
-      },
-    ]);
-  });
-
   it("mantém as duas Ofertas na ordem do arquivo, sem escolher a melhor loja", () => {
     const [cartao] = destaquesPorCapacidade(
       {
         dataset: [item({ id: "a", capacidadesBtu: [12000] })],
-        analisesPorAparelho: new Map(),
+        analisesPorAparelho: new Map([["a", analise({ aparelhoId: "a" })]]),
         ofertasPorAparelho: new Map([
           [
             "a",
@@ -327,13 +325,15 @@ describe("destaques por capacidade (ticket 96)", () => {
       item({ id: "c", capacidadesBtu: [18000] }),
       item({ id: "d", capacidadesBtu: [36000] }),
     ];
-    const analisesPorAparelho = new Map<
-      string,
-      { titulo: string; url: string }
-    >();
+    const analisesPorAparelho = new Map<string, Analise>([
+      ["a", analise({ aparelhoId: "a" })],
+      ["b", analise({ aparelhoId: "b" })],
+      ["d", analise({ aparelhoId: "d" })],
+    ]);
     const ofertasPorAparelho = new Map<string, Oferta[]>([
       ["a", [oferta("a")]],
       ["b", [oferta("b")]],
+      // 18.000 só tem Oferta, sem Análise: não vira bloco.
       ["c", [oferta("c")]],
       ["d", [oferta("d")]],
     ]);
@@ -347,5 +347,17 @@ describe("destaques por capacidade (ticket 96)", () => {
     expect(
       blocos.map((bloco) => bloco.cartoes.map((cartao) => cartao.aparelhoId)),
     ).toEqual([["d"], ["a"], ["b"]]);
+  });
+
+  it("não cria bloco para capacidade curada sem destaque", () => {
+    const blocos = capacidadesComDestaque(
+      {
+        dataset: [item({ id: "a", capacidadesBtu: [9000] })],
+        analisesPorAparelho: new Map(),
+        ofertasPorAparelho: new Map([["a", [oferta("a")]]]),
+      },
+      curadoria,
+    );
+    expect(blocos).toEqual([]);
   });
 });

@@ -297,6 +297,11 @@ outra rota muda de ordem ou de desenho.
   controle, `rel="sponsored nofollow noopener"`, `target="_blank"`, aviso no nome acessível) e o
   **badge "Ver ficha técnica"** para `/aparelhos/<id>/`. Não existe badge "Ver análise": o
   cartão já é a leitura. Uma linha por loja; sem preço, sem selo de "melhor".
+- A **prancha** usa o **logotipo SVG oficial da marca** no lugar do nome em texto
+  (`src/assets/marcas/<marca>-codigo.svg`, `alt` com o nome da marca, `width`/`height`
+  intrínsecos); sem SVG para a marca do Aparelho, o nome em texto permanece. Os **CTAs de
+  produto da Análise** (oferta e ficha) exibem o mesmo logotipo no topo do cartão. A tabela,
+  a ficha e o índice de Análises continuam com a marca em texto.
 - Hover: borda mais escura, título sublinhado e imagem com `scale(1.03)` em 240 ms (parado em
   `prefers-reduced-motion`); **sem levantar o cartão** (a prancha é apoiada, não flutua), sem
   sombra e sem overlay sobre a foto.

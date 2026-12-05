@@ -1,0 +1,36 @@
+---
+import { dadosDoLogoDaMarca } from "../../lib/marcas.ts";
+import { URL_DOS_LOGOS_DAS_MARCAS } from "../urls-dos-logos-das-marcas.ts";
+
+/**
+ * O logotipo oficial da Marca (ticket 114), usado nos cartões de Aparelho em
+ * destaque e nos CTAs de produto da Análise. A imagem é o próprio desenho da
+ * marca, com o nome no `alt` — quem lê a página ouve a Marca mesmo sem ver o
+ * SVG. Quando a Marca não tem arquivo, o componente devolve o nome em texto,
+ * sem placeholder nem ícone inventado.
+ */
+type Props = {
+  marca: string;
+};
+
+const { marca } = Astro.props;
+const dados = dadosDoLogoDaMarca(marca);
+---
+
+{
+  dados ? (
+    <span class="marca-logo">
+      <img
+        class="marca-logo-imagem"
+        src={URL_DOS_LOGOS_DAS_MARCAS[dados.chave]}
+        width={dados.largura}
+        height={dados.altura}
+        alt={dados.nome}
+        loading="lazy"
+        decoding="async"
+      />
+    </span>
+  ) : (
+    <span class="marca-logo-fallback">{marca.trim()}</span>
+  )
+}

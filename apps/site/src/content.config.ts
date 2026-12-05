@@ -38,6 +38,8 @@ const analises = defineCollection({
     // Imagem de abertura no destaque da home, relativa a `src/assets`.
     imagem: z.string().optional(),
     imagemAlt: z.string().optional(),
+    // Ponto focal da imagem, no formato `object-position` (ticket 114).
+    imagemFoco: z.string().optional(),
   }),
 });
 
