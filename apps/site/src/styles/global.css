@@ -4805,29 +4805,40 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   }
 }
 
+/* A foto vive num quadro de tamanho fixo, independente da proporção do
+   arquivo: o cartão não muda de altura quando chega uma imagem nova. As fotos
+   atuais têm recortes diferentes (uma panorâmica, outra quase quadrada); até o
+   reexporte num padrão único, `contain` mostra a foto inteira em vez de cortar
+   o aparelho, e o fundo giz apaga a emenda do fundo branco da foto. */
 .home-destaque-imagem {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: clamp(9rem, 34vw, 11rem);
+  padding: var(--esp-3);
   overflow: hidden;
+  border: 1px solid var(--linha);
   border-radius: var(--raio-sm);
-  background: var(--mineral);
+  background: var(--giz);
 }
 
 .home-destaque-imagem img {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
+  height: 100%;
+  object-fit: contain;
 }
 
 /* A placa de dados no centro do cartão: fundo mineral (a superfície de dado do
-   sistema), raio de 4 px e os pares rótulo/valor em mono, como a ficha. Os
-   pares fluem e quebram para a linha de baixo quando não cabem lado a lado. */
+   sistema), raio de 4 px e os pares rótulo/valor em mono, como a ficha. A
+   grade fixa as linhas — marca, modelo, capacidade e o par IDRS/Classe —, e o
+   modelo reserva duas linhas, de modo que os dois cartões tenham a mesma
+   altura em qualquer largura, mesmo com nomes de tamanhos diferentes. */
 .home-destaque-dados {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: baseline;
-  gap: var(--esp-3) var(--esp-5);
+  gap: var(--esp-3) var(--esp-4);
   margin: 0;
   padding: var(--esp-4);
   background: var(--mineral);
@@ -4842,8 +4853,46 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   min-width: 0;
 }
 
+/* Marca, modelo e capacidade ocupam a largura toda; IDRS e Classe fecham a
+   placa na mesma linha. */
+.home-destaque-dado--marca,
+.home-destaque-dado--modelo,
+.home-destaque-dado--capacidade {
+  grid-column: 1 / -1;
+}
+
 .home-destaque-dado--marca {
   align-items: center;
+}
+
+.home-destaque-dado--classe {
+  justify-self: end;
+}
+
+/* O logotipo da marca fica numa caixa fixa (60 × 20 px): os `viewBox` oficiais
+   vão de 2,4:1 (LG) a 5,9:1 (Samsung), e era essa proporção que fazia a
+   Samsung parecer maior. A caixa iguala a largura ocupada e alinha o modelo
+   seguinte na mesma coluna nos dois cartões. */
+.home-destaque-dado--marca .marca-logo {
+  width: 60px;
+  height: 20px;
+}
+
+.home-destaque-dado--marca .marca-logo-imagem {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* O modelo fica com o rótulo acima do valor e ocupa a largura inteira da
+   placa: assim o serial de 23 a 31 caracteres cabe numa linha em todas as
+   larguras (224 px na placa de um cartão de 320 px) e não quebra no meio do
+   número. */
+.home-destaque-dado--modelo {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
 }
 
 .home-destaque-dado dt {
@@ -4863,16 +4912,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   font-variant-numeric: tabular-nums;
   line-height: var(--entrelinha-pequena);
   overflow-wrap: anywhere;
-}
-
-.home-destaque-titulo {
-  margin: 0;
-  font-family: var(--fonte-interface);
-  font-size: var(--texto-ui);
-  font-weight: var(--peso-medio);
-  letter-spacing: var(--tracking-apertado);
-  line-height: var(--entrelinha-apertada);
-  text-wrap: balance;
 }
 
 /* As duas ações de leitura, lado a lado e do mesmo peso: botão secundário do
@@ -4953,38 +4992,49 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   outline-offset: 2px;
 }
 
-/* O badge da loja cresce um degrau (20 px) só nesta faixa: identifica a loja
-   antes do botão, sem virar a ênfase do cartão. */
+/* O badge da loja cresce um degrau (logo de 20 px) e assume a mesma altura do
+   botão — 44 px, o alvo do sistema —, para o fundo colorido fechar rente ao
+   fundo de "Ver oferta" e a faixa ler como um par. */
 .home-destaque-oferta .loja-marca {
-  padding: var(--esp-2) var(--esp-3);
+  min-height: 44px;
+  padding: 0 var(--esp-3);
 }
 
 .home-destaque-oferta .loja-logo {
   height: 20px;
 }
 
-/* "Ver oferta" é a única ação preenchida do cartão: o azul-frio do botão
-   primário separa a ação comercial das duas ações de leitura, sem sombra,
-   pill nem cor de urgência. */
+/* "Ver oferta" é a única ação preenchida do cartão e usa a brisa da capa —
+   preenchimento de brisa com a tinta por cima, o mesmo par do chip ativo do
+   console —, em vez do azul-frio escuro do botão primário. A brisa dá o
+   destaque comercial sem sombra, pill nem cor de urgência, e o hover aprofunda
+   a mistura com o azul-frio. O ícone é a etiqueta de preço desenhada, no mesmo
+   traço de 1,8 px, substituindo a seta pequena. */
 .home-destaque-oferta-cta {
   display: inline-flex;
   align-items: center;
-  gap: var(--esp-1);
-  min-height: 40px;
+  gap: var(--esp-2);
+  min-height: 44px;
   padding-inline: var(--esp-4);
   border-radius: var(--raio-xs);
-  background: var(--azul-frio);
-  color: var(--giz);
+  background: var(--brisa);
+  color: var(--tinta);
   font-family: var(--fonte-interface);
-  font-size: var(--texto-pequeno);
-  font-weight: var(--peso-medio);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-semi);
   white-space: nowrap;
   transition: background-color var(--mov-hover) var(--curva);
 }
 
 .home-destaque-oferta:hover .home-destaque-oferta-cta,
 .home-destaque-oferta:focus-visible .home-destaque-oferta-cta {
-  background: var(--azul-frio-hover);
+  background: color-mix(in srgb, var(--brisa) 66%, var(--azul-frio));
+}
+
+.home-destaque-oferta-icone {
+  flex: none;
+  width: 18px;
+  height: 18px;
 }
 
 /* O painel fecha no caminho completo da tabela: a capacidade exata, não uma

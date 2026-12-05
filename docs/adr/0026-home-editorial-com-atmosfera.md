@@ -124,6 +124,36 @@ O cartão de Aparelho em destaque fica menor e separa leitura e compra em botõe
 - A foto deixa de ser link e o cartão não tem hover de borda, sublinhado nem zoom:
   o retorno de hover vive só nos botões.
 
+## Revisão do cartão (2026-12-05, segunda): o cartão padronizado
+
+O produto pediu uma revisão sobre a anterior; os cartões passam a ter a mesma
+geometria, e o cartão fica pronto para fotos num padrão único de dimensão:
+
+- O **título da Análise sai do cartão**: ele fica em três blocos (foto, placa e
+  ações + Oferta), e o caminho para a leitura continua em "Ver análise".
+- A **foto** ocupa um quadro de altura fixa (`clamp(9rem, 34vw, 11rem)`) com
+  hairline, raio de 4 px e fundo giz, e a imagem entra inteira
+  (`object-fit: contain`): o quadro não muda de altura com o recorte do arquivo.
+  As fotos ainda serão reexportadas num mesmo padrão de tamanho; o quadro não
+  depende disso.
+- A **placa** vira uma grade de duas colunas com linhas fixas: marca, modelo e
+  capacidade na largura inteira, **IDRS e Classe fechando a placa na mesma linha**
+  (IDRS à esquerda, Classe à direita), e o modelo com o **rótulo acima do
+  valor** na linha inteira, para o serial não quebrar no meio do número.
+- O **logotipo da marca** entra numa caixa fixa de 60 × 20 px com
+  `object-fit: contain` e alinhado à esquerda: os `viewBox` oficiais vão de 2,4:1
+  (LG) a 5,9:1 (Samsung), e era a proporção do arquivo que fazia uma marca
+  parecer maior que a outra.
+- O **badge da loja** cresce para a **mesma altura do botão (44 px)**, com o logo
+  de 20 px; "Ver oferta" sobe para `--texto-ui` e peso 600, troca o azul-frio
+  escuro pela **brisa** (`--brisa` com texto `--tinta`, o par do chip ativo do
+  console) e a seta pequena dá lugar a um **ícone de etiqueta desenhado** de
+  18 px, no mesmo traço de 1,8 px.
+- Consequência: dois cartões lado a lado — um de 9.000 BTU/h e outro de
+  12.000 BTU/h, um com modelo de 23 caracteres e outro de 31, uma marca de 2,4:1
+  e outra de 5,9:1 — ficam com a **mesma altura** e o mesmo ritmo em 320, 640,
+  768, 1024 e 1440 px.
+
 ## Revisão do grill (2026-12-02)
 
 Depois do #111, o produto revisou a vitrine e a paleta no grill da fase:

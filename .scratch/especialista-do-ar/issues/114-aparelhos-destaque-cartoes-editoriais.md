@@ -38,11 +38,11 @@ O produto pediu um cartão menor, com a leitura e a compra separadas em botões:
 
 ## Revisão (2026-12-04): a marca em SVG nos cartões e CTAs
 
-- [ ] Nos cartões de Aparelho em destaque, a prancha troca o nome da marca em texto pelo **logotipo SVG oficial** de `apps/site/src/assets/marcas/<marca>-codigo.svg` (Daikin, Elgin, Gree, Hisense, LG, Midea, Samsung e TCL), com o nome da marca no `alt`; sem SVG para a marca do Aparelho, o nome em texto permanece.
-- [ ] Os **CTAs de produto dentro da Análise** (oferta e ficha técnica) exibem o mesmo logotipo no topo do cartão, ao lado do título, para identificar o modelo sem repetir o nome da marca em texto.
-- [ ] A **tabela de Aparelhos**, a ficha e o índice de Análises continuam com a marca em texto; a troca vale só para os cartões da home e os CTAs da Análise.
-- [ ] O logotipo entra como `<img>` com `width`/`height` intrínsecos, `loading="lazy"`, `decoding="async"`, altura óptica de 18–20 px e `alt` com o nome da marca — não é decorativo.
-- [ ] Build afirma o SVG da marca no cartão e no CTA de produto, e que o nome da marca não aparece como texto no cartão.
+- [x] Nos cartões de Aparelho em destaque, a prancha troca o nome da marca em texto pelo **logotipo SVG oficial** de `apps/site/src/assets/marcas/<marca>-codigo.svg` (Daikin, Elgin, Gree, Hisense, LG, Midea, Samsung e TCL), com o nome da marca no `alt`; sem SVG para a marca do Aparelho, o nome em texto permanece.
+- [x] Os **CTAs de produto dentro da Análise** (oferta e ficha técnica) exibem o mesmo logotipo no topo do cartão, ao lado do título, para identificar o modelo sem repetir o nome da marca em texto.
+- [x] A **tabela de Aparelhos**, a ficha e o índice de Análises continuam com a marca em texto; a troca vale só para os cartões da home e os CTAs da Análise.
+- [x] O logotipo entra como `<img>` com `width`/`height` intrínsecos, `loading="lazy"`, `decoding="async"`, altura óptica de 18–20 px e `alt` com o nome da marca — não é decorativo.
+- [x] Build afirma o SVG da marca no cartão e no CTA de produto, e que o nome da marca não aparece como texto no cartão.
 
 ## Saída das Análises em destaque
 
@@ -69,10 +69,10 @@ O produto pediu um cartão menor, com a leitura e a compra separadas em botões:
 - [x] Grade de cartões iguais: até 3 colunas em ≥ 1024 px, até 2 em ≥ 640 px, 1 abaixo; cada cartão ocupa uma coluna (máx. 26rem a partir de 640 px) e não estica; com 2 ou 3 cartões a fileira fica cheia, com 1 ele fica à esquerda; mesma altura
 - [x] Padding 16/24 px (celular/desktop), raio 14, borda hairline, fundo giz, sem sombra em repouso
 - [x] Foto real da Análise com `astro:assets`, `widths` 360/540/720, `sizes` coerente com a coluna, `loading="lazy"`, `decoding="async"`, `alt` real, `width`/`height` e `object-position` de `imagemFoco`
-- [x] A foto não é link e o título da Análise é texto: os destinos do cartão são os botões
+- [x] ~~A foto não é link e o título da Análise é texto~~ *(superado pela revisão de 2026-12-05, segunda: o título sai do cartão e a foto continua sem link)*
 - [x] Placa de dados no centro: fundo `--mineral`, raio 4, em mono, com `Marca:`, `Modelo:`, `Capacidade:`, `IDRS:` e `Classe:` antes de cada valor (faixa quando as Variantes divergem); o consumo anual não aparece
 - [x] O logotipo da marca usa o SVG oficial de `src/assets/marcas/`, com `alt` do nome; quando não há SVG, o nome da marca aparece em texto
-- [x] Título da Análise em `--texto-ui`, sem resumo e sem segundo link para a mesma Análise
+- [x] ~~Título da Análise em `--texto-ui`~~ *(superado pela revisão de 2026-12-05, segunda: o título sai do cartão)*
 - [x] Abaixo do título, dois botões iguais lado a lado: "Ver análise" → Análise e "Ver ficha técnica" → Aparelho, 44 px, hover `--mineral` (nunca papel)
 - [x] Faixa da Oferta de largura inteira: badge oficial da loja (logo de 20 px) à esquerda e "Ver oferta →" como botão primário azul-frio à direita, `justify-content: space-between`, um único link por loja (`rel="sponsored nofollow noopener"`, `target="_blank"`, aviso no nome acessível)
 - [x] Nenhum preço, nenhuma promessa de economia
@@ -97,3 +97,33 @@ O produto pediu um cartão menor, com a leitura e a compra separadas em botões:
 - A seção continua sem contagem no corpo; o único link novo é o "Ver todos de N BTU/h" no fim do painel.
 - Nenhum asset novo: as fotos dos cartões são as fotos reais das Análises (hoje, duas); nenhuma foto inventada.
 - Com 10 Aparelhos numa capacidade, a home mostra 3 (os três mais recentes em Análise); os outros 7 ficam no catálogo, atrás do "Ver todos de N BTU/h".
+
+## Revisão (2026-12-05, segunda): o cartão padronizado
+
+O produto revisou o cartão compacto: ele fica pronto para as fotos num padrão único
+de dimensão e os dois cartões passam a ter a mesma geometria.
+
+- O **título da Análise sai do cartão**: restam três blocos — foto, placa e
+ações + Oferta —, e a leitura continua em "Ver análise".
+- A **foto** entra num quadro de altura fixa (`clamp(9rem, 34vw, 11rem)`) com
+  hairline, raio de 4 px e fundo giz, e a imagem fica inteira
+  (`object-fit: contain`): o quadro não muda de altura com o recorte do arquivo.
+  As fotos ainda serão reexportadas num mesmo padrão de tamanho.
+- A **placa** é uma grade de duas colunas com linhas fixas: marca, modelo e
+  capacidade na largura inteira, **IDRS e Classe fechando a placa na mesma linha**
+  (IDRS à esquerda, Classe à direita), e o modelo com o **rótulo acima do
+  valor** na linha inteira, para o serial não quebrar no meio do número.
+- O **logotipo da marca** entra numa caixa fixa de 60 × 20 px com
+  `object-fit: contain` alinhado à esquerda: os `viewBox` oficiais vão de 2,4:1
+  (LG) a 5,9:1 (Samsung), e era a proporção do arquivo que fazia uma marca
+  parecer maior que a outra.
+- O **badge da loja** cresce para a **mesma altura do botão (44 px)**, com o logo
+  de 20 px; "Ver oferta" sobe para `--texto-ui` e peso 600, troca o azul-frio pelo
+  **botão de brisa** (`--brisa` com texto `--tinta` — 11,7:1, o par do chip ativo
+  do console) e a seta pequena dá lugar a um **ícone de etiqueta desenhado** de
+  18 px, no mesmo traço de 1,8 px.
+- Dois cartões lado a lado — 9.000 e 12.000 BTU/h, modelos de 23 e 31 caracteres,
+  marcas de 2,4:1 e 5,9:1 — medem a mesma altura e o mesmo ritmo em 320, 640,
+  768, 1024 e 1440 px, sem overflow.
+- `DESIGN.md`, `CONTEXT.md`, `docs/agents/architecture.md`, ADR-0026 e
+  `docs/agents/project-state.md` foram sincronizados no mesmo commit.

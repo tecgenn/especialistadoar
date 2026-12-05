@@ -17,9 +17,10 @@ import LogoMarca from "./primitivos/LogoMarca.astro";
 /**
  * A vitrine única da home (ticket 114): **Aparelhos em destaque**, com os
  * modelos que têm Análise publicada com imagem **e** ao menos uma Oferta. Cada
- * cartão é uma leitura editorial e compacta: a foto, a placa com os dados
- * oficiais (marca, modelo, capacidade, IDRS e Classe), o título da Análise e
- * duas ações do mesmo peso — "Ver análise" e "Ver ficha técnica". A Oferta
+ * cartão é uma leitura editorial e compacta: a foto num quadro de proporção
+ * fixa, a placa com os dados oficiais (marca, modelo, capacidade, IDRS e
+ * Classe) e duas ações do mesmo peso — "Ver análise" e "Ver ficha técnica".
+ * O título da Análise não se repete no cartão. A Oferta
  * fecha o cartão numa faixa própria, com o badge da loja à esquerda e "Ver
  * oferta" à direita, como única ação comercial. Com duas ou mais capacidades,
  * os chips trocam o painel visível; com uma só, a capacidade vira rótulo
@@ -138,8 +139,6 @@ const pranchas = blocos.map((bloco) => ({
                   </div>
                 </dl>
 
-                <p class="home-destaque-titulo">{cartao.analise.titulo}</p>
-
                 <div class="home-destaque-acoes">
                   <a
                     class="home-destaque-acao"
@@ -172,8 +171,31 @@ const pranchas = blocos.map((bloco) => ({
                       >
                         <LogoLoja loja={oferta.loja} />
                         <span class="home-destaque-oferta-cta">
-                          {oferta.rotulo}{" "}
-                          <span aria-hidden="true">→</span>
+                          {oferta.rotulo}
+                          <svg
+                            class="home-destaque-oferta-icone"
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <path
+                              d="M4 13L11 20L21 10V4H15L4 13Z"
+                              stroke="currentColor"
+                              stroke-width="1.8"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            ></path>
+                            <circle
+                              cx="16.5"
+                              cy="8.5"
+                              r="1.3"
+                              fill="currentColor"
+                            ></circle>
+                          </svg>
                         </span>
                       </a>
                     </li>

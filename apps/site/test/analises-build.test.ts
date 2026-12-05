@@ -1285,16 +1285,18 @@ function conferirAparelhosEmDestaque(
     ).toBeDefined();
     expect(leituras).toBeDefined();
 
-    // O cartão não publica resumo: o título da Análise é o único texto editorial.
-    expect(htmlCartao).toContain('class="home-destaque-titulo"');
-    expect(texto).toContain(esperadoDoCartao.titulo);
+    // O cartão não publica resumo nem o título da Análise: a leitura acontece
+    // ao clicar em "Ver análise".
+    expect(htmlCartao).not.toContain('class="home-destaque-titulo"');
+    expect(texto).not.toContain(esperadoDoCartao.titulo);
     expect(htmlCartao).not.toContain(esperadoDoCartao.descricao);
     expect(htmlCartao).toMatch(
       new RegExp(`style="[^"]*object-position:${esperadoDoCartao.foco}"`),
     );
 
     // A placa central traz os cinco dados oficiais, cada um com o rótulo
-    // escrito antes do valor (“IDRS:”, não só o número).
+    // escrito antes do valor (“IDRS:”, não só o número); IDRS e Classe fecham
+    // a placa na mesma linha.
     expect(htmlCartao).toContain('class="home-destaque-dados"');
     expect(texto).toContain(dados?.modelo as string);
     expect(texto).toContain(formatarCapacidade(esperadoDoCartao.capacidadeBtu));
@@ -1352,6 +1354,10 @@ function conferirAparelhosEmDestaque(
     expect(htmlCartao).toContain('rel="sponsored nofollow noopener"');
     expect(htmlCartao).toContain('target="_blank"');
     expect(htmlCartao).toContain('class="home-destaque-oferta-cta"');
+    // A seta pequena deu lugar à etiqueta de preço desenhada no mesmo traço.
+    expect(htmlCartao).toContain('class="home-destaque-oferta-icone"');
+    expect(htmlCartao).toContain('d="M4 13L11 20L21 10V4H15L4 13Z"');
+    expect(htmlCartao).not.toContain("→");
   }
 
   const css = cssDaPagina(html);
@@ -1383,18 +1389,35 @@ function conferirAparelhosEmDestaque(
   expect(css).not.toContain("home-destaque-resumo");
   expect(css).not.toContain("home-destaque-prancha");
   expect(css).not.toContain("home-destaque-leituras");
-  conterDeclaracoes(css, ".home-destaque-imagem img", [
-    "aspect-ratio:4/3",
-    "object-fit:cover",
+  // A foto ocupa um quadro de altura fixa e mostra o arquivo inteiro, qualquer
+  // que seja a proporção da imagem reexportada depois.
+  conterDeclaracoes(css, ".home-destaque-imagem", [
+    "height:clamp(9rem,34vw,11rem)",
+    "background:var(--giz)",
   ]);
+  conterDeclaracoes(css, ".home-destaque-imagem img", ["object-fit:contain"]);
   // A placa de dados tem fundo próprio (mineral) e o par rótulo/valor em mono.
   conterDeclaracoes(css, ".home-destaque-dados", [
     "background:var(--mineral)",
     "border-radius:var(--raio-sm)",
     "font-family:var(--fonte-mono)",
+    "grid-template-columns:repeat(2,minmax(0,1fr))",
   ]);
   conterDeclaracoes(css, ".home-destaque-dado dt", [
     "text-transform:uppercase",
+  ]);
+  // A caixa fixa do logotipo iguala as marcas de proporções diferentes, e o
+  // modelo reserva duas linhas: os cartões ficam com a mesma altura.
+  conterDeclaracoes(css, ".home-destaque-dado--marca .marca-logo", [
+    "width:60px",
+    "height:20px",
+  ]);
+  conterDeclaracoes(css, ".home-destaque-dado--marca .marca-logo-imagem", [
+    "object-fit:contain",
+    "object-position:left center",
+  ]);
+  conterDeclaracoes(css, ".home-destaque-dado--modelo", [
+    "flex-direction:column",
   ]);
   // Os dois botões iguais com 44 px de alvo e hover mineral, nunca papel.
   conterDeclaracoes(css, ".home-destaque-acoes", [
@@ -1411,8 +1434,22 @@ function conferirAparelhosEmDestaque(
     "justify-content:space-between",
     "min-height:56px",
   ]);
+  // O badge e o botão da Oferta têm a mesma altura; a brisa preenche o CTA e a
+  // tinta fica por cima.
+  conterDeclaracoes(css, ".home-destaque-oferta .loja-marca", [
+    "min-height:44px",
+    "padding:0 var(--esp-3)",
+  ]);
   conterDeclaracoes(css, ".home-destaque-oferta-cta", [
-    "background:var(--azul-frio)",
+    "background:var(--brisa)",
+    "color:var(--tinta)",
+    "font-size:var(--texto-ui)",
+    "font-weight:var(--peso-semi)",
+    "min-height:44px",
+  ]);
+  conterDeclaracoes(css, ".home-destaque-oferta-icone", [
+    "width:18px",
+    "height:18px",
   ]);
   conterDeclaracoes(css, ".home-destaque-oferta .loja-logo", ["height:20px"]);
   conterDeclaracoes(css, ".home-destaques-ver-todos", ["min-height:44px"]);
