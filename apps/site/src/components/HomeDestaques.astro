@@ -6,19 +6,25 @@ import { formatarFaixa } from "../lib/ficha.ts";
 import {
   type BlocoDestaquePorCapacidade,
   formatarCapacidade,
+  formatarClasse,
 } from "../lib/home.ts";
+import { nomeDaLojaParaLeitura } from "../lib/lojas.ts";
+import { ATRIBUTOS_OFERTA, MARCADOR_OFERTA } from "../lib/ofertas.ts";
 import CabecalhoDeSecao from "./primitivos/CabecalhoDeSecao.astro";
+import LogoLoja from "./primitivos/LogoLoja.astro";
 import LogoMarca from "./primitivos/LogoMarca.astro";
-import OfertaCartao from "./primitivos/OfertaCartao.astro";
 
 /**
  * A vitrine única da home (ticket 114): **Aparelhos em destaque**, com os
  * modelos que têm Análise publicada com imagem **e** ao menos uma Oferta. Cada
- * cartão é uma leitura editorial: a foto e o texto levam à Análise, a Oferta
- * leva à loja e "Ver ficha técnica" leva ao Aparelho. Com duas ou mais
- * capacidades, os chips trocam o painel visível; com uma só, a capacidade vira
- * rótulo estático — o componente nunca nasce com um controle de um item só. O
- * HTML traz todos os painéis: o script apenas esconde os inativos, então nada
+ * cartão é uma leitura editorial e compacta: a foto, a placa com os dados
+ * oficiais (marca, modelo, capacidade, IDRS e Classe), o título da Análise e
+ * duas ações do mesmo peso — "Ver análise" e "Ver ficha técnica". A Oferta
+ * fecha o cartão numa faixa própria, com o badge da loja à esquerda e "Ver
+ * oferta" à direita, como única ação comercial. Com duas ou mais capacidades,
+ * os chips trocam o painel visível; com uma só, a capacidade vira rótulo
+ * estático — o componente nunca nasce com um controle de um item só. O HTML
+ * traz todos os painéis: o script apenas esconde os inativos, então nada
  * depende de hidratação.
  */
 interface Props {
@@ -48,7 +54,7 @@ const pranchas = blocos.map((bloco) => ({
     icone="ar-condicionado"
     id="home-destaques-titulo"
     titulo="Aparelhos em destaque"
-    lead="Modelos com análise publicada e oferta, por capacidade."
+    lead="Modelos com análise publicada, por capacidade."
   >
     <div class="home-destaques-seletor" slot="acoes">
       {
@@ -92,77 +98,87 @@ const pranchas = blocos.map((bloco) => ({
           {cartoes.map(({ cartao, imagem }) => (
             <li class="home-destaque-cartao">
               <article class="home-destaque">
-                {/* Uma única âncora envolve foto, prancha e leituras: o cartão
-                    inteiro abre a Análise, sem um segundo link para o mesmo
-                    destino. O nome acessível é o título da Análise, não a
-                    concatenação de tudo o que a âncora contém. */}
-                <a
-                  class="home-destaque-analise"
-                  href={cartao.analise.url}
-                  aria-label={cartao.analise.titulo}
-                  data-astro-prefetch
-                >
-                  {imagem ? (
-                    <span class="home-destaque-imagem">
-                      <Image
-                        src={imagem}
-                        alt={cartao.analise.imagemAlt ?? ""}
-                        widths={[360, 540, 720]}
-                        sizes="(min-width: 64rem) 26rem, (min-width: 40rem) 45vw, 100vw"
-                        loading="lazy"
-                        decoding="async"
-                        style={`object-position:${focoDaImagem(cartao.analise)}`}
-                      />
-                    </span>
-                  ) : null}
-                  <span class="home-destaque-texto">
-                    <span class="home-destaque-prancha">
-                      <LogoMarca marca={cartao.marca} />
-                      <span aria-hidden="true">·</span>
-                      <span class="home-destaque-modelo">{cartao.modelo}</span>
-                      <span aria-hidden="true">·</span>
-                      <span class="home-destaque-capacidade">
-                        {formatarCapacidade(cartao.capacidadeBtu)}
-                      </span>
-                    </span>
-                    <span class="home-destaque-titulo">
-                      {cartao.analise.titulo}
-                    </span>
-                    <span class="home-destaque-resumo">
-                      {cartao.analise.descricao}
-                    </span>
-                    <span class="home-destaque-leituras">
-                      <span class="home-destaque-leitura">
-                        <span class="home-destaque-rotulo">IDRS</span>
-                        <span class="home-destaque-valor">
-                          {formatarFaixa(cartao.idrs)}
-                        </span>
-                      </span>
-                      <span class="home-destaque-leitura">
-                        <span class="home-destaque-rotulo">Consumo anual</span>
-                        <span class="home-destaque-valor">
-                          {formatarFaixa(cartao.consumoAnualKwh, " kWh/ano")}
-                        </span>
-                      </span>
-                    </span>
+                {imagem ? (
+                  <span class="home-destaque-imagem">
+                    <Image
+                      src={imagem}
+                      alt={cartao.analise.imagemAlt ?? ""}
+                      widths={[360, 540, 720]}
+                      sizes="(min-width: 64rem) 26rem, (min-width: 40rem) 45vw, 100vw"
+                      loading="lazy"
+                      decoding="async"
+                      style={`object-position:${focoDaImagem(cartao.analise)}`}
+                    />
                   </span>
-                </a>
-                <div class="home-destaque-rodape">
-                  <ul class="home-destaque-ofertas">
-                    {cartao.ofertas.map((oferta) => (
-                      <li>
-                        <OfertaCartao oferta={oferta} />
-                      </li>
-                    ))}
-                  </ul>
+                ) : null}
+
+                {/* A placa de dados no centro do cartão: identidade e medida
+                    oficiais, rotuladas em mono e com o valor ao lado — a
+                    mesma leitura da ficha, sem depender de foto ou Análise. */}
+                <dl class="home-destaque-dados">
+                  <div class="home-destaque-dado home-destaque-dado--marca">
+                    <dt>Marca:</dt>
+                    <dd><LogoMarca marca={cartao.marca} /></dd>
+                  </div>
+                  <div class="home-destaque-dado home-destaque-dado--modelo">
+                    <dt>Modelo:</dt>
+                    <dd>{cartao.modelo}</dd>
+                  </div>
+                  <div class="home-destaque-dado home-destaque-dado--capacidade">
+                    <dt>Capacidade:</dt>
+                    <dd>{formatarCapacidade(cartao.capacidadeBtu)}</dd>
+                  </div>
+                  <div class="home-destaque-dado home-destaque-dado--idrs">
+                    <dt>IDRS:</dt>
+                    <dd>{formatarFaixa(cartao.idrs)}</dd>
+                  </div>
+                  <div class="home-destaque-dado home-destaque-dado--classe">
+                    <dt>Classe:</dt>
+                    <dd>{formatarClasse(cartao.classes)}</dd>
+                  </div>
+                </dl>
+
+                <p class="home-destaque-titulo">{cartao.analise.titulo}</p>
+
+                <div class="home-destaque-acoes">
                   <a
-                    class="home-destaque-ficha"
+                    class="home-destaque-acao"
+                    href={cartao.analise.url}
+                    data-astro-prefetch
+                  >
+                    Ver análise
+                  </a>
+                  <a
+                    class="home-destaque-acao"
                     href={`/aparelhos/${cartao.aparelhoId}/`}
                     data-astro-prefetch
                   >
                     Ver ficha técnica
                   </a>
                 </div>
+
+                {/* A faixa da Oferta ocupa a largura do cartão: o badge da
+                    loja à esquerda e "Ver oferta" à direita, num único link
+                    — clicar no badge ou no botão leva ao mesmo produto. */}
+                <ul class="home-destaque-ofertas">
+                  {cartao.ofertas.map((oferta) => (
+                    <li>
+                      <a
+                        class="home-destaque-oferta"
+                        href={oferta.url}
+                        {...ATRIBUTOS_OFERTA}
+                        data-astro-prefetch="false"
+                        aria-label={`${oferta.rotulo} — ${nomeDaLojaParaLeitura(oferta.loja)} — ${MARCADOR_OFERTA}`}
+                      >
+                        <LogoLoja loja={oferta.loja} />
+                        <span class="home-destaque-oferta-cta">
+                          {oferta.rotulo}{" "}
+                          <span aria-hidden="true">→</span>
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </article>
             </li>
           ))}

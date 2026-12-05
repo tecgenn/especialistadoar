@@ -110,6 +110,20 @@ A direção revisou a decisão 3 e o símbolo da marca depois do ticket 111:
 
 O restante da decisão (campo, console e atmosfera) permanece; a vitrine e o acento são refeitos na revisão do grill abaixo.
 
+## Revisão do cartão (2026-12-05)
+
+O cartão de Aparelho em destaque fica menor e separa leitura e compra em botões:
+
+- O lead da seção perde "e oferta" e o resumo da Análise sai do cartão; o título da
+  Análise passa a `--texto-ui` e deixa de ser link.
+- O centro do cartão é uma **placa de dados** com fundo `--mineral` (marca em
+  logotipo, modelo, capacidade, IDRS, Classe), com o rótulo antes do valor.
+- Abaixo do título, **dois botões iguais lado a lado**: "Ver análise" e "Ver ficha
+  técnica", com hover de `--mineral`. A Oferta ganha uma faixa de largura inteira,
+  com o badge da loja à esquerda e "Ver oferta" como botão primário à direita.
+- A foto deixa de ser link e o cartão não tem hover de borda, sublinhado nem zoom:
+  o retorno de hover vive só nos botões.
+
 ## Revisão do grill (2026-12-02)
 
 Depois do #111, o produto revisou a vitrine e a paleta no grill da fase:

@@ -143,11 +143,11 @@ export interface CartaoDestaquePorCapacidade {
   modelo: string;
   /** A capacidade exata do bloco, não a lista de Variantes do Aparelho. */
   capacidadeBtu: number;
-  /** Todos os IDRS declarados: a ficha mostra faixa quando as Variantes divergem. */
+  /** Todas as Classes declaradas: a placa mostra faixa quando as Variantes divergem. */
+  classes: readonly string[];
+  /** Todos os IDRS declarados: a placa mostra faixa quando as Variantes divergem. */
   idrs: readonly number[];
-  /** Todos os consumos anuais declarados, em kWh/ano. */
-  consumoAnualKwh: readonly number[];
-  /** A Análise publicada que dá título, foto e resumo ao cartão. */
+  /** A Análise publicada que dá título e foto ao cartão. */
   analise: Analise;
   /** Todas as Ofertas do Aparelho principal, na ordem do arquivo. */
   ofertas: readonly OfertaExibida[];
@@ -170,8 +170,8 @@ const MAXIMO_CARTOES_POR_CAPACIDADE = 3;
  * a recência da Análise, da mais nova para a mais antiga — nunca um ranking de
  * qualidade. Um Aparelho só com Análise ou só com Oferta não entra; a
  * comparação de Aparelhos usa as Ofertas do principal, não as do comparado.
- * IDRS e consumo seguem declarados como faixa quando as Variantes divergem,
- * como na ficha.
+ * Classe e IDRS seguem declarados como faixa quando as Variantes divergem, como
+ * na ficha.
  */
 export function destaquesPorCapacidade(
   indice: IndiceDestaquesHome,
@@ -205,8 +205,8 @@ export function destaquesPorCapacidade(
       marca: item.marca,
       modelo: item.modelo,
       capacidadeBtu,
+      classes: item.classes,
       idrs: item.idrs,
-      consumoAnualKwh: item.consumosKwh,
       analise,
       ofertas: ofertas.map(ofertaExibida),
     }));
@@ -247,4 +247,17 @@ export function formatarNumero(valor: number): string {
 /** Capacidade legível: 9.000 BTU/h. */
 export function formatarCapacidade(btu: number): string {
   return `${formatarNumero(btu)} BTU/h`;
+}
+
+/**
+ * Classe energética legível: a letra, ou a faixa "A – C" quando as Variantes
+ * divergem; o travessão é o dado ausente, como na ficha.
+ */
+export function formatarClasse(classes: readonly string[]): string {
+  const primeira = classes.at(0);
+  const ultima = classes.at(-1);
+  if (primeira === undefined || ultima === undefined) {
+    return "—";
+  }
+  return primeira === ultima ? primeira : `${primeira} – ${ultima}`;
 }

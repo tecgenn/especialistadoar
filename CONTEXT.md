@@ -81,7 +81,7 @@ A camada decorativa da primeira tela da home (Fase 13): curvas de contorno de ar
 _Avoid_: tema escuro, gradiente de fundo, hero animada, cenário
 
 **Aparelho em destaque**:
-O Aparelho que a home apresenta num cartão editorial. Precisa de uma **Análise publicada com imagem de abertura** e de ao menos uma **Oferta**: só Análise não basta, só Oferta não basta. O cartão usa a foto e a leitura da Análise (título e resumo), a prancha em mono (marca · modelo · capacidade), o IDRS e o consumo, e a Oferta com o selo da loja + "Ver oferta". A foto e o título levam à Análise; "Ver ficha técnica" leva à ficha do Aparelho. A home mostra até **3 por capacidade**, os três mais recentes em Análise, e o link "Ver todos de N BTU/h" para a tabela; não é ranking. É a única vitrine de produto da home e o único lugar com Oferta nela (Fase 13).
+O Aparelho que a home apresenta num cartão editorial. Precisa de uma **Análise publicada com imagem de abertura** e de ao menos uma **Oferta**: só Análise não basta, só Oferta não basta. O cartão é compacto: a foto da Análise, uma **placa de dados** oficiais em mono com marca (logotipo), modelo, capacidade, IDRS e Classe — cada rótulo antes do valor, como na ficha —, o título da Análise e dois botões lado a lado, "Ver análise" e "Ver ficha técnica". O resumo da Análise não aparece no cartão. A Oferta fecha o cartão numa faixa de largura inteira, com o badge da loja à esquerda e "Ver oferta" como botão à direita, no mesmo link. A home mostra até **3 por capacidade**, os três mais recentes em Análise, e o link "Ver todos de N BTU/h" para a tabela; não é ranking. É a única vitrine de produto da home e o único lugar com Oferta nela (Fase 13).
 _Avoid_: Análise em destaque, recomendado, melhor modelo, aparelho patrocinado
 
 **Guia**:

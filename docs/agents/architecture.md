@@ -279,9 +279,12 @@ nova exportação CSV
   tem capacidade no cabeçalho (chips com 2+ capacidades, rótulo estático com uma
   só), todos os painéis no HTML e um script inline que só esconde os inativos.
   Os cartões são iguais dentro da capacidade (até 3, os três mais recentes em
-  Análise), com foto 4:3 da Análise, prancha, IDRS/consumo, título/resumo,
-  selo da loja + "Ver oferta" (afiliado) e "Ver ficha técnica" (Aparelho); o
-  painel fecha com "Ver todos de N BTU/h". A grade estática de **Análises em
+  Análise), com foto 4:3 da Análise, a placa de dados oficiais (`Marca:`,
+  `Modelo:`, `Capacidade:`, `IDRS:`, `Classe:`), o título da Análise em texto e
+  dois botões lado a lado ("Ver análise" e "Ver ficha técnica"); a Oferta fecha
+  o cartão numa faixa de largura inteira, com o badge da loja à esquerda e "Ver
+  oferta" (afiliado) como botão azul-frio à direita. O painel fecha com "Ver
+  todos de N BTU/h". A grade estática de **Análises em
   destaque** e `AnalisesDestaque` saem no #114: a leitura continua em
   `/analises/`, no menu e no cartão. A chamada do Assistente saiu da home no
   ticket 98: repetia a estimativa do hero sem acrescentar fatores, conta aberta

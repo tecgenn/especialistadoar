@@ -7,6 +7,7 @@ import {
   destaquesPorCapacidade,
   EXPLICACAO_DO_RECORTE,
   formatarCapacidade,
+  formatarClasse,
   formatarNumero,
   jsonLdPerguntasFrequentes,
   PERGUNTAS_FREQUENTES,
@@ -75,6 +76,12 @@ describe("formatação pt-BR", () => {
   it("usa o separador de milhar", () => {
     expect(formatarNumero(2227)).toBe("2.227");
     expect(formatarCapacidade(9000)).toBe("9.000 BTU/h");
+  });
+
+  it("lê a Classe como letra única ou como faixa, com travessão no dado ausente", () => {
+    expect(formatarClasse(["A"])).toBe("A");
+    expect(formatarClasse(["A", "C"])).toBe("A – C");
+    expect(formatarClasse([])).toBe("—");
   });
 });
 
@@ -251,7 +258,7 @@ describe("destaques por capacidade (ticket 114)", () => {
     expect(cartoes.map((cartao) => cartao.aparelhoId)).toEqual(["a", "b"]);
   });
 
-  it("expõe marca, modelo, capacidade, IDRS, consumo, Análise e Ofertas", () => {
+  it("expõe marca, modelo, capacidade, Classe, IDRS, Análise e Ofertas", () => {
     const [cartao] = destaquesPorCapacidade(
       {
         dataset: [
@@ -260,8 +267,8 @@ describe("destaques por capacidade (ticket 114)", () => {
             marca: "MIDEA",
             modelo: "Modelo A",
             capacidadesBtu: [12000],
+            classes: ["A", "C"],
             idrs: [3.5, 4.2],
-            consumosKwh: [300, 420],
           }),
         ],
         analisesPorAparelho: new Map([["a", analise({ aparelhoId: "a" })]]),
@@ -274,8 +281,8 @@ describe("destaques por capacidade (ticket 114)", () => {
       marca: "MIDEA",
       modelo: "Modelo A",
       capacidadeBtu: 12000,
+      classes: ["A", "C"],
       idrs: [3.5, 4.2],
-      consumoAnualKwh: [300, 420],
       analise: analise({ aparelhoId: "a" }),
       ofertas: [
         {

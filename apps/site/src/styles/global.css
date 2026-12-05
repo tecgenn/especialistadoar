@@ -4784,51 +4784,25 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 /* O cartão é uma caixa de giz com hairline e raio de painel (14 px), sem
-   sombra. O padding cresce 24/28/32 px no celular/tablet/desktop. */
+   sombra. A revisão do #114 o deixou compacto: o resumo da Análise saiu, o
+   título desceu um degrau e o padding é 16/16/24 px. O cartão não é mais
+   clicável — as ações são botões próprios —, então não há hover de borda nem
+   zoom na foto. */
 .home-destaque {
   display: flex;
   flex-direction: column;
+  gap: var(--esp-4);
   width: 100%;
-  padding: var(--esp-6);
+  padding: var(--esp-5);
   background: var(--giz);
   border: 1px solid var(--linha);
   border-radius: var(--raio-lg);
-  transition: border-color var(--mov-hover) var(--curva);
-}
-
-@media (min-width: 40rem) {
-  .home-destaque {
-    padding: 1.75rem;
-  }
 }
 
 @media (min-width: 64rem) {
   .home-destaque {
-    padding: var(--esp-7);
+    padding: var(--esp-6);
   }
-}
-
-.home-destaque:hover {
-  border-color: var(--tinta);
-}
-
-/* Uma única âncora cobre foto, prancha, título, resumo e leituras: a foto e o
-   título levam à Análise e o cartão inteiro é o alvo. O rodapé comercial fica
-   fora dela, para a Oferta e a ficha serem controles próprios. */
-.home-destaque-analise {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--esp-4);
-  color: inherit;
-  text-decoration: none;
-  min-height: 44px;
-}
-
-.home-destaque-analise:focus-visible {
-  outline: 2px solid var(--foco);
-  outline-offset: 3px;
-  border-radius: var(--raio-sm);
 }
 
 .home-destaque-imagem {
@@ -4846,147 +4820,171 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   object-fit: cover;
 }
 
-/* O zoom da foto é só o hover com movimento permitido; o cartão não levanta,
-   não ganha sombra e nada cobre a imagem. */
-@media (prefers-reduced-motion: no-preference) {
-  .home-destaque-imagem img {
-    transition: transform var(--mov-destaque) var(--curva);
-  }
-
-  .home-destaque:hover .home-destaque-imagem img {
-    transform: scale(1.03);
-  }
+/* A placa de dados no centro do cartão: fundo mineral (a superfície de dado do
+   sistema), raio de 4 px e os pares rótulo/valor em mono, como a ficha. Os
+   pares fluem e quebram para a linha de baixo quando não cabem lado a lado. */
+.home-destaque-dados {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--esp-3) var(--esp-5);
+  margin: 0;
+  padding: var(--esp-4);
+  background: var(--mineral);
+  border-radius: var(--raio-sm);
+  font-family: var(--fonte-mono);
 }
 
-.home-destaque-texto {
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-3);
+.home-destaque-dado {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--esp-2);
   min-width: 0;
 }
 
-/* Prancha em mono sobre hairline: marca (logotipo) · modelo · capacidade. */
-.home-destaque-prancha {
-  display: flex;
-  flex-wrap: wrap;
+.home-destaque-dado--marca {
   align-items: center;
-  gap: var(--esp-2);
-  padding-block: var(--esp-2);
-  border-block: 1px solid var(--linha);
+}
+
+.home-destaque-dado dt {
+  flex: none;
   color: var(--grafite);
-  font-family: var(--fonte-mono);
   font-size: var(--texto-rotulo);
-  font-variant-numeric: tabular-nums;
   letter-spacing: var(--tracking-rotulo);
   line-height: var(--entrelinha-rotulo);
   text-transform: uppercase;
 }
 
-.home-destaque-modelo {
+.home-destaque-dado dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--tinta);
+  font-size: var(--texto-pequeno);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--entrelinha-pequena);
   overflow-wrap: anywhere;
 }
 
-.home-destaque-capacidade {
-  color: var(--tinta);
-  letter-spacing: var(--tracking-unidade);
-}
-
 .home-destaque-titulo {
+  margin: 0;
   font-family: var(--fonte-interface);
-  font-size: var(--texto-bloco);
+  font-size: var(--texto-ui);
   font-weight: var(--peso-medio);
   letter-spacing: var(--tracking-apertado);
   line-height: var(--entrelinha-apertada);
   text-wrap: balance;
 }
 
-.home-destaque:hover .home-destaque-titulo {
-  text-decoration: underline;
-  text-decoration-color: var(--foco);
-  text-underline-offset: 0.15em;
-}
-
-/* O resumo da Análise para em duas ou três linhas: o cartão não cresce com a
-   leitura inteira e os cartões da fileira mantêm a mesma altura. */
-.home-destaque-resumo {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-  max-width: 46ch;
-  color: var(--texto-suave);
-  font-family: var(--fonte-leitura);
-  font-size: var(--texto-pequeno);
-  line-height: var(--entrelinha-ui);
-}
-
-.home-destaque-leituras {
+/* As duas ações de leitura, lado a lado e do mesmo peso: botão secundário do
+   sistema (hairline, giz) com hover que tinge o fundo de mineral e escurece a
+   borda — nunca papel, que some sobre o giz. */
+.home-destaque-acoes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--esp-4);
-  margin: 0;
+  gap: var(--esp-3);
 }
 
-.home-destaque-leitura {
-  display: grid;
-  gap: var(--esp-1);
-  min-width: 0;
-}
-
-.home-destaque-rotulo {
-  color: var(--mudo);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-  letter-spacing: var(--tracking-rotulo);
-  line-height: var(--entrelinha-rotulo);
-  text-transform: uppercase;
-}
-
-.home-destaque-valor {
-  font-family: var(--fonte-mono);
+.home-destaque-acao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  /* 4 px de padding lateral no celular: com dois botões iguais de 44 px na
+     largura de 320 px, é o que mantém "Ver ficha técnica" numa linha só. */
+  padding: var(--esp-2);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-xs);
+  color: var(--tinta);
+  font-family: var(--fonte-interface);
   font-size: var(--texto-pequeno);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: var(--tracking-unidade);
-  line-height: var(--entrelinha-pequena);
+  font-weight: var(--peso-medio);
+  line-height: var(--entrelinha-rotulo);
+  text-align: center;
+  text-decoration: none;
+  text-wrap: balance;
+  transition:
+    border-color var(--mov-hover) var(--curva),
+    background-color var(--mov-hover) var(--curva);
 }
 
-/* O rodapé comercial desce para a base do cartão: uma linha por loja, com o
-   selo oficial dentro do link, e o badge da ficha técnica. */
-.home-destaque-rodape {
-  display: grid;
-  gap: var(--esp-2);
-  margin: auto 0 0;
-  padding-block-start: var(--esp-4);
+.home-destaque-acao:hover {
+  border-color: var(--tinta);
+  background: var(--mineral);
 }
 
+.home-destaque-acao:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+/* A faixa da Oferta ocupa a largura do cartão e desce para a base, alinhando
+   os rodapés da fileira: badge da loja à esquerda e "Ver oferta" à direita,
+   justificados com `space-between` dentro de um único link. */
 .home-destaque-ofertas {
   display: grid;
   gap: var(--esp-2);
-  margin: 0;
+  margin: auto 0 0;
   padding: 0;
   list-style: none;
 }
 
-.home-destaque-ficha {
-  justify-self: start;
-  display: inline-flex;
+.home-destaque-oferta {
+  display: flex;
   align-items: center;
-  min-height: 44px;
-  padding-inline: var(--esp-4);
+  justify-content: space-between;
+  gap: var(--esp-3);
+  min-height: 56px;
+  padding: var(--esp-2) var(--esp-3);
   border: 1px solid var(--linha);
-  border-radius: var(--raio-xs);
-  color: var(--tinta);
-  font-size: var(--texto-pequeno);
-  font-weight: var(--peso-medio);
+  border-radius: var(--raio-sm);
+  background: var(--papel);
   text-decoration: none;
   transition:
     border-color var(--mov-hover) var(--curva),
     background-color var(--mov-hover) var(--curva);
 }
 
-.home-destaque-ficha:hover {
+.home-destaque-oferta:hover {
   border-color: var(--tinta);
-  background: var(--papel);
+}
+
+.home-destaque-oferta:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+/* O badge da loja cresce um degrau (20 px) só nesta faixa: identifica a loja
+   antes do botão, sem virar a ênfase do cartão. */
+.home-destaque-oferta .loja-marca {
+  padding: var(--esp-2) var(--esp-3);
+}
+
+.home-destaque-oferta .loja-logo {
+  height: 20px;
+}
+
+/* "Ver oferta" é a única ação preenchida do cartão: o azul-frio do botão
+   primário separa a ação comercial das duas ações de leitura, sem sombra,
+   pill nem cor de urgência. */
+.home-destaque-oferta-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+  min-height: 40px;
+  padding-inline: var(--esp-4);
+  border-radius: var(--raio-xs);
+  background: var(--azul-frio);
+  color: var(--giz);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-medio);
+  white-space: nowrap;
+  transition: background-color var(--mov-hover) var(--curva);
+}
+
+.home-destaque-oferta:hover .home-destaque-oferta-cta,
+.home-destaque-oferta:focus-visible .home-destaque-oferta-cta {
+  background: var(--azul-frio-hover);
 }
 
 /* O painel fecha no caminho completo da tabela: a capacidade exata, não uma
