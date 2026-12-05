@@ -92,10 +92,10 @@ const jsonLd: Record<string, unknown>[] = [
   capa
 >
   <section class="home-hero" aria-labelledby="home-titulo">
-    {/* O campo de ar (ticket 113): três camadas decorativas presas ao hero da
-        home. A luz respira em 18 s e as curvas derivam em 24 s, sempre só com
-        transform/opacity; o grão é um tile SVG estático. A camada é
-        `aria-hidden`: nada aqui carrega informação. */}
+    {/* O campo de ar (ticket 113): duas camadas decorativas presas ao hero da
+        home. A luz respira em 18 s, sempre só com transform/opacity; o grão é
+        um tile SVG estático. A camada é `aria-hidden`: nada aqui carrega
+        informação. */}
     <div class="home-hero-campo" aria-hidden="true">
       {/* Imagem de fundo do hero (ticket 113): AVIF primário, WebP fallback,
           desktop acima de 1023 px e mobile abaixo. Carregada imediatamente
@@ -114,25 +114,6 @@ const jsonLd: Record<string, unknown>[] = [
         />
       </picture>
       <div class="home-hero-luz"></div>
-      <svg
-        class="home-hero-curvas"
-        viewBox="0 0 1440 820"
-        preserveAspectRatio="xMidYMid slice"
-        fill="none"
-        focusable="false"
-      >
-        <g class="home-hero-curvas-grupo">
-          <path d="M -60 700 C 220 610 400 760 720 660 S 1180 540 1500 650" />
-          <path d="M -60 610 C 230 520 430 670 740 570 S 1200 450 1500 560" />
-          <path d="M -60 520 C 240 430 440 580 760 480 S 1220 360 1500 470" />
-          <path d="M 80 430 C 330 350 510 500 810 400 S 1250 290 1480 380" />
-          <path d="M 180 340 C 400 270 560 410 860 310 S 1270 200 1460 290" />
-          <path
-            class="home-hero-curva-forte"
-            d="M 300 250 C 500 190 640 320 920 230 S 1300 130 1480 210"
-          />
-        </g>
-      </svg>
       <div class="home-hero-grao"></div>
     </div>
 

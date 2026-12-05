@@ -4005,10 +4005,9 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   outline-color: var(--foco);
 }
 
-/* As três camadas ficam atrás do conteúdo e não recebem ponteiro. A luz
-   respira (18 s, opacidade) e as curvas derivam (24 s, transform); o grão é
-   um tile SVG estático. Nada anima filter, mix-blend-mode, background-position
-   ou box-shadow. */
+/* Duas camadas ficam atrás do conteúdo e não recebem ponteiro. A luz
+   respira (18 s, opacidade); o grão é um tile SVG estático. Nada anima
+   filter, mix-blend-mode, background-position ou box-shadow. */
 .home-hero-campo {
   position: absolute;
   inset: 0;
@@ -4024,24 +4023,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     radial-gradient(120% 90% at 78% 0%, var(--veu-frio) 0%, transparent 58%),
     radial-gradient(80% 70% at 12% 100%, var(--profundo-2) 0%, transparent 64%);
   opacity: 0.8;
-}
-
-.home-hero-curvas {
-  position: absolute;
-  inset: -6% -4%;
-  width: 108%;
-  height: 112%;
-  color: var(--ar-linha);
-}
-
-.home-hero-curvas path {
-  stroke: currentColor;
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.home-hero-curvas .home-hero-curva-forte {
-  color: var(--ar-linha-forte);
 }
 
 .home-hero-grao {
@@ -4521,18 +4502,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   line-height: var(--entrelinha-pequena);
 }
 
-/* Atmosfera: a luz respira em 18 s e as curvas derivam em 24 s, alternadas.
-   Só opacidade e transform entram na animação. */
-@keyframes hero-deriva {
-  from {
-    transform: translate3d(-1.4%, 0.6%, 0) scale(1.02);
-  }
-
-  to {
-    transform: translate3d(1.4%, -0.8%, 0) scale(1.04);
-  }
-}
-
+/* Atmosfera: a luz respira em 18 s. Só opacidade entra na animação. */
 @keyframes hero-respira {
   from {
     opacity: 0.55;
@@ -4574,11 +4544,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     animation: hero-respira var(--mov-respiro) ease-in-out infinite alternate;
   }
 
-  .home-hero-curvas-grupo {
-    transform-origin: 50% 50%;
-    animation: hero-deriva var(--mov-atmosfera) ease-in-out infinite alternate;
-  }
-
   /* Abaixo do desktop o título entra inteiro; aqui ele sobe linha a linha. */
   .home-titulo {
     animation: hero-entra 520ms var(--curva) 80ms both;
@@ -4601,7 +4566,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
    para a atmosfera. */
 @media (forced-colors: active) {
   .home-hero-luz,
-  .home-hero-curvas-grupo,
   .home-titulo,
   .home-titulo-texto,
   .home-hero-lead,

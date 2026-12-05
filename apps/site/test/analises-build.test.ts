@@ -728,14 +728,12 @@ function conferirHomeHub(html: string): void {
     "Informações técnicas baseadas em dados oficiais do INMETRO.",
   );
 
-  // 1a. O campo de ar: três camadas decorativas presas ao hero da home. A
+  // 1a. O campo de ar: duas camadas decorativas presas ao hero da home. A
   //     camada inteira é `aria-hidden`; nenhuma informação mora nela.
   expect(html).toContain('class="home-hero-campo" aria-hidden="true"');
   expect(html).toContain('class="home-hero-luz"');
-  expect(html).toContain('class="home-hero-curvas"');
-  expect(html).toContain('class="home-hero-curvas-grupo"');
-  expect(html.match(/class="home-hero-curva-forte"/g) ?? []).toHaveLength(1);
   expect(html).toContain('class="home-hero-grao"');
+  expect(html).not.toContain('class="home-hero-curvas"');
 
   // 2. Console do ambiente (tickets 104 e 113): o painel claro sobre o campo,
   //    com régua de área, chips de sol e duas ações com a URL preenchida pelo
@@ -816,11 +814,9 @@ function conferirHomeHub(html: string): void {
   const css = cssDaPagina(html);
   expect(css).toMatch(/@keyframes\s+hero-linha-sobe/);
   expect(css).toMatch(/@keyframes\s+hero-entra/);
-  expect(css).toMatch(/@keyframes\s+hero-deriva/);
   expect(css).toMatch(/@keyframes\s+hero-respira/);
   expect(css).toMatch(/prefers-reduced-motion:\s*no-preference/);
   expect(css).toMatch(/@media\s*\(forced-colors:\s*active\)/);
-  expect(css).toMatch(/--mov-atmosfera:\s*24s/);
   expect(css).toMatch(/--mov-respiro:\s*18s/);
   // Full-bleed sem rolagem: o documento usa clip, nunca hidden.
   expect(css).toMatch(/overflow-x:\s*clip/);
