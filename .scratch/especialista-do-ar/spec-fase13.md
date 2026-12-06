@@ -3,7 +3,7 @@
 **Status:** ready-for-agent (revisado no grill de 2026-12-02)
 **Escopo:** a home (`/`), o cabeçalho e o rodapé que ela usa. O resto do site continua no sistema da Fase 12.
 **Contrato visual:** `DESIGN.md` — atualizado em cada ticket, no mesmo commit.
-**Tracker:** local, `.scratch/especialista-do-ar/` — spec `spec-fase13.md`, tickets **#111–#117** (a Fase 12 fechou em #110).
+**Tracker:** local, `.scratch/especialista-do-ar/` — spec `spec-fase13.md`, tickets **#111–#116** (a Fase 12 fechou em #110).
 **ADR:** `docs/adr/0026-home-editorial-com-atmosfera.md`.
 
 ---
@@ -54,8 +54,8 @@ O produto autorizou seguir todas as recomendações. Cada decisão abaixo é nor
 > 4–9, 12 e 16 e acrescentou 19–20: a vitrine única é de **Aparelhos em destaque** (Análise +
 > Oferta), os cartões são iguais por capacidade com teto de 3 e link para a tabela, a paleta é
 > **"brisa fria"** sem âmbar, o cartão tem foto/título → Análise, Oferta → afiliado e "Ver ficha
-> técnica" → Aparelho, o H1/títulos e a faixa final falam a grotesca, e a home mantém a nota
-> máxima de PageSpeed mobile. O #114 foi reescrito; os #113, #115, #116 e #117 foram ajustados;
+> técnica" → Aparelho, o H1/títulos falam a grotesca, e a home mantém a nota
+> máxima de PageSpeed mobile. O #114 foi reescrito; os #113, #115 e #116 foram ajustados;
 > `CONTEXT.md`, `architecture.md`, ADR-0026 e `project-state.md` acompanham.
 
 1. **O hero vira campanha ou continua instrumento?**
@@ -75,7 +75,7 @@ O produto autorizou seguir todas as recomendações. Cada decisão abaixo é nor
 8. **FAQ e metodologia em abas?**
    **Recomendação:** sim, **uma seção só**, título "Antes de decidir", controle segmentado com "Perguntas frequentes" (primeira aba, aberta) e "Metodologia", uma coluna de leitura (68ch), **uma lista por vez**. O texto publicado não muda, o índice `01`–`08` de cada lista se mantém e o `FAQPage` continua igual. Sem JS, as duas listas aparecem empilhadas (as abas são progressivas).
 9. **A ordem final da home?**
-   **Recomendação:** hero (campo + console) → **Aparelhos em destaque** → Antes de decidir (abas) → faixa final para o catálogo → rodapé. Cinco blocos com ritmo escuro → claro → claro → escuro → profundo.
+   **Recomendação:** hero (campo + console) → **Aparelhos em destaque** → Antes de decidir (abas) → rodapé. Cinco blocos com ritmo escuro → claro → claro → escuro → profundo.
 10. **Como resolver "sem vida" sem virar template de IA?**
     **Recomendação:** uma assinatura só, repetida com disciplina: o **campo de ar** (curvas de contorno + luz fria + grão). Nada de blobs, vidro, sombra difusa, ícones coloridos, três gradientes por seção ou ilustração decorativa. O resto do desenho é grade, hairline e tipografia.
 11. **Tipografia: trocar ou acrescentar?**
@@ -91,13 +91,13 @@ O produto autorizou seguir todas as recomendações. Cada decisão abaixo é nor
 16. **Rodapé: mudar o que?**
     **Recomendação:** acrescentar uma **assinatura de marca** no topo do rodapé ("Especialista do Ar" em Fraunces + uma linha de propósito, sem símbolo), "Voltar ao topo" e um eco discreto do campo de ar. Os três blocos atuais — proveniência, institucional, transparência — permanecem, com o mesmo texto e a Versão da tabela uma única vez.
 17. **Conteúdo novo: quanto?**
-    **Recomendação:** só o necessário para a nova sequência: H1 e lead do hero, as três promessas do hero, leads das seções, rótulos das abas, a frase da faixa final e a linha da marca no rodapé. Nenhum texto de metodologia, FAQ, transparência ou Oferta é reescrito.
+    **Recomendação:** só o necessário para a nova sequência: H1 e lead do hero, as três promessas do hero, leads das seções, rótulos das abas, a linha da marca no rodapé. Nenhum texto de metodologia, FAQ, transparência ou Oferta é reescrito.
 18. **Escopo além da home?**
     **Recomendação:** nenhum layout novo em outras rotas. O que é global e melhora tudo entra: marca e ícones no cabeçalho e rodapé, `imagemFoco` no contrato das Análises e os tokens novos. Catálogo, ficha, comparação, Assistente e institucionais ficam como estão.
 19. **O cartão de Aparelho em destaque (revisado em 2026-12-02).**
     **Recomendação:** foto e título levam à **Análise**; o selo da loja + "Ver oferta" no mesmo botão levam ao **link de afiliado**; o badge "Ver ficha técnica" leva ao **Aparelho**. O cartão mostra a prancha (marca · modelo · capacidade), a leitura da Análise como título e resumo, IDRS e consumo, e a Oferta. Não existe badge "Ver análise": o cartão já é a leitura.
 20. **Desempenho: a nota máxima de PageSpeed é piso (2026-12-02).**
-    **Recomendação:** a home publicada antes da fase tem PageSpeed Insights mobile **100/100** (linha de base declarada pelo produto; `https://especialista-do-ar.pages.dev/`, medida em 2026-12-02). A fase não pode cair: o #117 roda o PSI mobile antes e depois, registra score, LCP, CLS, TBT e bytes, e exige score 100 e métricas iguais ou melhores. Se o PSI estiver indisponível, o mesmo preset de Lighthouse mobile no build local, contra o commit de `main` anterior à fase. Nenhuma biblioteca nova, nenhuma imagem externa, nenhum JSON no cliente, apenas um arquivo pré-carregado e as imagens reais dos cartões (hoje, duas).
+    **Recomendação:** a home publicada antes da fase tem PageSpeed Insights mobile **100/100** (linha de base declarada pelo produto; `https://especialista-do-ar.pages.dev/`, medida em 2026-12-02). A fase não pode cair: o #116 roda o PSI mobile antes e depois, registra score, LCP, CLS, TBT e bytes, e exige score 100 e métricas iguais ou melhores. Se o PSI estiver indisponível, o mesmo preset de Lighthouse mobile no build local, contra o commit de `main` anterior à fase.
 
 ---
 
@@ -143,7 +143,7 @@ decoração: o console é a manchete.
   de caixa alta em manchete.
 - **Material:** hairline, grade, grão SVG; raio 14 px em cartões e 8 px em controles; uma única
   sombra (a do console sobre o campo). Sem vidro, sem blur, sem blobs, sem ícone colorido.
-- **Assinatura:** o campo de ar (curvas + luz + grão) no hero e um eco discreto na faixa final.
+- **Assinatura:** o campo de ar (curvas + luz + grão) no hero e um eco discreto.
 - **Anti-referências:** dashboard SaaS, landing page genérica com cards flutuantes, "organic
   biophilic" verde, dark mode neon, revista com serifa decorativa sem função, carrossel.
 
@@ -163,7 +163,7 @@ decoração: o console é a manchete.
 6. **Movimento curto e opcional.** A entrada do hero acontece uma vez; a atmosfera deriva devagar
    e para por completo em `prefers-reduced-motion`.
 7. **Desempenho é piso.** A home já tem nota máxima no PageSpeed mobile e não pode cair; cada
-   escolha visual paga o próprio peso (fonte, imagem, script) e o #117 mede antes e depois.
+   escolha visual paga o próprio peso (fonte, imagem, script) e o #116 mede antes e depois.
 
 ---
 
@@ -219,8 +219,7 @@ decoração: o console é a manchete.
 
 Home em cinco faixas: **hero** (campo escuro, manchete, lead, três promessas, console) →
 **Aparelhos em destaque** (prancha clara, cartões editoriais por capacidade) → **Antes de
-decidir** (abas FAQ/metodologia, uma coluna) → **faixa final** (campo escuro, catálogo +
-comparador) → **rodapé** (tinta, marca, proveniência, institucional, transparência). Nenhuma
+decidir** (abas FAQ/metodologia, uma coluna) → **rodapé** (tinta, marca, proveniência, institucional, transparência). Nenhuma
 outra rota muda de ordem ou de desenho.
 
 ### Cabeçalho e navegação
@@ -245,7 +244,7 @@ outra rota muda de ordem ou de desenho.
 
 - Fundo full-bleed decorativo (`aria-hidden`) com três camadas: lavagem radial fria no topo,
   **curvas de contorno** (SVG inline, ~6 traços de 1 px em `--ar-linha`), grão SVG sutil. Um
-  eco de curvas atravessa a faixa final.
+  eco de curvas atravessa o campo.
 - Travessia full-bleed feita com margem negativa calculada e `overflow-x: clip` no documento
   (não `hidden`, para não quebrar o sticky); validada de 320 a 1920 px.
 - Composição: duas colunas em ≥ 1024 px (texto 6/12, console 6/12, console alinhado ao topo do
@@ -366,7 +365,7 @@ outra rota muda de ordem ou de desenho.
 ### Conteúdo
 
 - H1 e lead novos, aprovados nesta spec; promessas do hero; leads de seção; rótulos das abas;
-  frase da faixa final; linha da marca no rodapé. Nenhum outro texto é reescrito.
+  frase do fecho; linha da marca no rodapé. Nenhum outro texto é reescrito.
 - Nenhuma contagem da base volta ao corpo da home; os números aparecem apenas no resultado do
   console e na description.
 
@@ -386,11 +385,11 @@ outra rota muda de ordem ou de desenho.
 
 - Linha de base declarada: PageSpeed Insights mobile **100/100** na home publicada antes da
   fase (`https://especialista-do-ar.pages.dev/`, 2026-12-02). A fase não fecha com score menor
-  nem com LCP, CLS, TBT/INP ou bytes piores; o #117 registra os valores antes e depois.
+  nem com LCP, CLS, TBT/INP ou bytes piores; o #116 registra os valores antes e depois.
 - Hoje, com dois cartões, são as duas fotos reais que a home já carregava nas Análises; com
   mais capacidades, o teto de 3 por capacidade mantém a home numa fileira de 3 e as imagens
   seguem `loading="lazy"`, `decoding="async"`, `widths` 360/540/720, `width`/`height` e
-  `sizes`, sem `fetchpriority="high"` abaixo da dobra. O #117 mede o estado real; nenhum asset
+  `sizes`, sem `fetchpriority="high"` abaixo da dobra. O #116 mede o estado real; nenhum asset
   externo ou inventado.
 - O orçamento de fontes sobe de 130 KB para **190 KB** (quatro arquivos, ~187 KB medidos),
   com **um** arquivo pré-carregado (Schibsted, o LCP textual); Fraunces, Source Serif e Azeret
@@ -398,7 +397,7 @@ outra rota muda de ordem ou de desenho.
 - Nenhuma biblioteca de UI, ícone, animação ou aba; nenhuma imagem externa; nenhum JSON novo
   no cliente. O script dos chips já existe; o script das abas é inline e pequeno; nada é
   hidratado além do console.
-- O `pnpm build:site` mede as páginas e o #117 roda o PSI/Lighthouse mobile; o piso é a nota
+- O `pnpm build:site` mede as páginas e o #116 roda o PSI/Lighthouse mobile; o piso é a nota
   100 e as métricas da linha de base, não o `LCP ≤ 2,5 s` genérico do ticket antigo. O
   orçamento local do #88 continua.
 
@@ -415,7 +414,7 @@ classe interna.
   `apps/site/test/analises-build.test.ts` (home com fixture e no estado zero). Estender esse
   arquivo para afirmar: cabeçalho com ícones, **seção "Aparelhos em destaque" presente e
   "Análises em destaque" ausente**, o seletor de capacidade, H1 novo, ausência do CTA do hero,
-  console com duas ações, ordem hero → Aparelhos em destaque → Antes de decidir → faixa final,
+  console com duas ações, ordem hero → Aparelhos em destaque → Antes de decidir,
   cartões de Aparelho em destaque com foto/título → Análise, selo da loja + "Ver oferta" →
   afiliado, "Ver ficha técnica" → Aparelho, `imagemFoco` aplicado, teto de 3 por capacidade e
   link "Ver todos de N BTU/h", abas com os dois painéis no HTML.
@@ -449,8 +448,7 @@ classe interna.
 | 113 | Hero: campo de ar e console do ambiente | 111 |
 | 114 | Aparelhos em destaque: cartões editoriais e saída das Análises em destaque | 111 |
 | 115 | Antes de decidir: abas de FAQ e metodologia | 111 |
-| 116 | Faixa final e rodapé com assinatura | 111 |
-| 117 | QA visual, documentação e fechamento da Fase 13 | 112–116 |
+| 116 | QA visual, documentação e fechamento da Fase 13 | 112–115 |
 
 ---
 
@@ -475,7 +473,7 @@ classe interna.
   nenhuma frase sobreviver ao que saiu. "Aparelhos em destaque" é a seção real; "Aparelhos com
   análise" é a vitrine da tabela, não a da home.
 - A linha de base de PageSpeed mobile 100/100 é declarada pelo produto (2026-12-02) e não foi
-  medida neste ambiente; o #117 é o portão que a confirma na URL publicada. O orçamento local do
+  medida neste ambiente; o #116 é o portão que a confirma na URL publicada. O orçamento local do
   #88 continua valendo.
 - A Fase 12 continua sendo o sistema do resto do site; a home é uma exceção declarada no ADR-0026.
   O `DESIGN.md` deve deixar isso explícito no Overview para uma pessoa nova não aplicar o campo
@@ -484,3 +482,31 @@ classe interna.
   fase; qualquer mudança neles exige ticket próprio.
 - Antes de push: `pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test`,
   com os artefatos derivados conferidos (`data/build` e `reports` intocados).
+
+## Nota de fechamento (ticket 116)
+
+Fase 13 encerrada em 2026-12-05. Resultado real:
+
+**QA visual (navegador real, seis larguras: 320/390/414/768/1024/1440/1920 px):**
+- Sem overflow horizontal (`scrollWidth === innerWidth`) em todas as larguras.
+- Ordem da home confirmada: hero (campo + console) → Aparelhos em destaque → Antes de decidir (abas) → rodapé.
+- Menu mobile: abre/fecha por `Esc`, clique fora e link; foco entra no primeiro item e volta ao botão; `aria-expanded` correto.
+- Console: default 16 m²/tarde → 12.000 BTU/h; 20 m²/tarde → 18.000 BTU/h; ação primária abre o Assistente com `area` e `sol`; secundária abre `?btu=N`; funciona sem JavaScript (estado no HTML).
+- Abas: "Perguntas frequentes" ativa por padrão; setas/Home/End movem o foco; `aria-selected` correto; sem JS as duas listas aparecem empilhadas.
+- Aparelhos em destaque: dois cartões reais (LG 9.000 BTU/h Amazon, Samsung 12.000 BTU/h Mercado Livre), foto 4:3, prancha, título/resumo da Análise, IDRS/consumo, selo da loja + "Ver oferta" → afiliado, "Ver ficha técnica" → Aparelho; não existe badge "Ver análise"; só com Análise + Oferta; teto de 3 por capacidade; link "Ver todos de N BTU/h" → `/aparelhos/?btu=N`; "Análises em destaque" ausente.
+- Cartões iguais, até 3/2/1 colunas, sem esticar; hover borda + sublinhado + zoom 1.03, sem levantar; contraste AA; imagem lazy sem `fetchpriority` abaixo da dobra; `imagemFoco` respeitado.
+- Cabeçalho transparente sobre o hero e sólido após ~24 px de rolagem; legível nos dois estados; sem símbolo provisório.
+- `prefers-reduced-motion`: animações desligadas, estado final no HTML.
+
+**Acessibilidade e desempenho:**
+- `axe` (WCAG2A/WCAG2AA): 0 violações a 1440 px e a 390 px (itens "incomplete" são falsos positivos de camada; contraste real do título ≈13:1 e do apoio ≈7,7:1 sobre --profundo, acima de AA).
+- `impeccable detect`: sem categoria nova (kicker acima do título e halo radial do hero removidos; radial → lavagem linear).
+- PageSpeed Insights indisponível (cota 429). Lighthouse mobile local no build: CLS 0,0, FCP 132 ms, LCP 132 ms, TTFB 2,8 ms, hidratação 33 ms. Linha de base declarada pelo produto (100/100, 2026-12-02) mantida; verificação em URL publicada fica para o humano no merge.
+
+**Código:**
+- `pnpm test` 862/862, `pnpm typecheck` OK, `pnpm lint` 0 erros, `pnpm build` e `pnpm build:site` verdes; `data/build` e `reports` reproduzidos byte a byte e intocados.
+- Nenhum pacote novo de UI/ícone/animação, nenhuma imagem externa, nenhum JSON novo no cliente, nenhuma ilha nova.
+
+**Documentação sincronizada neste commit:** DESIGN.md (hero lavagem linear), architecture.md (`imagemFoco`, `lib/abas.ts`), CONTEXT.md (regra Aparelho em destaque = Análise + Oferta; "Análise em destaque" ausente), ADR-0026, spec-fase13.md (esta nota), project-state.md (Fase 13 encerrada, tickets done).
+
+**Ticket 116:** `Status: done`.

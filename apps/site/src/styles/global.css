@@ -43,7 +43,7 @@ main.principal-leitura {
    da home volta a um `.shell` normal. */
 main.principal-capa {
   max-width: none;
-  padding-block: 0 var(--esp-9);
+  padding-block: 0;
   padding-inline: 0;
 }
 

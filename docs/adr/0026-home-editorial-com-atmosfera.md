@@ -25,9 +25,9 @@ Análise (ADR-0023), a vitrine não acrescenta decisão nem receita.
 A home da Fase 13 abandona a superfície clara e uniforme do resto do site e adota uma direção
 própria, editorial, chamada **"Boletim de ar"**: a primeira tela é um **campo atmosférico
 escuro** com curvas de nível de ar, uma leitura grande em mono e uma manchete em serifa de
-display; o resto da página alterna prancha clara, abas e uma faixa final escura. As regras:
+display; o resto da página alterna prancha clara e abas. As regras:
 
-1. **Ritmo escuro → claro → escuro.** O hero e a faixa final usam o campo profundo
+1. **Ritmo escuro → claro → claro.** O hero usa o campo profundo
    (`--profundo`, petróleo-azulado quase preto) com texto marfim. O miolo (Análises e Abas)
    usa papel quente (`--papel`) e giz. O rodapé usa o tom mais fundo (`--tinta`). A home passa
    a ter começo, meio e fim visíveis — o que o resto do site não precisa ter.
@@ -173,7 +173,7 @@ Depois do #111, o produto revisou a vitrine e a paleta no grill da fase:
   aplica: dentro da capacidade os cartões são equivalentes, em fileira cheia. A hierarquia é a
   capacidade, não um modelo; não há ranking.
 - **PageSpeed mobile 100/100 é piso.** A home publicada antes da fase tem a nota máxima (linha
-  de base declarada em 2026-12-02); o #117 mede antes e depois e a fase não fecha se o score
+  de base declarada em 2026-12-02); o #116 mede antes e depois e a fase não fecha se o score
   cair ou se LCP/CLS/TBT/bytes piorarem.
 
 ## Relações

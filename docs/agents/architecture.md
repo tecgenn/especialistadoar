@@ -279,7 +279,7 @@ nova exportação CSV
   tem capacidade no cabeçalho (chips com 2+ capacidades, rótulo estático com uma
   só), todos os painéis no HTML e um script inline que só esconde os inativos.
   Os cartões são iguais dentro da capacidade (até 3, os três mais recentes em
-  Análise), com foto da Análise num quadro de altura fixa e imagem inteira (`object-fit: contain`), a placa de dados oficiais (`Marca:`
+  Análise), com foto da Análise num quadro de altura fixa e imagem inteira (`object-fit: contain`, ponto focal pelo campo opcional `imagemFoco` da Análise, ticket 113), a placa de dados oficiais (`Marca:`
   em logotipo de 60 × 20 px, `Modelo:` com o rótulo acima do valor, `Capacidade:`,
   `IDRS:` e `Classe:` fechando a placa na mesma linha), sem o título da Análise, e
   dois botões lado a lado ("Ver análise" e "Ver ficha técnica"); a Oferta fecha
@@ -294,7 +294,8 @@ nova exportação CSV
   "Continuar no Assistente" do resultado, na nota do simulador e na metodologia
   (ticket 104), e a constante `PASSOS_ASSISTENTE` foi removida. FAQ e
   Metodologia/INMETRO em `<details>` nativo (ticket 99), agora na seção
-  "Antes de decidir" com abas (ticket 115). O `<head>` publica `WebSite` e
+  "Antes de decidir" com abas (ticket 115; controle segmentado puro em
+  `lib/abas.ts`, testado à parte). O `<head>` publica `WebSite` e
   `FAQPage`; a home não baixa JSON no cliente. A Versão da base aparece apenas
   no footer, em fonte pequena (ticket 95). Os links antigos
   `/?marca=…` são levados a `/aparelhos/` com a mesma querystring por um script
