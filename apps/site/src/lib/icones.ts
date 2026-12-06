@@ -60,6 +60,12 @@ export const ICONES = {
     "M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.4v.3",
     "M12 15h.01",
   ],
+  /** Ajuda e dúvidas: interrogação em círculo, ponto mais abaixo dentro do círculo. */
+  ajuda: [
+    "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z",
+    "M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.4v.3",
+    "M12 17h.01",
+  ],
   /** Metodologia: camadas de dados e de ensaio. */
   camadas: ["m12 3 9 5-9 5-9-5 9-5Z", "m3 12 9 5 9-5", "m3 16 9 5 9-5"],
   /** Ambiente do Assistente. */

@@ -36,3 +36,12 @@ As duas listas **não** aparecem ao mesmo tempo: há um controle segmentado com 
 - [ ] Build afirma: um único contêiner de seção, os dois painéis no HTML, os rótulos das abas, os índices corretos e o texto original de pelo menos uma pergunta e um tópico
 - [ ] `DESIGN.md`: seções "Perguntas frequentes (home)" e "Metodologia e INMETRO (home)" substituídas por "Antes de decidir (home)", com a coluna única, a semântica de abas e o comportamento sem JS; "Don'ts" sem "duas colunas" e sem "desempilhe em quatro ou oito linhas"
 - [ ] `docs/agents/project-state.md` atualizado no fechamento; commit com `Ticket: 115` na última linha
+
+## Comments
+
+Alterações feitas após revisão de dois eixos (Standards + Spec) do diff `3784954…bff3fe0`:
+
+- **Ícone:** `icone="perguntas"` (balão + interrogação) trocado por `icone="ajuda"` (interrogação em círculo, mais legível a 20 px). O sub-agente de Standards sinalizou `perguntas` como Mysterious Name: o rótulo não cobria o escopo unificado (FAQ + metodologia).
+- **Título:** "Antes de decidir" → "Tire suas dúvidas" (`HomeAntesDeDecidir.astro`, `DESIGN.md`, `project-state.md`, `analises-build.test.ts`).
+- **Lead/subtítulo:** "Respostas curtas e o critério dos dados, antes de decidir." → "Entenda os critérios e escolha com mais segurança." (mesmos arquivos).
+- **Bug de Spec (roving tabindex):** `ativar(indice)` no `<script>` do componente nunca chamava `focar(indice)`, então clicar na aba inativa deixava a tabulação parada na aba errada. Corrigido: `focar(indice)` agora é chamado ao final de `ativar()`.

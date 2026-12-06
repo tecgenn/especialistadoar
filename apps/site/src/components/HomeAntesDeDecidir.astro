@@ -3,7 +3,7 @@ import { EXPLICACAO_DO_RECORTE, PERGUNTAS_FREQUENTES } from "../lib/home.ts";
 import CabecalhoDeSecao from "./primitivos/CabecalhoDeSecao.astro";
 
 /**
- * "Antes de decidir" (ticket 115): o FAQ e a metodologia deixam de ser duas
+ * "Tire suas dúvidas" (ticket 115): o FAQ e a metodologia deixam de ser duas
  * listas de largura inteira em sequência e passam a viver numa seção só, com um
  * controle segmentado que troca a lista visível. O texto é exatamente o de
  * antes — oito perguntas e oito tópicos, mesma numeração, mesmos `<details>`
@@ -27,16 +27,16 @@ const ABAS = [
   data-home-antes
 >
   <CabecalhoDeSecao
-    icone="perguntas"
+    icone="ajuda"
     id="home-antes-titulo"
-    titulo="Antes de decidir"
-    lead="Respostas curtas e o critério dos dados, antes de decidir."
+    titulo="Tire suas dúvidas"
+    lead="Entenda os critérios e escolha com mais segurança."
   />
 
   <div
     class="home-antes-controle"
     role="tablist"
-    aria-label="Antes de decidir"
+    aria-label="Tire suas dúvidas"
     data-home-antes-abas
     hidden
   >
@@ -213,6 +213,7 @@ const ABAS = [
             painel.hidden = posicao !== indice;
           }
         });
+        focar(indice);
       };
 
       const focar = (indice: number) => {

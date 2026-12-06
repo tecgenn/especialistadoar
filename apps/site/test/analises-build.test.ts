@@ -991,7 +991,7 @@ function conferirHomeHub(html: string): void {
   }
 
   // 9. Antes de decidir: origem, IDRS/Classe e caráter oficial dos valores.
-  expect(html).toContain("Antes de decidir");
+  expect(html).toContain("Tire suas dúvidas");
   expect(html).toContain("Metodologia");
   expect(html).toContain("exportação oficial de produtos do INMETRO");
   expect(html).toContain("IDRS");
@@ -1000,7 +1000,7 @@ function conferirHomeHub(html: string): void {
   // As três condições de ensaio, a vigência da classificação e a nota sobre
   // Inverter (ticket 64), no mesmo bloco de metodologia.
   const textoHome = textoDaPagina(html);
-  const metodologia = textoHome.slice(textoHome.indexOf("Antes de decidir"));
+  const metodologia = textoHome.slice(textoHome.indexOf("Tire suas dúvidas"));
   for (const trecho of [
     "carga total a 35 °C",
     "carga parcial a 35 °C",
@@ -1076,9 +1076,7 @@ function conferirHomeHub(html: string): void {
   //     e a numeração 01–08 não mudam (bloco 8).
   expect(html.match(/class="home-antes"/g) ?? []).toHaveLength(1);
   expect(html).toContain("data-home-antes");
-  expect(html).toContain(
-    "Respostas curtas e o critério dos dados, antes de decidir.",
-  );
+  expect(html).toContain("Entenda os critérios e escolha com mais segurança.");
   expect(html).toContain('role="tablist"');
   expect(html.match(/role="tab"/g) ?? []).toHaveLength(2);
   expect(html).toContain('aria-controls="home-antes-painel-faq"');
