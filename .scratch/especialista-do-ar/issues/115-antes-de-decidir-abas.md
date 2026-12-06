@@ -6,7 +6,7 @@
 
 **Skills:** `impeccable` — `reference/craft-floor.md`, `reference/harden.md`, `reference/component-review.md`. `design-taste-frontend` — `references/sections.md` e `references/motion.md`. `ui-styling` — `references/shadcn-accessibility.md` (padrão de abas acessíveis). `ui-ux-pro-max` — `python3 .agents/skills/ui-ux-pro-max/scripts/search.py "tabs segmented control content" --domain ux`.
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Decisão do grill (2026-12-02)
 

@@ -879,13 +879,10 @@ function conferirHomeHub(html: string): void {
   // e o H1 já diz "dados do INMETRO" (ticket 95).
   expect(html).not.toContain('class="home-fita"');
   const inicioHero = html.indexOf('class="home-hero"');
-  const inicioMetodologia = html.indexOf('class="home-metodologia"');
+  const inicioAntes = html.indexOf('class="home-antes"');
   const trechosSemVersao = [
     html.slice(inicioHero, html.indexOf("</section>", inicioHero)),
-    html.slice(
-      inicioMetodologia,
-      html.indexOf("</section>", inicioMetodologia),
-    ),
+    html.slice(inicioAntes, html.indexOf("</section>", inicioAntes)),
   ];
   for (const trecho of trechosSemVersao) {
     expect(trecho).not.toContain("Versão da tabela");
@@ -965,19 +962,17 @@ function conferirHomeHub(html: string): void {
   expect(html).not.toContain('<details class="home-pergunta" open');
 
   // 9. Cabeçalho de seção padrão da home (ticket 102): o mesmo primitivo em
-  //    Aparelhos em destaque, FAQ e Metodologia — ícone de 20 px num tile
+  //    Aparelhos em destaque e em "Antes de decidir" — ícone de 20 px num tile
   //    hairline de 32 px ao lado do `h2`, com lead opcional. Sem nenhum Aparelho
-  //    em destaque sobram os dois cabeçalhos do FAQ e da metodologia.
+  //    em destaque sobra o cabeçalho da seção única do FAQ e da metodologia.
   const cabecalhos = html.match(/class="cabecalho-secao-icone"/g) ?? [];
-  expect(cabecalhos.length).toBeGreaterThanOrEqual(2);
+  expect(cabecalhos.length).toBeGreaterThanOrEqual(1);
   const tile = /\.cabecalho-secao-icone\{[^}]*\}/.exec(css)?.[0] ?? "";
   expect(tile).toContain("width:32px");
   expect(tile).toContain("height:32px");
   expect(tile).toContain("border:1px solid var(--linha)");
-  expect(html).toContain('id="home-faq-titulo"');
-  expect(html).toContain('aria-labelledby="home-faq-titulo"');
-  expect(html).toContain('id="home-metodologia-titulo"');
-  expect(html).toContain('aria-labelledby="home-metodologia-titulo"');
+  expect(html).toContain('id="home-antes-titulo"');
+  expect(html).toContain('aria-labelledby="home-antes-titulo"');
   expect(html).not.toContain('id="analises-destaque-titulo"');
   // O traço de 2 px acima do H1 saiu junto com o acento âmbar (ticket 102).
   expect(css).not.toMatch(/home-titulo::before/);
@@ -995,8 +990,9 @@ function conferirHomeHub(html: string): void {
     expect(html).toContain(entidade.acceptedAnswer.text);
   }
 
-  // 9. Metodologia/INMETRO: origem, IDRS/Classe e caráter oficial dos valores.
-  expect(html).toContain("Metodologia e INMETRO");
+  // 9. Antes de decidir: origem, IDRS/Classe e caráter oficial dos valores.
+  expect(html).toContain("Antes de decidir");
+  expect(html).toContain("Metodologia");
   expect(html).toContain("exportação oficial de produtos do INMETRO");
   expect(html).toContain("IDRS");
   expect(html).toContain("Classe");
@@ -1004,9 +1000,7 @@ function conferirHomeHub(html: string): void {
   // As três condições de ensaio, a vigência da classificação e a nota sobre
   // Inverter (ticket 64), no mesmo bloco de metodologia.
   const textoHome = textoDaPagina(html);
-  const metodologia = textoHome.slice(
-    textoHome.indexOf("Metodologia e INMETRO"),
-  );
+  const metodologia = textoHome.slice(textoHome.indexOf("Antes de decidir"));
   for (const trecho of [
     "carga total a 35 °C",
     "carga parcial a 35 °C",
@@ -1039,7 +1033,10 @@ function conferirHomeHub(html: string): void {
   //     por padrão, com o tópico como título no `summary` — a mesma interação
   //     do FAQ, sem tirar o texto editorial da página. As fontes seguem em
   //     mono e o conteúdo do `FAQPage` não muda (o bloco acima confere).
-  const inicioSecaoMetodologia = html.indexOf('class="home-metodologia"');
+  const inicioSecaoMetodologia = html.indexOf(
+    'id="home-antes-painel-metodologia"',
+  );
+  expect(inicioSecaoMetodologia).toBeGreaterThan(-1);
   const secaoMetodologia = html.slice(
     inicioSecaoMetodologia,
     html.indexOf("</section>", inicioSecaoMetodologia),
@@ -1072,21 +1069,57 @@ function conferirHomeHub(html: string): void {
     expect(secaoMetodologia).toContain(`<h3>${titulo}</h3>`);
   }
 
-  // 11. FAQ e metodologia compactos (ticket 109): grade de duas colunas a
-  //     partir de 900 px, índice em mono e `+`/`−` em ciano. A densidade é a
-  //     única mudança — `PERGUNTAS_FREQUENTES` e o `FAQPage` continuam iguais
-  //     (bloco 8), e a numeração sai da posição na lista.
-  const cabecalhosFaq = textoDaPagina(
-    html.slice(
-      html.indexOf('class="home-faq"'),
-      html.indexOf("</section>", html.indexOf('class="home-faq"')),
-    ),
-  );
-  expect(cabecalhosFaq).toContain(
-    "Respostas curtas sobre BTUs, consumo e dados do INMETRO.",
-  );
+  // 11. "Antes de decidir" (ticket 115): um único contêiner de seção, os dois
+  //     painéis no HTML — sem JS as duas listas aparecem empilhadas — e as
+  //     abas progressivas com o rótulo de cada lista. A densidade muda (uma
+  //     coluna de leitura, não duas), mas `PERGUNTAS_FREQUENTES`, o `FAQPage`
+  //     e a numeração 01–08 não mudam (bloco 8).
+  expect(html.match(/class="home-antes"/g) ?? []).toHaveLength(1);
+  expect(html).toContain("data-home-antes");
   expect(html).toContain(
-    "Como os dados do INMETRO viram as fichas e a estimativa do site.",
+    "Respostas curtas e o critério dos dados, antes de decidir.",
+  );
+  expect(html).toContain('role="tablist"');
+  expect(html.match(/role="tab"/g) ?? []).toHaveLength(2);
+  expect(html).toContain('aria-controls="home-antes-painel-faq"');
+  expect(html).toContain('aria-controls="home-antes-painel-metodologia"');
+  expect(html).toContain('id="home-antes-painel-faq"');
+  expect(html).toContain('id="home-antes-painel-metodologia"');
+  expect(html).toContain('aria-labelledby="home-antes-aba-faq"');
+  expect(html).toContain('aria-labelledby="home-antes-aba-metodologia"');
+  expect(html.match(/role="tabpanel"/g) ?? []).toHaveLength(2);
+  // O controle segmentado: "Perguntas frequentes" é a primeira aba, aberta
+  // ativa, com roving tabindex (a ativa é a única parada de tabulação).
+  const inicioControle = html.indexOf('role="tablist"');
+  const controle = html.slice(
+    inicioControle,
+    html.indexOf("</div>", inicioControle),
+  );
+  expect(controle).toMatch(/>\s*Perguntas frequentes\s*<\/button>/);
+  expect(controle).toMatch(/>\s*Metodologia\s*<\/button>/);
+  expect(controle).toContain('aria-selected="true"');
+  expect(controle).toContain('aria-selected="false"');
+  expect(controle).toContain('tabindex="0"');
+  expect(controle).toContain('tabindex="-1"');
+  // Sem JavaScript o controle não existe e as duas listas seguem no HTML.
+  expect(controle).not.toContain("data-home-antes-abas hidden=");
+  expect(html).toMatch(/data-home-antes-abas\s+hidden/);
+  const inicioPainelFaq = html.indexOf('id="home-antes-painel-faq"');
+  const inicioPainelMetodologia = html.indexOf(
+    'id="home-antes-painel-metodologia"',
+  );
+  const painelFaq = html.slice(inicioPainelFaq, inicioPainelMetodologia);
+  // O texto original de pelo menos uma pergunta e um tópico, palavra por palavra.
+  expect(painelFaq).toContain("Quantos BTUs preciso para o meu ambiente?");
+  expect(painelFaq).toContain(
+    "Como referência de mercado, um ambiente residencial pede cerca de 600 a 800 BTU/h por m²",
+  );
+  expect(
+    painelFaq.match(/<details class="home-pergunta">/g) ?? [],
+  ).toHaveLength(8);
+  expect(secaoMetodologia).toContain("De onde vêm os dados");
+  expect(secaoMetodologia).toContain(
+    "Os dados técnicos — capacidade, consumo, IDRS e Classe — vêm da",
   );
   const numeros = [
     ...html.matchAll(
@@ -1108,23 +1141,24 @@ function conferirHomeHub(html: string): void {
     "07",
     "08",
   ]);
-  // A folha publicada passa pelo minificador, que reescreve a media query como
-  // `(width>=56.25rem)` e remove os espaços — o contrato é a declaração, não a
-  // grafia do arquivo-fonte.
-  const blocoCompacto =
-    /@media \(width>=56\.25rem\)\{\.home-faq-lista,\.home-metodologia-lista\{([^}]*)\}\}/.exec(
-      css,
-    )?.[1] ?? "";
-  expect(blocoCompacto).toContain(
-    "grid-template-columns:repeat(2,minmax(0,1fr))",
+  // Uma coluna de leitura: a lista não vira grade de duas colunas e o painel
+  // limita a medida a 68ch. O controle segmentado tem alvos de 44 px, foco de
+  // 2 px e um fade curto que respeita `prefers-reduced-motion`.
+  const listaAntes = /\.home-antes-lista\{([^}]*)\}/.exec(css)?.[1] ?? "";
+  expect(listaAntes).toContain("display:grid");
+  expect(listaAntes).not.toContain("grid-template-columns");
+  expect(css).not.toMatch(/home-faq-lista|home-metodologia-lista/);
+  expect(css).toMatch(/\.home-antes-painel\{[^}]*max-width:68ch/);
+  const abaCss = /\.home-antes-aba\{([^}]*)\}/.exec(css)?.[1] ?? "";
+  expect(abaCss).toContain("min-height:44px");
+  expect(css).toMatch(
+    /\.home-antes-aba:focus-visible\{[^}]*outline:2px solid var\(--foco\)/,
   );
-  expect(blocoCompacto).toContain("column-gap:var(--esp-8)");
-  // Abaixo de 900 px a grade é uma coluna só: a regra base não declara
-  // `grid-template-columns`, e a media query é a única que o faz.
-  const gradeBase =
-    /\.home-faq-lista,\.home-metodologia-lista\{([^}]*)\}/.exec(css)?.[1] ?? "";
-  expect(gradeBase).toContain("display:grid");
-  expect(gradeBase).not.toContain("grid-template-columns");
+  expect(css).toMatch(/\[data-abas=["']?js["']?\]/);
+  expect(css).toMatch(/@keyframes antes-painel-entra/);
+  expect(css).toMatch(
+    /@media \(prefers-reduced-motion:reduce\)\{[^@]*animation:none/,
+  );
   const resumoItem =
     /\.home-pergunta summary,\s*\.home-tema summary\s*\{[^}]*\}/.exec(
       css,
@@ -1145,7 +1179,7 @@ function conferirHomeHub(html: string): void {
     /\.home-pergunta p\s*\{[^}]*font-family:\s*var\(--fonte-interface\)/,
   );
   expect(
-    /\.home-metodologia-lista p\s*\{([^}]*)\}/.exec(css)?.[1] ?? "",
+    /\.home-tema p\s*\{([^}]*)\}/.exec(css)?.[1] ?? "",
   ).not.toContain("font-family");
 
   // 12. A Proveniência do rodapé absorve a linha de fontes: Portaria 269/2021 e

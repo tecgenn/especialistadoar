@@ -4655,8 +4655,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
    régua de 1 px; daí vêm análises → perguntas → metodologia. Cada bloco respira
    com o mesmo ritmo; nenhum deles flutua. A faixa de cobertura saiu no 105. */
 .home-destaques,
-.home-faq,
-.home-metodologia {
+.home-antes {
   padding-block: var(--esp-6);
   margin-block: 0;
   border-top: 1px solid var(--linha);
@@ -4666,9 +4665,112 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   margin-bottom: var(--esp-5);
 }
 
-.home-faq .cabecalho-secao,
-.home-metodologia .cabecalho-secao {
-  margin-bottom: var(--esp-4);
+.home-antes .cabecalho-secao {
+  margin-bottom: var(--esp-3);
+}
+
+/* "Antes de decidir" (ticket 115): o FAQ e a metodologia, antes duas seções
+   de largura inteira, dividem uma seção e um controle segmentado. O controle
+   nasce `hidden` no HTML: sem JavaScript ele não existe e as duas listas
+   aparecem empilhadas. Com JavaScript, um painel visível por vez. */
+.home-antes-controle {
+  display: inline-flex;
+  gap: var(--esp-1);
+  margin-block-end: var(--esp-5);
+  padding: 2px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-xs);
+  background: var(--papel);
+}
+
+.home-antes-aba {
+  min-height: 44px;
+  padding-inline: var(--esp-5);
+  border: 1px solid transparent;
+  border-radius: var(--raio-xs);
+  background: transparent;
+  color: var(--grafite);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-medio);
+  line-height: var(--entrelinha-ui);
+  cursor: pointer;
+  transition:
+    background-color var(--mov-hover) var(--curva),
+    border-color var(--mov-hover) var(--curva),
+    color var(--mov-hover) var(--curva);
+}
+
+.home-antes-aba:hover {
+  border-color: var(--linha);
+  color: var(--tinta);
+}
+
+.home-antes-aba[aria-selected="true"] {
+  border-color: var(--linha);
+  background: var(--giz);
+  color: var(--tinta);
+}
+
+.home-antes-aba:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.home-antes-painel {
+  max-width: 68ch;
+}
+
+.home-antes-painel[hidden] {
+  display: none;
+}
+
+/* Sem JavaScript o título do painel nomeia cada lista empilhada; com as abas,
+   quem nomeia o painel é a própria aba (aria-labelledby). */
+.home-antes-painel-titulo {
+  margin: 0 0 var(--esp-3);
+  font-size: var(--texto-secao);
+  font-weight: var(--peso-medio);
+  line-height: var(--entrelinha-ui);
+}
+
+[data-abas="js"] .home-antes-painel-titulo {
+  display: none;
+}
+
+/* A troca de painel é imediata: um fade de 120 ms, nunca animação de altura,
+   e o estado final já está no HTML. */
+[data-abas="js"] .home-antes-painel:not([hidden]) {
+  animation: antes-painel-entra var(--mov-hover) var(--curva) both;
+}
+
+@keyframes antes-painel-entra {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-abas="js"] .home-antes-painel:not([hidden]) {
+    animation: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .home-antes-controle {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .home-antes-aba {
+    padding-inline: var(--esp-4);
+    font-size: var(--texto-pequeno);
+  }
 }
 
 /* Aparelhos em destaque (ticket 114): a única vitrine de produto da home. O
@@ -5057,25 +5159,15 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   text-underline-offset: 0.2em;
 }
 
-/* FAQ (ticket 71), metodologia (ticket 99) e a densidade do ticket 109:
-   `<details>` nativo, fechado por padrão, em grade de duas colunas a partir de
-   900 px. Cada item fecha em 56 px — índice em mono, título em 1 rem e `+`/`−`
-   em ciano —, então as linhas deixam de ocupar meia página sem perder uma
-   palavra do texto. Abrir um item cresce a própria linha da grade e nada mais.
-   A metodologia reaproveita a mesma interação, mas mantém o texto editorial na
-   fonte de leitura — ela explica, não é um item de FAQ. */
-.home-faq-lista,
-.home-metodologia-lista {
+/* FAQ (ticket 71), metodologia (ticket 99) e a densidade agora em uma coluna
+   de leitura (ticket 115): `<details>` nativo, fechado por padrão, um painel
+   por vez no controle segmentado. Cada item fecha em 56 px — índice em mono,
+   título em 1 rem e `+`/`−` em ciano. A metodologia reaproveita a mesma
+   interação, mas mantém o texto editorial na fonte de leitura — ela explica,
+   não é um item de FAQ. */
+.home-antes-lista {
   display: grid;
   align-content: start;
-}
-
-@media (min-width: 56.25rem) {
-  .home-faq-lista,
-  .home-metodologia-lista {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--esp-8);
-  }
 }
 
 .home-pergunta,
@@ -5145,7 +5237,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
    `<details>` (ticket 99) mantém a fonte de leitura; só o título do `summary`
    usa a interface, e o `+`/`−` fica em mono. A nota de fontes saiu no ticket
    109: ela vive no rodapé, junto da Proveniência. */
-.home-metodologia-lista p {
+.home-tema p {
   max-width: 68ch;
   margin: 0;
   padding-block-end: var(--esp-4);

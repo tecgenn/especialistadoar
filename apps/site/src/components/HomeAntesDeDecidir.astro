@@ -1,0 +1,240 @@
+---
+import { EXPLICACAO_DO_RECORTE, PERGUNTAS_FREQUENTES } from "../lib/home.ts";
+import CabecalhoDeSecao from "./primitivos/CabecalhoDeSecao.astro";
+
+/**
+ * "Antes de decidir" (ticket 115): o FAQ e a metodologia deixam de ser duas
+ * listas de largura inteira em sequência e passam a viver numa seção só, com um
+ * controle segmentado que troca a lista visível. O texto é exatamente o de
+ * antes — oito perguntas e oito tópicos, mesma numeração, mesmos `<details>`
+ * fechados —, agora numa única coluna de leitura.
+ *
+ * Progressivo: no HTML as duas listas aparecem empilhadas e o controle nasce
+ * `hidden`; o script (que também remove esse `hidden`) é quem esconde o painel
+ * inativo e transforma os botões em abas. Sem JavaScript nada some da página.
+ * As abas não mexem na URL e o `FAQPage` continua no `<head>` com as oito
+ * perguntas e a mesma ordem (montado em `index.astro`).
+ */
+const ABAS = [
+  { id: "faq", rotulo: "Perguntas frequentes" },
+  { id: "metodologia", rotulo: "Metodologia" },
+] as const;
+---
+
+<section
+  class="home-antes"
+  aria-labelledby="home-antes-titulo"
+  data-home-antes
+>
+  <CabecalhoDeSecao
+    icone="perguntas"
+    id="home-antes-titulo"
+    titulo="Antes de decidir"
+    lead="Respostas curtas e o critério dos dados, antes de decidir."
+  />
+
+  <div
+    class="home-antes-controle"
+    role="tablist"
+    aria-label="Antes de decidir"
+    data-home-antes-abas
+    hidden
+  >
+    {
+      ABAS.map((aba, indice) => (
+        <button
+          type="button"
+          role="tab"
+          class="home-antes-aba"
+          id={`home-antes-aba-${aba.id}`}
+          aria-selected={indice === 0 ? "true" : "false"}
+          aria-controls={`home-antes-painel-${aba.id}`}
+          tabindex={indice === 0 ? "0" : "-1"}
+          data-home-antes-aba
+        >
+          {aba.rotulo}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="home-antes-painel" role="tabpanel" id="home-antes-painel-faq" aria-labelledby="home-antes-aba-faq" data-home-antes-painel>
+    {/* Título visível só sem JavaScript: com as abas, o painel já é nomeado
+        pela aba e um segundo título repetiria o rótulo. */}
+    <h3 class="home-antes-painel-titulo">Perguntas frequentes</h3>
+    <div class="home-antes-lista">
+      {
+        PERGUNTAS_FREQUENTES.map(({ pergunta, resposta }, indice) => (
+          <details class="home-pergunta">
+            <summary>
+              <span class="home-item-indice" aria-hidden="true">
+                {String(indice + 1).padStart(2, "0")}
+              </span>
+              <h3>{pergunta}</h3>
+            </summary>
+            <p>{resposta}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="home-antes-painel" role="tabpanel" id="home-antes-painel-metodologia" aria-labelledby="home-antes-aba-metodologia" data-home-antes-painel>
+    <h3 class="home-antes-painel-titulo">Metodologia</h3>
+    {/* Ticket 99: cada tópico é um `<details>` nativo, fechado por padrão,
+        como o FAQ. Fecha o texto longo que antes ficava todo exposto sem
+        cortar conteúdo: o mesmo texto editorial segue na página. */}
+    <div class="home-antes-lista">
+      <details class="home-tema">
+        <summary>
+          <span class="home-item-indice" aria-hidden="true">01</span>
+          <h3>De onde vêm os dados</h3>
+        </summary>
+        <p>
+          Os dados técnicos — capacidade, consumo, IDRS e Classe — vêm da
+          exportação oficial de produtos do INMETRO e são reproduzidos como
+          Valores oficiais, sem correção editorial.
+        </p>
+      </details>
+      <details class="home-tema">
+        <summary>
+          <span class="home-item-indice" aria-hidden="true">02</span>
+          <h3>O recorte da tabela</h3>
+        </summary>
+        <p>{EXPLICACAO_DO_RECORTE}</p>
+      </details>
+      <details class="home-tema">
+        <summary>
+          <span class="home-item-indice" aria-hidden="true">03</span>
+          <h3>IDRS e Classe energética</h3>
+        </summary>
+        <p>
+          O <strong>IDRS</strong> (Índice de Desempenho de Refrigeração Sazonal)
+          é a razão entre o calor removido e a energia elétrica consumida, em
+          Wh/Wh: quanto maior, mais eficiente. A <strong>Classe</strong> é a
+          faixa de eficiência (A a F) declarada na coluna “Faixa de
+          Classificação” do INMETRO. Nenhuma das duas é recalculada pelo site.
+        </p>
+      </details>
+      <details class="home-tema">
+        <summary>
+          <span class="home-item-indice" aria-hidden="true">04</span>
+          <h3>Condições de ensaio</h3>
+        </summary>
+        <p>
+          O INMETRO mede o consumo e a capacidade em três condições de ensaio:
+          <strong>carga total a 35 °C</strong>,
+          <strong>carga parcial a 35 °C</strong> e
+          <strong>carga parcial a 29 °C</strong>. Os números publicados na ficha
+          vêm dessas medições, feitas sempre com a mesma referência.
+        </p>
+      </details>
+      <details class="home-tema">
+        <summary>
+          <span class="home-item-indice" aria-hidden="true">05</span>
+          <h3>Vigência da classificação</h3>
+        </summary>
+        <p>
+          A classificação A–F vigente entrou em vigor em
+          <strong>1º de janeiro de 2023</strong>, pela
+          <strong>Portaria INMETRO 269/2021</strong>. Por isso, não compare uma
+          etiqueta atual com uma Classe declarada antes dessa data.
+        </p>
+      </details>
+      <details class="home-tema">
+        <summary>
+          <span class="home-item-indice" aria-hidden="true">06</span>
+          <h3>Aparelhos Inverter</h3>
+        </summary>
+        <p>
+          A tecnologia <strong>Inverter</strong> ajusta a velocidade do
+          compressor em vez de ligar e desligar o tempo todo. É por isso que
+          dois modelos de mesma capacidade podem consumir quantidades
+          diferentes de energia: o IDRS e o consumo anual declarados no INMETRO
+          são a forma de compará-los.
+        </p>
+      </details>
+      <details class="home-tema">
+        <summary>
+          <span class="home-item-indice" aria-hidden="true">07</span>
+          <h3>Simulador e Assistente</h3>
+        </summary>
+        <p>
+          O simulador do hero usa área e incidência de sol. No
+          <a href="/assistente/">Assistente completo</a>, você ajusta pessoas,
+          eletrônicos, lâmpadas e janelas, abre a conta fator por fator e vê o
+          nível de confiança da estimativa.
+        </p>
+      </details>
+      <details class="home-tema">
+        <summary>
+          <span class="home-item-indice" aria-hidden="true">08</span>
+          <h3>O que é estimativa</h3>
+        </summary>
+        <p>
+          A recomendação do Assistente é uma <strong>estimativa</strong>
+          calculada por heurística de mercado: não é um Valor oficial nem um
+          cálculo de carga térmica. Para ambientes complexos ou acima de 60.000
+          BTU/h, procure uma avaliação técnica.
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { indiceDaAba, teclaDeAba } from "../lib/abas.ts";
+
+  // As abas trocam um painel por vez; o resto da seção já está no HTML. As
+  // setas movem o foco (roving tabindex) e Enter/Espaço ativam — por isso o
+  // clique nativo do botão basta. Sem JS o controle continua `hidden` e as
+  // duas listas ficam visíveis, empilhadas.
+  const secao = document.querySelector<HTMLElement>("[data-home-antes]");
+  if (secao) {
+    const abas = Array.from(
+      secao.querySelectorAll<HTMLButtonElement>("[data-home-antes-aba]"),
+    );
+    const paineis = Array.from(
+      secao.querySelectorAll<HTMLElement>("[data-home-antes-painel]"),
+    );
+    const controle = secao.querySelector<HTMLElement>("[data-home-antes-abas]");
+
+    if (abas.length > 0 && paineis.length === abas.length) {
+      secao.dataset.abas = "js";
+      if (controle) {
+        controle.hidden = false;
+      }
+
+      const ativar = (indice: number) => {
+        abas.forEach((aba, posicao) => {
+          aba.setAttribute("aria-selected", String(posicao === indice));
+          const painel = paineis[posicao];
+          if (painel) {
+            painel.hidden = posicao !== indice;
+          }
+        });
+      };
+
+      const focar = (indice: number) => {
+        abas.forEach((aba, posicao) => {
+          aba.tabIndex = posicao === indice ? 0 : -1;
+        });
+        abas[indice]?.focus();
+      };
+
+      ativar(0);
+
+      abas.forEach((aba, indice) => {
+        aba.addEventListener("click", () => ativar(indice));
+        aba.addEventListener("keydown", (evento) => {
+          const tecla = teclaDeAba(evento.key);
+          if (tecla === undefined) {
+            return;
+          }
+          evento.preventDefault();
+          focar(indiceDaAba(indice, abas.length, tecla));
+        });
+      });
+    }
+  }
+</script>
