@@ -1,10 +1,10 @@
 # Fase 13 — Home "Boletim de ar"
 
-**Status:** ready-for-agent (revisado no grill de 2026-12-02)
-**Escopo:** a home (`/`), o cabeçalho e o rodapé que ela usa. O resto do site continua no sistema da Fase 12.
+**Status:** ready-for-agent (revisado no grill de 2026-12-02; **Fase 13 reaberta em 2026-12-06** com o adendo dos tickets #117–#124)
+**Escopo:** a home (`/`), o cabeçalho e o rodapé que ela usa, e — no adendo de 2026-12-06 — as vitrines do catálogo, da comparação e do Assistente. O resto do site continua no sistema da Fase 12.
 **Contrato visual:** `DESIGN.md` — atualizado em cada ticket, no mesmo commit.
-**Tracker:** local, `.scratch/especialista-do-ar/` — spec `spec-fase13.md`, tickets **#111–#116** (a Fase 12 fechou em #110).
-**ADR:** `docs/adr/0026-home-editorial-com-atmosfera.md`.
+**Tracker:** local, `.scratch/especialista-do-ar/` — spec `spec-fase13.md`, tickets **#111–#124** (a Fase 12 fechou em #110).
+**ADR:** `docs/adr/0026-home-editorial-com-atmosfera.md` e, no adendo de 2026-12-06, o ADR-0027 (a criar no #123).
 
 ---
 
@@ -449,6 +449,14 @@ classe interna.
 | 114 | Aparelhos em destaque: cartões editoriais e saída das Análises em destaque | 111 |
 | 115 | Antes de decidir: abas de FAQ e metodologia | 111 |
 | 116 | QA visual, documentação e fechamento da Fase 13 | 112–115 |
+| 117 | Título da marca volta ao topo na home | — |
+| 118 | Curadoria de vitrines: modelo, validação e script de gerenciamento | — |
+| 119 | Cartão de Aparelho compartilhado: extração e variantes | — |
+| 120 | Hero: cartão da capacidade em destaque | 118, 119 |
+| 121 | Catálogo: vitrine curada com o cartão compartilhado (sem foto) | 118, 119 |
+| 122 | Comparação e Assistente: cartão compartilhado nas ilhas | 118, 119 |
+| 123 | QA, documentação e fechamento do adendo da Fase 13 | 117, 120–122, 124 |
+| 124 | Nova Análise pelo script: dossiê, imagens e link | 118 |
 
 ---
 
@@ -485,6 +493,8 @@ classe interna.
 
 ## Nota de fechamento (ticket 116)
 
+> **Nota histórica:** o adendo de 2026-12-06 reabre a fase com os tickets #117–#124 (abaixo). Esta nota registra o fechamento original, em 2026-12-05.
+
 Fase 13 encerrada em 2026-12-05. Resultado real:
 
 **QA visual (navegador real, seis larguras: 320/390/414/768/1024/1440/1920 px):**
@@ -510,3 +520,200 @@ Fase 13 encerrada em 2026-12-05. Resultado real:
 **Documentação sincronizada neste commit:** DESIGN.md (hero lavagem linear), architecture.md (`imagemFoco`, `lib/abas.ts`), CONTEXT.md (regra Aparelho em destaque = Análise + Oferta; "Análise em destaque" ausente), ADR-0026, spec-fase13.md (esta nota), project-state.md (Fase 13 encerrada, tickets done).
 
 **Ticket 116:** `Status: done`.
+
+---
+
+# Adendo 2026-12-06 — vitrines curadas, cartão do hero e cartões compartilhados
+
+**Status:** ready-for-agent (Fase 13 reaberta; tickets **#117–#124**).
+**Escopo:** o espaço livre do hero, a vitrine da home, a vitrine do catálogo, os slots da comparação, o resultado do Assistente, o insumo de curadoria e o clique na marca. O resto do site não muda.
+**ADR:** ADR-0027 novo; notas datadas no ADR-0026 (home) e no ADR-0010 (Ofertas e links).
+**Skills de design:** `impeccable`, `ui-ux-pro-max` e `design-taste-frontend`; os tickets declaram os arquivos e as buscas exatas.
+
+## Problem Statement
+
+O hero tem um espaço livre abaixo da frase de proveniência e o simulador já sabe a capacidade, mas o visitante não vê nenhum produto concreto na primeira tela. A vitrine da home é a única com o cartão editorial completo; o catálogo e o Assistente mostram cartões mais pobres, e a comparação fala outra linguagem visual. Além disso, **quais Aparelhos aparecem em cada lugar é decidido por regras automáticas**: o produto não tem um lugar único para escolher os cartões, conferir links quebrados e corrigir a URL de uma Oferta. Por fim, clicar no nome "Especialista do Ar" na home não devolve o visitante ao topo.
+
+## Solution
+
+Um **cartão do Aparelho em destaque** no espaço livre do hero (desktop), que troca com a capacidade do simulador por um crossfade curto e só reage às capacidades configuradas. Um **Cartão de Aparelho compartilhado** que leva a mesma placa de dados oficiais, as mesmas duas ações de leitura e a mesma faixa de Oferta para a home, o hero, o catálogo, a comparação e o Assistente — **com foto** na home, no hero e no Assistente, e **sem foto** no catálogo e na comparação. Um insumo `curadoria.json` e um script `pnpm curadoria` que escolhem 1 Aparelho por capacidade no hero, até 3 por capacidade na home/Assistente e até 3 no catálogo, mostram os links quebrados, editam as Ofertas e criam uma **Nova Análise** a partir de uma pasta de dossiê + imagens WebP + link de afiliado. O build recusa curadoria inválida. O nome da marca volta ao topo na home, sem quebrar a navegação nas outras rotas nem o funcionamento sem JavaScript.
+
+## User Stories
+
+1. Como visitante no desktop, quero ver um Aparelho em destaque no espaço livre do hero, para ligar a capacidade calculada a um modelo concreto.
+2. Como visitante, quero que o card mude quando a capacidade muda, para ver o que existe em cada faixa sem sair da primeira tela.
+3. Como visitante, quero que a troca seja um crossfade curto, para não perder a leitura nem ver a página saltar.
+4. Como visitante no mobile, quero que o hero continue leve e com o console primeiro, para não baixar imagens que não vou ver.
+5. Como visitante, quero que o card fique esmaecido quando a capacidade não for uma das monitoradas, para saber que ele não espelha a leitura atual.
+6. Como visitante com baixa visão, quero que o esmaecimento não reduza o contraste do texto, para continuar lendo a placa e os botões.
+7. Como visitante sem JavaScript, quero ver o card inicial e o console com o estado padrão, para não encontrar um espaço vazio.
+8. Como visitante que prefere menos movimento, quero a troca instantânea, para não ter desconforto.
+9. Como visitante, quero abrir a Análise e a ficha técnica pelo card, para aprofundar a partir do destaque.
+10. Como visitante, quero ver a Oferta com o aviso de afiliado no nome acessível, para entender a natureza comercial do link.
+11. Como visitante, quero que o card do hero seja um pouco menor que o da vitrine, para caber no espaço sem competir com o console.
+12. Como visitante, quero o mesmo Cartão de Aparelho na home, no hero e no Assistente, para reconhecer o mesmo dado em qualquer tela.
+13. Como visitante do catálogo, quero os cartões de Aparelhos em destaque com a placa e as ações do cartão da home, sem foto e no formato retangular atual, para ler os dados oficiais antes da tabela.
+14. Como visitante do catálogo, quero que a legenda explique quando os cartões estão fora do filtro, sem a seção mudar de altura ao filtrar.
+15. Como visitante da comparação, quero que os slots usem a placa e as ações do cartão, sem perder custo, troca e remoção.
+16. Como visitante do Assistente, quero ver até 3 Aparelhos com Análise e foto ao final, para sair do resultado com um modelo concreto.
+17. Como visitante, quero que os cartões do Assistente usem a mesma seleção da home, para não ver conjuntos contraditórios.
+18. Como visitante, quero que os cartões do catálogo e da comparação não baixem imagens, para a página continuar rápida.
+19. Como visitante, quero que todos os cartões tenham alvos de 44 px e foco visível, para navegar pelo teclado.
+20. Como responsável pelo produto, quero um script único para ver links quebrados e escolher os Aparelhos de cada vitrine, para não editar JSON à mão.
+21. Como responsável pelo produto, quero que o script mostre só Aparelhos com Análise e Oferta, para não escolher um cartão que não pode existir.
+22. Como responsável pelo produto, quero que o script acuse uma Análise sem Oferta (estado que não deve existir) e mostre onde corrigir, para não publicar um cartão quebrado.
+23. Como responsável pelo produto, quero editar a URL de uma Oferta no script, para corrigir um link quebrado sem abrir o arquivo.
+24. Como responsável pelo produto, quero criar uma Análise **pelo script** a partir de uma pasta com dossiê e imagens WebP e um link de afiliado, já com a Oferta, para o Aparelho ficar elegível num passo só.
+25. Como responsável pelo produto, quero escolher 1 Aparelho por capacidade no hero, até 3 por capacidade na home/Assistente e até 3 no catálogo, para controlar cada vitrine.
+26. Como responsável pelo produto, quero que uma lista curada seja soberana e que uma capacidade nunca configurada monte sozinha, para não perder conteúdo novo nem perder o controle.
+27. Como responsável pelo produto, quero que o build falhe se a curadoria apontar para um Aparelho sem Análise ou sem Oferta, para não publicar um cartão quebrado.
+28. Como responsável pelo produto, quero que o script não publique nem commite, para revisar e rodar os checks antes.
+29. Como responsável pelo produto, quero que a home mantenha a nota máxima de PageSpeed mobile e não piore o LCP/CLS desktop, para não trocar controle por lentidão.
+30. Como responsável pelo produto, quero clicar no nome "Especialista do Ar" na home e voltar ao topo, para não rolar a página inteira.
+31. Como responsável pelo produto, quero que a marca continue funcionando como link para a home nas outras rotas e sem JavaScript, para não quebrar a navegação.
+32. Como buscador, quero que os cartões continuem no HTML e que canonical, JSON-LD e sitemap não mudem, para não perder indexação.
+33. Como responsável pelo produto, quero ADR, `DESIGN.md`, `CONTEXT.md`, arquitetura, README, spec e estado sincronizados, para a próxima fase não trabalhar com uma especificação velha.
+
+## Implementation Decisions
+
+### Estado atual e o que muda
+
+O que o projeto já decidiu e que este adendo altera:
+
+- **Home — Aparelhos em destaque:** hoje a seção deriva até 3 Aparelhos por capacidade, na ordem de recência, a partir das capacidades de `filtros.json` e da regra Análise + Oferta (`destaquesPorCapacidade` / `capacidadesComDestaque`). **Muda:** uma lista curada, quando existir, é soberana; a regra derivada vira a rede de segurança de capacidade nunca configurada.
+- **Catálogo — “Aparelhos com análise”:** hoje `montarVitrine` mostra até 6 cartões, com imagem de 160 px, priorizando os analisados que passam no recorte e completando com similares por capacidade, marca, atributos e recência. **Muda:** até 3 cartões fixos da curadoria, **sem foto**, no **formato retangular atual** (placa, ações e faixa da Oferta), e a seção passa a se chamar **“Aparelhos em destaque”**; o cartão não repete imagem, título nem selo de Análise, mas mantém o botão “Ver análise”. A legenda fica num slot de altura reservada; o filtro não esconde os cartões; a regra derivada vira fallback de seleção.
+- **Assistente — resultado:** hoje `agruparAnalisadosPorCapacidade` mostra **todas** as Análises da capacidade recomendada, em ordem de recência, com título, marca e modelo, sem foto. **Muda:** até 3 cartões com foto, na mesma lista curada por capacidade da home; a regra derivada vira fallback.
+- **Comparação — slots:** hoje são a seleção do visitante (até 3), com marca, modelo, capacidade · tipo, custo quando há 2+ modelos, CTA de Oferta, “Trocar” e “Remover”, além do selo “Análise”. **Muda:** o slot ganha a placa e as ações do Cartão de Aparelho, **sem foto**, e mantém custo, “Trocar” e “Remover”; a seleção continua do visitante, sem curadoria, e o slot aceita Aparelho sem Análise/Oferta (mostra a placa e a ficha, omite o que não existe).
+- **Hero:** hoje não há produto na primeira tela. **Muda:** o card do Aparelho em destaque no espaço livre, só no desktop, 1 por capacidade monitorada, com crossfade e esmaecido fora das capacidades monitoradas.
+- **Comercial:** a regra “Oferta só onde há Análise”, o `rel="sponsored nofollow noopener"`, o aviso acessível e a ausência de preço continuam intactos; a Oferta é obrigatória em **toda vitrine curada** (home, hero, catálogo, Assistente). O **slot da comparação** é a exceção declarada: é a seleção livre do visitante e mostra o que existir.
+- **Documentos que serão atualizados:** ADR-0027 (novo), ADR-0026 (revisão datada), ADR-0010 (revisão datada), `DESIGN.md`, `CONTEXT.md`, `docs/agents/architecture.md`, `README.md`, `docs/agents/project-state.md` e esta spec.
+- **Decisões preservadas:** sem carrossel/flip/autoplay; sem preço, ranking ou “melhor”; sem novo campo em `data/build`; URLs, canonical, sitemap e JSON-LD intactos; PageSpeed mobile 100/100 como piso.
+
+### Modelo
+
+- **Aparelho em destaque** continua sendo a regra de elegibilidade: Análise publicada **com imagem de abertura** e ao menos uma **Oferta**. O cartão é o mesmo; o que muda é a posição.
+- **Posições** (vitrines editoriais):
+  - **hero** — 1 Aparelho por capacidade, só no desktop, apenas para as capacidades com chave em `curadoria.hero`.
+  - **vitrine da home** — até 3 Aparelhos por capacidade.
+  - **resultado do Assistente** — a **mesma** lista de até 3 por capacidade da vitrine da home.
+  - **vitrine do catálogo** — até 3 Aparelhos globais, sem foto, no formato **retangular** atual; o cartão é o de Aparelho, não o de Análise.
+  - **slots da comparação** — **não são curados**: são a seleção do visitante e aceitam qualquer Aparelho da base. Recebem o desenho do cartão, sem foto, e mantêm custo, "Trocar" e "Remover"; "Ver análise" e a faixa da Oferta só aparecem quando existirem.
+- **Curadoria preenchida é soberana.** Se a lista de uma posição/capacidade existe, só ela aparece; uma Análise nova espera ser incluída. Se a lista não existe, a regra automática atual monta a vitrine (recência, recorte, similares), então nada nasce vazio.
+- **Hero:** o conjunto de capacidades monitoradas é **data-driven**: são as chaves de `curadoria.hero`. O arquivo começa com 9.000, 12.000, 18.000, 24.000, 30.000 e 36.000; incluir ou remover uma capacidade é editar o arquivo, não o código. Fora dessas chaves **ou quando a chave é `null`**, o card não troca: fica no último estado e recebe o esmaecimento.
+- **Limites:** 1 no hero; 3 na home/Assistente; 3 no catálogo. Listas acima do limite falham o build.
+
+### Insumo e validação
+
+O insumo é site-only, versionado, fora de `data/build/`:
+
+```json
+{
+  "hero": { "9000": "ap-…", "12000": "ap-…", "18000": null, "24000": null, "30000": null, "36000": null },
+  "destaques": { "9000": ["ap-…"], "12000": ["ap-…"] },
+  "catalogo": ["ap-…", "ap-…", "ap-…"]
+}
+```
+
+- `hero`: chave = capacidade em BTU/h; valor = `id` ou `null`. `null` significa "capacidade monitorada, sem card agora" — não é erro.
+- `destaques`: chave = capacidade; lista de até 3 ids. Alimenta a vitrine da home e o Assistente. As chaves são as capacidades da curadoria de filtros (`filtros.json`), as mesmas dos chips da home.
+- `catalogo`: lista de até 3 ids, global.
+- `hero` aceita qualquer capacidade **comercial** (o hero é data-driven); `destaques` aceita as capacidades da curadoria de filtros.
+- **Falham o build** (mensagem em pt-BR com posição, capacidade e id): id mal formado ou inexistente na base; Aparelho sem Análise com imagem ou sem Oferta; id repetido na mesma lista; lista acima do limite; capacidade desconhecida, não comercial ou, em `destaques`, fora de `filtros.json`; `null` no lugar de id fora do `hero`.
+- **Avisam, sem falhar:** capacidade monitorada sem card elegível; a capacidade inicial do hero (12.000) sem escolha; capacidade de `destaques` que não existe na base; **Análise sem Oferta** (estado inválido, fora de card).
+- A curadoria **não** muda `data/build`, `reports`, a API nem `consulta.json`; é insumo do site, como `filtros.json`, `ofertas.json` e `tarifas.json`.
+
+### Script de gerenciamento
+
+- `pnpm curadoria` abre um **menu numerado**: links quebrados; hero; Aparelhos em destaque; catálogo; Ofertas; sair. O **Assistente não tem menu próprio**: ele reusa a lista de Aparelhos em destaque por capacidade.
+- Os menus de posição listam **só Aparelhos elegíveis** (Análise + Oferta), por capacidade, com marca, modelo e capacidade. **Não há seção de "Análises sem Oferta":** a criação de uma Análise já inclui a Oferta; se uma Análise antiga estiver sem Oferta, o script a aponta como **estado inválido** (fora de card) e não oferece um cadastro separado.
+- **Ofertas:** listar, escolher por Aparelho e **editar URL e loja**. O link nasce com a Análise (no `ofertas.json`, site-only) e o menu serve para corrigir um link quebrado; não adiciona nem remove Ofertas.
+- **Nova Análise (no script):** a opção `Nova Análise` recebe uma pasta de dossiê (com o corpo da Análise e as imagens WebP) e o link de afiliado; o script lê e valida, copia as imagens, gera o MDX e acrescenta a Oferta no `ofertas.json` no mesmo passo. O texto editorial é um insumo do dossiê (escrito pelo agente a partir dos dados); o script não chama LLM/API. Depois de gravar, oferece colocar o Aparelho numa vitrine pelo mesmo módulo de curadoria. Não existe Análise sem Oferta no fluxo.
+- **Links quebrados:** reaproveita o verificador e o relatório de links existentes; ao escolher um link quebrado, oferece editar a URL daquela Oferta.
+- **Subcomandos não interativos** para automação e teste: listar, verificar links, definir hero/destaques/catálogo, editar Oferta. Todos usam o mesmo módulo puro; nenhum publica ou commita.
+- O script **valida antes de gravar**; em erro, nada é gravado. Ao terminar, imprime o resumo e lembra `pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test`.
+- `pnpm verificar-links` continua existindo e chama o mesmo módulo; a verificação segue manual, sem workflow agendado (ADR-0014).
+
+### Nova Análise (dossiê + imagens + link)
+
+- A pasta de dossiê é um **insumo de trabalho**, não publicada; o script recebe o caminho e não a copia para o site.
+- Formato: `dossie.json` com `aparelhoId`, `slug`, `titulo`, `descricao`, `data`, `imagem`/`imagemAlt` e a lista `imagens` (arquivo, alt, foco, legenda, abertura); `corpo.md` com a prosa e os placeholders de imagem; os arquivos `.webp` na mesma pasta.
+- O script valida: Aparelho existente; slug único; nenhuma Análise/Oferta anterior para o mesmo Aparelho; imagens `.webp` existentes; link `https` de Mercado Livre ou Amazon; campos obrigatórios. Em erro, nada é gravado.
+- O script copia as imagens para `src/assets/analises/<slug>/`, gera `src/content/analises/<slug>.mdx` (frontmatter, imports e figuras) e acrescenta a Oferta ao `ofertas.json`; mostra o diff e só grava após confirmação.
+- O script não publica nem commita; ao terminar, imprime o resumo e lembra os checks. A prosa **não** é gerada pelo script.
+
+### Cartão de Aparelho compartilhado
+
+- Um só desenho: **foto (quando houver) → placa de dados → dois botões → faixa da Oferta**. A placa mantém marca (logotipo), modelo, capacidade, IDRS e Classe; os botões são "Ver análise" (Análise) e "Ver ficha técnica" (Aparelho), iguais e de 44 px; a faixa da Oferta mantém badge da loja + "Ver oferta", `rel="sponsored nofollow noopener"`, `target="_blank"` e o aviso no nome acessível.
+- **CSS compartilhado; duas implementações finas:** Astro para o build (home e hero) e React para as ilhas (catálogo, comparação, Assistente). A home **não** vira ilha. Não há duplicação de cores, medidas ou rótulos.
+- **Formatos e variantes:** `retrato` com foto (home, hero, Assistente), `retangular` sem foto (catálogo, no formato atual da vitrine) e `slot` sem foto (comparação). O cartão não repete a imagem, o título nem o selo da Análise; “Ver análise” é uma ação, não a identidade do cartão. Sem foto, o cartão começa na placa e não reserva quadro.
+- **Catálogo:** 3 cartões fixos, no formato `retangular` sem foto, com a mesma placa, as mesmas ações e a mesma faixa da Oferta do cartão da home. A seção passa a se chamar **“Aparelhos em destaque”** e a legenda explica a seleção editorial. A legenda ocupa um **slot de altura reservada** (1 linha no desktop, 2 no mobile) e muda de texto sem mudar a altura: quando nenhum dos 3 passa no recorte, diz que são alternativas fora do recorte; quando passam, diz que é uma seleção editorial e que a tabela abaixo reflete o filtro. A seção não entra na contagem, ordenação ou paginação.
+- **Comparação:** o slot mantém o custo, "Trocar" e "Remover" (função da página) e ganha a placa e as ações do cartão, sem foto. A Oferta fica na faixa do cartão, nunca na matriz. Como a seleção é livre, o slot **não exige** Análise nem Oferta: mostra sempre a placa e "Ver ficha técnica", e acrescenta "Ver análise" e a faixa da Oferta só quando existirem.
+- **Assistente:** até 3 cartões da capacidade recomendada, no formato `retrato` com foto, com a mesma lista da home e **todas as informações do cartão** — placa, ações e faixa da Oferta. Foto otimizada no build (`widths` ~360, `sizes`, `width`/`height`, `lazy`, `decoding="async"`, `imagemFoco`), sem chamada de rede nova. A capacidade sem curadoria usa a regra automática.
+- Nas **vitrines curadas** (home, hero, catálogo, Assistente), nenhum cartão sem Análise + Oferta; a validação do build é a garantia. O **slot da comparação** é a exceção declarada: é a seleção do visitante, não uma vitrine.
+
+### Hero
+
+- **Só no desktop** (≥ 1024 px). No mobile o card não aparece e as imagens não são baixadas; o console e a frase de proveniência continuam na ordem atual.
+- No desktop, o card senta na coluna do texto, **abaixo da frase de proveniência**, dentro do espaço livre ao lado do console; largura máxima de ~22 rem, foto menor que o quadro da vitrine, placa e botões nas mesmas proporções.
+- **Crossfade do conteúdo interno** (foto, placa, botões e faixa), 180 ms, só `opacity`; o quadro fica parado. Sem carrossel, setas, arraste, autoplay ou flip. `prefers-reduced-motion`: troca instantânea.
+- Todos os cards monitorados vão no HTML (até 6 hoje). O card da capacidade inicial (12.000) fica visível; os outros ficam `hidden`, com imagem `lazy`. A imagem do card inicial é `eager` + `fetchpriority="low"` + `decoding="async"`; as demais são `lazy`.
+- **Contrato:** o console emite um `CustomEvent` (`capacidade-hero`, com `capacidadeBtu`) a cada mudança, inclusive no primeiro render; um script inline escuta e mostra o card daquela capacidade. Sem JS, o primeiro card do arquivo fica visível e o console mantém o estado padrão.
+- **Fora das capacidades monitoradas ou com chave `null` (monitorada sem card):** o card não troca e recebe o estado esmaecido. O esmaecimento é do **material** (foto, quadro e faixa), nunca do texto: a placa e os botões mantêm contraste AA e continuam operáveis.
+- O card do hero é o mesmo Aparelho em destaque: sem preço, sem ranking, sem selo de "melhor"; a Oferta é a única ação comercial.
+
+### Título
+
+- A marca continua sendo `href="/"` com o nome acessível "Especialista do Ar".
+- **Só na home**, um script inline intercepta o clique, previne a navegação, rola ao topo (suave; instantâneo em `prefers-reduced-motion`) e devolve o foco ao H1 (`tabindex="-1"`).
+- Sem JS, o link navega para `/` como hoje; a URL não ganha `#`; nas outras rotas nada muda.
+
+### Desempenho
+
+- **Mobile:** nenhum card novo (hero desktop-only), nenhuma imagem nova, nenhum JSON novo, nenhuma ilha nova. A nota máxima de PageSpeed mobile é piso.
+- **Desktop:** até 6 cards no HTML, uma imagem inicial eager de baixo peso e as demais lazy; quadro de altura fixa (sem CLS); crossfade só de opacidade. O catálogo perde as imagens de 160 px; a comparação não ganha imagem; o Assistente ganha até 3 imagens lazy abaixo da dobra.
+- Nenhuma biblioteca, fonte ou token novo; `tokens.test.ts` continua válido.
+- O fechamento mede PSI/Lighthouse mobile e desktop, LCP, CLS, TBT/INP e bytes antes/depois; a nota mobile 100/100 não pode cair.
+
+### Documentação e ADRs
+
+- **ADR-0027** novo: vitrines curadas, Cartão de Aparelho compartilhado, card do hero e a invariante **Análise + Oferta criadas juntas**; o catálogo usa o cartão de Aparelho, não o de Análise.
+- **ADR-0026** (home): revisão datada de 2026-12-06 — o hero ganha o card desktop-only e a vitrine passa a ser curada; o "sem carrossel" continua e o crossfade é explicitamente permitido.
+- **ADR-0010** (Ofertas/links): revisão datada — a verificação de links passa a viver no script de gerenciamento; as Ofertas continuam site-only.
+- **`DESIGN.md`:** Cartão de Aparelho compartilhado em três formatos (`retrato`, `retangular`, `slot`); hero com o card; vitrine do catálogo **retangular sem foto, sob “Aparelhos em destaque”**; comparação; Assistente; movimento (crossfade 180 ms); marca → topo; `Don'ts` (sem carrossel; o card do hero é crossfade, não carrossel; o catálogo não é um cartão de Análise).
+- **`CONTEXT.md`:** verbetes **Vitrine editorial**, **Curadoria de vitrines**, **Cartão de Aparelho** e **Dossiê de Análise**; **Análise** sempre com **Oferta** no fluxo de conteúdo; revisar "Aparelho em destaque" para apontar as posições.
+- **`docs/agents/architecture.md`:** `curadoria.json`, módulo puro de curadoria, script, o módulo de `Nova Análise`, o evento do console e o cartão Astro/React.
+- **`README.md`:** `pnpm curadoria`, o formato do dossiê e o fluxo `Nova Análise` (dossiê + imagens WebP + link → Análise + Oferta), as 6 capacidades iniciais do hero, o formato retangular do catálogo, a regra de fallback e a verificação de links.
+- **`docs/agents/project-state.md`:** Fase 13 reaberta, Frontier e log por ticket.
+- **`spec-fase13.md`:** este adendo.
+
+## Testing Decisions
+
+**O que faz um bom teste aqui:** afirma comportamento observável — o card certo para a capacidade, o link certo, o atributo de Oferta, a legenda que não muda a altura, o evento do console, a falha de build com a curadoria inválida. Nada de snapshot de CSS nem de classe interna.
+
+- **Módulo puro de curadoria** (novo, sem I/O): schema, elegibilidade (Análise + Oferta), limites, duplicatas, capacidade desconhecida, fallback (curadoria vence; sem lista, automático) e "hero só reage às chaves". Testado em Vitest, no padrão de `lib/home.ts`.
+- **Seam de build (existente):** estender `apps/site/test/analises-build.test.ts` com uma fixture de Análises fictícias em 18.000/24.000/30.000/36.000 e Ofertas. Afirmar: os 6 cards do hero, o de 12.000 visível e os outros `hidden`; o esmaecido fora das chaves e nas chaves sem card; a vitrine da home curada; o catálogo com 3 fixos no formato retangular, sem foto e com a placa/a Oferta, sob o título “Aparelhos em destaque”; o Assistente com 3 cartões com foto; a comparação sem foto; os links e atributos de Oferta. Um build com curadoria inválida falha com a mensagem certa.
+- **Ilhas (existentes):** `simulador-hero.test.tsx` (evento no mount e na mudança), `consulta.test.tsx` (3 fixos no formato retangular, sem foto, sem título/selo de Análise, com placa/ações/Oferta, sob “Aparelhos em destaque”, + legenda), `comparar-ilha.test.tsx` (placa + custo + Trocar/Remover + Oferta; um Aparelho **sem** Análise/Oferta mantém a placa e a ficha e omite os blocos ausentes), `assistente-ilha.test.tsx` (3 cartões com foto, placa, ações e Oferta).
+- **Nova Análise (novo módulo, sem rede):** parse do dossiê, validação (Aparelho, slug, duplicata, imagens, link), cópia para um diretório temporário, geração do MDX e append da Oferta; erro não grava nada; o MDX gerado passa no schema da coleção e a Oferta no `validarOfertas`; nenhuma chamada de rede.
+- **Tokens:** `tokens.test.ts` não muda; o `DESIGN.md` novo é sincronizado no mesmo commit.
+- **Navegador real:** 320/390/768/1024/1440/1920 sem overflow; hero só no desktop; crossfade e reduced motion; teclado; foco; contraste do esmaecido; legenda do catálogo sem CLS; comparação e Assistente; `axe`; `impeccable detect`; PSI/Lighthouse mobile e desktop.
+- **Fixtures fictícias** só em teste/dev, nunca no conteúdo publicado. Se o produto quiser vê-las no navegador, o dev sobe com a fixture e ela não é commitada.
+
+## Out of Scope
+
+- Carrossel, flip, arraste, setas, autoplay ou biblioteca de animação.
+- Curadoria dos slots da comparação (a seleção é do visitante).
+- O script não gera a prosa: o dossiê traz o corpo da Análise (escrito pelo agente a partir dos dados) e o script monta o MDX, as imagens e a Oferta; não chama LLM/API, não publica e não commita.
+- Preço, desconto, ranking, "melhor" ou promessa de economia.
+- Card do hero no mobile.
+- Novos campos em `consulta.json`, `analises.json` ou `data/build`; backend; monitoramento agendado de links.
+- Mudanças nas outras seções da home, nas Análises, na ficha ou nos institucionais.
+- Publicar as Análises fictícias.
+
+## Further Notes
+
+- O "sem carrossel" do `DESIGN.md` continua: o card do hero é uma **troca de conteúdo**, não um carrossel.
+- A curadoria é site-only e versionada; o script não publica. Se um id escolhido perder a Análise ou a Oferta, o build falha e o script mostra a pendência.
+- O card do hero não é um segundo CTA do hero; é uma prateleira editorial e não compete com o console.
+- O fallback automático é a rede de segurança, não a regra principal: ele só age em capacidade nunca configurada.
+- A ordem dos tickets: 117, 118 e 119 são independentes; 120–122 dependem de 118 e 119; 124 depende de 118; 123 fecha (117, 120–122, 124). A tabela de tickets da fase (acima) já inclui os oito.
+- **Invariante do conteúdo:** a Análise e a Oferta nascem juntas (dossiê + imagens WebP + link de afiliado → Análise no MDX + Oferta no `ofertas.json`); não existe Análise sem Oferta no fluxo e nenhum card de vitrine curada sem Oferta. O catálogo usa o cartão de Aparelho, não o cartão de Análise.
