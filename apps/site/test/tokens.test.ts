@@ -396,15 +396,14 @@ describe("fontes self-hosted", () => {
     }
   });
 
-  it("usa a grotesca no H1 e o Fraunces só no nome da marca", () => {
+  it("usa a grotesca no H1 e no nome da marca, sem eixo óptico", () => {
     const titulo = /\.home-titulo\s*\{([^}]*)\}/s.exec(globalCss)?.[1] ?? "";
     expect(titulo).toContain("font-family: var(--fonte-interface)");
     expect(titulo).not.toContain("font-variation-settings");
     const marca = /\.marca-nome\s*\{([^}]*)\}/s.exec(globalCss)?.[1] ?? "";
-    expect(marca).toContain("font-family: var(--fonte-marca)");
-    expect(marca).toContain(
-      'font-variation-settings: "opsz" var(--opsz-marca)',
-    );
+    expect(marca).toContain("font-family: var(--fonte-interface)");
+    expect(marca).not.toContain("font-variation-settings");
+    expect(marca).toContain("font-size: 1.25rem");
   });
 });
 
@@ -439,7 +438,7 @@ describe("documento normativo", () => {
     expect(tokens.has("sol")).toBe(false);
   });
 
-  it("o DESIGN.md registra a grotesca no display e o Fraunces só na marca", () => {
+  it("o DESIGN.md registra a grotesca no display e na marca", () => {
     expect(designMd).toContain("Fraunces Variable");
     expect(designMd).toMatch(/190\s*KB/);
     expect(designMd).toMatch(/\| Display da home \| Grotesca \|/);
@@ -450,13 +449,13 @@ describe("documento normativo", () => {
   it("o DESIGN.md descreve a assinatura da marca com os mesmos valores do CSS", () => {
     const bloco =
       /^ {2}brand:\s*([\s\S]*?)^ {2}[\w-]+:/m.exec(designMd)?.[1] ?? "";
-    expect(bloco).toContain('fontSize: "1.0625rem"');
+    expect(bloco).toContain('fontSize: "1.25rem"');
     expect(bloco).toContain("fontWeight: 600");
     expect(bloco).toContain("lineHeight: 1.1");
     expect(bloco).toContain('letterSpacing: "-0.01em"');
 
     const marca = /\.marca-nome\s*\{([^}]*)\}/s.exec(globalCss)?.[1] ?? "";
-    expect(marca).toContain("font-size: 1.0625rem");
+    expect(marca).toContain("font-size: 1.25rem");
     expect(marca).toContain("font-weight: var(--peso-semi)");
     expect(marca).toContain("line-height: 1.1");
     expect(marca).toContain("letter-spacing: var(--tracking-apertado)");

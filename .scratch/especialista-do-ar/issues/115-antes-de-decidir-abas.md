@@ -14,28 +14,28 @@ As duas listas **não** aparecem ao mesmo tempo: há um controle segmentado com 
 
 ## Seção
 
-- [ ] Uma única seção com título em Schibsted Grotesk, lead curto e o controle segmentado com duas abas
-- [ ] Uma coluna de leitura (máx. 68ch), com hairline de seção e respiro consistente com o resto da home
-- [ ] Os oito `<details>` do FAQ e os oito da metodologia preservados, fechados por padrão, com índice `01`–`08` em mono e marcador `+`/`−`
-- [ ] Nenhum texto de pergunta, resposta ou tópico reescrito; nenhuma pergunta removida ou acrescentada
-- [ ] O `FAQPage` continua com as mesmas oito perguntas e a mesma ordem
-- [ ] A seção ocupa menos altura que as duas listas atuais em 1440 px, sem esconder conteúdo
+- [x] Uma única seção com título em Schibsted Grotesk, lead curto e o controle segmentado com duas abas
+- [x] Uma coluna de leitura (máx. 68ch), com hairline de seção e respiro consistente com o resto da home
+- [x] Os oito `<details>` do FAQ e os oito da metodologia preservados, fechados por padrão, com índice `01`–`08` em mono e marcador `+`/`−`
+- [x] Nenhum texto de pergunta, resposta ou tópico reescrito; nenhuma pergunta removida ou acrescentada
+- [x] O `FAQPage` continua com as mesmas oito perguntas e a mesma ordem
+- [x] A seção ocupa menos altura que as duas listas atuais em 1440 px, sem esconder conteúdo
 
 ## Abas
 
-- [ ] `role="tablist"`, `role="tab"` com `aria-selected`, `aria-controls` e `aria-labelledby` no painel; `roving tabindex`
-- [ ] Setas esquerda/direita alternam as abas, Home vai à primeira e End à última; `Enter`/`Espaço` ativam
-- [ ] "Perguntas frequentes" é a primeira aba e abre ativa; um painel visível por vez com JavaScript; ambos visíveis sem JavaScript (as abas são progressivas, não um requisito de leitura)
-- [ ] Estado das abas é função pura testada (próxima, anterior, Home, End) em Vitest
-- [ ] Nenhuma animação de altura; troca de painel imediata, com fade curto de 120 ms desligado em `prefers-reduced-motion`
-- [ ] Foco visível de 2 px, contraste AA nos dois estados do controle e alvos de 44 px
-- [ ] As abas não mexem na URL e não criam histórico
+- [x] `role="tablist"`, `role="tab"` com `aria-selected`, `aria-controls` e `aria-labelledby` no painel; `roving tabindex`
+- [x] Setas esquerda/direita alternam as abas, Home vai à primeira e End à última; `Enter`/`Espaço` ativam
+- [x] "Perguntas frequentes" é a primeira aba e abre ativa; um painel visível por vez com JavaScript; ambos visíveis sem JavaScript (as abas são progressivas, não um requisito de leitura)
+- [x] Estado das abas é função pura testada (próxima, anterior, Home, End) em Vitest
+- [x] Nenhuma animação de altura; troca de painel imediata, com fade curto de 120 ms desligado em `prefers-reduced-motion`
+- [x] Foco visível de 2 px, contraste AA nos dois estados do controle e alvos de 44 px
+- [x] As abas não mexem na URL e não criam histórico
 
 ## Testes e documentos
 
-- [ ] Build afirma: um único contêiner de seção, os dois painéis no HTML, os rótulos das abas, os índices corretos e o texto original de pelo menos uma pergunta e um tópico
-- [ ] `DESIGN.md`: seções "Perguntas frequentes (home)" e "Metodologia e INMETRO (home)" substituídas por "Antes de decidir (home)", com a coluna única, a semântica de abas e o comportamento sem JS; "Don'ts" sem "duas colunas" e sem "desempilhe em quatro ou oito linhas"
-- [ ] `docs/agents/project-state.md` atualizado no fechamento; commit com `Ticket: 115` na última linha
+- [x] Build afirma: um único contêiner de seção, os dois painéis no HTML, os rótulos das abas, os índices corretos e o texto original de pelo menos uma pergunta e um tópico
+- [x] `DESIGN.md`: seções "Perguntas frequentes (home)" e "Metodologia e INMETRO (home)" substituídas por "Antes de decidir (home)", com a coluna única, a semântica de abas e o comportamento sem JS; "Don'ts" sem "duas colunas" e sem "desempilhe em quatro ou oito linhas"
+- [x] `docs/agents/project-state.md` atualizado no fechamento; commit com `Ticket: 115` na última linha
 
 ## Comments
 

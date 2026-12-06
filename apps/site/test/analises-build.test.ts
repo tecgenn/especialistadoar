@@ -230,15 +230,15 @@ function conferirShell(
   const { rodape } = conferirVersaoNoRodape(html);
   expect(rodape).toContain('data-superficie="escura"');
   const textoRodape = textoDaPagina(rodape);
-  expect(textoRodape).toContain("Transparência com o Leitor");
+  expect(textoRodape).toContain("Transparência");
   expect(textoRodape).toContain("projeto técnico e editorial independente");
   expect(textoRodape).toContain("Não é filiado ao INMETRO nem ao Procel");
   expect(textoRodape).toContain("não vende produtos diretamente");
-  expect(textoRodape).toContain("preços em lojas parceiras");
-  expect(textoRodape).toContain("comissão de afiliado");
-  expect(textoRodape).toContain("sem custo adicional para o visitante");
-  expect(textoRodape).toContain("Alguns links deste site são de afiliado");
-  expect(rodape.match(/Transparência com o Leitor/g) ?? []).toHaveLength(1);
+  expect(textoRodape).toContain("receber comissão em caso de compra");
+  expect(textoRodape).toContain("sem custo adicional ao visitante");
+  expect(textoRodape).toContain("Esses links não representam recomendação");
+  expect(textoRodape).toContain("A monetização ajuda a manter o projeto");
+  expect(rodape.match(/Transparência/g) ?? []).toHaveLength(1);
   for (const pagina of Object.values(PAGINAS_INSTITUCIONAIS)) {
     expect(rodape).toContain(`href="${pagina.href}"`);
   }
@@ -2636,15 +2636,16 @@ describe("build com uma Análise de fixture", () => {
       '<meta name="twitter:card" content="summary">',
     );
 
-    // O rodapé ganha a linha de afiliado ao lado da Versão da tabela, com link
-    // para os Termos — e ela aparece mesmo sem Oferta na página (ticket 58).
+    // O rodapé ganha a linha de afiliado ao lado da Versão da tabela — e ela
+    // aparece mesmo sem Oferta na página (ticket 58).
     const textoSemOferta = textoDaPagina(htmlSemOferta);
-    expect(textoSemOferta).toContain("Alguns links deste site são de afiliado");
-    expect(textoSemOferta).toContain("saiba mais nos Termos de Uso");
+    expect(textoSemOferta).toContain("receber comissão em caso de compra");
+    expect(textoSemOferta).toContain("sem custo adicional ao visitante");
+    expect(textoSemOferta).toContain("Esses links não representam recomendação");
     expect(htmlSemOferta).toContain('href="/termos-de-uso/"');
     const posicaoVersao = textoSemOferta.indexOf("Versão da tabela");
     const posicaoAfiliado = textoSemOferta.indexOf(
-      "Alguns links deste site são de afiliado",
+      "receber comissão em caso de compra",
     );
     expect(posicaoVersao).toBeGreaterThanOrEqual(0);
     expect(posicaoAfiliado).toBeGreaterThan(posicaoVersao);

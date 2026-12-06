@@ -88,7 +88,7 @@ O produto pediu um cartão menor, com a leitura e a compra separadas em botões:
 - [x] `DESIGN.md`: "Análises em destaque (home)" **removida**; "Aparelhos em destaque (home)" reescrita (nome, regra, foto, prancha, links, badges, grade, teto, hover, `imagemFoco`); "Don'ts" sem "não reponha a vitrine", com a regra de uma única vitrine e o carrossel apontando para "Aparelhos em destaque"
 - [x] `CONTEXT.md`: verbete "Aparelho em destaque" criado e "Análise em destaque" removido; "Oferta" confirma a vitrine única
 - [x] `docs/agents/architecture.md` e `docs/adr/0026-...md` sincronizados no mesmo commit
-- [ ] `docs/agents/project-state.md` atualizado no fechamento; commit com `Ticket: 114` na última linha
+- [x] `docs/agents/project-state.md` atualizado no fechamento; commit com `Ticket: 114` na última linha
 
 ## Notas
 

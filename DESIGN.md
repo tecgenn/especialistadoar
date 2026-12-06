@@ -37,8 +37,8 @@ colors:
   classe-f: "#8E2F35"
 typography:
   brand:
-    fontFamily: "Fraunces Variable, Georgia, serif"
-    fontSize: "1.0625rem"
+    fontFamily: "Schibsted Grotesk Variable, system-ui, sans-serif"
+    fontSize: "1.25rem"
     fontWeight: 600
     lineHeight: 1.1
     letterSpacing: "-0.01em"
@@ -251,14 +251,14 @@ Quatro vozes, uma hierarquia. A grotesca opera; a serifa lê; o mono mede; o dis
 - **Schibsted Grotesk Variable** — títulos, navegação, botões, tabela e formulários. Pesos 400/500/600/700. `font-display: swap`.
 - **Source Serif 4 Variable** — corpo de leitura, análises, textos institucionais e explicações longas. Pesos 400/500/600. Itálico real para ênfase editorial.
 - **Azeret Mono Variable** — rótulos de campo, unidades, números de registro, versão da tabela, procedência e legendas de dados. Pesos 400/500/600. Sempre com `font-variant-numeric: tabular-nums` quando há colunas de números.
-- **Fraunces Variable** — só a assinatura da marca. Eixos óptico (9–144) e de peso (100–900). Entrou no ticket 111 como a quarta voz, mas a revisão de 2026-12-02 restringiu o papel ao nome no cabeçalho: o H1 e os títulos usam a grotesca, como o resto da página. `font-display: swap`.
+- **Fraunces Variable** — retirada da marca. Eixos óptico (9–144) e de peso (100–900). Entrou no ticket 111 como a quarta voz, mas a revisão de 2026-12-02 restringiu o papel ao nome no cabeçalho: o H1, os títulos e agora o nome da marca usam a grotesca, como o resto da página. `font-display: swap`.
 
-Todas são self-hosted via Fontsource, subconjunto `latin` apenas, e apenas um arquivo por família é pré-carregado. Desde a revisão de 2026-12-02 o pré-carregado é a **Schibsted Grotesk** (a voz do H1 e da interface da primeira tela); o Fraunces, a serifa e o mono entram depois, sem bloquear a primeira pintura. O orçamento segue em **190 KB** e o build mede ~187 KB nos quatro arquivos. Cada família tem uma face de fallback com `size-adjust` calibrado pela largura real, para a troca não deslocar o layout (CLS, ticket 88). O Fraunces só é usado no nome da marca, em `opsz` 16, e por isso tem **uma** face: `Marca Fallback`.
+Todas são self-hosted via Fontsource, subconjunto `latin` apenas, e apenas um arquivo por família é pré-carregado. Desde a revisão de 2026-12-02 o pré-carregado é a **Schibsted Grotesk** (a voz do H1 e da interface da primeira tela); o Fraunces, a serifa e o mono entram depois, sem bloquear a primeira pintura. O orçamento segue em **190 KB** e o build mede ~187 KB nos quatro arquivos. Cada família tem uma face de fallback com `size-adjust` calibrado pela largura real, para a troca não deslocar o layout (CLS, ticket 88). O nome da marca usa a grotesca da interface (Schibsted), já pré-carregada, e por isso não precisa de fonte extra nem de face de fallback dedicada.
 
 ### Escala
 | Papel | Fonte | Tamanho | Peso | Entrelinha | Tracking |
 | --- | --- | --- | --- | --- | --- |
-| Assinatura da marca | Fraunces | `1.0625rem` | 600 | 1.1 | -0.01em, `opsz` 16 |
+| Assinatura da marca | Grotesca (Schibsted) | `1.25rem` | 600 | 1.1 | -0.01em |
 | Display da home | Grotesca | `clamp(2.5rem, 3.9vw, 3.5rem)` (abaixo de 22 rem desce para o headline) | 500 | 0.98 | -0.03em |
 | Display | Grotesca | `clamp(2.75rem, 5.2vw, 4.5rem)` | 500 | 0.98 | -0.03em |
 | Headline | Grotesca | `clamp(2rem, 3.2vw, 2.75rem)` | 500 | 1.05 | -0.02em |
@@ -392,7 +392,7 @@ Regras:
 ## Components
 
 ### Cabeçalho
-Faixa de 64/72 px, `sticky` em todas as rotas. À esquerda, a marca: **"Especialista do Ar" em Fraunces 600** (`1,0625 rem`, `opsz` 16, entrelinha 1.1), sem símbolo e sem placeholder até o próximo logo. O nome acessível do link é o próprio texto. À direita, a navegação em grotesca 500, cada item com **ícone de 18 px + rótulo** (Aparelhos, Comparar, Assistente e o condicional Análises, que só existe quando há Análise publicada); os ícones são `aria-hidden` e não entram na ordem de tabulação. O item ativo tem barra de 2 px ciano embaixo **e** fundo lavado; hover troca só a cor, sem pill.
+Faixa de 64/72 px, `sticky` em todas as rotas. À esquerda, a marca: **"Especialista do Ar" em Schibsted Grotesk 600** (`1,25 rem`, entrelinha 1.1), sem símbolo e sem placeholder até o próximo logo. O nome acessível do link é o próprio texto. À direita, a navegação em grotesca 500, cada item com **ícone de 18 px + rótulo** (Aparelhos, Comparar, Assistente e o condicional Análises, que só existe quando há Análise publicada); os ícones são `aria-hidden` e não entram na ordem de tabulação. O item ativo tem barra de 2 px ciano embaixo **e** fundo lavado; hover troca só a cor, sem pill.
 
 Só a home declara a página de capa. Enquanto o campo do hero chega no #113, a barra pinta a própria banda `--profundo` num `::before`, com tinta marfim, mudo escuro no secundário e `--foco-lavado-escuro` no ativo; depois de 24 px de rolagem a banda some e a barra vira giz sólida, com tinta escura e hairline. A troca é de cor sólida em 120 ms, sem `backdrop-filter`, e `prefers-reduced-motion` remove a transição mantendo os estados finais. Sem JavaScript o atributo do estado visível não existe e o cabeçalho nasce sólido em qualquer rota.
 

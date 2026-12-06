@@ -132,13 +132,13 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   white-space: nowrap;
 }
 
-/* O nome da marca é o único lugar do Fraunces: eixo óptico na medida do texto
-   pequeno, onde a letra alta seria frágil. */
+/* O nome da marca usa a mesma grotesca da interface (Schibsted), já
+   carregada e usada no H1 da home: moderna, legível e com peso suficiente
+   para funcionar como assinatura no cabeçalho sem competir com o H1. */
 .marca-nome {
-  font-family: var(--fonte-marca);
-  font-size: 1.0625rem;
+  font-family: var(--fonte-interface);
+  font-size: 1.25rem;
   font-weight: var(--peso-semi);
-  font-variation-settings: "opsz" var(--opsz-marca);
   letter-spacing: var(--tracking-apertado);
   line-height: 1.1;
 }
