@@ -1,3 +1,6 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
 import { describe, expect, it } from "vitest";
 import {
@@ -221,6 +224,25 @@ describe("seleção e fallback", () => {
       aparelhoId: null,
     });
     expect(capacidadesDoHero(CURADORIA_VAZIA)).toEqual([]);
+  });
+});
+
+describe("curadoria site-only", () => {
+  const raiz = fileURLToPath(new URL("../../../", import.meta.url));
+
+  it("não é um arquivo público nem entra em data/build ou reports", () => {
+    expect(existsSync(join(raiz, "apps/site/public/curadoria.json"))).toBe(
+      false,
+    );
+    for (const pasta of ["data/build", "reports"]) {
+      const nomes = readdirSync(join(raiz, pasta));
+      expect(nomes.some((nome) => nome.includes("curadoria"))).toBe(false);
+    }
+    for (const artefato of ["consulta.json", "aparelhos.json", "schema.json"]) {
+      expect(
+        readFileSync(join(raiz, "data/build", artefato), "utf8"),
+      ).not.toContain("curadoria");
+    }
   });
 });
 
