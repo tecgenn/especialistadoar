@@ -1,0 +1,1287 @@
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { emitKeypressEvents } from "node:readline";
+import { fileURLToPath } from "node:url";
+import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
+import { CAPACIDADES_COMERCIAIS } from "../src/lib/assistente.ts";
+import { type FiltrosCurados, validarFiltros } from "../src/lib/filtros.ts";
+import { type Oferta, validarOfertas } from "../src/lib/ofertas.ts";
+import {
+  CAPACIDADE_INICIAL_HERO,
+  type ContextoSelecao,
+  capacidadesDoHero,
+  criarContextoSelecao,
+  definirCatalogo,
+  definirDestaques,
+  definirHero,
+  editarOferta,
+  formatarCapacidade,
+  heroDaCapacidade,
+  LIMITE_CATALOGO,
+  LIMITE_DESTAQUES,
+  SELECAO_VAZIA,
+  type Selecao,
+  validarSelecao,
+} from "../src/lib/selecao.ts";
+import {
+  type BuscadorLink,
+  renderizarRelatorioLinks,
+  verificarOfertas,
+} from "../src/lib/verificacao-links.ts";
+
+/**
+ * `pnpm selecao` (ticket 118): o lugar único para ver links quebrados,
+ * escolher os Aparelhos de cada vitrine e corrigir URL/loja de uma Oferta.
+ * Todas as regras vivem no módulo puro `src/lib/selecao.ts`; este arquivo só
+ * lê/escreve os insumos site-only. O script não publica, não commita e não
+ * altera Análises.
+ *
+/**
+ * Uso:
+ *   pnpm selecao                       # menu por teclas (setas + Enter)
+ *   pnpm selecao listar
+ *   pnpm selecao verificar-links
+ *   pnpm selecao definir-hero 12000 ap-...|null
+ *   pnpm selecao definir-destaques 12000 ap-... ap-...|--auto
+ *   pnpm selecao definir-catalogo ap-... ap-...|--auto
+ *   pnpm selecao editar-oferta ap-... --url https://... [--loja "Amazon"] [--indice 1]
+ */
+
+const SITE_DIR = fileURLToPath(new URL("../", import.meta.url));
+const REPO_DIR = fileURLToPath(new URL("../../../", import.meta.url));
+
+export const CAMINHOS = {
+  selecao: join(SITE_DIR, "selecao.json"),
+  ofertas: join(SITE_DIR, "ofertas.json"),
+  filtros: join(SITE_DIR, "filtros.json"),
+  analises: join(SITE_DIR, "src/content/analises"),
+  consulta: join(REPO_DIR, "data/build/consulta.json"),
+} as const;
+
+const LEMBRETE_DE_CHECKS =
+  "Antes de publicar: pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test";
+
+export interface AnaliseEmDisco {
+  aparelhoId: string;
+  imagem?: string;
+  titulo?: string;
+  slug?: string;
+}
+
+export interface AmbienteSelecao {
+  dataset: ItemConsulta[];
+  filtros: FiltrosCurados;
+  ofertas: Oferta[];
+  analises: AnaliseEmDisco[];
+  contexto: ContextoSelecao;
+  selecao: Selecao;
+  /** Erro da validação do insumo atual; o menu ainda abre para corrigir. */
+  pendencia?: string;
+}
+
+function lerJson(caminho: string): unknown {
+  return JSON.parse(readFileSync(caminho, "utf8")) as unknown;
+}
+
+/**
+ * Lê um frontmatter YAML simples (chave: valor) sem dependência nova. O script
+ * só precisa de `aparelhoId`, `imagem`, `slug` e `titulo`; listas e objetos
+ * aninhados ficam de fora de propósito.
+ */
+export function lerFrontmatter(texto: string): Record<string, string> {
+  const bloco = /^---\r?\n([\s\S]*?)\r?\n---/.exec(texto);
+  if (bloco === null) {
+    return {};
+  }
+  const dados: Record<string, string> = {};
+  for (const linha of (bloco[1] ?? "").split(/\r?\n/)) {
+    const par = /^([A-Za-z][\w-]*):\s*(.*)$/.exec(linha);
+    if (par === null) {
+      continue;
+    }
+    const chave = par[1] as string;
+    let valor = (par[2] ?? "").trim();
+    const aspas = valor[0];
+    if (
+      (aspas === '"' || aspas === "'") &&
+      valor.endsWith(aspas) &&
+      valor.length >= 2
+    ) {
+      valor = valor.slice(1, -1);
+    }
+    if (valor !== "" && !valor.startsWith("[") && !valor.startsWith("{")) {
+      dados[chave] = valor;
+    }
+  }
+  return dados;
+}
+
+/** As Análises publicadas, lidas direto do MDX (sem `astro:content`). */
+export function lerAnalisesDiretorio(diretorio: string): AnaliseEmDisco[] {
+  const analises: AnaliseEmDisco[] = [];
+  for (const arquivo of readdirSync(diretorio).filter((nome) =>
+    nome.endsWith(".mdx"),
+  )) {
+    const frontmatter = lerFrontmatter(
+      readFileSync(join(diretorio, arquivo), "utf8"),
+    );
+    const aparelhoId = frontmatter.aparelhoId ?? "";
+    if (aparelhoId === "") {
+      continue;
+    }
+    analises.push({
+      aparelhoId,
+      imagem: frontmatter.imagem,
+      titulo: frontmatter.titulo,
+      slug: frontmatter.slug,
+    });
+  }
+  return analises;
+}
+
+function contextoDe(
+  dataset: ItemConsulta[],
+  filtros: FiltrosCurados,
+  ofertas: Oferta[],
+  analises: AnaliseEmDisco[],
+): ContextoSelecao {
+  return criarContextoSelecao({
+    dataset,
+    analises,
+    ofertas,
+    capacidadesDestaques: filtros.btus,
+    capacidadesComerciais: CAPACIDADES_COMERCIAIS,
+    capacidadeInicialHero: CAPACIDADE_INICIAL_HERO,
+  });
+}
+
+/** Forma mínima do insumo para o script abrir mesmo com a selecao inválida. */
+function selecaoCrua(valor: unknown): Selecao {
+  if (valor === null || typeof valor !== "object" || Array.isArray(valor)) {
+    return SELECAO_VAZIA;
+  }
+  const objeto = valor as Record<string, unknown>;
+  const hero =
+    objeto.hero !== null &&
+    typeof objeto.hero === "object" &&
+    !Array.isArray(objeto.hero)
+      ? (objeto.hero as Record<string, string | null>)
+      : {};
+  const destaques =
+    objeto.destaques !== null &&
+    typeof objeto.destaques === "object" &&
+    !Array.isArray(objeto.destaques)
+      ? (objeto.destaques as Record<string, string[]>)
+      : {};
+  return {
+    hero,
+    destaques,
+    catalogo: Array.isArray(objeto.catalogo)
+      ? (objeto.catalogo as string[])
+      : [],
+  };
+}
+
+/** Lê e valida os insumos do site; uma selecao inválida vira pendência. */
+export function lerAmbiente(): AmbienteSelecao {
+  const dataset = lerJson(CAMINHOS.consulta) as ItemConsulta[];
+  const filtros = validarFiltros(lerJson(CAMINHOS.filtros));
+  const ofertas = lerJson(CAMINHOS.ofertas) as Oferta[];
+  validarOfertas(ofertas, new Set(dataset.map((item) => item.id)));
+  const analises = lerAnalisesDiretorio(CAMINHOS.analises);
+  const contexto = contextoDe(dataset, filtros, ofertas, analises);
+  const bruta = lerJson(CAMINHOS.selecao);
+  try {
+    const { selecao } = validarSelecao(bruta, contexto);
+    return { dataset, filtros, ofertas, analises, contexto, selecao };
+  } catch (causa) {
+    return {
+      dataset,
+      filtros,
+      ofertas,
+      analises,
+      contexto,
+      selecao: selecaoCrua(bruta),
+      pendencia: causa instanceof Error ? causa.message : String(causa),
+    };
+  }
+}
+
+/** Uma linha de menu: `ajuda` aparece ao lado do rótulo como explicação curta. */
+export interface OpcaoMenu {
+  id: string;
+  rotulo: string;
+  ajuda?: string;
+}
+
+/** As ferramentas do menu principal, na ordem em que aparecem. */
+export const OPCOES_PRINCIPAIS: readonly OpcaoMenu[] = [
+  {
+    id: "1",
+    rotulo: "Links quebrados",
+    ajuda: "verifica as Ofertas e corrige um link quebrado",
+  },
+  {
+    id: "2",
+    rotulo: "Hero",
+    ajuda: "1 Aparelho por capacidade monitorada",
+  },
+  {
+    id: "3",
+    rotulo: "Aparelhos em destaque",
+    ajuda: "até 3 Aparelhos por capacidade (home e Assistente)",
+  },
+  {
+    id: "4",
+    rotulo: "Catálogo",
+    ajuda: "até 3 Aparelhos",
+  },
+  {
+    id: "5",
+    rotulo: "Ofertas",
+    ajuda: "corrige a URL e a loja de uma Oferta",
+  },
+  { id: "0", rotulo: "Sair" },
+];
+
+/** O texto do menu principal; é o mesmo conteúdo que o menu interativo mostra. */
+export function renderizarMenuPrincipal(): string {
+  return [
+    "Seleção de vitrines — escolha a ferramenta",
+    "↑/↓ navega · Enter escolhe · Esc/b sai",
+    "",
+    ...OPCOES_PRINCIPAIS.map(
+      (opcao) =>
+        `  ${opcao.rotulo}${opcao.ajuda === undefined ? "" : ` — ${opcao.ajuda}`}`,
+    ),
+  ].join("\n");
+}
+
+/** Rótulo de um Aparelho: marca, modelo e capacidades. */
+export function rotuloDoAparelho(item: ItemConsulta): string {
+  const capacidades = [...new Set(item.capacidadesBtu)]
+    .sort((a, b) => a - b)
+    .map((capacidade) => formatarCapacidade(capacidade))
+    .join(" / ");
+  return `${item.marca} ${item.modelo} — ${capacidades}`;
+}
+
+function itemPorId(
+  ambiente: AmbienteSelecao,
+  aparelhoId: string,
+): ItemConsulta | undefined {
+  return ambiente.dataset.find((item) => item.id === aparelhoId);
+}
+
+function rotuloPorId(ambiente: AmbienteSelecao, aparelhoId: string): string {
+  const item = itemPorId(ambiente, aparelhoId);
+  return item === undefined ? aparelhoId : rotuloDoAparelho(item);
+}
+
+/** Os Aparelhos elegíveis (Análise + Oferta), opcionalmente numa capacidade. */
+export function aparelhosElegiveis(
+  ambiente: AmbienteSelecao,
+  capacidadeBtu?: number,
+): ItemConsulta[] {
+  return ambiente.dataset.filter(
+    (item) =>
+      ambiente.contexto.idsElegiveis.has(item.id) &&
+      (capacidadeBtu === undefined ||
+        item.capacidadesBtu.includes(capacidadeBtu)),
+  );
+}
+
+/** O resumo de estado que o menu e o subcomando `listar` imprimem. */
+export function montarResumo(ambiente: AmbienteSelecao): string {
+  const linhas: string[] = ["## Seleção atual"];
+  if (ambiente.selecao.catalogo.length > 0) {
+    linhas.push(`Catálogo: ${ambiente.selecao.catalogo.length} fixo(s).`);
+  } else {
+    linhas.push("Catálogo: regra automática.");
+  }
+
+  linhas.push("", "### Hero");
+  const hero = capacidadesDoHero(ambiente.selecao);
+  if (hero.length === 0) {
+    linhas.push("Nenhuma capacidade monitorada.");
+  }
+  for (const capacidade of hero) {
+    const estado = heroDaCapacidade(ambiente.selecao, capacidade);
+    linhas.push(
+      `- ${formatarCapacidade(capacidade)}: ${
+        estado.aparelhoId === null
+          ? "sem card"
+          : rotuloPorId(ambiente, estado.aparelhoId)
+      }`,
+    );
+  }
+
+  linhas.push("", "### Aparelhos em destaque");
+  if (Object.keys(ambiente.selecao.destaques).length === 0) {
+    linhas.push("Todos por regra automática.");
+  }
+  for (const capacidade of ambiente.filtros.btus) {
+    const lista = ambiente.selecao.destaques[String(capacidade)];
+    if (lista === undefined) {
+      continue;
+    }
+    linhas.push(
+      `- ${formatarCapacidade(capacidade)}: ${
+        lista.map((id) => rotuloPorId(ambiente, id)).join("; ") || "automática"
+      }`,
+    );
+  }
+
+  if (ambiente.pendencia !== undefined) {
+    linhas.push("", "### Pendência da seleção", ambiente.pendencia);
+  }
+
+  if (ambiente.contexto.analisesSemOferta.size > 0) {
+    linhas.push("", "### Estado inválido: Análise sem Oferta (fora de card)");
+    for (const aparelhoId of ambiente.contexto.analisesSemOferta) {
+      linhas.push(`- ${rotuloPorId(ambiente, aparelhoId)} (${aparelhoId})`);
+    }
+  }
+  return linhas.join("\n");
+}
+
+interface Tecla {
+  seq: string;
+  nome: string | undefined;
+  ctrl: boolean;
+  meta: boolean;
+  shift: boolean;
+}
+
+/** Liga o modo tecla a tecla (raw) e o parser de `keypress` do Node. */
+function prepararTeclado(): void {
+  emitKeypressEvents(process.stdin);
+  process.stdin.setRawMode(true);
+  process.stdin.resume();
+}
+
+function restaurarTeclado(): void {
+  if (process.stdin.isTTY === true && process.stdin.isRaw) {
+    process.stdin.setRawMode(false);
+  }
+  process.stdin.pause();
+}
+
+function encerrarMenu(): never {
+  process.stdout.write("\n");
+  restaurarTeclado();
+  process.exit(130);
+}
+
+/**
+ * Espera exatamente uma tecla. O listener é removido antes de resolver, então
+ * não sobra handler acumulado entre telas. `null` significa que a entrada
+ * fechou (EOF), e o chamador volta para o menu anterior.
+ */
+function lerTecla(): Promise<Tecla | null> {
+  return new Promise<Tecla | null>((resolve) => {
+    const finalizar = (tecla: Tecla | null) => {
+      process.stdin.off("keypress", aoTeclar);
+      process.stdin.off("end", aoFechar);
+      process.stdin.off("close", aoFechar);
+      resolve(tecla);
+    };
+    const aoTeclar = (
+      seq: string,
+      tecla: {
+        name?: string;
+        ctrl?: boolean;
+        meta?: boolean;
+        shift?: boolean;
+      },
+    ) => {
+      finalizar({
+        seq,
+        nome: tecla.name,
+        ctrl: tecla.ctrl === true,
+        meta: tecla.meta === true,
+        shift: tecla.shift === true,
+      });
+    };
+    const aoFechar = () => finalizar(null);
+    process.stdin.on("keypress", aoTeclar);
+    process.stdin.once("end", aoFechar);
+    process.stdin.once("close", aoFechar);
+  });
+}
+
+function ehEnter(tecla: Tecla): boolean {
+  return (
+    tecla.nome === "return" ||
+    tecla.nome === "enter" ||
+    tecla.seq === "\r" ||
+    tecla.seq === "\n" ||
+    tecla.seq === "\r\n"
+  );
+}
+
+function ehVoltar(tecla: Tecla): boolean {
+  return (
+    tecla.nome === "escape" ||
+    tecla.nome === "backspace" ||
+    tecla.seq === "\x1b" ||
+    (!tecla.ctrl && !tecla.meta && (tecla.seq === "b" || tecla.seq === "B"))
+  );
+}
+
+function ehEspaco(tecla: Tecla): boolean {
+  return tecla.nome === "space" || tecla.seq === " ";
+}
+
+function ehCtrlC(tecla: Tecla): boolean {
+  return tecla.ctrl && tecla.nome === "c";
+}
+
+/**
+ * Marca ou desmarca um item respeitando o limite da tela. Devolve o novo estado
+ * e sinaliza quando o limite impediu a marcação (a tela mostra o aviso).
+ */
+export function alternarMarcado(
+  marcados: readonly string[],
+  itemId: string,
+  limite: number,
+): { marcados: string[]; limiteAtingido: boolean } {
+  if (marcados.includes(itemId)) {
+    return {
+      marcados: marcados.filter((id) => id !== itemId),
+      limiteAtingido: false,
+    };
+  }
+  if (marcados.length >= limite) {
+    return { marcados: [...marcados], limiteAtingido: true };
+  }
+  return { marcados: [...marcados, itemId], limiteAtingido: false };
+}
+
+interface OpcoesEscolha {
+  /** O que a tela faz, em uma linha (o "enunciado" da tela). */
+  titulo: string;
+  /** O que pode ser feito e o limite, em uma linha. */
+  instrucao: string;
+  /** `true` permite marcar vários itens (respeitando `limite`). */
+  multiplo: boolean;
+  /** Máximo de itens marcados por vez; a tela avisa quando o limite chega. */
+  limite?: number;
+  /** Itens já marcados (a tela reabre com a seleção atual). */
+  marcadosIniciais?: readonly string[];
+  /** Verbo do Esc/b na legenda: "volta" (padrão) ou "sai". */
+  rotuloVoltar?: string;
+  /** Aviso fixo da tela (por exemplo, uma pendência da seleção atual). */
+  observacao?: string;
+}
+
+/**
+ * A tela de escolha por teclas: setas navegam, Enter escolhe (ou confirma a
+ * marcação) e Esc/b volta. Em telas de múltipla escolha, Espaço marca e
+ * desmarca, e o limite é barrado na hora — nada é truncado em silêncio.
+ */
+async function escolher(
+  itens: readonly OpcaoMenu[],
+  opcoes: OpcoesEscolha,
+): Promise<{ ids: string[]; voltou: boolean }> {
+  if (itens.length === 0) {
+    return { ids: [], voltou: true };
+  }
+  const limite = opcoes.multiplo
+    ? (opcoes.limite ?? Number.POSITIVE_INFINITY)
+    : 1;
+  let marcados = [...(opcoes.marcadosIniciais ?? [])].filter((id) =>
+    itens.some((item) => item.id === id),
+  );
+  const inicial = itens.findIndex((item) => marcados.includes(item.id));
+  let cursor = inicial >= 0 ? inicial : 0;
+  let aviso: string | undefined;
+  const rotuloVoltar = opcoes.rotuloVoltar ?? "volta";
+
+  const desenhar = () => {
+    process.stdout.write("\x1b[2J\x1b[H");
+    console.log(opcoes.titulo);
+    console.log(opcoes.instrucao);
+    console.log(
+      opcoes.multiplo
+        ? `↑/↓ navega · Espaço marca/desmarca · Enter confirma · Esc/b ${rotuloVoltar}`
+        : `↑/↓ navega · Enter escolhe · Esc/b ${rotuloVoltar}`,
+    );
+    if (opcoes.observacao !== undefined) {
+      process.stdout.write(`\nAtenção: ${opcoes.observacao}\n`);
+    }
+    console.log("");
+    for (const [indice, item] of itens.entries()) {
+      const seta = indice === cursor ? " ▶ " : "   ";
+      const caixa = opcoes.multiplo
+        ? marcados.includes(item.id)
+          ? "[x] "
+          : "[ ] "
+        : "";
+      const ajuda = item.ajuda === undefined ? "" : ` — ${item.ajuda}`;
+      process.stdout.write(`${seta}${caixa}${item.rotulo}${ajuda}\n`);
+    }
+    if (opcoes.multiplo) {
+      const total = limite === Number.POSITIVE_INFINITY ? "∞" : String(limite);
+      process.stdout.write(`\nSelecionados: ${marcados.length}/${total}\n`);
+    }
+    if (aviso !== undefined) {
+      process.stdout.write(`${aviso}\n`);
+    }
+  };
+
+  for (;;) {
+    desenhar();
+    const tecla = await lerTecla();
+    if (tecla === null) {
+      return { ids: [], voltou: true };
+    }
+    if (ehCtrlC(tecla)) {
+      encerrarMenu();
+    }
+    aviso = undefined;
+
+    if (tecla.nome === "up") {
+      cursor = (cursor - 1 + itens.length) % itens.length;
+      continue;
+    }
+    if (tecla.nome === "down") {
+      cursor = (cursor + 1) % itens.length;
+      continue;
+    }
+    if (ehVoltar(tecla)) {
+      return { ids: [], voltou: true };
+    }
+    if (opcoes.multiplo && ehEspaco(tecla)) {
+      const item = itens[cursor];
+      if (item === undefined) {
+        continue;
+      }
+      const resultado = alternarMarcado(marcados, item.id, limite);
+      marcados = resultado.marcados;
+      if (resultado.limiteAtingido) {
+        aviso = `Limite de ${limite} atingido: desmarque um item antes de marcar outro.`;
+      }
+      continue;
+    }
+    if (ehEnter(tecla)) {
+      if (opcoes.multiplo) {
+        return {
+          ids: itens
+            .filter((item) => marcados.includes(item.id))
+            .map((item) => item.id),
+          voltou: false,
+        };
+      }
+      const item = itens[cursor];
+      return item === undefined
+        ? { ids: [], voltou: true }
+        : { ids: [item.id], voltou: false };
+    }
+  }
+}
+
+/**
+ * Lê uma linha de texto no mesmo modo tecla a tecla (sem `readline`, para não
+ * disputar o stdin com as telas de setas). Enter devolve o texto digitado;
+ * Enter vazio devolve `""` (o chamador mantém o valor atual); Esc cancela com
+ * `null`. O valor atual aparece entre colchetes como referência.
+ */
+async function perguntar(
+  mensagem: string,
+  atual?: string,
+): Promise<string | null> {
+  const referencia = atual === undefined || atual === "" ? "" : ` [${atual}]`;
+  process.stdout.write(`${mensagem}${referencia}\n> `);
+  let texto = "";
+  for (;;) {
+    const tecla = await lerTecla();
+    if (tecla === null) {
+      process.stdout.write("\n");
+      return null;
+    }
+    if (ehCtrlC(tecla)) {
+      encerrarMenu();
+    }
+    if (tecla.nome === "escape") {
+      process.stdout.write("\n");
+      return null;
+    }
+    if (ehEnter(tecla)) {
+      process.stdout.write("\n");
+      return texto.trim();
+    }
+    if (tecla.nome === "backspace") {
+      if (texto.length > 0) {
+        texto = texto.slice(0, -1);
+        process.stdout.write("\b \b");
+      }
+      continue;
+    }
+    if (
+      tecla.ctrl ||
+      tecla.meta ||
+      tecla.nome === "tab" ||
+      tecla.seq.startsWith("\x1b")
+    ) {
+      continue;
+    }
+    if (tecla.seq !== "") {
+      texto += tecla.seq;
+      process.stdout.write(tecla.seq);
+    }
+  }
+}
+
+/** Deixa a mensagem do resultado na tela antes de voltar ao menu. */
+async function pausar(
+  mensagem = "Pressione Enter para voltar ao menu.",
+): Promise<void> {
+  process.stdout.write(`\n${mensagem} `);
+  for (;;) {
+    const tecla = await lerTecla();
+    if (tecla === null) {
+      return;
+    }
+    if (ehCtrlC(tecla)) {
+      encerrarMenu();
+    }
+    if (ehEnter(tecla) || ehVoltar(tecla)) {
+      process.stdout.write("\n");
+      return;
+    }
+  }
+}
+
+/**
+ * Escreve o insumo no mesmo formato legível do arquivo versionado: chaves de
+ * capacidade em ordem crescente e listas curtas numa linha só. Assim, uma
+ * alteração de um Aparelho rende um diff pequeno, sem reformatar o resto.
+ */
+export function serializarSelecao(selecao: Selecao): string {
+  const lista = (ids: readonly string[]) =>
+    `[${ids.map((id) => JSON.stringify(id)).join(", ")}]`;
+  const linhas: string[] = ["{"];
+
+  const hero = Object.entries(selecao.hero).sort(
+    ([a], [b]) => Number(a) - Number(b),
+  );
+  if (hero.length === 0) {
+    linhas.push('  "hero": {},');
+  } else {
+    linhas.push('  "hero": {');
+    hero.forEach(([chave, valor], indice) => {
+      const virgula = indice === hero.length - 1 ? "" : ",";
+      linhas.push(
+        `    ${JSON.stringify(chave)}: ${valor === null ? "null" : JSON.stringify(valor)}${virgula}`,
+      );
+    });
+    linhas.push("  },");
+  }
+
+  const destaques = Object.entries(selecao.destaques).sort(
+    ([a], [b]) => Number(a) - Number(b),
+  );
+  if (destaques.length === 0) {
+    linhas.push('  "destaques": {},');
+  } else {
+    linhas.push('  "destaques": {');
+    destaques.forEach(([chave, ids], indice) => {
+      const virgula = indice === destaques.length - 1 ? "" : ",";
+      linhas.push(`    ${JSON.stringify(chave)}: ${lista(ids)}${virgula}`);
+    });
+    linhas.push("  },");
+  }
+
+  linhas.push(`  "catalogo": ${lista(selecao.catalogo)}`);
+  linhas.push("}");
+  return `${linhas.join("\n")}\n`;
+}
+
+function gravarSelecao(caminho: string, selecao: Selecao): void {
+  writeFileSync(caminho, serializarSelecao(selecao));
+}
+
+function gravarOfertas(caminho: string, ofertas: Oferta[]): void {
+  writeFileSync(caminho, `${JSON.stringify(ofertas, null, 2)}\n`);
+}
+
+function selecoesIguais(a: Selecao, b: Selecao): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+function aplicarSelecao(ambiente: AmbienteSelecao, proxima: Selecao): void {
+  // Confirmar a tela sem mudar nada não reescreve o arquivo (nem reformata).
+  if (!selecoesIguais(ambiente.selecao, proxima)) {
+    gravarSelecao(CAMINHOS.selecao, proxima);
+  }
+  ambiente.selecao = proxima;
+  delete ambiente.pendencia;
+}
+
+/** Recalcula o contexto e mantém a pendência da seleção em dia. */
+function recalcularContexto(ambiente: AmbienteSelecao): void {
+  const contexto = contextoDe(
+    ambiente.dataset,
+    ambiente.filtros,
+    ambiente.ofertas,
+    ambiente.analises,
+  );
+  ambiente.contexto = contexto;
+  try {
+    ambiente.selecao = validarSelecao(ambiente.selecao, contexto).selecao;
+    delete ambiente.pendencia;
+  } catch (causa) {
+    ambiente.pendencia = causa instanceof Error ? causa.message : String(causa);
+  }
+}
+
+function parsearCapacidade(valor: string): number {
+  const capacidadeBtu = Number(valor);
+  if (!Number.isInteger(capacidadeBtu) || capacidadeBtu <= 0) {
+    throw new Error(`Capacidade inválida: ${valor}.`);
+  }
+  return capacidadeBtu;
+}
+
+async function editarOfertaInterativa(
+  ambiente: AmbienteSelecao,
+  indice: number,
+): Promise<void> {
+  const oferta = ambiente.ofertas[indice];
+  if (oferta === undefined) {
+    return;
+  }
+  process.stdout.write("\x1b[2J\x1b[H");
+  console.log("Corrigir Oferta");
+  console.log(
+    "Enter mantém o valor atual; Esc cancela sem gravar. A Oferta não é criada nem removida aqui.",
+  );
+  console.log("");
+  console.log(`${rotuloPorId(ambiente, oferta.aparelhoId)} — ${oferta.loja}`);
+  const url = await perguntar("Nova URL (Enter mantém)", oferta.url);
+  if (url === null) {
+    console.log("Nada foi gravado.");
+    return;
+  }
+  const loja = await perguntar("Nova loja (Enter mantém)", oferta.loja);
+  if (loja === null) {
+    console.log("Nada foi gravado.");
+    return;
+  }
+  const mudancas: { url?: string; loja?: string } = {};
+  if (url !== "") {
+    mudancas.url = url;
+  }
+  if (loja !== "") {
+    mudancas.loja = loja;
+  }
+  if (Object.keys(mudancas).length === 0) {
+    console.log("Nada mudou.");
+    await pausar();
+    return;
+  }
+  try {
+    const ofertas = editarOferta(
+      ambiente.ofertas,
+      indice,
+      mudancas,
+      ambiente.contexto.idsConhecidos,
+    );
+    gravarOfertas(CAMINHOS.ofertas, ofertas);
+    ambiente.ofertas = ofertas;
+    recalcularContexto(ambiente);
+    console.log("Oferta atualizada.");
+  } catch (causa) {
+    console.error(
+      `Nada foi gravado: ${causa instanceof Error ? causa.message : String(causa)}`,
+    );
+  }
+  await pausar();
+}
+
+const SEM_CARD = "__sem-card__";
+
+async function menuLinks(ambiente: AmbienteSelecao): Promise<void> {
+  process.stdout.write("\x1b[2J\x1b[H");
+  console.log("Links quebrados");
+  console.log("Verifica as Ofertas e permite corrigir a URL de uma quebrada.");
+  console.log("\nVerificando links...");
+  const relatorio = await verificarOfertas(ambiente.ofertas, buscarLinkReal);
+  console.log(`\n${renderizarRelatorioLinks(relatorio)}`);
+  if (relatorio.quebradas.length === 0) {
+    await pausar();
+    return;
+  }
+  const resultado = await escolher(
+    relatorio.quebradas.map((quebrada, indice) => ({
+      id: `link-${indice}`,
+      rotulo: rotuloPorId(ambiente, quebrada.oferta.aparelhoId),
+      ajuda: `${quebrada.oferta.loja} — ${quebrada.motivo}`,
+    })),
+    {
+      titulo: "Links quebrados — escolha o link para corrigir",
+      instrucao:
+        "Enter abre a Oferta; a URL e a loja atuais aparecem como referência.",
+      multiplo: false,
+    },
+  );
+  if (resultado.voltou) {
+    return;
+  }
+  const indiceEscolhido = Number((resultado.ids[0] ?? "").replace("link-", ""));
+  const alvo = relatorio.quebradas[indiceEscolhido];
+  if (alvo === undefined) {
+    return;
+  }
+  const indice = ambiente.ofertas.findIndex(
+    (oferta) =>
+      oferta.aparelhoId === alvo.oferta.aparelhoId &&
+      oferta.url === alvo.oferta.url,
+  );
+  await editarOfertaInterativa(ambiente, indice);
+}
+
+async function menuHero(ambiente: AmbienteSelecao): Promise<void> {
+  const capacidades = capacidadesDoHero(ambiente.selecao);
+  if (capacidades.length === 0) {
+    process.stdout.write("\x1b[2J\x1b[H");
+    console.log("Hero — nenhuma capacidade monitorada.");
+    console.log(
+      "O hero só reage às capacidades presentes em selecao.json (chaves de `hero`).",
+    );
+    await pausar();
+    return;
+  }
+  const resultadoCapacidade = await escolher(
+    capacidades.map((capacidadeBtu) => {
+      const estado = heroDaCapacidade(ambiente.selecao, capacidadeBtu);
+      return {
+        id: String(capacidadeBtu),
+        rotulo: formatarCapacidade(capacidadeBtu),
+        ajuda:
+          estado.aparelhoId === null
+            ? "sem card"
+            : rotuloPorId(ambiente, estado.aparelhoId),
+      };
+    }),
+    {
+      titulo: "Hero — escolha a capacidade",
+      instrucao:
+        "Cada capacidade monitorada mostra no máximo 1 Aparelho no hero.",
+      multiplo: false,
+    },
+  );
+  if (resultadoCapacidade.voltou) {
+    return;
+  }
+  const capacidade = Number(resultadoCapacidade.ids[0]);
+  if (!Number.isInteger(capacidade)) {
+    return;
+  }
+  const elegiveis = aparelhosElegiveis(ambiente, capacidade);
+  if (elegiveis.length === 0) {
+    process.stdout.write("\x1b[2J\x1b[H");
+    console.log(`Hero — ${formatarCapacidade(capacidade)}`);
+    console.log(
+      "Nenhum Aparelho elegível nesta capacidade (Análise com imagem + Oferta).",
+    );
+    await pausar();
+    return;
+  }
+  const atual = heroDaCapacidade(ambiente.selecao, capacidade).aparelhoId;
+  const resultado = await escolher(
+    [
+      {
+        id: SEM_CARD,
+        rotulo: "Sem card",
+        ajuda: "mantém a capacidade monitorada, sem Aparelho",
+      },
+      ...elegiveis.map((item) => ({
+        id: item.id,
+        rotulo: rotuloDoAparelho(item),
+      })),
+    ],
+    {
+      titulo: `Hero — ${formatarCapacidade(capacidade)}`,
+      instrucao:
+        "Escolha 1 Aparelho para o card; a primeira opção deixa a capacidade monitorada sem card.",
+      multiplo: false,
+      marcadosIniciais: [atual ?? SEM_CARD],
+    },
+  );
+  if (resultado.voltou) {
+    return;
+  }
+  const escolhido = resultado.ids[0];
+  const aparelhoId =
+    escolhido === undefined || escolhido === SEM_CARD ? null : escolhido;
+  aplicarSelecao(
+    ambiente,
+    definirHero(ambiente.selecao, capacidade, aparelhoId, ambiente.contexto),
+  );
+  console.log(
+    aparelhoId === null
+      ? `Hero: ${formatarCapacidade(capacidade)} monitorada sem card.`
+      : `Hero: ${formatarCapacidade(capacidade)} → ${rotuloPorId(
+          ambiente,
+          aparelhoId,
+        )}.`,
+  );
+  await pausar();
+}
+
+async function menuDestaques(ambiente: AmbienteSelecao): Promise<void> {
+  if (ambiente.filtros.btus.length === 0) {
+    process.stdout.write("\x1b[2J\x1b[H");
+    console.log("Aparelhos em destaque — nenhuma capacidade em filtros.json.");
+    console.log(
+      "As capacidades dos destaques são as mesmas dos chips da home (filtros.json).",
+    );
+    await pausar();
+    return;
+  }
+  const resultadoCapacidade = await escolher(
+    ambiente.filtros.btus.map((capacidadeBtu) => {
+      const lista = ambiente.selecao.destaques[String(capacidadeBtu)];
+      return {
+        id: String(capacidadeBtu),
+        rotulo: formatarCapacidade(capacidadeBtu),
+        ajuda:
+          lista === undefined || lista.length === 0
+            ? "regra automática"
+            : `${lista.length} de ${LIMITE_DESTAQUES} fixos`,
+      };
+    }),
+    {
+      titulo: "Aparelhos em destaque — escolha a capacidade",
+      instrucao: `A home e o Assistente mostram até ${LIMITE_DESTAQUES} Aparelhos por capacidade.`,
+      multiplo: false,
+    },
+  );
+  if (resultadoCapacidade.voltou) {
+    return;
+  }
+  const capacidade = Number(resultadoCapacidade.ids[0]);
+  if (!Number.isInteger(capacidade)) {
+    return;
+  }
+  const elegiveis = aparelhosElegiveis(ambiente, capacidade);
+  if (elegiveis.length === 0) {
+    process.stdout.write("\x1b[2J\x1b[H");
+    console.log(`Aparelhos em destaque — ${formatarCapacidade(capacidade)}`);
+    console.log(
+      "Nenhum Aparelho elegível nesta capacidade (Análise com imagem + Oferta).",
+    );
+    await pausar();
+    return;
+  }
+  const marcadosIniciais = ambiente.selecao.destaques[String(capacidade)] ?? [];
+  const resultado = await escolher(
+    elegiveis.map((item) => ({
+      id: item.id,
+      rotulo: rotuloDoAparelho(item),
+    })),
+    {
+      titulo: `Aparelhos em destaque — ${formatarCapacidade(capacidade)}`,
+      instrucao: `Marque até ${LIMITE_DESTAQUES} Aparelhos. Confirmar sem nenhum marcado volta a posição para a regra automática.`,
+      multiplo: true,
+      limite: LIMITE_DESTAQUES,
+      marcadosIniciais,
+    },
+  );
+  if (resultado.voltou) {
+    return;
+  }
+  const ids = resultado.ids;
+  try {
+    aplicarSelecao(
+      ambiente,
+      definirDestaques(ambiente.selecao, capacidade, ids, ambiente.contexto),
+    );
+    console.log(
+      ids.length === 0
+        ? `Destaques de ${formatarCapacidade(capacidade)}: regra automática.`
+        : `Destaques de ${formatarCapacidade(capacidade)} atualizados (${ids.length}/${LIMITE_DESTAQUES}).`,
+    );
+  } catch (causa) {
+    console.error(
+      `Nada foi gravado: ${causa instanceof Error ? causa.message : String(causa)}`,
+    );
+  }
+  await pausar();
+}
+
+async function menuCatalogo(ambiente: AmbienteSelecao): Promise<void> {
+  const elegiveis = aparelhosElegiveis(ambiente);
+  if (elegiveis.length === 0) {
+    process.stdout.write("\x1b[2J\x1b[H");
+    console.log("Catálogo — nenhum Aparelho elegível.");
+    console.log(
+      "Só entra na lista quem tem Análise publicada com imagem e ao menos uma Oferta.",
+    );
+    await pausar();
+    return;
+  }
+  const resultado = await escolher(
+    elegiveis.map((item) => ({
+      id: item.id,
+      rotulo: rotuloDoAparelho(item),
+    })),
+    {
+      titulo: "Catálogo",
+      instrucao: `Marque até ${LIMITE_CATALOGO} Aparelhos. Confirmar sem nenhum marcado volta a posição para a regra automática.`,
+      multiplo: true,
+      limite: LIMITE_CATALOGO,
+      marcadosIniciais: ambiente.selecao.catalogo,
+    },
+  );
+  if (resultado.voltou) {
+    return;
+  }
+  const ids = resultado.ids;
+  try {
+    aplicarSelecao(
+      ambiente,
+      definirCatalogo(ambiente.selecao, ids, ambiente.contexto),
+    );
+    console.log(
+      ids.length === 0
+        ? "Catálogo: regra automática."
+        : `Catálogo atualizado (${ids.length}/${LIMITE_CATALOGO}).`,
+    );
+  } catch (causa) {
+    console.error(
+      `Nada foi gravado: ${causa instanceof Error ? causa.message : String(causa)}`,
+    );
+  }
+  await pausar();
+}
+
+async function menuOfertas(ambiente: AmbienteSelecao): Promise<void> {
+  if (ambiente.ofertas.length === 0) {
+    process.stdout.write("\x1b[2J\x1b[H");
+    console.log("Ofertas — nenhuma Oferta cadastrada.");
+    console.log(
+      "A Oferta nasce junto com a Análise em ofertas.json; este menu corrige, não cria.",
+    );
+    await pausar();
+    return;
+  }
+  const resultado = await escolher(
+    ambiente.ofertas.map((oferta, indice) => ({
+      id: String(indice),
+      rotulo: rotuloPorId(ambiente, oferta.aparelhoId),
+      ajuda: `${oferta.loja} — ${oferta.url}`,
+    })),
+    {
+      titulo: "Ofertas — escolha a Oferta para corrigir",
+      instrucao:
+        "Enter abre a Oferta; URL e loja atuais aparecem como referência.",
+      multiplo: false,
+    },
+  );
+  if (resultado.voltou) {
+    return;
+  }
+  const indice = Number(resultado.ids[0]);
+  if (!Number.isInteger(indice) || indice < 0) {
+    return;
+  }
+  await editarOfertaInterativa(ambiente, indice);
+}
+
+async function menuInterativo(): Promise<void> {
+  if (process.stdin.isTTY !== true) {
+    console.log(
+      "O menu interativo precisa de um terminal (TTY). Use um subcomando: pnpm selecao listar, verificar-links, definir-hero, definir-destaques, definir-catalogo ou editar-oferta.",
+    );
+    process.exitCode = 1;
+    return;
+  }
+  const ambiente = lerAmbiente();
+  prepararTeclado();
+  try {
+    for (;;) {
+      const resultado = await escolher(OPCOES_PRINCIPAIS, {
+        titulo: "Seleção de vitrines — escolha a ferramenta",
+        instrucao:
+          "O menu principal escolhe uma ferramenta por vez; as telas de seleção aceitam mais de um Aparelho.",
+        multiplo: false,
+        rotuloVoltar: "sai",
+        observacao: ambiente.pendencia,
+      });
+      if (resultado.voltou) {
+        break;
+      }
+      const opcao = resultado.ids[0];
+      if (opcao === "0") {
+        break;
+      }
+      if (opcao === "1") {
+        await menuLinks(ambiente);
+      } else if (opcao === "2") {
+        await menuHero(ambiente);
+      } else if (opcao === "3") {
+        await menuDestaques(ambiente);
+      } else if (opcao === "4") {
+        await menuCatalogo(ambiente);
+      } else if (opcao === "5") {
+        await menuOfertas(ambiente);
+      }
+    }
+  } finally {
+    restaurarTeclado();
+  }
+  console.log(`\n${montarResumo(ambiente)}\n\n${LEMBRETE_DE_CHECKS}`);
+}
+
+const TIMEOUT_MS = 10_000;
+
+const buscarLinkReal: BuscadorLink = async (url) => {
+  const resposta = await fetch(url, {
+    method: "GET",
+    redirect: "follow",
+    headers: {
+      "user-agent":
+        "EspecialistaDoAr-link-check/1.0 (+https://especialista-do-ar.pages.dev)",
+    },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  return { ok: resposta.ok, status: resposta.status };
+};
+
+function lerFlag(args: string[], nome: string): string | undefined {
+  const indice = args.indexOf(nome);
+  return indice >= 0 ? args[indice + 1] : undefined;
+}
+
+async function executarComando(
+  ambiente: AmbienteSelecao,
+  args: string[],
+): Promise<void> {
+  const [comando, ...resto] = args;
+  switch (comando) {
+    case "listar":
+      console.log(montarResumo(ambiente));
+      return;
+    case "verificar-links": {
+      const relatorio = await verificarOfertas(
+        ambiente.ofertas,
+        buscarLinkReal,
+      );
+      console.log(renderizarRelatorioLinks(relatorio));
+      return;
+    }
+    case "definir-hero": {
+      const capacidade = parsearCapacidade(resto[0] ?? "");
+      const valor = resto[1];
+      if (valor === undefined) {
+        throw new Error("definir-hero: informe o id ou `null`.");
+      }
+      const aparelhoId = valor === "null" ? null : valor;
+      aplicarSelecao(
+        ambiente,
+        definirHero(
+          ambiente.selecao,
+          capacidade,
+          aparelhoId,
+          ambiente.contexto,
+        ),
+      );
+      console.log(`Hero de ${formatarCapacidade(capacidade)} atualizado.`);
+      break;
+    }
+    case "definir-destaques": {
+      const capacidade = parsearCapacidade(resto[0] ?? "");
+      const ids = resto.slice(1).filter((valor) => valor !== "--auto");
+      aplicarSelecao(
+        ambiente,
+        definirDestaques(ambiente.selecao, capacidade, ids, ambiente.contexto),
+      );
+      console.log(
+        `Destaques de ${formatarCapacidade(capacidade)}: ${
+          ids.length === 0 ? "regra automática" : `${ids.length} fixo(s)`
+        }.`,
+      );
+      break;
+    }
+    case "definir-catalogo": {
+      const ids = resto.filter((valor) => valor !== "--auto");
+      aplicarSelecao(
+        ambiente,
+        definirCatalogo(ambiente.selecao, ids, ambiente.contexto),
+      );
+      console.log(
+        `Catálogo: ${ids.length === 0 ? "regra automática" : `${ids.length} fixo(s)`}.`,
+      );
+      break;
+    }
+    case "editar-oferta": {
+      const aparelhoId = resto[0];
+      if (aparelhoId === undefined) {
+        throw new Error("editar-oferta: informe o aparelhoId.");
+      }
+      const doAparelho = ambiente.ofertas
+        .map((oferta, indice) => ({ oferta, indice }))
+        .filter(({ oferta }) => oferta.aparelhoId === aparelhoId);
+      const indiceFlag = lerFlag(resto, "--indice");
+      const posicao = indiceFlag === undefined ? 0 : Number(indiceFlag) - 1;
+      const alvo = doAparelho[posicao];
+      if (alvo === undefined) {
+        throw new Error(
+          `editar-oferta: Oferta não encontrada para ${aparelhoId}.`,
+        );
+      }
+      const url = lerFlag(resto, "--url");
+      const loja = lerFlag(resto, "--loja");
+      if (url === undefined && loja === undefined) {
+        throw new Error("editar-oferta: informe --url e/ou --loja.");
+      }
+      const mudancas: { url?: string; loja?: string } = {};
+      if (url !== undefined) {
+        mudancas.url = url;
+      }
+      if (loja !== undefined) {
+        mudancas.loja = loja;
+      }
+      const ofertas = editarOferta(
+        ambiente.ofertas,
+        alvo.indice,
+        mudancas,
+        ambiente.contexto.idsConhecidos,
+      );
+      gravarOfertas(CAMINHOS.ofertas, ofertas);
+      ambiente.ofertas = ofertas;
+      recalcularContexto(ambiente);
+      console.log(`Oferta de ${aparelhoId} atualizada.`);
+      break;
+    }
+    default:
+      throw new Error(
+        `Comando desconhecido: ${comando ?? "(vazio)"}. Use listar, verificar-links, definir-hero, definir-destaques, definir-catalogo ou editar-oferta.`,
+      );
+  }
+  console.log(LEMBRETE_DE_CHECKS);
+}
+
+export async function executar(args: string[]): Promise<void> {
+  if (args.length === 0) {
+    await menuInterativo();
+    return;
+  }
+  await executarComando(lerAmbiente(), args);
+}
+
+const executadoDiretamente =
+  process.argv[1] !== undefined &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (executadoDiretamente) {
+  try {
+    await executar(process.argv.slice(2));
+  } catch (causa) {
+    console.error(causa instanceof Error ? causa.message : String(causa));
+    process.exitCode = 1;
+  }
+}

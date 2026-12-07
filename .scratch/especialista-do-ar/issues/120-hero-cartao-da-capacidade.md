@@ -1,6 +1,6 @@
 # 120 — Hero: cartão da capacidade em destaque
 
-**What to build:** no desktop, o espaço livre do hero (abaixo de "Informações técnicas baseadas em dados oficiais do INMETRO.") passa a mostrar o **Cartão de Aparelho** do Aparelho em destaque daquela capacidade. Quando o simulador muda de capacidade, o card troca por um crossfade curto; quando a capacidade não é uma das monitoradas **ou está sem card (chave `null`)**, o card não troca e fica esmaecido. No mobile o card não existe e nenhuma imagem dele é baixada. A seleção vem da curadoria do ticket 118 e o desenho vem do primitivo do ticket 119.
+**What to build:** no desktop, o espaço livre do hero (abaixo de "Informações técnicas baseadas em dados oficiais do INMETRO.") passa a mostrar o **Cartão de Aparelho** do Aparelho em destaque daquela capacidade. Quando o simulador muda de capacidade, o card troca por um crossfade curto; quando a capacidade não é uma das monitoradas **ou está sem card (chave `null`)**, o card não troca e fica esmaecido. No mobile o card não existe e nenhuma imagem dele é baixada. A lista vem da seleção de vitrines do ticket 118 e o desenho vem do primitivo do ticket 119.
 
 **Blocked by:** 118, 119.
 

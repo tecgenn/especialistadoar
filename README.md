@@ -26,7 +26,7 @@ pnpm build:site  # site Astro (apps/site/dist), sobre data/build/ — rode pnpm 
 pnpm dev:site    # Astro em modo dev (site)
 pnpm preview:site # pré-visualiza o build do site
 pnpm verificar-links # verifica os links das Ofertas e lista os quebrados (manual, sem CI)
-pnpm curadoria   # menu das vitrines: links, hero, destaques, catálogo e Ofertas
+pnpm selecao   # menu das vitrines: links, hero, destaques, catálogo e Ofertas
 pnpm aparelho:buscar "termo" # busca Aparelho por marca/modelo/potência e imprime o id
 pnpm test        # suíte Vitest (uma passada)
 pnpm test:watch  # Vitest em watch
@@ -68,13 +68,13 @@ Se algum link estiver quebrado, aparece a loja, a URL e o motivo — e o comando
 ```
 
 Para corrigir, atualize a Oferta em `apps/site/ofertas.json` e abra um PR normal —
-ou use `pnpm curadoria` (menu 1 ou 5) para editar a URL e a loja sem abrir o
-JSON. `ofertas.json` inválido (fora do schema) ainda faz o comando falhar — é
-erro de configuração, não link quebrado.
+ou use `pnpm selecao` (opções "Links quebrados" ou "Ofertas") para editar a URL
+e a loja sem abrir o JSON. `ofertas.json` inválido (fora do schema) ainda faz o
+comando falhar — é erro de configuração, não link quebrado.
 
-## Curadoria das vitrines
+## Seleção das vitrines
 
-`apps/site/curadoria.json` é o insumo **site-only** que escolhe os Aparelhos das
+`apps/site/selecao.json` é o insumo **site-only** que escolhe os Aparelhos das
 vitrines editoriais. Como `filtros.json` e `ofertas.json`, ele nunca entra em
 `data/build/`, na API nem no `consulta.json`.
 
@@ -93,7 +93,7 @@ vitrines editoriais. Como `filtros.json` e `ofertas.json`, ele nunca entra em
 - **`destaques`** — até 3 ids por capacidade; alimenta a home e o Assistente
   (o Assistente reusa a mesma lista, sem menu próprio). As chaves são as
   capacidades de `filtros.json`.
-- **`catalogo`** — até 3 ids globais. A vitrine curada do catálogo usa o cartão
+- **`catalogo`** — até 3 ids globais. A vitrine selecionada do catálogo usa o cartão
   de Aparelho no formato retangular, sem foto, sob "Aparelhos em destaque"
   (ticket 121).
 - **Aparelho em destaque** exige **Análise publicada com imagem de abertura** e
@@ -103,24 +103,32 @@ vitrines editoriais. Como `filtros.json` e `ofertas.json`, ele nunca entra em
   catálogo) e capacidade não comercial/fora de `filtros.json` também falham. O
   build avisa, sem falhar, quando uma capacidade monitorada não tem card
   elegível ou quando uma Análise está sem Oferta.
-- **Curadoria preenchida é soberana.** Sem lista para uma capacidade, vale a
+- **Seleção preenchida é soberana.** Sem lista para uma capacidade, vale a
 regra automática: os Aparelhos com Análise + Oferta, da Análise mais recente para
 a mais antiga (até 3). Uma lista vazia também devolve a posição à regra
 automática.
 
 ```bash
-pnpm curadoria                       # menu numerado
-pnpm curadoria listar                # estado atual, Aparelhos elegíveis e pendências
-pnpm curadoria verificar-links       # mesmo relatório do comando acima
-pnpm curadoria definir-hero 12000 ap-…|null
-pnpm curadoria definir-destaques 12000 ap-… ap-…|--auto
-pnpm curadoria definir-catalogo ap-… ap-…|--auto
-pnpm curadoria editar-oferta ap-… --url https://… [--loja "Amazon"] [--indice 1]
+pnpm selecao                       # menu por teclas (setas + Enter)
+pnpm selecao listar                # estado atual, Aparelhos elegíveis e pendências
+pnpm selecao verificar-links       # mesmo relatório do comando acima
+pnpm selecao definir-hero 12000 ap-…|null
+pnpm selecao definir-destaques 12000 ap-… ap-…|--auto
+pnpm selecao definir-catalogo ap-… ap-…|--auto
+pnpm selecao editar-oferta ap-… --url https://… [--loja "Amazon"] [--indice 1]
 ```
 
-O menu lista só Aparelhos **elegíveis**, por número (sem digitar id), e aponta
-uma Análise sem Oferta como **estado inválido** — fora de card, sem fluxo
-separado de cadastro. O script valida antes de gravar: em erro, nada é escrito.
+O menu é operado por teclas: **↑/↓** navegam, **Enter** escolhe (ou confirma) e
+**Esc/b** volta — no menu principal, sai. O menu principal escolhe **uma**
+ferramenta por vez; as telas de seleção aceitam mais de um Aparelho. Cada tela
+tem um **enunciado** com o que pode ser feito e o limite: **1** Aparelho por
+capacidade no hero, **até 3** nos Aparelhos em destaque (home e Assistente) e
+**até 3** no catálogo. O limite é barrado na hora, com aviso, e nada é truncado
+em silêncio. As telas reabrem com a seleção atual marcada; confirmar sem marcar
+nada devolve a posição à **regra automática**. Só Aparelhos **elegíveis**
+(Análise com imagem + Oferta) aparecem, sem digitar id. O menu aponta uma
+Análise sem Oferta como **estado inválido** — fora de card, sem fluxo separado
+de cadastro. O script valida antes de gravar: em erro, nada é escrito.
 Ele **não publica, não commita e não altera Análises**; ao terminar, lembra os
 checks (`pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test`).
 

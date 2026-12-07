@@ -13,17 +13,12 @@ import HomeDestaques from "../components/HomeDestaques.astro";
 import Icone from "../components/primitivos/Icone.astro";
 import SimuladorHero from "../components/SimuladorHero.tsx";
 import { carregarAnalises } from "../conteudo/analises.ts";
-import { lerCuradoria } from "../conteudo/curadoria.ts";
 import { carregarFiltros } from "../conteudo/filtros.ts";
 import { ofertasPublicadas } from "../conteudo/ofertas.ts";
+import { lerSelecao } from "../conteudo/selecao.ts";
 import Base from "../layouts/Base.astro";
 import { mapaPorAparelho } from "../lib/analises.ts";
 import { CAPACIDADES_COMERCIAIS } from "../lib/assistente.ts";
-import {
-  CAPACIDADE_INICIAL_HERO,
-  criarContextoCuradoria,
-  validarCuradoria,
-} from "../lib/curadoria.ts";
 import {
   capacidadesComDestaque,
   contarBase,
@@ -31,6 +26,11 @@ import {
   jsonLdPerguntasFrequentes,
 } from "../lib/home.ts";
 import { indexarOfertas } from "../lib/ofertas.ts";
+import {
+  CAPACIDADE_INICIAL_HERO,
+  criarContextoSelecao,
+  validarSelecao,
+} from "../lib/selecao.ts";
 
 // A home é um hub (ticket 46) montado inteiro no build: os cartões de Aparelhos
 // em destaque (tickets 96 e 107) saem do dataset de consulta publicado, as
@@ -67,13 +67,13 @@ const { analises } = await carregarAnalises();
 const ofertas = ofertasPublicadas();
 const ofertasPorAparelho = indexarOfertas(ofertas);
 
-// A curadoria site-only (ticket 118) é validada contra a base, as Análises e as
-// Ofertas antes de qualquer cartão: uma lista curada que aponte para Aparelho
+// A seleção site-only (ticket 118) é validada contra a base, as Análises e as
+// Ofertas antes de qualquer cartão: uma lista selecionada que aponte para Aparelho
 // inexistente, sem Análise com imagem ou sem Oferta falha o build. Os avisos
 // (capacidade monitorada sem card, Análise sem Oferta) não impedem publicar.
-const { curadoria, avisos } = validarCuradoria(
-  lerCuradoria(),
-  criarContextoCuradoria({
+const { selecao, avisos } = validarSelecao(
+  lerSelecao(),
+  criarContextoSelecao({
     dataset,
     analises,
     ofertas,
@@ -83,7 +83,7 @@ const { curadoria, avisos } = validarCuradoria(
   }),
 );
 for (const aviso of avisos) {
-  console.warn(`Curadoria: ${aviso}`);
+  console.warn(`Seleção: ${aviso}`);
 }
 
 const indiceDestaques = {
@@ -94,7 +94,7 @@ const indiceDestaques = {
 const blocosDestaque = capacidadesComDestaque(
   indiceDestaques,
   filtros,
-  curadoria,
+  selecao,
 );
 
 const descricao = `Ar-condicionado e BTUs com os dados oficiais do INMETRO: compare capacidade, consumo, IDRS e Classe de ${formatarNumero(contagens.aparelhos)} aparelhos e descubra quantos BTUs o seu ambiente precisa.`;

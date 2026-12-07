@@ -1,6 +1,6 @@
 # 124 — Nova Análise pelo script: dossiê, imagens e link
 
-**What to build:** uma opção **Nova Análise** no `pnpm curadoria` que recebe uma pasta de dossiê (com o corpo da Análise e as imagens WebP) e o link de afiliado, guia o responsável pelos campos que faltarem, valida tudo e constrói o pacote: copia as imagens para `src/assets/analises/<slug>/`, gera `src/content/analises/<slug>.mdx` e acrescenta a Oferta ao `ofertas.json` — no mesmo passo. A prosa é um insumo do dossiê (escrita pelo agente a partir dos dados); o script **não** chama LLM/API. Ao terminar, oferece colocar o Aparelho numa vitrine pelo mesmo módulo de curadoria. O script não publica e não commita.
+**What to build:** uma opção **Nova Análise** no `pnpm selecao` que recebe uma pasta de dossiê (com o corpo da Análise e as imagens WebP) e o link de afiliado, guia o responsável pelos campos que faltarem, valida tudo e constrói o pacote: copia as imagens para `src/assets/analises/<slug>/`, gera `src/content/analises/<slug>.mdx` e acrescenta a Oferta ao `ofertas.json` — no mesmo passo. A prosa é um insumo do dossiê (escrita pelo agente a partir dos dados); o script **não** chama LLM/API. Ao terminar, oferece colocar o Aparelho numa vitrine pelo mesmo módulo de seleção. O script não publica e não commita.
 
 **Blocked by:** 118.
 
@@ -17,7 +17,7 @@
 
 ## Wizard e validação
 
-- [ ] `pnpm curadoria` ganha a opção **(6) Nova Análise** (antes de sair); o menu atual (1–5) não muda de número.
+- [ ] `pnpm selecao` ganha a opção **(6) Nova Análise** (antes de sair); as opções atuais não mudam de lugar no menu.
 - [ ] O wizard pergunta/confirma: pasta do dossiê, link de afiliado, loja (Mercado Livre ou Amazon) e data (padrão hoje); mostra o Aparelho detectado (marca, modelo, capacidade) e os campos que faltam, um a um.
 - [ ] Valida antes de qualquer escrita: Aparelho existente na base; `slug` único; nenhuma Análise nem Oferta anterior para o mesmo `aparelhoId`; `corpo.md` e todas as imagens `.webp` existentes; link `https` de Mercado Livre/Amazon; campos obrigatórios do frontmatter.
 - [ ] Em erro, **nada** é gravado e a mensagem nomeia o campo/arquivo e o que fazer; o wizard pode voltar ao passo anterior sem perder o que já foi lido.
@@ -30,7 +30,7 @@
 - [ ] Acrescenta ao `ofertas.json` a Oferta `{ aparelhoId, loja, url }`, mantendo a ordem e sem duplicar o Aparelho.
 - [ ] Mostra o diff/resumo dos arquivos que serão criados/alterados e só grava após confirmação explícita.
 - [ ] Ao gravar, roda a validação do módulo puro (Análise + Oferta) e imprime o resumo com `pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test`; não executa o build sozinho.
-- [ ] Depois de gravar, oferece **“Colocar numa vitrine agora?”** e reusa o módulo de curadoria (hero, Aparelhos em destaque, catálogo); pular é uma resposta válida.
+- [ ] Depois de gravar, oferece **“Colocar numa vitrine agora?”** e reusa o módulo de seleção (hero, Aparelhos em destaque, catálogo); pular é uma resposta válida.
 
 ## Testes e documentos
 
@@ -38,8 +38,8 @@
 - [ ] O MDX gerado passa no schema da coleção de Análises e a Oferta passa em `validarOfertas`; a fixture não é publicada.
 - [ ] Casos de erro: campo faltando, Aparelho inexistente, slug repetido, Análise/Oferta já existente para o Aparelho, imagem não-WebP/ausente, link não-https/loja desconhecida; em todos, nenhum arquivo é criado ou alterado.
 - [ ] Teste de fumaça do menu com as respostas injetadas; nenhuma chamada de rede real.
-- [ ] `README.md`: o formato do dossiê, o passo a passo do `Nova Análise`, o que é publicado e o que não é, e a relação com a curadoria.
-- [ ] `docs/agents/architecture.md`: o módulo de criação, o fluxo dossiê → MDX + assets + `ofertas.json` e a fronteira com o módulo de curadoria.
+- [ ] `README.md`: o formato do dossiê, o passo a passo do `Nova Análise`, o que é publicado e o que não é, e a relação com a seleção.
+- [ ] `docs/agents/architecture.md`: o módulo de criação, o fluxo dossiê → MDX + assets + `ofertas.json` e a fronteira com o módulo de seleção.
 - [ ] `CONTEXT.md`: verbete **Dossiê de Análise**; **Análise** sempre com **Oferta** no fluxo.
 - [ ] `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm build` e `pnpm build:site` verdes; `data/build` e `reports` intocados.
 - [ ] `Ticket: 124` na última linha do commit.
@@ -48,5 +48,5 @@
 
 - O script é determinístico: a prosa vem do dossiê; ele não inventa texto, preço, dado ou imagem.
 - A pasta de dossiê é descartável e não entra no site; o que é versionado é o MDX, as imagens em `src/assets` e a Oferta.
-- A criação e a curadoria são passos separados, mas o wizard oferece a colocação no fim para o fluxo ficar de um passo só.
+- A criação e a seleção são passos separados, mas o wizard oferece a colocação no fim para o fluxo ficar de um passo só.
 - O script não substitui os checks: a validação local evita erro óbvio, mas o build/test continuam sendo a porta.

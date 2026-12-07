@@ -79,14 +79,14 @@ packages/pipeline/                    # o pipeline de build (CLI)
 packages/api/                         # a API estática (leitura Node) + módulo de consulta isomórfico
 apps/site/                            # catálogo Astro estático (fase 3)
   filtros.json                        # CAMADA CURADA do site: chips de marca/capacidade
-  curadoria.json                      # CAMADA CURADA do site: vitrines editoriais (hero, destaques, catálogo)
+  selecao.json                        # CAMADA CURADA do site: vitrines editoriais (hero, destaques, catálogo)
   ofertas.json                        # CAMADA CURADA do site: Ofertas (links de afiliado), só no site
   tarifas.json                        # CAMADA CURADA do site: Tarifa de referência por UF, só no site
   src/content/analises/               # CAMADA EDITORIAL do site: Análises em MDX, só no site
   src/content.config.ts               # coleção `analises` (frontmatter obrigatório)
   src/conteudo/                       # glue do site (astro:content), fora de src/lib
   scripts/verificar-links.ts          # verificação manual: imprime o relatório de links
-  scripts/curadoria.ts                # menu/subcomandos: vitrines e correção de Ofertas
+  scripts/selecao.ts                  # menu/subcomandos: vitrines e correção de Ofertas
   scripts/buscar-aparelho.ts          # busca o id de um Aparelho para o frontmatter
   functions/api/contato.ts            # Pages Function: POST /api/contato → Resend (ADR-0024)
   public/_routes.json                 # só /api/* invoca a Function; o resto é estático
@@ -335,20 +335,21 @@ nova exportação CSV
   e, quando há Oferta, de `OfertaCta` (ticket 47). A faixa aceita um
   `nivelTitulo` para acompanhar a hierarquia da página que a recebe. `pnpm verificar-links` confere os links sob demanda e imprime
   URL/loja/motivo dos quebrados, sem falhar. Ver ADR-0010 e ADR-0014.
-- **Curadoria de vitrines** — `apps/site/curadoria.json`, site-only como os demais
+- **Seleção de vitrines** — `apps/site/selecao.json`, site-only como os demais
   insumos curados, escolhe 1 Aparelho por capacidade no hero, até 3 por
   capacidade na home e no Assistente (mesma lista) e até 3 no catálogo. O módulo
-  puro `src/lib/curadoria.ts` valida o schema contra a base, as Análises e as
+  puro `src/lib/selecao.ts` valida o schema contra a base, as Análises e as
   Ofertas: id mal formado/inexistente, Aparelho sem Análise com imagem ou sem
   Oferta, id repetido, lista acima do limite e capacidade não comercial/fora de
   `filtros.json` **falham o build**; capacidade monitorada sem card, capacidade
-  de destaque fora da base e Análise sem Oferta geram avisos. Curadoria
+  de destaque fora da base e Análise sem Oferta geram avisos. Seleção
   preenchida é soberana; sem lista, a regra automática (recência) monta a
-  vitrine. O glue `src/conteudo/curadoria.ts` lê o insumo (`CURADORIA_JSON` é a
+  vitrine. O glue `src/conteudo/selecao.ts` lê o insumo (`SELECAO_JSON` é a
   seam de teste) e a home consome a seleção em `lib/home.ts`. O script
-  `scripts/curadoria.ts` (`pnpm curadoria`) abre o menu numerado (links
-  quebrados, hero, destaques, catálogo, Ofertas) e aceita subcomandos
-  não interativos (`listar`, `verificar-links`, `definir-hero`,
+  `scripts/selecao.ts` (`pnpm selecao`) abre o menu por teclas (links
+  quebrados, hero, destaques, catálogo, Ofertas), com o limite de cada tela no
+  enunciado — 1 no hero, até 3 nos destaques e no catálogo, barrado na hora — e
+  aceita subcomandos não interativos (`listar`, `verificar-links`, `definir-hero`,
   `definir-destaques`, `definir-catalogo`, `editar-oferta`), sempre validando
   antes de gravar; não publica nem commita.
 - **Análises (conteúdo editorial)** — também em `apps/site`, uma coleção de

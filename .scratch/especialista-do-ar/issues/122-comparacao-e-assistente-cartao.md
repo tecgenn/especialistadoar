@@ -20,7 +20,7 @@
 ## Assistente
 
 - [ ] O resultado mostra até **3 cartões com foto** da capacidade recomendada, no cartão compartilhado, com a placa, "Ver análise", "Ver ficha técnica" e a faixa da Oferta — o mesmo cartão da home.
-- [ ] A lista é a **mesma** de Aparelhos em destaque por capacidade da home (`destaques` da curadoria); a capacidade sem curadoria usa a regra automática.
+- [ ] A lista é a **mesma** de Aparelhos em destaque por capacidade da home (`destaques` da seleção); a capacidade sem seleção usa a regra automática.
 - [ ] A imagem é otimizada no build (largura ~360 px, `sizes` coerente, `width`/`height`, `lazy`, `decoding="async"`, `imagemFoco`), com `alt` real; o cliente não baixa JSON novo nem faz chamada de rede.
 - [ ] A alternativa de duas unidades também usa a lista de 3 da capacidade alternativa.
 - [ ] Sem Análise/Oferta na capacidade, o bloco continua só com o CTA da tabela, nunca vazio e nunca com um cartão sem Oferta.

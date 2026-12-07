@@ -11,15 +11,15 @@
  */
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
 import type { Analise } from "./analises.ts";
-import {
-  CURADORIA_VAZIA,
-  type Curadoria,
-  idsCuradosDestaques,
-  LIMITE_DESTAQUES,
-} from "./curadoria.ts";
 import type { FiltrosCurados } from "./filtros.ts";
 import type { Oferta, OfertaExibida } from "./ofertas.ts";
 import { ofertaExibida } from "./ofertas.ts";
+import {
+  idsSelecionadosDestaques,
+  LIMITE_DESTAQUES,
+  SELECAO_VAZIA,
+  type Selecao,
+} from "./selecao.ts";
 
 /** As contagens reais da base servida, usadas na `description` da home. */
 export interface ContagensDaBase {
@@ -199,7 +199,7 @@ function cartaoDoAparelho(
 
 /**
  * Seleciona até três **Aparelhos em destaque** de uma capacidade. Quando a
- * curadoria tem lista para a capacidade, ela é soberana e a ordem é a da lista;
+ * seleção tem lista para a capacidade, ela é soberana e a ordem é a da lista;
  * sem lista (ou com lista vazia), a regra automática continua valendo: os que
  * têm Análise publicada com imagem de abertura **e** ao menos uma Oferta, da
  * Análise mais nova para a mais antiga — nunca um ranking de qualidade. Um
@@ -210,12 +210,12 @@ function cartaoDoAparelho(
 export function destaquesPorCapacidade(
   indice: IndiceDestaquesHome,
   capacidadeBtu: number,
-  curadoria: Curadoria = CURADORIA_VAZIA,
+  selecao: Selecao = SELECAO_VAZIA,
 ): CartaoDestaquePorCapacidade[] {
-  const curados = idsCuradosDestaques(curadoria, capacidadeBtu);
-  if (curados !== undefined) {
+  const selecionados = idsSelecionadosDestaques(selecao, capacidadeBtu);
+  if (selecionados !== undefined) {
     const porId = new Map(indice.dataset.map((item) => [item.id, item]));
-    return curados.flatMap((aparelhoId) => {
+    return selecionados.flatMap((aparelhoId) => {
       const item = porId.get(aparelhoId);
       if (item === undefined) {
         return [];
@@ -248,15 +248,15 @@ export interface BlocoDestaquePorCapacidade {
 }
 
 /**
- * As capacidades exatas da curadoria que existem na base e têm pelo menos um
- * Aparelho em destaque, na ordem da curadoria. Não há teto de blocos: toda
+ * As capacidades exatas da seleção que existem na base e têm pelo menos um
+ * Aparelho em destaque, na ordem da seleção. Não há teto de blocos: toda
  * capacidade com conteúdo aparece. Uma capacidade sem destaque não vira bloco
  * vazio — o recorte segue disponível na tabela, caminho completo da base.
  */
 export function capacidadesComDestaque(
   indice: IndiceDestaquesHome,
   filtros: FiltrosCurados,
-  curadoria: Curadoria = CURADORIA_VAZIA,
+  selecao: Selecao = SELECAO_VAZIA,
 ): BlocoDestaquePorCapacidade[] {
   const presentes = new Set(
     indice.dataset.flatMap((item) => item.capacidadesBtu),
@@ -265,7 +265,7 @@ export function capacidadesComDestaque(
     .filter((capacidade) => presentes.has(capacidade))
     .map((capacidadeBtu) => ({
       capacidadeBtu,
-      cartoes: destaquesPorCapacidade(indice, capacidadeBtu, curadoria),
+      cartoes: destaquesPorCapacidade(indice, capacidadeBtu, selecao),
     }))
     .filter((bloco) => bloco.cartoes.length > 0);
 }

@@ -1,23 +1,25 @@
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
 import { describe, expect, it } from "vitest";
-import type { AmbienteCuradoria } from "../scripts/curadoria.ts";
+import type { AmbienteSelecao } from "../scripts/selecao.ts";
 import {
+  alternarMarcado,
   aparelhosElegiveis,
   lerFrontmatter,
   montarResumo,
   renderizarMenuPrincipal,
   rotuloDoAparelho,
-} from "../scripts/curadoria.ts";
-import {
-  CAPACIDADE_INICIAL_HERO,
-  type Curadoria,
-  criarContextoCuradoria,
-} from "../src/lib/curadoria.ts";
+  serializarSelecao,
+} from "../scripts/selecao.ts";
 import type { FiltrosCurados } from "../src/lib/filtros.ts";
 import type { Oferta } from "../src/lib/ofertas.ts";
+import {
+  CAPACIDADE_INICIAL_HERO,
+  criarContextoSelecao,
+  type Selecao,
+} from "../src/lib/selecao.ts";
 
 /**
- * Fumaça do script de curadoria (ticket 118) com dados injetados: o menu, o
+ * Fumaça do script de seleção (ticket 118) com dados injetados: o menu, o
  * resumo, o rótulo dos Aparelhos e o parser de frontmatter. Nenhuma rede, sem
  * gravar arquivo e sem abrir o menu interativo.
  */
@@ -61,7 +63,7 @@ const analises = [
 const ofertas: Oferta[] = [
   { aparelhoId: A, loja: "Amazon", url: "https://www.amazon.com.br/a" },
 ];
-const contexto = criarContextoCuradoria({
+const contexto = criarContextoSelecao({
   dataset,
   analises,
   ofertas,
@@ -69,32 +71,82 @@ const contexto = criarContextoCuradoria({
   capacidadesComerciais: [9000, 12000, 18000, 24000],
   capacidadeInicialHero: CAPACIDADE_INICIAL_HERO,
 });
-const curadoria: Curadoria = {
+const selecao: Selecao = {
   hero: { "9000": A, "12000": null },
   destaques: { "9000": [A] },
   catalogo: [A],
 };
 
-const ambiente: AmbienteCuradoria = {
+const ambiente: AmbienteSelecao = {
   dataset,
   filtros,
   ofertas,
   analises,
   contexto,
-  curadoria,
+  selecao,
 };
 
 describe("menu do script", () => {
-  it("tem as opções numeradas e reusa destaques no Assistente", () => {
+  it("mostra as ferramentas e a legenda de teclas, sem numeração", () => {
     const menu = renderizarMenuPrincipal();
-    expect(menu).toContain("1. Links quebrados");
-    expect(menu).toContain("2. Hero");
-    expect(menu).toContain("3. Aparelhos em destaque (home e Assistente)");
-    expect(menu).toContain("4. Catálogo");
-    expect(menu).toContain("5. Ofertas");
-    expect(menu).toContain("0. Sair");
+    expect(menu).toContain("Seleção de vitrines — escolha a ferramenta");
+    expect(menu).toContain("↑/↓ navega · Enter escolhe · Esc/b sai");
+    expect(menu).toContain("Links quebrados");
+    expect(menu).toContain("Hero");
+    expect(menu).toContain(
+      "Aparelhos em destaque — até 3 Aparelhos por capacidade (home e Assistente)",
+    );
+    expect(menu).toContain("Catálogo");
+    expect(menu).toContain("Ofertas");
+    expect(menu).toContain("Sair");
+    expect(menu).not.toContain("1. Links quebrados");
     expect(menu).not.toContain("Nova Análise");
     expect(menu).not.toContain("Análises sem Oferta");
+  });
+
+  it("marca e desmarca sem passar do limite da tela", () => {
+    const marcados = ["a", "b"];
+    expect(alternarMarcado(marcados, "c", 3)).toEqual({
+      marcados: ["a", "b", "c"],
+      limiteAtingido: false,
+    });
+    expect(alternarMarcado(["a", "b", "c"], "d", 3)).toEqual({
+      marcados: ["a", "b", "c"],
+      limiteAtingido: true,
+    });
+    expect(alternarMarcado(marcados, "b", 3)).toEqual({
+      marcados: ["a"],
+      limiteAtingido: false,
+    });
+  });
+
+  it("grava a seleção no formato compacto, com capacidades em ordem", () => {
+    const texto = serializarSelecao({
+      hero: { "12000": A, "9000": null },
+      destaques: { "12000": [A], "9000": [A, E] },
+      catalogo: [A],
+    });
+    expect(texto).toBe(
+      [
+        "{",
+        '  "hero": {',
+        '    "9000": null,',
+        `    "12000": "${A}"`,
+        "  },",
+        '  "destaques": {',
+        `    "9000": ["${A}", "${E}"],`,
+        `    "12000": ["${A}"]`,
+        "  },",
+        `  "catalogo": ["${A}"]`,
+        "}",
+        "",
+      ].join("\n"),
+    );
+    expect(JSON.parse(texto)).toEqual({
+      hero: { "12000": A, "9000": null },
+      destaques: { "12000": [A], "9000": [A, E] },
+      catalogo: [A],
+    });
   });
 
   it("lista só Aparelhos elegíveis, opcionalmente por capacidade", () => {
@@ -113,9 +165,9 @@ describe("menu do script", () => {
     );
   });
 
-  it("resume a curadoria e aponta a Análise sem Oferta como estado inválido", () => {
+  it("resume a seleção e aponta a Análise sem Oferta como estado inválido", () => {
     const resumo = montarResumo(ambiente);
-    expect(resumo).toContain("## Curadoria atual");
+    expect(resumo).toContain("## Seleção atual");
     expect(resumo).toContain("Catálogo: 1 fixo(s).");
     expect(resumo).toContain("- 9.000 BTU/h: MARCA MODELO A");
     expect(resumo).toContain("- 12.000 BTU/h: sem card");
@@ -126,9 +178,9 @@ describe("menu do script", () => {
   it("mostra a pendência quando o insumo atual é inválido", () => {
     const resumo = montarResumo({
       ...ambiente,
-      pendencia: "Curadoria: catálogo, item 1: Aparelho inexistente.",
+      pendencia: "Seleção: catálogo, item 1: Aparelho inexistente.",
     });
-    expect(resumo).toContain("### Pendência da curadoria");
+    expect(resumo).toContain("### Pendência da seleção");
     expect(resumo).toContain("Aparelho inexistente");
   });
 });

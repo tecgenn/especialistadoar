@@ -29,13 +29,13 @@
 
 ## Documentação
 
-- [ ] `docs/adr/0027-curadoria-de-vitrines-e-cartao-do-hero.md` novo, com status aceito, contexto, decisão, alternativas e consequências; registrar a invariante **Análise + Oferta criadas juntas** e o catálogo como cartão de Aparelho, não de Análise.
+- [ ] `docs/adr/0027-selecao-de-vitrines-e-cartao-do-hero.md` novo, com status aceito, contexto, decisão, alternativas e consequências; registrar a invariante **Análise + Oferta criadas juntas** e o catálogo como cartão de Aparelho, não de Análise.
 - [ ] `docs/adr/0026-home-editorial-com-atmosfera.md`: revisão datada de 2026-12-06 (card do hero desktop-only, vitrine curada, crossfade permitido, carrossel ainda proibido).
 - [ ] `docs/adr/0010-ofertas-site-only-verificacao-links.md`: nota datada de 2026-12-06 (verificação no script de gerenciamento; Ofertas continuam site-only).
 - [ ] `DESIGN.md`: Cartão de Aparelho nos formatos `retrato`/`retangular`/`slot`, hero, catálogo “Aparelhos em destaque”, comparação, Assistente, movimento (crossfade 180 ms), marca → topo, `Don'ts`; `tokens.test.ts` confere os tokens e continua verde.
-- [ ] `CONTEXT.md`: "Vitrine editorial", "Curadoria de vitrines", "Cartão de Aparelho" e "Dossiê de Análise"; "Análise" sempre com "Oferta" no fluxo; "Aparelho em destaque" aponta as posições.
+- [ ] `CONTEXT.md`: "Vitrine editorial", "Seleção de vitrines", "Cartão de Aparelho" e "Dossiê de Análise"; "Análise" sempre com "Oferta" no fluxo; "Aparelho em destaque" aponta as posições.
 - [ ] `docs/agents/architecture.md`: insumo, módulo puro, script, módulo de `Nova Análise`, evento do console e cartão Astro/React.
-- [ ] `README.md`: `pnpm curadoria`, o formato do dossiê e o fluxo `Nova Análise`, as 6 capacidades iniciais do hero, o formato retangular do catálogo, o fallback e a verificação de links.
+- [ ] `README.md`: `pnpm selecao`, o formato do dossiê e o fluxo `Nova Análise`, as 6 capacidades iniciais do hero, o formato retangular do catálogo, o fallback e a verificação de links.
 - [ ] `.scratch/especialista-do-ar/spec-fase13.md`: nota de fechamento do adendo com o resultado real.
 - [ ] `docs/agents/project-state.md`: Frontier da Fase 13 reaberta, Completed com o resumo do adendo e tickets `done`.
 - [ ] `grep` por "carrossel" (aprovação apenas onde é proibição), "Análises em destaque", "Aparelhos com análise", "4 capacidades", "fora do recorte" (novo comportamento), "sem foto" e "hero" sem sobras contraditórias em código, testes e documentos.

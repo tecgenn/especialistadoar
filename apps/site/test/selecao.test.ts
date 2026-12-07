@@ -3,25 +3,25 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
 import { describe, expect, it } from "vitest";
+import type { Oferta } from "../src/lib/ofertas.ts";
 import {
   CAPACIDADE_INICIAL_HERO,
-  CURADORIA_VAZIA,
-  type Curadoria,
   capacidadesDoHero,
-  criarContextoCuradoria,
+  criarContextoSelecao,
   definirCatalogo,
   definirDestaques,
   definirHero,
   editarOferta,
   heroDaCapacidade,
-  idsCuradosCatalogo,
-  idsCuradosDestaques,
-  validarCuradoria,
-} from "../src/lib/curadoria.ts";
-import type { Oferta } from "../src/lib/ofertas.ts";
+  idsSelecionadosCatalogo,
+  idsSelecionadosDestaques,
+  SELECAO_VAZIA,
+  type Selecao,
+  validarSelecao,
+} from "../src/lib/selecao.ts";
 
 /**
- * O módulo puro da curadoria (ticket 118): schema, elegibilidade, limites,
+ * O módulo puro da seleção (ticket 118): schema, elegibilidade, limites,
  * duplicatas, capacidade desconhecida, avisos, fallback e "o hero só reage às
  * chaves". Nenhum I/O: a base, as Análises e as Ofertas são fixtures.
  */
@@ -76,7 +76,7 @@ const ofertas: Oferta[] = [
   { aparelhoId: F, loja: "Amazon", url: "https://www.amazon.com.br/f" },
 ];
 
-const contexto = criarContextoCuradoria({
+const contexto = criarContextoSelecao({
   dataset,
   analises,
   ofertas,
@@ -85,17 +85,17 @@ const contexto = criarContextoCuradoria({
   capacidadeInicialHero: CAPACIDADE_INICIAL_HERO,
 });
 
-const curadoriaValida: Curadoria = {
+const selecaoValida: Selecao = {
   hero: { "9000": A, "12000": B, "18000": null },
   destaques: { "9000": [A], "12000": [B, A] },
   catalogo: [A, B, C],
 };
 
 function validar(entrada: unknown) {
-  return validarCuradoria(entrada, contexto);
+  return validarSelecao(entrada, contexto);
 }
 
-describe("contexto da curadoria", () => {
+describe("contexto da seleção", () => {
   it("deriva elegibilidade (Análise com imagem + Oferta) e o estado inválido", () => {
     expect([...contexto.idsElegiveis].sort()).toEqual([A, B, C, F].sort());
     expect([...contexto.analisesSemOferta].sort()).toEqual([D, E].sort());
@@ -108,26 +108,26 @@ describe("contexto da curadoria", () => {
 });
 
 describe("schema e validação", () => {
-  it("aceita a curadoria preenchida e normaliza as posições", () => {
-    const { curadoria } = validar(curadoriaValida);
-    expect(curadoria).toEqual(curadoriaValida);
+  it("aceita a seleção preenchida e normaliza as posições", () => {
+    const { selecao } = validar(selecaoValida);
+    expect(selecao).toEqual(selecaoValida);
   });
 
-  it("aceita a curadoria vazia e lista vazia como fallback", () => {
-    expect(validar(CURADORIA_VAZIA).curadoria).toEqual(CURADORIA_VAZIA);
+  it("aceita a seleção vazia e lista vazia como fallback", () => {
+    expect(validar(SELECAO_VAZIA).selecao).toEqual(SELECAO_VAZIA);
     expect(
-      validar({ hero: {}, destaques: { "9000": [] }, catalogo: [] }).curadoria,
-    ).toEqual(CURADORIA_VAZIA);
+      validar({ hero: {}, destaques: { "9000": [] }, catalogo: [] }).selecao,
+    ).toEqual(SELECAO_VAZIA);
   });
 
   it("aceita `null` no hero como capacidade monitorada sem card", () => {
-    const { curadoria } = validar({
+    const { selecao } = validar({
       hero: { "12000": null },
       destaques: {},
       catalogo: [],
     });
-    expect(curadoria.hero).toEqual({ "12000": null });
-    expect(heroDaCapacidade(curadoria, 12000)).toEqual({
+    expect(selecao.hero).toEqual({ "12000": null });
+    expect(heroDaCapacidade(selecao, 12000)).toEqual({
       monitorada: true,
       aparelhoId: null,
     });
@@ -151,7 +151,7 @@ describe("schema e validação", () => {
       /capacidade não comercial/,
     );
     expect(() => validar({ hero: {}, destaques: { "11000": [A] } })).toThrow(
-      /fora da curadoria de filtros/,
+      /fora da seleção de filtros/,
     );
   });
 
@@ -200,55 +200,53 @@ describe("schema e validação", () => {
 });
 
 describe("seleção e fallback", () => {
-  it("devolve a lista curada e deixa a posição automática quando não há lista", () => {
-    expect(idsCuradosDestaques(curadoriaValida, 12000)).toEqual([B, A]);
-    expect(idsCuradosDestaques(curadoriaValida, 18000)).toBeUndefined();
-    expect(idsCuradosCatalogo(curadoriaValida)).toEqual([A, B, C]);
-    expect(idsCuradosCatalogo(CURADORIA_VAZIA)).toBeUndefined();
+  it("devolve a lista selecionada e deixa a posição automática quando não há lista", () => {
+    expect(idsSelecionadosDestaques(selecaoValida, 12000)).toEqual([B, A]);
+    expect(idsSelecionadosDestaques(selecaoValida, 18000)).toBeUndefined();
+    expect(idsSelecionadosCatalogo(selecaoValida)).toEqual([A, B, C]);
+    expect(idsSelecionadosCatalogo(SELECAO_VAZIA)).toBeUndefined();
     expect(
-      idsCuradosDestaques(
-        { ...CURADORIA_VAZIA, destaques: { "9000": [] } },
+      idsSelecionadosDestaques(
+        { ...SELECAO_VAZIA, destaques: { "9000": [] } },
         9000,
       ),
     ).toBeUndefined();
   });
 
   it("o hero só reage às capacidades com chave", () => {
-    expect(capacidadesDoHero(curadoriaValida)).toEqual([9000, 12000, 18000]);
-    expect(heroDaCapacidade(curadoriaValida, 12000)).toEqual({
+    expect(capacidadesDoHero(selecaoValida)).toEqual([9000, 12000, 18000]);
+    expect(heroDaCapacidade(selecaoValida, 12000)).toEqual({
       monitorada: true,
       aparelhoId: B,
     });
-    expect(heroDaCapacidade(curadoriaValida, 24000)).toEqual({
+    expect(heroDaCapacidade(selecaoValida, 24000)).toEqual({
       monitorada: false,
       aparelhoId: null,
     });
-    expect(capacidadesDoHero(CURADORIA_VAZIA)).toEqual([]);
+    expect(capacidadesDoHero(SELECAO_VAZIA)).toEqual([]);
   });
 });
 
-describe("curadoria site-only", () => {
+describe("seleção site-only", () => {
   const raiz = fileURLToPath(new URL("../../../", import.meta.url));
 
   it("não é um arquivo público nem entra em data/build ou reports", () => {
-    expect(existsSync(join(raiz, "apps/site/public/curadoria.json"))).toBe(
-      false,
-    );
+    expect(existsSync(join(raiz, "apps/site/public/selecao.json"))).toBe(false);
     for (const pasta of ["data/build", "reports"]) {
       const nomes = readdirSync(join(raiz, pasta));
-      expect(nomes.some((nome) => nome.includes("curadoria"))).toBe(false);
+      expect(nomes.some((nome) => nome.includes("selecao"))).toBe(false);
     }
     for (const artefato of ["consulta.json", "aparelhos.json", "schema.json"]) {
       expect(
         readFileSync(join(raiz, "data/build", artefato), "utf8"),
-      ).not.toContain("curadoria");
+      ).not.toContain("selecao");
     }
   });
 });
 
 describe("mutações do script", () => {
   it("define e limpa o hero, os destaques e o catálogo pelo mesmo módulo", () => {
-    const comHero = definirHero(curadoriaValida, 30000, null, contexto);
+    const comHero = definirHero(selecaoValida, 30000, null, contexto);
     expect(comHero.hero["30000"]).toBeNull();
 
     const comDestaques = definirDestaques(comHero, 12000, [A, B], contexto);
@@ -264,8 +262,8 @@ describe("mutações do script", () => {
     expect(semCatalogo.catalogo).toEqual([]);
   });
 
-  it("recusa gravar uma curadoria inválida", () => {
-    expect(() => definirCatalogo(CURADORIA_VAZIA, [E], contexto)).toThrow(
+  it("recusa gravar uma selecao inválida", () => {
+    expect(() => definirCatalogo(SELECAO_VAZIA, [E], contexto)).toThrow(
       /não tem Oferta/,
     );
   });

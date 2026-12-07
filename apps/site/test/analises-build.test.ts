@@ -1284,7 +1284,7 @@ function conferirAparelhosEmDestaque(
     }
   }
 
-  // Um painel por capacidade com conteúdo, na ordem da curadoria.
+  // Um painel por capacidade com conteúdo, na ordem da seleção.
   expect(secao.match(/class="home-destaques-painel"/g) ?? []).toHaveLength(
     esperado.capacidades.length,
   );
@@ -1814,20 +1814,20 @@ function conferirTemplateEditorial(
 function buildarSite(
   analisesBase?: string,
   ofertasJson?: string,
-  curadoriaJson?: string,
+  selecaoJson?: string,
 ): void {
   const env: NodeJS.ProcessEnv = { ...process.env };
   delete env.ANALISES_BASE;
   delete env.OFERTAS_JSON;
-  delete env.CURADORIA_JSON;
+  delete env.SELECAO_JSON;
   if (analisesBase !== undefined) {
     env.ANALISES_BASE = analisesBase;
   }
   if (ofertasJson !== undefined) {
     env.OFERTAS_JSON = ofertasJson;
   }
-  if (curadoriaJson !== undefined) {
-    env.CURADORIA_JSON = curadoriaJson;
+  if (selecaoJson !== undefined) {
+    env.SELECAO_JSON = selecaoJson;
   }
   // O store da content layer é cache de build; limpar garante que os dois
   // builds enxerguem exatamente o diretório apontado por ANALISES_BASE.
@@ -2140,12 +2140,12 @@ function criarDiretorioTemporario(): string {
 
 const fixtureBase = criarDiretorioTemporario();
 
-// Sem nenhuma posição curada, todas as vitrines usam a regra automática. Os
-// builds de fixture precisam apontar para ela porque o insumo publicado cita
+// Sem nenhuma posição selecionada, todas as vitrines usam a regra automática.
+// Os builds de fixture precisam apontar para ela porque o insumo publicado cita
 // Aparelhos reais que não têm Análise na fixture.
-const curadoriaVaziaJson = join(fixtureBase, "curadoria-vazia.json");
+const selecaoVaziaJson = join(fixtureBase, "selecao-vazia.json");
 writeFileSync(
-  curadoriaVaziaJson,
+  selecaoVaziaJson,
   `${JSON.stringify({ hero: {}, destaques: {}, catalogo: [] }, null, 2)}\n`,
 );
 
@@ -2230,7 +2230,7 @@ describe("build com uma Análise de fixture", () => {
       );
     }
 
-    buildarSite(fixtureBase, ofertasJson, curadoriaVaziaJson);
+    buildarSite(fixtureBase, ofertasJson, selecaoVaziaJson);
 
     const htmlValida = lerHtml("analises", valida.slug);
     conferirShell(htmlValida, {
@@ -2529,7 +2529,7 @@ describe("build com uma Análise de fixture", () => {
     expect(htmlHome).not.toContain(ofertaSemDestaque.url);
 
     // Duas capacidades com cartões (9.000 e 12.000): o seletor nasce em chips,
-    // na ordem da curadoria, com o primeiro painel ativo, e o HTML traz os dois
+    // na ordem da seleção, com o primeiro painel ativo, e o HTML traz os dois
     // painéis sem `hidden` — o script inline só esconde o inativo depois de
     // inicializar, então sem JavaScript a lista aparece inteira.
     expect(htmlHome).toContain('class="home-destaques-seletor-rotulo"');
@@ -2912,23 +2912,23 @@ describe("build com Análise inválida", () => {
     );
 
     expect(() =>
-      buildarSite(invalidoBase, undefined, curadoriaVaziaJson),
+      buildarSite(invalidoBase, undefined, selecaoVaziaJson),
     ).toThrow(/slug repetido/);
   }, 600_000);
 });
 
-describe("build com curadoria inválida", () => {
+describe("build com seleção inválida", () => {
   it("falha nomeando a posição, a capacidade e o Aparelho, sem publicar", () => {
     const base = criarDiretorioTemporario();
     writeFileSync(
-      join(base, "curadoria-fixture.mdx"),
-      mdx({ ...valida, slug: "curadoria-fixture" }, "Corpo."),
+      join(base, "selecao-fixture.mdx"),
+      mdx({ ...valida, slug: "selecao-fixture" }, "Corpo."),
     );
     const ofertasJson = join(base, "ofertas-fixture.json");
     writeFileSync(ofertasJson, JSON.stringify([oferta], null, 2));
-    const curadoriaInvalida = join(base, "curadoria-invalida.json");
+    const selecaoInvalida = join(base, "selecao-invalida.json");
     writeFileSync(
-      curadoriaInvalida,
+      selecaoInvalida,
       `${JSON.stringify(
         {
           hero: {},
@@ -2940,7 +2940,7 @@ describe("build com curadoria inválida", () => {
       )}\n`,
     );
 
-    expect(() => buildarSite(base, ofertasJson, curadoriaInvalida)).toThrow(
+    expect(() => buildarSite(base, ofertasJson, selecaoInvalida)).toThrow(
       /catálogo, item 1[\s\S]*não tem Análise publicada com imagem/,
     );
   }, 600_000);
@@ -2949,7 +2949,7 @@ describe("build com curadoria inválida", () => {
 describe("build sem nenhuma Análise (estado zero)", () => {
   it("mantém as páginas base e omite seção, menu e analises.json", () => {
     // Diretório vazio explícito: o conteúdo publicado já pode ter Análises.
-    buildarSite(criarDiretorioTemporario(), undefined, curadoriaVaziaJson);
+    buildarSite(criarDiretorioTemporario(), undefined, selecaoVaziaJson);
 
     conferirPaginasInstitucionais();
     conferirPagina404();

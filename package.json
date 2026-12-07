@@ -13,7 +13,7 @@
     "dev:site": "pnpm --filter @especialista-do-ar/site run dev",
     "preview:site": "pnpm --filter @especialista-do-ar/site run preview",
     "verificar-links": "node apps/site/scripts/verificar-links.ts",
-    "curadoria": "node apps/site/scripts/curadoria.ts",
+    "selecao": "node apps/site/scripts/selecao.ts",
     "aparelho:buscar": "node apps/site/scripts/buscar-aparelho.ts",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -1,12 +1,12 @@
 /**
- * Curadoria de vitrines (ticket 118): o insumo site-only que escolhe os
+ * Seleção de vitrines (ticket 118): o insumo site-only que escolhe os
  * Aparelhos das vitrines editoriais — hero, Aparelhos em destaque (home e
- * Assistente) e catálogo. Vive em `apps/site/curadoria.json`, como
+ * Assistente) e catálogo. Vive em `apps/site/selecao.json`, como
  * `filtros.json` e `ofertas.json`: nunca entra em `data/build/`, na API nem na
  * consulta.
  *
  * Este módulo é a parte pura: schema, validação contra a base publicada,
- * avisos sem falha, seleção (curadoria preenchida é soberana; capacidade sem
+ * avisos sem falha, seleção (seleção preenchida é soberana; capacidade sem
  * lista usa a regra automática) e as mutações usadas pelo script. Sem I/O e
  * sem Astro.
  */
@@ -23,7 +23,7 @@ export const LIMITE_CATALOGO = 3;
 export const CAPACIDADE_INICIAL_HERO = 12000;
 
 /** O insumo curado, já no formato normalizado. */
-export interface Curadoria {
+export interface Selecao {
   /** Capacidade (BTU/h) → `id` do Aparelho ou `null` (monitorada, sem card). */
   hero: Record<string, string | null>;
   /** Capacidade (BTU/h) → até 3 ids; lista vazia é "usa a regra automática". */
@@ -32,15 +32,15 @@ export interface Curadoria {
   catalogo: string[];
 }
 
-/** A curadoria vazia: todas as posições usam a regra automática. */
-export const CURADORIA_VAZIA: Curadoria = {
+/** A seleção vazia: todas as posições usam a regra automática. */
+export const SELECAO_VAZIA: Selecao = {
   hero: {},
   destaques: {},
   catalogo: [],
 };
 
-/** O que o build e o script sabem da base para validar a curadoria. */
-export interface ContextoCuradoria {
+/** O que o build e o script sabem da base para validar a seleção. */
+export interface ContextoSelecao {
   /** Todos os ids da base servida. */
   idsConhecidos: ReadonlySet<string>;
   /** Aparelhos com Análise publicada e imagem de abertura. */
@@ -55,7 +55,7 @@ export interface ContextoCuradoria {
   capacidadesBase: ReadonlySet<number>;
   /** Capacidades com ao menos um Aparelho elegível. */
   capacidadesComElegivel: ReadonlySet<number>;
-  /** As capacidades da curadoria de filtros (`filtros.json`). */
+  /** As capacidades da seleção de filtros (`filtros.json`). */
   capacidadesDestaques: readonly number[];
   /** As capacidades comerciais aceitas pelo hero. */
   capacidadesComerciais: readonly number[];
@@ -63,9 +63,9 @@ export interface ContextoCuradoria {
   capacidadeInicialHero: number;
 }
 
-/** O resultado da validação: a curadoria normalizada e os avisos que não falham. */
-export interface CuradoriaValidada {
-  curadoria: Curadoria;
+/** O resultado da validação: a seleção normalizada e os avisos que não falham. */
+export interface SelecaoValidada {
+  selecao: Selecao;
   avisos: string[];
 }
 
@@ -74,7 +74,7 @@ const FORMATO_CAPACIDADE = /^\d+$/;
 const numero = new Intl.NumberFormat("pt-BR");
 
 /** Capacidade legível nas mensagens: 12.000 BTU/h. */
-export function formatarCapacidadeCurada(capacidadeBtu: number): string {
+export function formatarCapacidade(capacidadeBtu: number): string {
   return `${numero.format(capacidadeBtu)} BTU/h`;
 }
 
@@ -95,14 +95,14 @@ function chaveDaCapacidade(capacidadeBtu: number): string {
  * Ofertas. A elegibilidade é a mesma das vitrines: Análise com imagem **e** ao
  * menos uma Oferta.
  */
-export function criarContextoCuradoria(entrada: {
+export function criarContextoSelecao(entrada: {
   dataset: readonly Pick<ItemConsulta, "id" | "capacidadesBtu">[];
   analises: readonly Pick<Analise, "aparelhoId" | "imagem">[];
   ofertas: readonly Pick<Oferta, "aparelhoId">[];
   capacidadesDestaques: readonly number[];
   capacidadesComerciais: readonly number[];
   capacidadeInicialHero?: number;
-}): ContextoCuradoria {
+}): ContextoSelecao {
   const idsConhecidos = new Set(entrada.dataset.map((item) => item.id));
   const analisesComImagem = new Set<string>();
   const analisesSemOferta = new Set<string>();
@@ -155,7 +155,7 @@ export function criarContextoCuradoria(entrada: {
 function posicaoCapacidade(
   chave: string,
   posicao: "hero" | "destaques",
-  contexto: ContextoCuradoria,
+  contexto: ContextoSelecao,
 ): number {
   const capacidadeBtu = Number(chave);
   if (
@@ -164,7 +164,7 @@ function posicaoCapacidade(
     capacidadeBtu <= 0
   ) {
     throw new Error(
-      `Curadoria: ${posicao}: a chave de capacidade precisa ser um inteiro positivo em BTU/h: ${JSON.stringify(chave)}.`,
+      `Seleção: ${posicao}: a chave de capacidade precisa ser um inteiro positivo em BTU/h: ${JSON.stringify(chave)}.`,
     );
   }
   if (
@@ -172,7 +172,7 @@ function posicaoCapacidade(
     !contexto.capacidadesComerciais.includes(capacidadeBtu)
   ) {
     throw new Error(
-      `Curadoria: hero em ${formatarCapacidadeCurada(capacidadeBtu)}: capacidade não comercial (aceita apenas ${contexto.capacidadesComerciais.map((valor) => numero.format(valor)).join(", ")} BTU/h).`,
+      `Seleção: hero em ${formatarCapacidade(capacidadeBtu)}: capacidade não comercial (aceita apenas ${contexto.capacidadesComerciais.map((valor) => numero.format(valor)).join(", ")} BTU/h).`,
     );
   }
   if (
@@ -180,7 +180,7 @@ function posicaoCapacidade(
     !contexto.capacidadesDestaques.includes(capacidadeBtu)
   ) {
     throw new Error(
-      `Curadoria: destaques em ${formatarCapacidadeCurada(capacidadeBtu)}: capacidade fora da curadoria de filtros (${contexto.capacidadesDestaques.map((valor) => numero.format(valor)).join(", ")} BTU/h).`,
+      `Seleção: destaques em ${formatarCapacidade(capacidadeBtu)}: capacidade fora da seleção de filtros (${contexto.capacidadesDestaques.map((valor) => numero.format(valor)).join(", ")} BTU/h).`,
     );
   }
   return capacidadeBtu;
@@ -189,32 +189,32 @@ function posicaoCapacidade(
 function validarAparelho(
   id: unknown,
   posicao: string,
-  contexto: ContextoCuradoria,
+  contexto: ContextoSelecao,
 ): string {
   if (!ehTexto(id)) {
     throw new Error(
-      `Curadoria: ${posicao}: o Aparelho precisa ser um id de texto.`,
+      `Seleção: ${posicao}: o Aparelho precisa ser um id de texto.`,
     );
   }
   const aparelhoId = id.trim();
   if (!FORMATO_APARELHO_ID.test(aparelhoId)) {
     throw new Error(
-      `Curadoria: ${posicao}: id mal formado: ${aparelhoId} (esperado ap-<12 hex>).`,
+      `Seleção: ${posicao}: id mal formado: ${aparelhoId} (esperado ap-<12 hex>).`,
     );
   }
   if (!contexto.idsConhecidos.has(aparelhoId)) {
     throw new Error(
-      `Curadoria: ${posicao}: Aparelho inexistente na base servida: ${aparelhoId}.`,
+      `Seleção: ${posicao}: Aparelho inexistente na base servida: ${aparelhoId}.`,
     );
   }
   if (!contexto.analisesComImagem.has(aparelhoId)) {
     throw new Error(
-      `Curadoria: ${posicao}: ${aparelhoId} não tem Análise publicada com imagem de abertura.`,
+      `Seleção: ${posicao}: ${aparelhoId} não tem Análise publicada com imagem de abertura.`,
     );
   }
   if (!contexto.aparelhosComOferta.has(aparelhoId)) {
     throw new Error(
-      `Curadoria: ${posicao}: ${aparelhoId} não tem Oferta publicada.`,
+      `Seleção: ${posicao}: ${aparelhoId} não tem Oferta publicada.`,
     );
   }
   return aparelhoId;
@@ -224,14 +224,14 @@ function validarLista(
   valor: unknown,
   posicao: string,
   limite: number,
-  contexto: ContextoCuradoria,
+  contexto: ContextoSelecao,
 ): string[] {
   if (!Array.isArray(valor)) {
-    throw new Error(`Curadoria: ${posicao}: precisa ser uma lista de ids.`);
+    throw new Error(`Seleção: ${posicao}: precisa ser uma lista de ids.`);
   }
   if (valor.length > limite) {
     throw new Error(
-      `Curadoria: ${posicao}: a lista tem ${valor.length} ids; o limite é ${limite}.`,
+      `Seleção: ${posicao}: a lista tem ${valor.length} ids; o limite é ${limite}.`,
     );
   }
   const vistos = new Set<string>();
@@ -242,7 +242,7 @@ function validarLista(
       contexto,
     );
     if (vistos.has(aparelhoId)) {
-      throw new Error(`Curadoria: ${posicao}: id repetido: ${aparelhoId}.`);
+      throw new Error(`Seleção: ${posicao}: id repetido: ${aparelhoId}.`);
     }
     vistos.add(aparelhoId);
     return aparelhoId;
@@ -255,29 +255,29 @@ function validarLista(
  * publicação (capacidade monitorada sem card elegível, capacidade de destaque
  * fora da base e Análise sem Oferta).
  */
-export function validarCuradoria(
+export function validarSelecao(
   entrada: unknown,
-  contexto: ContextoCuradoria,
-): CuradoriaValidada {
+  contexto: ContextoSelecao,
+): SelecaoValidada {
   if (!objetoSimples(entrada)) {
     throw new Error(
-      "Curadoria: o insumo precisa ser um objeto com `hero`, `destaques` e `catalogo`.",
+      "Seleção: o insumo precisa ser um objeto com `hero`, `destaques` e `catalogo`.",
     );
   }
   for (const chave of Object.keys(entrada)) {
     if (!["hero", "destaques", "catalogo"].includes(chave)) {
-      throw new Error(`Curadoria: campo desconhecido: ${chave}.`);
+      throw new Error(`Seleção: campo desconhecido: ${chave}.`);
     }
   }
 
   const heroEntrada = entrada.hero === undefined ? {} : entrada.hero;
   if (!objetoSimples(heroEntrada)) {
-    throw new Error("Curadoria: `hero` precisa ser um objeto capacidade → id.");
+    throw new Error("Seleção: `hero` precisa ser um objeto capacidade → id.");
   }
   const hero: Record<string, string | null> = {};
   for (const [chave, valor] of Object.entries(heroEntrada)) {
     const capacidadeBtu = posicaoCapacidade(chave, "hero", contexto);
-    const posicao = `hero em ${formatarCapacidadeCurada(capacidadeBtu)}`;
+    const posicao = `hero em ${formatarCapacidade(capacidadeBtu)}`;
     if (valor === null) {
       hero[chave] = null;
     } else {
@@ -289,7 +289,7 @@ export function validarCuradoria(
     entrada.destaques === undefined ? {} : entrada.destaques;
   if (!objetoSimples(destaquesEntrada)) {
     throw new Error(
-      "Curadoria: `destaques` precisa ser um objeto capacidade → lista de ids.",
+      "Seleção: `destaques` precisa ser um objeto capacidade → lista de ids.",
     );
   }
   const destaques: Record<string, string[]> = {};
@@ -297,7 +297,7 @@ export function validarCuradoria(
     const capacidadeBtu = posicaoCapacidade(chave, "destaques", contexto);
     const lista = validarLista(
       valor,
-      `destaques em ${formatarCapacidadeCurada(capacidadeBtu)}`,
+      `destaques em ${formatarCapacidade(capacidadeBtu)}`,
       LIMITE_DESTAQUES,
       contexto,
     );
@@ -318,19 +318,19 @@ export function validarCuradoria(
     const capacidadeBtu = Number(chave);
     if (!contexto.capacidadesBase.has(capacidadeBtu)) {
       avisos.push(
-        `hero em ${formatarCapacidadeCurada(capacidadeBtu)}: capacidade monitorada que não existe na base; nenhum card será montado.`,
+        `hero em ${formatarCapacidade(capacidadeBtu)}: capacidade monitorada que não existe na base; nenhum card será montado.`,
       );
     } else if (
       valor === null &&
       !contexto.capacidadesComElegivel.has(capacidadeBtu)
     ) {
       avisos.push(
-        `hero em ${formatarCapacidadeCurada(capacidadeBtu)}: capacidade monitorada sem card elegível (Análise com imagem + Oferta).`,
+        `hero em ${formatarCapacidade(capacidadeBtu)}: capacidade monitorada sem card elegível (Análise com imagem + Oferta).`,
       );
     }
     if (valor === null && capacidadeBtu === contexto.capacidadeInicialHero) {
       avisos.push(
-        `hero em ${formatarCapacidadeCurada(capacidadeBtu)}: é a capacidade inicial do hero e está monitorada sem escolha; o card só troca a partir do estado escondido.`,
+        `hero em ${formatarCapacidade(capacidadeBtu)}: é a capacidade inicial do hero e está monitorada sem escolha; o card só troca a partir do estado escondido.`,
       );
     }
   }
@@ -338,14 +338,14 @@ export function validarCuradoria(
     const capacidadeBtu = Number(chave);
     if (!contexto.capacidadesBase.has(capacidadeBtu)) {
       avisos.push(
-        `destaques em ${formatarCapacidadeCurada(capacidadeBtu)}: capacidade que não existe na base; a vitrine não abre painel.`,
+        `destaques em ${formatarCapacidade(capacidadeBtu)}: capacidade que não existe na base; a vitrine não abre painel.`,
       );
     } else if (
       (destaques[chave] ?? []).length === 0 &&
       !contexto.capacidadesComElegivel.has(capacidadeBtu)
     ) {
       avisos.push(
-        `destaques em ${formatarCapacidadeCurada(capacidadeBtu)}: nenhum Aparelho com Análise e Oferta; a regra automática não monta painel.`,
+        `destaques em ${formatarCapacidade(capacidadeBtu)}: nenhum Aparelho com Análise e Oferta; a regra automática não monta painel.`,
       );
     }
   }
@@ -356,25 +356,25 @@ export function validarCuradoria(
   }
 
   return {
-    curadoria: { hero, destaques, catalogo },
+    selecao: { hero, destaques, catalogo },
     avisos,
   };
 }
 
-/** A lista curada de destaques da capacidade, ou `undefined` para a automática. */
-export function idsCuradosDestaques(
-  curadoria: Curadoria,
+/** A lista selecionada de destaques da capacidade, ou `undefined` para a automática. */
+export function idsSelecionadosDestaques(
+  selecao: Selecao,
   capacidadeBtu: number,
 ): readonly string[] | undefined {
-  const lista = curadoria.destaques[chaveDaCapacidade(capacidadeBtu)];
+  const lista = selecao.destaques[chaveDaCapacidade(capacidadeBtu)];
   return lista !== undefined && lista.length > 0 ? lista : undefined;
 }
 
-/** A lista curada do catálogo, ou `undefined` para a automática. */
-export function idsCuradosCatalogo(
-  curadoria: Curadoria,
+/** A lista selecionada do catálogo, ou `undefined` para a automática. */
+export function idsSelecionadosCatalogo(
+  selecao: Selecao,
 ): readonly string[] | undefined {
-  return curadoria.catalogo.length > 0 ? curadoria.catalogo : undefined;
+  return selecao.catalogo.length > 0 ? selecao.catalogo : undefined;
 }
 
 /**
@@ -382,35 +382,35 @@ export function idsCuradosCatalogo(
  * dentro delas, `null` é "monitorada sem card".
  */
 export function heroDaCapacidade(
-  curadoria: Curadoria,
+  selecao: Selecao,
   capacidadeBtu: number,
 ): { monitorada: boolean; aparelhoId: string | null } {
   const chave = chaveDaCapacidade(capacidadeBtu);
-  if (!(chave in curadoria.hero)) {
+  if (!(chave in selecao.hero)) {
     return { monitorada: false, aparelhoId: null };
   }
-  return { monitorada: true, aparelhoId: curadoria.hero[chave] ?? null };
+  return { monitorada: true, aparelhoId: selecao.hero[chave] ?? null };
 }
 
 /** As capacidades monitoradas do hero, em ordem crescente. */
-export function capacidadesDoHero(curadoria: Curadoria): number[] {
-  return Object.keys(curadoria.hero)
+export function capacidadesDoHero(selecao: Selecao): number[] {
+  return Object.keys(selecao.hero)
     .map(Number)
     .sort((a, b) => a - b);
 }
 
 /** Define (ou limpa, com `null`) o card de uma capacidade no hero. */
 export function definirHero(
-  curadoria: Curadoria,
+  selecao: Selecao,
   capacidadeBtu: number,
   aparelhoId: string | null,
-  contexto: ContextoCuradoria,
-): Curadoria {
-  const proxima: Curadoria = {
-    ...curadoria,
-    hero: { ...curadoria.hero, [chaveDaCapacidade(capacidadeBtu)]: aparelhoId },
+  contexto: ContextoSelecao,
+): Selecao {
+  const proxima: Selecao = {
+    ...selecao,
+    hero: { ...selecao.hero, [chaveDaCapacidade(capacidadeBtu)]: aparelhoId },
   };
-  return validarCuradoria(proxima, contexto).curadoria;
+  return validarSelecao(proxima, contexto).selecao;
 }
 
 /**
@@ -418,31 +418,29 @@ export function definirHero(
  * devolve a posição à regra automática.
  */
 export function definirDestaques(
-  curadoria: Curadoria,
+  selecao: Selecao,
   capacidadeBtu: number,
   aparelhoIds: readonly string[],
-  contexto: ContextoCuradoria,
-): Curadoria {
-  const destaques = { ...curadoria.destaques };
+  contexto: ContextoSelecao,
+): Selecao {
+  const destaques = { ...selecao.destaques };
   const chave = chaveDaCapacidade(capacidadeBtu);
   if (aparelhoIds.length === 0) {
     delete destaques[chave];
   } else {
     destaques[chave] = [...aparelhoIds];
   }
-  return validarCuradoria({ ...curadoria, destaques }, contexto).curadoria;
+  return validarSelecao({ ...selecao, destaques }, contexto).selecao;
 }
 
 /** Define a lista global do catálogo; vazia devolve a posição à regra automática. */
 export function definirCatalogo(
-  curadoria: Curadoria,
+  selecao: Selecao,
   aparelhoIds: readonly string[],
-  contexto: ContextoCuradoria,
-): Curadoria {
-  return validarCuradoria(
-    { ...curadoria, catalogo: [...aparelhoIds] },
-    contexto,
-  ).curadoria;
+  contexto: ContextoSelecao,
+): Selecao {
+  return validarSelecao({ ...selecao, catalogo: [...aparelhoIds] }, contexto)
+    .selecao;
 }
 
 /**
