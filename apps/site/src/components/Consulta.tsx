@@ -1306,72 +1306,66 @@ export default function Consulta({
         <>
           {motor === null ? (
             <EsqueletoTabela />
-          ) : (
-            <>
-              {comAnalise.length === 0 ? null : (
-                <section
-                  className="com-analise"
-                  aria-labelledby="com-analise-titulo"
-                >
-                  <h2 id="com-analise-titulo">Aparelhos com análise</h2>
-                  {somenteForaDoRecorte ? (
-                    <p className="com-analise-legenda">
-                      {rotuloDaMarcaFiltrada === undefined
-                        ? "Nenhum Aparelho analisado passa no recorte atual. Os cartões abaixo são alternativas fora do recorte."
-                        : `Nenhum Aparelho analisado da marca ${rotuloDaMarcaFiltrada} no recorte atual. Os cartões abaixo são alternativas fora do recorte.`}
-                    </p>
-                  ) : null}
-                  <ul>
-                    {comAnalise.map((cartao) => {
-                      const imagem = analisados.get(cartao.item.id)?.imagem;
-                      return (
-                        <li key={cartao.item.id}>
-                          <a
-                            className="com-analise-item"
-                            href={cartao.url}
-                            data-astro-prefetch=""
-                          >
-                            {imagem === undefined ? null : (
-                              <span className="com-analise-imagem">
-                                <img
-                                  src={imagem.src}
-                                  alt={imagem.alt}
-                                  width={160}
-                                  height={100}
-                                  loading="lazy"
-                                  decoding="async"
-                                />
-                              </span>
+          ) : comAnalise.length === 0 ? null : (
+            <section
+              className="com-analise"
+              aria-labelledby="com-analise-titulo"
+            >
+              <h2 id="com-analise-titulo">Aparelhos com análise</h2>
+              {somenteForaDoRecorte ? (
+                <p className="com-analise-legenda">
+                  {rotuloDaMarcaFiltrada === undefined
+                    ? "Nenhum Aparelho analisado passa no recorte atual. Os cartões abaixo são alternativas fora do recorte."
+                    : `Nenhum Aparelho analisado da marca ${rotuloDaMarcaFiltrada} no recorte atual. Os cartões abaixo são alternativas fora do recorte.`}
+                </p>
+              ) : null}
+              <ul>
+                {comAnalise.map((cartao) => {
+                  const imagem = analisados.get(cartao.item.id)?.imagem;
+                  return (
+                    <li key={cartao.item.id}>
+                      <a
+                        className="com-analise-item"
+                        href={cartao.url}
+                        data-astro-prefetch=""
+                      >
+                        {imagem === undefined ? null : (
+                          <span className="com-analise-imagem">
+                            <img
+                              src={imagem.src}
+                              alt={imagem.alt}
+                              width={160}
+                              height={100}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </span>
+                        )}
+                        <span className="com-analise-texto">
+                          <span className="analisado-etiqueta">Análise</span>
+                          <span className="com-analise-marca">
+                            {cartao.item.marcaCatalogo}
+                          </span>
+                          <span className="com-analise-titulo">
+                            {cartao.titulo}
+                          </span>
+                          <span className="com-analise-detalhe">
+                            {formatarFaixa(
+                              cartao.item.capacidadesBtu,
+                              " BTU/h",
                             )}
-                            <span className="com-analise-texto">
-                              <span className="analisado-etiqueta">
-                                Análise
-                              </span>
-                              <span className="com-analise-marca">
-                                {cartao.item.marcaCatalogo}
-                              </span>
-                              <span className="com-analise-titulo">
-                                {cartao.titulo}
-                              </span>
-                              <span className="com-analise-detalhe">
-                                {formatarFaixa(
-                                  cartao.item.capacidadesBtu,
-                                  " BTU/h",
-                                )}
-                                {cartao.item.tipo === null ||
-                                cartao.item.tipo.trim() === ""
-                                  ? ""
-                                  : ` · ${cartao.item.tipo}`}
-                              </span>
-                            </span>
-                          </a>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </section>
-              )}
-            </>
+                            {cartao.item.tipo === null ||
+                            cartao.item.tipo.trim() === ""
+                              ? ""
+                              : ` · ${cartao.item.tipo}`}
+                          </span>
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           )}
 
           {motor === null ? null : resultados.length === 0 ? (

@@ -6,16 +6,16 @@
 
 **Skills:** `impeccable` — `reference/harden.md` (progressão e fallback sem JS) e `reference/adapt.md` (comportamento por rota).
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] O link da marca mantém `href="/"` e o nome acessível "Especialista do Ar".
-- [ ] Só na home, um script inline intercepta o clique, chama `preventDefault` e rola ao topo com `behavior: "smooth"`; em `prefers-reduced-motion: reduce`, a rolagem é instantânea.
-- [ ] O H1 da home recebe `tabindex="-1"` e o foco programático, sem anel de foco em clique de ponteiro e com foco visível em teclado.
-- [ ] Em qualquer outra rota, o link navega para `/` como antes; nenhum script é ligado.
-- [ ] Sem JavaScript, o link navega para `/` e a URL não ganha `#`.
-- [ ] O teste de build afirma o gancho/script na home e a ausência do gancho nas outras rotas; verificado no navegador em 1440 e 390 px.
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test` (foco no build) e `pnpm build:site` verdes.
-- [ ] `DESIGN.md` (Cabeçalho) e `docs/agents/project-state.md` atualizados no mesmo commit; `Ticket: 117` na última linha.
+- [x] O link da marca mantém `href="/"` e o nome acessível "Especialista do Ar".
+- [x] Só na home, um script inline intercepta o clique, chama `preventDefault` e rola ao topo com `behavior: "smooth"`; em `prefers-reduced-motion: reduce`, a rolagem é instantânea.
+- [x] O H1 da home recebe `tabindex="-1"` e o foco programático, sem anel de foco em clique de ponteiro e com foco visível em teclado.
+- [x] Em qualquer outra rota, o link navega para `/` como antes; nenhum script é ligado.
+- [x] Sem JavaScript, o link navega para `/` e a URL não ganha `#`.
+- [x] O teste de build afirma o gancho/script na home e a ausência do gancho nas outras rotas; verificado no navegador em 1440 e 390 px.
+- [x] `pnpm lint`, `pnpm typecheck`, `pnpm test` (foco no build) e `pnpm build:site` verdes.
+- [x] `DESIGN.md` (Cabeçalho) e `docs/agents/project-state.md` atualizados no mesmo commit; `Ticket: 117` na última linha.
 
 ## Notas
 

@@ -396,6 +396,8 @@ Faixa de 64/72 px, `sticky` em todas as rotas. À esquerda, a marca: **"Especial
 
 Só a home declara a página de capa. Enquanto o campo do hero chega no #113, a barra pinta a própria banda `--profundo` num `::before`, com tinta marfim, mudo escuro no secundário e `--foco-lavado-escuro` no ativo; depois de 24 px de rolagem a banda some e a barra vira giz sólida, com tinta escura e hairline. A troca é de cor sólida em 120 ms, sem `backdrop-filter`, e `prefers-reduced-motion` remove a transição mantendo os estados finais. Sem JavaScript o atributo do estado visível não existe e o cabeçalho nasce sólido em qualquer rota.
 
+**Marca → topo (ticket 117).** Na home, a marca continua sendo `href="/"` com o nome acessível "Especialista do Ar", mas o clique é interceptado: a página rola ao topo com `behavior: "smooth"` (instantânea em `prefers-reduced-motion: reduce`) e o foco vai para o H1 (`tabindex="-1"`, `focus({ preventScroll: true })`). O anel de foco do H1 segue `:focus-visible`, então não aparece no clique de ponteiro e aparece na ativação por teclado. Nas demais rotas nada muda: o link navega para `/`. Sem JavaScript o clique também navega para `/`, sem ganhar `#` na URL.
+
 Acima de 900 px vale a fileira descrita. Abaixo disso, o botão de 44 px com ícone de 24 px abre o painel sólido de giz com as seções em linhas de 56 px (ícone de 18 px + rótulo), o link “Buscar aparelhos” e a linha institucional; `aria-expanded` e o nome acessível alternam “Abrir/Fechar menu de navegação”, e o painel fecha com `Esc`, toque fora e escolha de destino, devolvendo o foco ao botão. Sem JavaScript ele fica estático, no fluxo, e o botão não aparece (ticket 112).
 
 ### Rodapé

@@ -4093,6 +4093,14 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   text-wrap: balance;
 }
 
+/* O foco no H1 é programático (ticket 117), depois do clique na marca. O anel
+   acompanha `:focus-visible`, então aparece na navegação por teclado e não no
+   clique de ponteiro; o `tabindex="-1"` não põe o H1 na ordem de tabulação. */
+.home-titulo:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 4px;
+}
+
 /* Abaixo do desktop as linhas são inline: a quebra é a natural do texto, sem
    uma palavra órfã criada pelo split. */
 .home-titulo-linha,

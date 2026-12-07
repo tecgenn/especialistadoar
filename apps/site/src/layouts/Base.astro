@@ -53,6 +53,12 @@ interface Props {
    * não existe — o cabeçalho nasce sólido, como nas demais rotas.
    */
   capa?: boolean;
+  /**
+   * Na home, o clique na marca rola ao topo e devolve o foco ao H1 (ticket
+   * 117). Fora dela o link continua navegando para `/`. Sem JavaScript o
+   * comportamento é o do link comum: a URL não ganha `#`.
+   */
+  marcaAoTopo?: boolean;
 }
 
 const {
@@ -65,6 +71,7 @@ const {
   largura = "shell",
   noindex = false,
   capa = false,
+  marcaAoTopo = false,
 } = Astro.props;
 const blocosJsonLd =
   jsonLd === undefined ? [] : Array.isArray(jsonLd) ? jsonLd : [jsonLd];
@@ -194,7 +201,12 @@ const navegacao: Array<{
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <header class="site-header">
       <div class="shell site-header-inner">
-        <a class="marca" href="/" data-astro-prefetch>
+        <a
+          class="marca"
+          href="/"
+          data-astro-prefetch
+          data-marca-topo={marcaAoTopo ? "" : undefined}
+        >
           <span class="marca-nome">{NOME_DO_SITE}</span>
         </a>
         {
@@ -330,6 +342,44 @@ const navegacao: Array<{
     >
       <slot />
     </main>
+    {
+      /* A marca volta ao topo na home (ticket 117). O link continua sendo `/`,
+         então sem JavaScript a navegação acontece como antes e a URL não ganha
+         `#`. Fica depois do `<main>` para o H1 já existir quando o script
+         roda. O foco vai para o H1 depois da rolagem, com `preventScroll` para
+         não deslocar a página de volta; o anel de foco segue `:focus-visible`,
+         que não aparece no clique de ponteiro e aparece no teclado. */
+      marcaAoTopo && (
+        <script is:inline>
+          (() => {
+            const link = document.querySelector("[data-marca-topo]");
+            const titulo = document.getElementById("home-titulo");
+            if (!link || !titulo) return;
+            const reduzirMovimento = window.matchMedia(
+              "(prefers-reduced-motion: reduce)",
+            );
+            link.addEventListener("click", (evento) => {
+              if (
+                evento.defaultPrevented ||
+                evento.button !== 0 ||
+                evento.metaKey ||
+                evento.ctrlKey ||
+                evento.shiftKey ||
+                evento.altKey
+              ) {
+                return;
+              }
+              evento.preventDefault();
+              window.scrollTo({
+                top: 0,
+                behavior: reduzirMovimento.matches ? "auto" : "smooth",
+              });
+              titulo.focus({ preventScroll: true });
+            });
+          })();
+        </script>
+      )
+    }
     <footer class="site-footer" data-superficie="escura">
       <div class="shell site-footer-grid">
         <div class="rodape-bloco rodape-proveniencia">

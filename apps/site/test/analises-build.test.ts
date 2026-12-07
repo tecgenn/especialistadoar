@@ -211,7 +211,9 @@ function conferirShell(
   // Header: marca só com o nome, navegação com ícone + rótulo e exatamente um
   // item ativo (ticket 111; símbolo retirado em 2026-12-02).
   expect(html).toContain('<header class="site-header">');
-  expect(html).toContain('<a class="marca" href="/" data-astro-prefetch>');
+  expect(html).toMatch(
+    /<a class="marca" href="\/" data-astro-prefetch(?: data-marca-topo)?>/,
+  );
   expect(html).toMatch(
     /<a class="marca"[^>]*><span class="marca-nome">Especialista do Ar<\/span><\/a>/,
   );
@@ -297,7 +299,7 @@ function conferirShell(
  */
 function conferirCabecalho(
   html: string,
-  esperado: { capa: boolean; icones: number },
+  esperado: { capa: boolean; icones: number; marcaAoTopo?: boolean },
 ): void {
   const inicio = html.indexOf('<header class="site-header">');
   expect(inicio, "cabeçalho ausente").toBeGreaterThan(-1);
@@ -305,11 +307,31 @@ function conferirCabecalho(
 
   // A marca (revisão de 2026-12-02): só o nome. O símbolo anterior foi
   // retirado e o próximo logo entra depois, sem placeholder no cabeçalho.
+  const linkMarcaHtml =
+    /<a class="marca"[^>]*>[\s\S]*?<\/a>/.exec(cabecalho)?.[0] ?? "";
   const linkMarca =
     /<a class="marca"[^>]*>([\s\S]*?)<\/a>/.exec(cabecalho)?.[1] ?? "";
   expect(linkMarca).not.toContain("simbolo-marca");
   expect(linkMarca.replace(/<[^>]+>/g, "").trim()).toBe("Especialista do Ar");
   expect(linkMarca).toContain('<span class="marca-nome">');
+  expect(linkMarcaHtml).toContain('href="/"');
+
+  // A marca volta ao topo só na home (ticket 117): o gancho `data-marca-topo`
+  // e o script ficam na capa; nas outras rotas o link é um link comum e a URL
+  // nunca ganha `#`. Sem JavaScript a navegação para `/` acontece normalmente.
+  if (esperado.marcaAoTopo) {
+    expect(linkMarcaHtml).toContain("data-marca-topo");
+    expect(html).toContain('getElementById("home-titulo")');
+    expect(html).toContain(
+      'behavior: reduzirMovimento.matches ? "auto" : "smooth"',
+    );
+    expect(html).toContain("titulo.focus({ preventScroll: true })");
+    expect(html).toContain("prefers-reduced-motion: reduce");
+  } else {
+    expect(linkMarcaHtml).not.toContain("data-marca-topo");
+    expect(html).not.toContain("data-marca-topo");
+    expect(html).not.toContain('getElementById("home-titulo")');
+  }
 
   // Cada item da navegação é ícone de 18 px + rótulo; o ícone nunca entra na
   // ordem de tabulação nem no nome acessível.
@@ -711,6 +733,9 @@ function conferirHomeHub(html: string): void {
   // 1. Hero do ticket 113 (revisão): manchete restaurada, lead funcional e a
   //    prova de confiança com o ícone escudo-check no lugar das promessas.
   expect(html).toContain('id="home-titulo"');
+  expect(html).toContain(
+    '<h1 id="home-titulo" class="home-titulo" tabindex="-1">',
+  );
   expect(html).toContain("Seu conforto começa");
   expect(html).toContain("pela escolha certa.");
   expect(html).toContain(
@@ -1176,9 +1201,9 @@ function conferirHomeHub(html: string): void {
   expect(css).toMatch(
     /\.home-pergunta p\s*\{[^}]*font-family:\s*var\(--fonte-interface\)/,
   );
-  expect(
-    /\.home-tema p\s*\{([^}]*)\}/.exec(css)?.[1] ?? "",
-  ).not.toContain("font-family");
+  expect(/\.home-tema p\s*\{([^}]*)\}/.exec(css)?.[1] ?? "").not.toContain(
+    "font-family",
+  );
 
   // 12. A Proveniência do rodapé absorve a linha de fontes: Portaria 269/2021 e
   //     o ciclo de 2.080 h/ano, sem duplicar a Versão da tabela e sem uma
@@ -2399,7 +2424,11 @@ describe("build com uma Análise de fixture", () => {
     // destaque**, com os modelos que têm Análise publicada com imagem **e** ao
     // menos uma Oferta. "Análises em destaque" saiu da home e do repositório.
     const htmlHome = lerHtml("");
-    conferirCabecalho(htmlHome, { capa: true, icones: 4 });
+    conferirCabecalho(htmlHome, {
+      capa: true,
+      icones: 4,
+      marcaAoTopo: true,
+    });
     // A home virou um hub (ticket 46): os blocos são gerados no build.
     conferirHomeHub(htmlHome);
     expect(htmlHome).toContain(">Aparelhos</span></a>");
@@ -2641,7 +2670,9 @@ describe("build com uma Análise de fixture", () => {
     const textoSemOferta = textoDaPagina(htmlSemOferta);
     expect(textoSemOferta).toContain("receber comissão em caso de compra");
     expect(textoSemOferta).toContain("sem custo adicional ao visitante");
-    expect(textoSemOferta).toContain("Esses links não representam recomendação");
+    expect(textoSemOferta).toContain(
+      "Esses links não representam recomendação",
+    );
     expect(htmlSemOferta).toContain('href="/termos-de-uso/"');
     const posicaoVersao = textoSemOferta.indexOf("Versão da tabela");
     const posicaoAfiliado = textoSemOferta.indexOf(
@@ -2879,7 +2910,11 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     expect(existsSync(join(distDir, "analises.json"))).toBe(false);
 
     const htmlHome = lerHtml("");
-    conferirCabecalho(htmlHome, { capa: true, icones: 3 });
+    conferirCabecalho(htmlHome, {
+      capa: true,
+      icones: 3,
+      marcaAoTopo: true,
+    });
     expect(htmlHome).not.toContain('href="/analises/"');
     expect(htmlHome).not.toContain("Análises em destaque");
     // Sem Análise, a vitrine inteira não renderiza: nem seção, nem painel, nem

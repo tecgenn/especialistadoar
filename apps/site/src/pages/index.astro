@@ -88,6 +88,7 @@ const jsonLd: Record<string, unknown>[] = [
   jsonLd={jsonLd}
   largura="capa"
   capa
+  marcaAoTopo
 >
   <section class="home-hero" aria-labelledby="home-titulo">
     {/* O campo de ar (ticket 113): duas camadas decorativas presas ao hero da
@@ -119,7 +120,7 @@ const jsonLd: Record<string, unknown>[] = [
       <div class="home-hero-texto">
         {/* Duas linhas fixas no desktop, cada uma com o próprio mask para a
             entrada; no celular o texto flui e quebra sozinho. */}
-        <h1 id="home-titulo" class="home-titulo">
+        <h1 id="home-titulo" class="home-titulo" tabindex="-1">
           <span class="home-titulo-linha">
             <span class="home-titulo-texto">Seu conforto começa</span>
           </span>
