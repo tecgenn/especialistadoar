@@ -1811,15 +1811,23 @@ function conferirTemplateEditorial(
   );
 }
 
-function buildarSite(analisesBase?: string, ofertasJson?: string): void {
+function buildarSite(
+  analisesBase?: string,
+  ofertasJson?: string,
+  curadoriaJson?: string,
+): void {
   const env: NodeJS.ProcessEnv = { ...process.env };
   delete env.ANALISES_BASE;
   delete env.OFERTAS_JSON;
+  delete env.CURADORIA_JSON;
   if (analisesBase !== undefined) {
     env.ANALISES_BASE = analisesBase;
   }
   if (ofertasJson !== undefined) {
     env.OFERTAS_JSON = ofertasJson;
+  }
+  if (curadoriaJson !== undefined) {
+    env.CURADORIA_JSON = curadoriaJson;
   }
   // O store da content layer é cache de build; limpar garante que os dois
   // builds enxerguem exatamente o diretório apontado por ANALISES_BASE.
@@ -2132,6 +2140,15 @@ function criarDiretorioTemporario(): string {
 
 const fixtureBase = criarDiretorioTemporario();
 
+// Sem nenhuma posição curada, todas as vitrines usam a regra automática. Os
+// builds de fixture precisam apontar para ela porque o insumo publicado cita
+// Aparelhos reais que não têm Análise na fixture.
+const curadoriaVaziaJson = join(fixtureBase, "curadoria-vazia.json");
+writeFileSync(
+  curadoriaVaziaJson,
+  `${JSON.stringify({ hero: {}, destaques: {}, catalogo: [] }, null, 2)}\n`,
+);
+
 afterAll(() => {
   for (const dir of diretoriosTemporarios) {
     rmSync(dir, { recursive: true, force: true });
@@ -2213,7 +2230,7 @@ describe("build com uma Análise de fixture", () => {
       );
     }
 
-    buildarSite(fixtureBase, ofertasJson);
+    buildarSite(fixtureBase, ofertasJson, curadoriaVaziaJson);
 
     const htmlValida = lerHtml("analises", valida.slug);
     conferirShell(htmlValida, {
@@ -2894,14 +2911,45 @@ describe("build com Análise inválida", () => {
       ),
     );
 
-    expect(() => buildarSite(invalidoBase)).toThrow(/slug repetido/);
+    expect(() =>
+      buildarSite(invalidoBase, undefined, curadoriaVaziaJson),
+    ).toThrow(/slug repetido/);
+  }, 600_000);
+});
+
+describe("build com curadoria inválida", () => {
+  it("falha nomeando a posição, a capacidade e o Aparelho, sem publicar", () => {
+    const base = criarDiretorioTemporario();
+    writeFileSync(
+      join(base, "curadoria-fixture.mdx"),
+      mdx({ ...valida, slug: "curadoria-fixture" }, "Corpo."),
+    );
+    const ofertasJson = join(base, "ofertas-fixture.json");
+    writeFileSync(ofertasJson, JSON.stringify([oferta], null, 2));
+    const curadoriaInvalida = join(base, "curadoria-invalida.json");
+    writeFileSync(
+      curadoriaInvalida,
+      `${JSON.stringify(
+        {
+          hero: {},
+          destaques: {},
+          catalogo: [outroAparelho.id],
+        },
+        null,
+        2,
+      )}\n`,
+    );
+
+    expect(() => buildarSite(base, ofertasJson, curadoriaInvalida)).toThrow(
+      /catálogo, item 1[\s\S]*não tem Análise publicada com imagem/,
+    );
   }, 600_000);
 });
 
 describe("build sem nenhuma Análise (estado zero)", () => {
   it("mantém as páginas base e omite seção, menu e analises.json", () => {
     // Diretório vazio explícito: o conteúdo publicado já pode ter Análises.
-    buildarSite(criarDiretorioTemporario());
+    buildarSite(criarDiretorioTemporario(), undefined, curadoriaVaziaJson);
 
     conferirPaginasInstitucionais();
     conferirPagina404();

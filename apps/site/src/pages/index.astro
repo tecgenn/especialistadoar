@@ -13,11 +13,17 @@ import HomeDestaques from "../components/HomeDestaques.astro";
 import Icone from "../components/primitivos/Icone.astro";
 import SimuladorHero from "../components/SimuladorHero.tsx";
 import { carregarAnalises } from "../conteudo/analises.ts";
+import { lerCuradoria } from "../conteudo/curadoria.ts";
 import { carregarFiltros } from "../conteudo/filtros.ts";
 import { ofertasPublicadas } from "../conteudo/ofertas.ts";
 import Base from "../layouts/Base.astro";
 import { mapaPorAparelho } from "../lib/analises.ts";
 import { CAPACIDADES_COMERCIAIS } from "../lib/assistente.ts";
+import {
+  CAPACIDADE_INICIAL_HERO,
+  criarContextoCuradoria,
+  validarCuradoria,
+} from "../lib/curadoria.ts";
 import {
   capacidadesComDestaque,
   contarBase,
@@ -31,7 +37,7 @@ import { indexarOfertas } from "../lib/ofertas.ts";
 // capacidades da curadoria do site e o FAQ da mesma lista que alimenta o
 // JSON-LD. Nada de JSON baixado no cliente.
 const dataset = consultaJson as ItemConsulta[];
-const curadoria = carregarFiltros();
+const filtros = carregarFiltros();
 // As contagens da base deixaram de ser uma faixa no meio da home (ticket 105):
 // `contarBase` continua alimentando a `description` da página. A contagem por
 // capacidade saiu no ticket 107 junto com o atalho para a tabela — a seção é
@@ -58,13 +64,38 @@ const resumosComerciais = Object.fromEntries(
 // Aparelho principal. Uma capacidade só vira painel quando tem pelo menos um
 // Aparelho em destaque — a seção nunca nasce vazia.
 const { analises } = await carregarAnalises();
-const ofertasPorAparelho = indexarOfertas(ofertasPublicadas());
+const ofertas = ofertasPublicadas();
+const ofertasPorAparelho = indexarOfertas(ofertas);
+
+// A curadoria site-only (ticket 118) é validada contra a base, as Análises e as
+// Ofertas antes de qualquer cartão: uma lista curada que aponte para Aparelho
+// inexistente, sem Análise com imagem ou sem Oferta falha o build. Os avisos
+// (capacidade monitorada sem card, Análise sem Oferta) não impedem publicar.
+const { curadoria, avisos } = validarCuradoria(
+  lerCuradoria(),
+  criarContextoCuradoria({
+    dataset,
+    analises,
+    ofertas,
+    capacidadesDestaques: filtros.btus,
+    capacidadesComerciais: CAPACIDADES_COMERCIAIS,
+    capacidadeInicialHero: CAPACIDADE_INICIAL_HERO,
+  }),
+);
+for (const aviso of avisos) {
+  console.warn(`Curadoria: ${aviso}`);
+}
+
 const indiceDestaques = {
   dataset,
   analisesPorAparelho: mapaPorAparelho(analises),
   ofertasPorAparelho,
 };
-const blocosDestaque = capacidadesComDestaque(indiceDestaques, curadoria);
+const blocosDestaque = capacidadesComDestaque(
+  indiceDestaques,
+  filtros,
+  curadoria,
+);
 
 const descricao = `Ar-condicionado e BTUs com os dados oficiais do INMETRO: compare capacidade, consumo, IDRS e Classe de ${formatarNumero(contagens.aparelhos)} aparelhos e descubra quantos BTUs o seu ambiente precisa.`;
 

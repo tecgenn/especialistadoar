@@ -26,6 +26,7 @@ pnpm build:site  # site Astro (apps/site/dist), sobre data/build/ — rode pnpm 
 pnpm dev:site    # Astro em modo dev (site)
 pnpm preview:site # pré-visualiza o build do site
 pnpm verificar-links # verifica os links das Ofertas e lista os quebrados (manual, sem CI)
+pnpm curadoria   # menu das vitrines: links, hero, destaques, catálogo e Ofertas
 pnpm aparelho:buscar "termo" # busca Aparelho por marca/modelo/potência e imprime o id
 pnpm test        # suíte Vitest (uma passada)
 pnpm test:watch  # Vitest em watch
@@ -66,9 +67,69 @@ Se algum link estiver quebrado, aparece a loja, a URL e o motivo — e o comando
 | Loja X | https://lojax.com/produto | HTTP 404 |
 ```
 
-Para corrigir, atualize a Oferta em `apps/site/ofertas.json` e abra um PR normal.
-`ofertas.json` inválido (fora do schema) ainda faz o comando falhar — é erro de
-configuração, não link quebrado.
+Para corrigir, atualize a Oferta em `apps/site/ofertas.json` e abra um PR normal —
+ou use `pnpm curadoria` (menu 1 ou 5) para editar a URL e a loja sem abrir o
+JSON. `ofertas.json` inválido (fora do schema) ainda faz o comando falhar — é
+erro de configuração, não link quebrado.
+
+## Curadoria das vitrines
+
+`apps/site/curadoria.json` é o insumo **site-only** que escolhe os Aparelhos das
+vitrines editoriais. Como `filtros.json` e `ofertas.json`, ele nunca entra em
+`data/build/`, na API nem no `consulta.json`.
+
+```json
+{
+  "hero": { "9000": "ap-…", "12000": "ap-…", "18000": null },
+  "destaques": { "9000": ["ap-…"], "12000": ["ap-…"] },
+  "catalogo": ["ap-…", "ap-…"]
+}
+```
+
+- **`hero`** — 1 Aparelho por capacidade monitorada. O arquivo começa com
+  **9.000, 12.000, 18.000, 24.000, 30.000 e 36.000 BTU/h**; `null` é "monitorada,
+  sem card agora". O conjunto é data-driven: incluir ou remover uma capacidade é
+  editar a chave, não o código.
+- **`destaques`** — até 3 ids por capacidade; alimenta a home e o Assistente
+  (o Assistente reusa a mesma lista, sem menu próprio). As chaves são as
+  capacidades de `filtros.json`.
+- **`catalogo`** — até 3 ids globais. A vitrine curada do catálogo usa o cartão
+  de Aparelho no formato retangular, sem foto, sob "Aparelhos em destaque"
+  (ticket 121).
+- **Aparelho em destaque** exige **Análise publicada com imagem de abertura** e
+  ao menos uma **Oferta**. Um id sem uma das duas coisas **falha o build**, com a
+  posição, a capacidade e o id na mensagem; id mal formado, inexistente, repetido
+  na mesma lista, lista acima do limite (1 no hero, 3 nos destaques, 3 no
+  catálogo) e capacidade não comercial/fora de `filtros.json` também falham. O
+  build avisa, sem falhar, quando uma capacidade monitorada não tem card
+  elegível ou quando uma Análise está sem Oferta.
+- **Curadoria preenchida é soberana.** Sem lista para uma capacidade, vale a
+regra automática: os Aparelhos com Análise + Oferta, da Análise mais recente para
+a mais antiga (até 3). Uma lista vazia também devolve a posição à regra
+automática.
+
+```bash
+pnpm curadoria                       # menu numerado
+pnpm curadoria listar                # estado atual, Aparelhos elegíveis e pendências
+pnpm curadoria verificar-links       # mesmo relatório do comando acima
+pnpm curadoria definir-hero 12000 ap-…|null
+pnpm curadoria definir-destaques 12000 ap-… ap-…|--auto
+pnpm curadoria definir-catalogo ap-… ap-…|--auto
+pnpm curadoria editar-oferta ap-… --url https://… [--loja "Amazon"] [--indice 1]
+```
+
+O menu lista só Aparelhos **elegíveis**, por número (sem digitar id), e aponta
+uma Análise sem Oferta como **estado inválido** — fora de card, sem fluxo
+separado de cadastro. O script valida antes de gravar: em erro, nada é escrito.
+Ele **não publica, não commita e não altera Análises**; ao terminar, lembra os
+checks (`pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test`).
+
+O fluxo de conteúdo é **dossiê + imagens WebP + link de afiliado → Análise +
+Oferta**: o texto editorial vem do dossiê, as imagens ficam em
+`src/assets/analises/<slug>/`, e a Oferta é criada junto com a Análise em
+`ofertas.json` (a invariante é que não existe Análise sem Oferta). O passo a passo do
+`Nova Análise` fica no ticket 124; até lá, a Análise em MDX e a Oferta são
+criadas no mesmo PR.
 
 ## Buscar o `id` de um Aparelho para o frontmatter
 

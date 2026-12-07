@@ -11,6 +11,12 @@
  */
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
 import type { Analise } from "./analises.ts";
+import {
+  CURADORIA_VAZIA,
+  type Curadoria,
+  idsCuradosDestaques,
+  LIMITE_DESTAQUES,
+} from "./curadoria.ts";
 import type { FiltrosCurados } from "./filtros.ts";
 import type { Oferta, OfertaExibida } from "./ofertas.ts";
 import { ofertaExibida } from "./ofertas.ts";
@@ -162,35 +168,69 @@ export interface IndiceDestaquesHome {
   ofertasPorAparelho: ReadonlyMap<string, readonly Oferta[]>;
 }
 
-const MAXIMO_CARTOES_POR_CAPACIDADE = 3;
+const MAXIMO_CARTOES_POR_CAPACIDADE = LIMITE_DESTAQUES;
+
+/** Monta o cartão de um Aparelho, ou `undefined` quando ele não é elegível. */
+function cartaoDoAparelho(
+  indice: IndiceDestaquesHome,
+  item: ItemConsulta,
+  capacidadeBtu: number,
+): CartaoDestaquePorCapacidade | undefined {
+  const analise = indice.analisesPorAparelho.get(item.id);
+  const ofertas = indice.ofertasPorAparelho.get(item.id) ?? [];
+  if (
+    analise === undefined ||
+    analise.imagem === undefined ||
+    ofertas.length === 0
+  ) {
+    return undefined;
+  }
+  return {
+    aparelhoId: item.id,
+    marca: item.marca,
+    modelo: item.modelo,
+    capacidadeBtu,
+    classes: item.classes,
+    idrs: item.idrs,
+    analise,
+    ofertas: ofertas.map(ofertaExibida),
+  };
+}
 
 /**
- * Seleciona até três **Aparelhos em destaque** de uma capacidade: os que têm
- * Análise publicada com imagem de abertura **e** ao menos uma Oferta. A ordem é
- * a recência da Análise, da mais nova para a mais antiga — nunca um ranking de
- * qualidade. Um Aparelho só com Análise ou só com Oferta não entra; a
- * comparação de Aparelhos usa as Ofertas do principal, não as do comparado.
- * Classe e IDRS seguem declarados como faixa quando as Variantes divergem, como
- * na ficha.
+ * Seleciona até três **Aparelhos em destaque** de uma capacidade. Quando a
+ * curadoria tem lista para a capacidade, ela é soberana e a ordem é a da lista;
+ * sem lista (ou com lista vazia), a regra automática continua valendo: os que
+ * têm Análise publicada com imagem de abertura **e** ao menos uma Oferta, da
+ * Análise mais nova para a mais antiga — nunca um ranking de qualidade. Um
+ * Aparelho só com Análise ou só com Oferta não entra; a comparação de Aparelhos
+ * usa as Ofertas do principal, não as do comparado. Classe e IDRS seguem
+ * declarados como faixa quando as Variantes divergem, como na ficha.
  */
 export function destaquesPorCapacidade(
   indice: IndiceDestaquesHome,
   capacidadeBtu: number,
+  curadoria: Curadoria = CURADORIA_VAZIA,
 ): CartaoDestaquePorCapacidade[] {
-  const { dataset, analisesPorAparelho, ofertasPorAparelho } = indice;
+  const curados = idsCuradosDestaques(curadoria, capacidadeBtu);
+  if (curados !== undefined) {
+    const porId = new Map(indice.dataset.map((item) => [item.id, item]));
+    return curados.flatMap((aparelhoId) => {
+      const item = porId.get(aparelhoId);
+      if (item === undefined) {
+        return [];
+      }
+      const cartao = cartaoDoAparelho(indice, item, capacidadeBtu);
+      return cartao === undefined ? [] : [cartao];
+    });
+  }
+
+  const { dataset } = indice;
   return dataset
     .filter((item) => item.capacidadesBtu.includes(capacidadeBtu))
     .flatMap((item) => {
-      const analise = analisesPorAparelho.get(item.id);
-      const ofertas = ofertasPorAparelho.get(item.id) ?? [];
-      if (
-        analise === undefined ||
-        analise.imagem === undefined ||
-        ofertas.length === 0
-      ) {
-        return [];
-      }
-      return [{ item, analise, ofertas }];
+      const cartao = cartaoDoAparelho(indice, item, capacidadeBtu);
+      return cartao === undefined ? [] : [cartao];
     })
     .sort((a, b) =>
       a.analise.data === b.analise.data
@@ -199,17 +239,7 @@ export function destaquesPorCapacidade(
           ? 1
           : -1,
     )
-    .slice(0, MAXIMO_CARTOES_POR_CAPACIDADE)
-    .map(({ item, analise, ofertas }) => ({
-      aparelhoId: item.id,
-      marca: item.marca,
-      modelo: item.modelo,
-      capacidadeBtu,
-      classes: item.classes,
-      idrs: item.idrs,
-      analise,
-      ofertas: ofertas.map(ofertaExibida),
-    }));
+    .slice(0, MAXIMO_CARTOES_POR_CAPACIDADE);
 }
 
 export interface BlocoDestaquePorCapacidade {
@@ -225,16 +255,17 @@ export interface BlocoDestaquePorCapacidade {
  */
 export function capacidadesComDestaque(
   indice: IndiceDestaquesHome,
-  curadoria: FiltrosCurados,
+  filtros: FiltrosCurados,
+  curadoria: Curadoria = CURADORIA_VAZIA,
 ): BlocoDestaquePorCapacidade[] {
   const presentes = new Set(
     indice.dataset.flatMap((item) => item.capacidadesBtu),
   );
-  return curadoria.btus
+  return filtros.btus
     .filter((capacidade) => presentes.has(capacidade))
     .map((capacidadeBtu) => ({
       capacidadeBtu,
-      cartoes: destaquesPorCapacidade(indice, capacidadeBtu),
+      cartoes: destaquesPorCapacidade(indice, capacidadeBtu, curadoria),
     }))
     .filter((bloco) => bloco.cartoes.length > 0);
 }

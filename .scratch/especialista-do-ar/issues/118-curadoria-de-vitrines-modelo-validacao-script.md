@@ -6,45 +6,45 @@
 
 **Skills:** `impeccable` — `reference/clarify.md` (mensagens do menu e erros de validação em pt-BR).
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Insumo e modelo
 
-- [ ] Novo insumo site-only, versionado, fora de `data/build/`, com a forma `hero` (capacidade → id ou `null`), `destaques` (capacidade → até 3 ids) e `catalogo` (até 3 ids); começa com 9.000, 12.000, 18.000, 24.000, 30.000 e 36.000 no hero, os dois Aparelhos em destaque atuais na home (9.000 e 12.000) e os dois no catálogo.
-- [ ] `hero` é data-driven: as capacidades monitoradas são as chaves do objeto; `null` significa "monitorada, sem card agora" e não é erro. `hero` aceita qualquer capacidade comercial; `destaques` aceita as capacidades de `filtros.json` (as mesmas dos chips da home).
-- [ ] Aparelho em destaque = Análise publicada **com imagem de abertura** e ao menos uma Oferta; a mesma definição já usada pela home.
-- [ ] Curadoria preenchida é soberana; posição/capacidade sem lista usa a regra automática atual (recência, recorte, similares). No hero, só as chaves do insumo reagem.
-- [ ] Limites: 1 no hero; 3 na home/Assistente; 3 no catálogo.
+- [x] Novo insumo site-only, versionado, fora de `data/build/`, com a forma `hero` (capacidade → id ou `null`), `destaques` (capacidade → até 3 ids) e `catalogo` (até 3 ids); começa com 9.000, 12.000, 18.000, 24.000, 30.000 e 36.000 no hero, os dois Aparelhos em destaque atuais na home (9.000 e 12.000) e os dois no catálogo.
+- [x] `hero` é data-driven: as capacidades monitoradas são as chaves do objeto; `null` significa "monitorada, sem card agora" e não é erro. `hero` aceita qualquer capacidade comercial; `destaques` aceita as capacidades de `filtros.json` (as mesmas dos chips da home).
+- [x] Aparelho em destaque = Análise publicada **com imagem de abertura** e ao menos uma Oferta; a mesma definição já usada pela home.
+- [x] Curadoria preenchida é soberana; posição/capacidade sem lista usa a regra automática atual (recência, recorte, similares). No hero, só as chaves do insumo reagem.
+- [x] Limites: 1 no hero; 3 na home/Assistente; 3 no catálogo.
 
 ## Validação no build
 
-- [ ] Módulo puro de curadoria, sem I/O, com schema e mensagens em pt-BR: id mal formado ou inexistente; Aparelho sem Análise com imagem ou sem Oferta; id repetido na mesma lista; lista acima do limite; capacidade desconhecida ou não comercial; `null` fora do hero.
-- [ ] O build falha com mensagem que nomeia a posição, a capacidade e o id; nenhum artefato é publicado com curadoria inválida.
-- [ ] Avisos sem falha: capacidade monitorada sem card elegível; 12.000 (estado inicial do hero) sem escolha; capacidade de `destaques` inexistente na base; Análise sem Oferta (estado inválido, não o fluxo normal).
-- [ ] A curadoria não altera `data/build`, `reports`, a API nem `consulta.json`; guarda de teste confere.
-- [ ] Testes puros cobrem schema, elegibilidade, limites, duplicatas, capacidade desconhecida, fallback e "hero só reage às chaves".
+- [x] Módulo puro de curadoria, sem I/O, com schema e mensagens em pt-BR: id mal formado ou inexistente; Aparelho sem Análise com imagem ou sem Oferta; id repetido na mesma lista; lista acima do limite; capacidade desconhecida ou não comercial; `null` fora do hero.
+- [x] O build falha com mensagem que nomeia a posição, a capacidade e o id; nenhum artefato é publicado com curadoria inválida.
+- [x] Avisos sem falha: capacidade monitorada sem card elegível; 12.000 (estado inicial do hero) sem escolha; capacidade de `destaques` inexistente na base; Análise sem Oferta (estado inválido, não o fluxo normal).
+- [x] A curadoria não altera `data/build`, `reports`, a API nem `consulta.json`; guarda de teste confere.
+- [x] Testes puros cobrem schema, elegibilidade, limites, duplicatas, capacidade desconhecida, fallback e "hero só reage às chaves".
 
 ## Script
 
-- [ ] `pnpm curadoria` abre um menu numerado: (1) links quebrados; (2) hero; (3) Aparelhos em destaque; (4) catálogo; (5) Ofertas; (0) sair. O Assistente não tem menu próprio: reusa a lista de Aparelhos em destaque por capacidade.
-- [ ] Os menus de posição listam só Aparelhos elegíveis, com marca, modelo e capacidade; a escolha é por número, sem digitar id.
-- [ ] Não há seção de "Análises sem Oferta": a criação da Análise já inclui a Oferta. Se uma Análise antiga estiver sem Oferta, o script a aponta como **estado inválido** (fora de card) e não oferece cadastro separado.
-- [ ] Ofertas: listar, escolher por Aparelho e editar URL e loja. O link nasce com a Análise (no `ofertas.json`, site-only); o menu corrige um link quebrado, não cria nem remove Ofertas.
-- [ ] Links quebrados: reaproveita o verificador e o relatório existentes; ao escolher um link quebrado, oferece editar a URL daquela Oferta.
-- [ ] Subcomandos não interativos para automação e teste: listar, verificar links, definir hero/destaques/catálogo, editar Oferta. Todos usam o mesmo módulo puro.
-- [ ] O script valida antes de gravar; em erro, nada é gravado. Ao terminar, imprime o resumo e lembra `pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test`.
-- [ ] O script não publica, não commita e não altera Análises.
-- [ ] `pnpm verificar-links` continua funcionando e chama o mesmo módulo; a verificação segue manual, sem workflow agendado.
+- [x] `pnpm curadoria` abre um menu numerado: (1) links quebrados; (2) hero; (3) Aparelhos em destaque; (4) catálogo; (5) Ofertas; (0) sair. O Assistente não tem menu próprio: reusa a lista de Aparelhos em destaque por capacidade.
+- [x] Os menus de posição listam só Aparelhos elegíveis, com marca, modelo e capacidade; a escolha é por número, sem digitar id.
+- [x] Não há seção de "Análises sem Oferta": a criação da Análise já inclui a Oferta. Se uma Análise antiga estiver sem Oferta, o script a aponta como **estado inválido** (fora de card) e não oferece cadastro separado.
+- [x] Ofertas: listar, escolher por Aparelho e editar URL e loja. O link nasce com a Análise (no `ofertas.json`, site-only); o menu corrige um link quebrado, não cria nem remove Ofertas.
+- [x] Links quebrados: reaproveita o verificador e o relatório existentes; ao escolher um link quebrado, oferece editar a URL daquela Oferta.
+- [x] Subcomandos não interativos para automação e teste: listar, verificar links, definir hero/destaques/catálogo, editar Oferta. Todos usam o mesmo módulo puro.
+- [x] O script valida antes de gravar; em erro, nada é gravado. Ao terminar, imprime o resumo e lembra `pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test`.
+- [x] O script não publica, não commita e não altera Análises.
+- [x] `pnpm verificar-links` continua funcionando e chama o mesmo módulo; a verificação segue manual, sem workflow agendado.
 
 ## Testes e documentos
 
-- [ ] Teste do módulo puro (novo) e um teste de fumaça do menu/relatório com dados injetados; nenhuma chamada de rede real nos testes.
-- [ ] Build com fixture de curadoria inválida falha com a mensagem certa; build com curadoria válida não muda a contagem de páginas.
-- [ ] `README.md`: como rodar, o fluxo de conteúdo (dossiê + imagens WebP + link → Análise + Oferta), as 6 capacidades iniciais do hero, o formato retangular do catálogo, a regra de fallback e a verificação de links.
-- [ ] `docs/agents/architecture.md`: insumo, módulo puro e script.
-- [ ] `CONTEXT.md`: verbetes "Vitrine editorial" e "Curadoria de vitrines"; "Aparelho em destaque" aponta as posições.
-- [ ] `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm build` e `pnpm build:site` verdes; `data/build` e `reports` intocados.
-- [ ] `Ticket: 118` na última linha do commit.
+- [x] Teste do módulo puro (novo) e um teste de fumaça do menu/relatório com dados injetados; nenhuma chamada de rede real nos testes.
+- [x] Build com fixture de curadoria inválida falha com a mensagem certa; build com curadoria válida não muda a contagem de páginas.
+- [x] `README.md`: como rodar, o fluxo de conteúdo (dossiê + imagens WebP + link → Análise + Oferta), as 6 capacidades iniciais do hero, o formato retangular do catálogo, a regra de fallback e a verificação de links.
+- [x] `docs/agents/architecture.md`: insumo, módulo puro e script.
+- [x] `CONTEXT.md`: verbetes "Vitrine editorial" e "Curadoria de vitrines"; "Aparelho em destaque" aponta as posições.
+- [x] `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm build` e `pnpm build:site` verdes; `data/build` e `reports` intocados.
+- [x] `Ticket: 118` na última linha do commit.
 
 ## Notas
 
