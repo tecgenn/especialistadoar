@@ -6,7 +6,7 @@
 
 **Skills:** `impeccable` — `reference/craft-floor.md` (piso de qualidade), `reference/component-review.md` (revisão do primitivo), `reference/layout.md` (geometria da placa e do quadro). `design-taste-frontend` — `references/cards.md` e `references/system.md`. `ui-ux-pro-max` — `python3 .agents/skills/ui-ux-pro-max/scripts/search.py "equal height product cards" --domain ux`, `python3 .agents/skills/ui-ux-pro-max/scripts/search.py "card list without image" --domain ux`, `python3 .agents/skills/ui-ux-pro-max/scripts/search.py "card component" --stack astro` e `--stack react`; se a base não tiver verbete para "product card", registrar a ausência e seguir o `DESIGN.md`.
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Contrato do cartão
 

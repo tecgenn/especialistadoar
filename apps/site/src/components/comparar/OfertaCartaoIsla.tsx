@@ -4,7 +4,7 @@ import {
   MARCADOR_OFERTA,
   type OfertaExibida,
 } from "../../lib/ofertas";
-import LogoLojaIsla from "./LogoLojaIsla";
+import LogoLojaIsla from "../cartao-aparelho/LogoLojaIsla.tsx";
 
 type Props = {
   oferta: OfertaExibida;

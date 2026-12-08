@@ -1,32 +1,24 @@
 ---
-import { Image } from "astro:assets";
 import { imagemDaAnalise } from "../conteudo/imagens.ts";
-import { focoDaImagem } from "../lib/analises.ts";
-import { formatarFaixa } from "../lib/ficha.ts";
 import {
   type BlocoDestaquePorCapacidade,
   formatarCapacidade,
-  formatarClasse,
 } from "../lib/home.ts";
-import { nomeDaLojaParaLeitura } from "../lib/lojas.ts";
-import { ATRIBUTOS_OFERTA, MARCADOR_OFERTA } from "../lib/ofertas.ts";
+import CartaoAparelho from "./cartao-aparelho/CartaoAparelho.astro";
 import CabecalhoDeSecao from "./primitivos/CabecalhoDeSecao.astro";
-import LogoLoja from "./primitivos/LogoLoja.astro";
-import LogoMarca from "./primitivos/LogoMarca.astro";
 
 /**
  * A vitrine única da home (ticket 114): **Aparelhos em destaque**, com os
  * modelos que têm Análise publicada com imagem **e** ao menos uma Oferta. Cada
- * cartão é uma leitura editorial e compacta: a foto num quadro de proporção
- * fixa, a placa com os dados oficiais (marca, modelo, capacidade, IDRS e
- * Classe) e duas ações do mesmo peso — "Ver análise" e "Ver ficha técnica".
- * O título da Análise não se repete no cartão. A Oferta
- * fecha o cartão numa faixa própria, com o badge da loja à esquerda e "Ver
- * oferta" à direita, como única ação comercial. Com duas ou mais capacidades,
- * os chips trocam o painel visível; com uma só, a capacidade vira rótulo
- * estático — o componente nunca nasce com um controle de um item só. O HTML
- * traz todos os painéis: o script apenas esconde os inativos, então nada
- * depende de hidratação.
+ * cartão é o **Cartão de Aparelho** compartilhado no formato `retrato` (ticket
+ * 119): a foto num quadro de altura fixa, a placa com os dados oficiais (marca,
+ * modelo, capacidade, IDRS e Classe), as duas ações do mesmo peso — "Ver
+ * análise" e "Ver ficha técnica" — e a Oferta numa faixa própria. O título da
+ * Análise não se repete no cartão. Com duas ou mais capacidades, os chips
+ * trocam o painel visível; com uma só, a capacidade vira rótulo estático — o
+ * componente nunca nasce com um controle de um item só. O HTML traz todos os
+ * painéis: o script apenas esconde os inativos, então nada depende de
+ * hidratação.
  */
 interface Props {
   blocos: BlocoDestaquePorCapacidade[];
@@ -98,110 +90,10 @@ const pranchas = blocos.map((bloco) => ({
         <ul class="home-destaques-cartoes">
           {cartoes.map(({ cartao, imagem }) => (
             <li class="home-destaque-cartao">
-              <article class="home-destaque">
-                {imagem ? (
-                  <span class="home-destaque-imagem">
-                    <Image
-                      src={imagem}
-                      alt={cartao.analise.imagemAlt ?? ""}
-                      widths={[360, 540, 720]}
-                      sizes="(min-width: 64rem) 26rem, (min-width: 40rem) 45vw, 100vw"
-                      loading="lazy"
-                      decoding="async"
-                      style={`object-position:${focoDaImagem(cartao.analise)}`}
-                    />
-                  </span>
-                ) : null}
-
-                {/* A placa de dados no centro do cartão: identidade e medida
-                    oficiais, rotuladas em mono e com o valor ao lado — a
-                    mesma leitura da ficha, sem depender de foto ou Análise. */}
-                <dl class="home-destaque-dados">
-                  <div class="home-destaque-dado home-destaque-dado--marca">
-                    <dt>Marca:</dt>
-                    <dd><LogoMarca marca={cartao.marca} /></dd>
-                  </div>
-                  <div class="home-destaque-dado home-destaque-dado--modelo">
-                    <dt>Modelo:</dt>
-                    <dd>{cartao.modelo}</dd>
-                  </div>
-                  <div class="home-destaque-dado home-destaque-dado--capacidade">
-                    <dt>Capacidade:</dt>
-                    <dd>{formatarCapacidade(cartao.capacidadeBtu)}</dd>
-                  </div>
-                  <div class="home-destaque-dado home-destaque-dado--idrs">
-                    <dt>IDRS:</dt>
-                    <dd>{formatarFaixa(cartao.idrs)}</dd>
-                  </div>
-                  <div class="home-destaque-dado home-destaque-dado--classe">
-                    <dt>Classe:</dt>
-                    <dd>{formatarClasse(cartao.classes)}</dd>
-                  </div>
-                </dl>
-
-                <div class="home-destaque-acoes">
-                  <a
-                    class="home-destaque-acao"
-                    href={cartao.analise.url}
-                    data-astro-prefetch
-                  >
-                    Ver análise
-                  </a>
-                  <a
-                    class="home-destaque-acao"
-                    href={`/aparelhos/${cartao.aparelhoId}/`}
-                    data-astro-prefetch
-                  >
-                    Ver ficha técnica
-                  </a>
-                </div>
-
-                {/* A faixa da Oferta ocupa a largura do cartão: o badge da
-                    loja à esquerda e "Ver oferta" à direita, num único link
-                    — clicar no badge ou no botão leva ao mesmo produto. */}
-                <ul class="home-destaque-ofertas">
-                  {cartao.ofertas.map((oferta) => (
-                    <li>
-                      <a
-                        class="home-destaque-oferta"
-                        href={oferta.url}
-                        {...ATRIBUTOS_OFERTA}
-                        data-astro-prefetch="false"
-                        aria-label={`${oferta.rotulo} — ${nomeDaLojaParaLeitura(oferta.loja)} — ${MARCADOR_OFERTA}`}
-                      >
-                        <LogoLoja loja={oferta.loja} />
-                        <span class="home-destaque-oferta-cta">
-                          {oferta.rotulo}
-                          <svg
-                            class="home-destaque-oferta-icone"
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            aria-hidden="true"
-                            focusable="false"
-                          >
-                            <path
-                              d="M4 13L11 20L21 10V4H15L4 13Z"
-                              stroke="currentColor"
-                              stroke-width="1.8"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                            ></path>
-                            <circle
-                              cx="16.5"
-                              cy="8.5"
-                              r="1.3"
-                              fill="currentColor"
-                            ></circle>
-                          </svg>
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </article>
+              <CartaoAparelho
+                cartao={{ ...cartao, formato: "retrato" }}
+                imagem={imagem}
+              />
             </li>
           ))}
         </ul>
