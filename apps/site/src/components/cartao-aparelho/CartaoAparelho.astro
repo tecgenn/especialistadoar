@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { getImage, Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import { focoDaImagem } from "../../lib/analises.ts";
 import {
@@ -21,33 +21,90 @@ import LogoMarca from "../primitivos/LogoMarca.astro";
  * formato `retrato`), placa de dados oficiais, as duas ações de leitura e a
  * faixa da Oferta. O `slot` recebe o conteúdo próprio de cada formato (custo,
  * "Trocar" e "Remover" na Comparação). Nenhuma cor, medida ou rótulo vive aqui.
+ *
+ * A foto aceita duas leituras (ticket 120): a padrão da vitrine, que carrega
+ * conforme o `loading` pedido, e a do hero, `apenasDesktop`. Nesta, o `<picture>`
+ * só resolve a imagem real acima de 64 rem e o fallback abaixo disso é um GIF
+ * transparente embutido — o mobile não baixa a foto que nunca vai ver.
  */
 interface Props {
   cartao: CartaoDeAparelho;
   /** A foto já resolvida no build; só o formato `retrato` a usa. */
   imagem?: ImageMetadata;
+  /** A foto inicial do hero: `eager`, `fetchpriority="low"` e `async`. */
+  fotoInicial?: boolean;
+  /** Só carrega a foto real a partir de 64 rem (hero). */
+  apenasDesktop?: boolean;
+  /** `sizes` da foto; o padrão é o cartão da vitrine. */
+  tamanhos?: string;
 }
 
-const { cartao, imagem } = Astro.props;
+const {
+  cartao,
+  imagem,
+  fotoInicial = false,
+  apenasDesktop = false,
+  tamanhos = "(min-width: 64rem) 26rem, (min-width: 40rem) 45vw, 100vw",
+} = Astro.props;
 const analise = cartao.analise;
 const ofertas = cartao.ofertas ?? [];
 const temFoto = mostraFoto(cartao) && imagem !== undefined;
 const mostrarAnalise = analise !== undefined;
+
+// O fallback do `<picture>` desktop-only: 1×1 transparente, sem requisição.
+const GIF_TRANSPARENTE =
+  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const fotoDesktop =
+  apenasDesktop && temFoto && imagem !== undefined
+    ? await getImage({ src: imagem, widths: [360, 540, 720], format: "webp" })
+    : undefined;
+// `getImage` devolve `loading`/`decoding` padrão; o cartão os define depois.
+// Sem removê-los, o `<img>` sairia com atributos duplicados e o navegador
+// ficaria com o primeiro (`lazy`), quebrando o `eager` da foto inicial.
+const atributosDoGetImage =
+  fotoDesktop === undefined
+    ? undefined
+    : Object.fromEntries(
+        Object.entries(fotoDesktop.attributes).filter(
+          ([atributo]) => atributo !== "loading" && atributo !== "decoding",
+        ),
+      );
 ---
+
 
 <article class={classesDoCartao(cartao)}>
   {
     temFoto && imagem && analise ? (
       <span class="cartao-aparelho-foto">
-        <Image
-          src={imagem}
-          alt={analise.imagemAlt ?? ""}
-          widths={[360, 540, 720]}
-          sizes="(min-width: 64rem) 26rem, (min-width: 40rem) 45vw, 100vw"
-          loading="lazy"
-          decoding="async"
-          style={`object-position:${focoDaImagem(analise)}`}
-        />
+        {fotoDesktop ? (
+          <picture>
+            <source
+              media="(min-width: 64rem)"
+              type="image/webp"
+              srcset={fotoDesktop.srcSet.attribute}
+              sizes={tamanhos}
+            />
+            <img
+              src={GIF_TRANSPARENTE}
+              alt={analise.imagemAlt ?? ""}
+              {...atributosDoGetImage}
+              loading={fotoInicial ? "eager" : "lazy"}
+              fetchpriority={fotoInicial ? "low" : undefined}
+              decoding="async"
+              style={`object-position:${focoDaImagem(analise)}`}
+            />
+          </picture>
+        ) : (
+          <Image
+            src={imagem}
+            alt={analise.imagemAlt ?? ""}
+            widths={[360, 540, 720]}
+            sizes={tamanhos}
+            loading={fotoInicial ? "eager" : "lazy"}
+            decoding="async"
+            style={`object-position:${focoDaImagem(analise)}`}
+          />
+        )}
       </span>
     ) : null
   }

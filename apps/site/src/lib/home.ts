@@ -15,6 +15,8 @@ import type { FiltrosCurados } from "./filtros.ts";
 import type { Oferta, OfertaExibida } from "./ofertas.ts";
 import { ofertaExibida } from "./ofertas.ts";
 import {
+  capacidadesDoHero,
+  heroDaCapacidade,
   idsSelecionadosDestaques,
   LIMITE_DESTAQUES,
   SELECAO_VAZIA,
@@ -240,6 +242,37 @@ export function destaquesPorCapacidade(
           : -1,
     )
     .slice(0, MAXIMO_CARTOES_POR_CAPACIDADE);
+}
+
+/**
+ * Os cartões do hero (ticket 120): no máximo um **Aparelho em destaque** por
+ * capacidade monitorada, na ordem crescente da seleção. Chave `null` significa
+ * "capacidade monitorada sem card" e não vira cartão; um id fora da base
+ * também é ignorado em silêncio, porque a validação do build já é a garantia.
+ * Fora das chaves de `selecao.hero` nada aparece — o hero é uma prateleira
+ * editorial, não um espelho de todas as capacidades.
+ */
+export function cartoesDoHero(
+  indice: IndiceDestaquesHome,
+  selecao: Selecao = SELECAO_VAZIA,
+): CartaoDestaquePorCapacidade[] {
+  const porId = new Map(indice.dataset.map((item) => [item.id, item]));
+  const cartoes: CartaoDestaquePorCapacidade[] = [];
+  for (const capacidadeBtu of capacidadesDoHero(selecao)) {
+    const { monitorada, aparelhoId } = heroDaCapacidade(selecao, capacidadeBtu);
+    if (!monitorada || aparelhoId === null) {
+      continue;
+    }
+    const item = porId.get(aparelhoId);
+    if (item === undefined) {
+      continue;
+    }
+    const cartao = cartaoDoAparelho(indice, item, capacidadeBtu);
+    if (cartao !== undefined) {
+      cartoes.push(cartao);
+    }
+  }
+  return cartoes;
 }
 
 export interface BlocoDestaquePorCapacidade {

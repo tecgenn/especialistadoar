@@ -10,6 +10,7 @@ import heroMobileAvif from "../assets/hero/hero-mobile.avif";
 import heroMobileWebp from "../assets/hero/hero-mobile.webp";
 import HomeAntesDeDecidir from "../components/HomeAntesDeDecidir.astro";
 import HomeDestaques from "../components/HomeDestaques.astro";
+import HomeHeroCartao from "../components/HomeHeroCartao.astro";
 import Icone from "../components/primitivos/Icone.astro";
 import SimuladorHero from "../components/SimuladorHero.tsx";
 import { carregarAnalises } from "../conteudo/analises.ts";
@@ -21,6 +22,7 @@ import { mapaPorAparelho } from "../lib/analises.ts";
 import { CAPACIDADES_COMERCIAIS } from "../lib/assistente.ts";
 import {
   capacidadesComDestaque,
+  cartoesDoHero,
   contarBase,
   formatarNumero,
   jsonLdPerguntasFrequentes,
@@ -28,6 +30,7 @@ import {
 import { indexarOfertas } from "../lib/ofertas.ts";
 import {
   CAPACIDADE_INICIAL_HERO,
+  capacidadesDoHero,
   criarContextoSelecao,
   validarSelecao,
 } from "../lib/selecao.ts";
@@ -96,6 +99,12 @@ const blocosDestaque = capacidadesComDestaque(
   filtros,
   selecao,
 );
+
+// O card do hero (ticket 120) sai da mesma seleção: no máximo um Aparelho por
+// capacidade monitorada de `selecao.hero`, na ordem crescente. Chaves `null`
+// continuam monitoradas (entram em `data-capacidades`), mas não montam cartão.
+const cartoesHero = cartoesDoHero(indiceDestaques, selecao);
+const capacidadesHero = capacidadesDoHero(selecao);
 
 const descricao = `Ar-condicionado e BTUs com os dados oficiais do INMETRO: compare capacidade, consumo, IDRS e Classe de ${formatarNumero(contagens.aparelhos)} aparelhos e descubra quantos BTUs o seu ambiente precisa.`;
 
@@ -175,6 +184,14 @@ const jsonLd: Record<string, unknown>[] = [
         <Icone nome="escudo-check" tamanho={18} class="home-confianca-icone" />
         <span>Informações técnicas baseadas em dados oficiais do INMETRO.</span>
       </p>
+
+      {cartoesHero.length > 0 && (
+        <HomeHeroCartao
+          cartoes={cartoesHero}
+          capacidades={capacidadesHero}
+          capacidadeInicial={CAPACIDADE_INICIAL_HERO}
+        />
+      )}
     </div>
   </section>
 

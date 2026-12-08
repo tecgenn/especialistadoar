@@ -99,4 +99,25 @@ describe("console do hero", () => {
         .getAttribute("href"),
     ).toBe("/aparelhos/?btu=12000");
   });
+
+  it("emite a capacidade do hero no mount e a cada mudança", () => {
+    const eventos: CustomEvent[] = [];
+    const ouvinte = (evento: Event) => {
+      eventos.push(evento as CustomEvent);
+    };
+    window.addEventListener("capacidade-hero", ouvinte);
+    try {
+      abrir();
+
+      expect(eventos).toHaveLength(1);
+      expect(eventos[0]?.detail).toEqual({ capacidadeBtu: 12000 });
+
+      fireEvent.change(area(), { target: { value: "30" } });
+
+      expect(eventos).toHaveLength(2);
+      expect(eventos[1]?.detail).toEqual({ capacidadeBtu: 24000 });
+    } finally {
+      window.removeEventListener("capacidade-hero", ouvinte);
+    }
+  });
 });

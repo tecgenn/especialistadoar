@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   calcularAssistente,
   escreverEstadoAssistente,
@@ -95,6 +95,18 @@ export default function SimuladorHero({ resumos }: Props) {
   const capacidade = recomendacao.capacidadeRecomendadaBtu ?? 60000;
   const resumo = resumos[String(capacidade)] ?? { total: 0, classeA: 0 };
   const hrefCatalogo = `/aparelhos/?btu=${capacidade}`;
+
+  // O card do hero (ticket 120) escuta a capacidade no documento. O evento sai
+  // no mount e a cada mudança — inclusive quando a capacidade não tem card,
+  // caso em que o script do card só aplica o esmaecido. A ilha é a única região
+  // viva do hero; o card não anuncia a troca para leitores de tela.
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("capacidade-hero", {
+        detail: { capacidadeBtu: capacidade },
+      }),
+    );
+  }, [capacidade]);
 
   return (
     <section className="hero-simulador" aria-labelledby="hero-simulador-titulo">

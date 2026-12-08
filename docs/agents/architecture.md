@@ -269,7 +269,16 @@ nova exportação CSV
   viram capacidade comercial pelo motor puro do Assistente, com a conta aberta
   e as contagens daquela capacidade e de Classe A calculadas no build a partir
   do `consulta.json`. O estado padrão é 16 m² com sol à tarde (12.000 BTU/h). O CTA "Encontrar meu ar ideal" e a âncora `#simulador` saíram
-  no #113; as saídas nascem do resultado. A **régua de capacidade** do ticket 70 foi removida no
+  no #113; as saídas nascem do resultado. No desktop, o espaço livre da coluna de
+  texto recebe o **cartão do hero** (ticket 120,
+  `components/HomeHeroCartao.astro`): `cartoesDoHero` monta no build um cartão por
+  capacidade monitorada de `selecao.hero` (chave `null` não vira cartão), todos
+  empilhados na mesma célula com o de 12.000 visível e os demais `hidden`; o console
+  emite `capacidade-hero` e um script inline troca o cartão por crossfade de 180 ms
+  só de `opacity` (instantâneo com movimento reduzido), esmaecendo o material fora
+  das chaves monitoradas ou nas chaves `null`. A foto é desktop-only: o `<picture>`
+  só resolve a imagem acima de 64 rem e o fallback no mobile é um GIF transparente
+  embutido, então nenhuma imagem nova é baixada. A **régua de capacidade** do ticket 70 foi removida no
   ticket 94 (componente, módulo puro, teste e CSS): o simulador é a única
   leitura de escala da primeira tela, e a navegação por faixa continua no
   catálogo, nos chips de Faixa de capacidade. A faixa "Cobertura da base" (contagens

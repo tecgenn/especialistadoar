@@ -1927,26 +1927,45 @@ function valoresDoAparelho(
  * lista de Variantes é exatamente a capacidade pedida: um modelo que também
  * declare 9.000 apareceria nos dois painéis.
  */
-function aparelhoDaFixture(
-  capacidadeBtu: number,
-  marca: string,
-): AparelhoDaBase {
-  const capacidadesPorId = new Map(
+function capacidadesPorId(): Map<string, number[]> {
+  return new Map(
     (
       JSON.parse(
         readFileSync(join(dataBuildDir, "consulta.json"), "utf8"),
       ) as Array<{ id: string; capacidadesBtu: number[] }>
     ).map((item) => [item.id, item.capacidadesBtu]),
   );
+}
+
+function aparelhoDaFixture(
+  capacidadeBtu: number,
+  marca: string,
+): AparelhoDaBase {
+  const capacidades = capacidadesPorId();
   const encontrado = aparelhosNaCapacidade(capacidadeBtu).find(
     (item) =>
       item.marca === marca &&
-      capacidadesPorId.get(item.id)?.length === 1 &&
-      capacidadesPorId.get(item.id)?.[0] === capacidadeBtu,
+      capacidades.get(item.id)?.length === 1 &&
+      capacidades.get(item.id)?.[0] === capacidadeBtu,
   );
   if (encontrado === undefined) {
     throw new Error(
       `data/build/consulta.json precisa de um Aparelho de ${capacidadeBtu} BTU/h da marca ${marca}.`,
+    );
+  }
+  return encontrado;
+}
+
+function aparelhoUnicoNaCapacidade(capacidadeBtu: number): AparelhoDaBase {
+  const capacidades = capacidadesPorId();
+  const encontrado = aparelhosNaCapacidade(capacidadeBtu).find(
+    (item) =>
+      capacidades.get(item.id)?.length === 1 &&
+      capacidades.get(item.id)?.[0] === capacidadeBtu,
+  );
+  if (encontrado === undefined) {
+    throw new Error(
+      `data/build/consulta.json precisa de um Aparelho só de ${capacidadeBtu} BTU/h para a fixture do hero.`,
     );
   }
   return encontrado;
@@ -2891,6 +2910,140 @@ describe("build com uma Análise de fixture", () => {
     expect(analise).toMatch(
       /<a class="oferta-cartao[^>]*href="https:\/\/[^"]+"[^>]*data-astro-prefetch="false"/,
     );
+  }, 600_000);
+});
+
+describe("build com o cartão do hero (ticket 120)", () => {
+  it("publica um cartão por capacidade monitorada, com 12.000 visível, troca e esmaecido", () => {
+    const base = criarDiretorioTemporario();
+    const capacidades = [9000, 12000, 18000, 24000, 30000, 36000];
+    const aparelhos = capacidades.map((capacidadeBtu) =>
+      capacidadeBtu === 12000
+        ? aparelho
+        : aparelhoUnicoNaCapacidade(capacidadeBtu),
+    );
+    const analises = aparelhos.map((item, indice) => ({
+      aparelhoId: item.id,
+      slug: `hero-fixture-${capacidades[indice]}`,
+      titulo: `Cartão do hero em ${capacidades[indice]}`,
+      descricao: `Leitura editorial do cartão de ${capacidades[indice]} BTU/h.`,
+      data: `2026-11-${String(20 - indice).padStart(2, "0")}`,
+      imagem: imagemPrincipal,
+      imagemAlt: `Abertura do cartão de ${capacidades[indice]} BTU/h`,
+    })) satisfies AnaliseFixture[];
+    for (const analise of analises) {
+      writeFileSync(
+        join(base, `${analise.slug}.mdx`),
+        mdx(analise, `Corpo editorial: ${analise.titulo}`),
+      );
+    }
+    const ofertas = aparelhos.map((item) => ({
+      aparelhoId: item.id,
+      loja: "Amazon",
+      url: `https://www.amazon.com.br/hero-fixture-${item.id}`,
+    }));
+    const ofertasJson = join(base, "ofertas-hero.json");
+    writeFileSync(ofertasJson, JSON.stringify(ofertas, null, 2));
+    const hero: Record<string, string | null> = {};
+    capacidades.forEach((capacidadeBtu, indice) => {
+      hero[String(capacidadeBtu)] = aparelhos[indice]!.id;
+    });
+    // Uma sétima chave monitorada, sem card: prova que `null` continua em
+    // `data-capacidades`, mas não monta artigo.
+    hero["60000"] = null;
+    const selecaoJson = join(base, "selecao-hero.json");
+    writeFileSync(
+      selecaoJson,
+      `${JSON.stringify({ hero, destaques: {}, catalogo: [] }, null, 2)}\n`,
+    );
+
+    buildarSite(base, ofertasJson, selecaoJson);
+
+    const html = lerHtml("");
+    const inicio = html.indexOf("data-hero-cartao");
+    expect(inicio).toBeGreaterThan(-1);
+    const cartaoHero = html.slice(inicio, html.indexOf("</section>", inicio));
+    expect(cartaoHero).toContain(
+      'data-capacidades="9000,12000,18000,24000,30000,36000,60000"',
+    );
+    const itens = [...cartaoHero.matchAll(/data-capacidade="(\d+)"/g)].map(
+      (achado) => achado[1],
+    );
+    expect(itens).toEqual(capacidades.map(String));
+    expect(itens).not.toContain("60000");
+    expect(
+      cartaoHero.match(
+        /<article class="cartao-aparelho cartao-aparelho--retrato">/g,
+      ) ?? [],
+    ).toHaveLength(6);
+
+    const tagDoItem = (capacidadeBtu: number): string => {
+      const posicao = cartaoHero.indexOf(`data-capacidade="${capacidadeBtu}"`);
+      expect(posicao).toBeGreaterThan(-1);
+      const inicioTag = cartaoHero.lastIndexOf("<div", posicao);
+      return cartaoHero.slice(inicioTag, cartaoHero.indexOf(">", posicao) + 1);
+    };
+    const trechoDoItem = (capacidadeBtu: number): string => {
+      const posicao = cartaoHero.indexOf(`data-capacidade="${capacidadeBtu}"`);
+      const proximo = cartaoHero.indexOf('data-capacidade="', posicao + 1);
+      return cartaoHero.slice(
+        posicao,
+        proximo === -1 ? cartaoHero.length : proximo,
+      );
+    };
+
+    for (const capacidadeBtu of capacidades) {
+      const tag = tagDoItem(capacidadeBtu);
+      // Sem JavaScript, só o cartão inicial aparece: os outros nascem `hidden`.
+      if (capacidadeBtu === 12000) {
+        expect(tag).not.toMatch(/\shidden(?:\s|>)/);
+      } else {
+        expect(tag).toMatch(/\shidden(?:\s|>)/);
+      }
+      const trecho = trechoDoItem(capacidadeBtu);
+      expect(trecho).toContain(
+        '<article class="cartao-aparelho cartao-aparelho--retrato">',
+      );
+      expect(trecho).toContain("Ver análise");
+      expect(trecho).toContain("Ver ficha técnica");
+      expect(trecho).toContain("Ver oferta");
+      expect(trecho).toContain(
+        `href="/analises/hero-fixture-${capacidadeBtu}/"`,
+      );
+      expect(trecho).toContain('rel="sponsored nofollow noopener"');
+      expect(trecho).toContain('target="_blank"');
+      expect(trecho).toContain("link de afiliado");
+      // A foto do hero é desktop-only: abaixo de 64 rem o `<img>` é o GIF
+      // transparente e a imagem real só existe no `<source>`.
+      expect(trecho).toContain('src="data:image/gif;base64,');
+      expect(trecho).toContain('media="(min-width: 64rem)"');
+      expect(trecho).toContain('type="image/webp"');
+      expect(trecho).toContain('sizes="(min-width: 64rem) 20rem, 0px"');
+    }
+
+    const inicial = trechoDoItem(12000);
+    expect(inicial).toContain('loading="eager"');
+    expect(inicial).toContain('fetchpriority="low"');
+    expect(inicial).toContain('decoding="async"');
+    for (const capacidadeBtu of capacidades.filter((btu) => btu !== 12000)) {
+      const trecho = trechoDoItem(capacidadeBtu);
+      expect(trecho).toContain('loading="lazy"');
+      expect(trecho).not.toContain("fetchpriority=");
+    }
+
+    // Cada foto do hero é desktop-only: abaixo de 64 rem o `<img>` é o GIF
+    // transparente e a imagem real só existe no `<source>`.
+    expect(
+      cartaoHero.match(/src="data:image\/gif;base64,/g) ?? [],
+    ).toHaveLength(6);
+
+    // O script é o contrato do comportamento: reage só às chaves monitoradas e
+    // esmaece fora delas e nas chaves sem card. O comportamento em si é
+    // exercitado em `hero-cartao.test.ts`, executando este script no jsdom.
+    expect(html).toContain('window.addEventListener("capacidade-hero"');
+    expect(html).toContain("monitoradas.has(String(capacidadeBtu))");
+    expect(html).toContain("home-hero-cartao--esmaecido");
+    expect(html).toContain("home-hero-cartao-item--ativo");
   }, 600_000);
 });
 

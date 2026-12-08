@@ -176,6 +176,29 @@ Depois do #111, o produto revisou a vitrine e a paleta no grill da fase:
   de base declarada em 2026-12-02); o #116 mede antes e depois e a fase não fecha se o score
   cair ou se LCP/CLS/TBT/bytes piorarem.
 
+## Nota do adendo (2026-12-06): o cartão do hero
+
+O adendo "vitrines curadas" (#117–#124) completa a primeira tela com o **Cartão de
+Aparelho** no espaço livre do hero. A decisão mantém a hierarquia do #113: o console
+continua sendo a única ação e a única região viva; o cartão é uma **prateleira
+editorial** da seleção de vitrines, não um segundo CTA nem um espelho de todas as
+capacidades.
+
+- No desktop, abaixo da prova de confiança e ao lado do console, aparece **um
+  Aparelho por capacidade monitorada** (hoje 9.000, 12.000, 18.000, 24.000, 30.000 e
+  36.000 BTU/h), com largura máxima de 22 rem e foto num quadro próprio, menor que o
+  da vitrine. O mobile não recebe o card: ele fica `display: none` e a foto real nem
+  é baixada.
+- Todos os cards monitorados vão no HTML. O de 12.000 nasce visível; os demais ficam
+  `hidden` e com `lazy`, para a troca não depender de hidratação.
+- O console emite `capacidade-hero` no primeiro render e a cada mudança. Um script
+  inline troca o card por **crossfade de 180 ms, só de `opacity`**, com o quadro
+  parado. Sem carrossel, setas, arraste, autoplay ou flip; com movimento reduzido a
+  troca é instantânea.
+- Capacidade fora das chaves monitoradas ou com **chave `null`**: o card não troca e
+  recebe o esmaecido. O esmaecido é do material (foto e faixa), nunca do texto — a
+  placa e os botões seguem com AA e operáveis.
+
 ## Relações
 
 - ADR-0025 (direção visual da Fase 12, ainda válida fora da home), ADR-0023 (divulgação de

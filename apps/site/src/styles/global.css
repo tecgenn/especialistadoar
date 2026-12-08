@@ -4146,6 +4146,13 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   flex: none;
 }
 
+/* O cartão do hero só existe no desktop (ticket 120). Abaixo de 64 rem ele não
+   ocupa espaço e a foto real nem é resolvida; o mobile continua com o console
+   e a prova de confiança na ordem atual. */
+.home-hero-cartao {
+  display: none;
+}
+
 /* --- Console do ambiente no hero (tickets 93, 104 e 113) -----------------
    A promessa da home executada na primeira tela: área + sol viram capacidade
    comercial, com a conta aberta e a contagem real de Aparelhos. É a única
@@ -4594,19 +4601,109 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
   .home-hero-grade {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    /* A primeira linha mede só o texto; o console, que ocupa as duas, fica com
-       a sobra. Assim as promessas começam logo abaixo do lead, sem o vão que
-       um item que atravessa as linhas abriria na primeira. */
-    grid-template-rows: auto 1fr;
+    /* A primeira linha mede só o texto; o console ocupa as três e fica com a
+       sobra. O cartão do hero (ticket 120) senta abaixo da prova de confiança,
+       na coluna do texto, e o console não muda de largura por causa dele. */
+    grid-template-rows: auto auto 1fr;
     grid-template-areas:
       "texto texto texto texto texto texto console console console console console console"
-      "confianca confianca confianca confianca confianca confianca console console console console console console";
+      "confianca confianca confianca confianca confianca confianca console console console console console console"
+      "cartao cartao cartao cartao cartao cartao console console console console console console";
     column-gap: var(--esp-8);
     row-gap: var(--esp-6);
   }
 
   .home-hero-console {
     align-self: start;
+  }
+
+  /* O cartão é a única peça do hero que só existe no desktop: abaixo de 64 rem
+     ele não ocupa espaço nem baixa a foto. Largura máxima de 22 rem para não
+     competir com o console; a foto tem clamp próprio, menor que o quadro da
+     vitrine. Todos os cartões monitorados ficam empilhados na mesma célula,
+     então a altura é a do mais alto e a troca não salta. */
+  .home-hero-cartao {
+    grid-area: cartao;
+    display: grid;
+    align-self: start;
+    width: 100%;
+    max-width: 22rem;
+    /* A superfície do cartão fica no contêiner, parada durante a troca: os
+       itens empilhados só cruzam `opacity` e o campo escuro não aparece no
+       meio do crossfade. */
+    overflow: hidden;
+    background: var(--giz);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-lg);
+  }
+
+  .home-hero-cartao-item {
+    grid-area: 1 / 1;
+    display: flex;
+    min-width: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 180ms var(--curva),
+      visibility 0s 180ms;
+  }
+
+  /* O atributo `hidden` continua no HTML sem JS (e no primeiro render); a
+     regra o mantém no fluxo empilhado para a troca não mudar a altura. */
+  .home-hero-cartao-item[hidden] {
+    display: flex;
+  }
+
+  .home-hero-cartao-item--ativo {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      opacity 180ms var(--curva),
+      visibility 0s 0s;
+  }
+
+  .home-hero-cartao .cartao-aparelho {
+    padding: var(--esp-5);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .home-hero-cartao .cartao-aparelho-foto {
+    height: clamp(7rem, 14vw, 9rem);
+  }
+
+  /* O esmaecido é do material — foto, quadro e faixa —, nunca do texto: a
+     placa e os botões continuam com o contraste e a operabilidade do cartão. */
+  .home-hero-cartao--esmaecido .cartao-aparelho-foto {
+    background: var(--mineral);
+  }
+
+  .home-hero-cartao--esmaecido .cartao-aparelho-foto img {
+    opacity: 0.45;
+  }
+
+  .home-hero-cartao--esmaecido .cartao-aparelho-oferta {
+    background: var(--mineral);
+  }
+
+  .home-hero-cartao--esmaecido .cartao-aparelho-oferta .loja-marca {
+    opacity: 0.45;
+  }
+
+  .home-hero-cartao--esmaecido .cartao-aparelho-oferta-cta {
+    background: var(--mineral);
+  }
+
+  .home-hero-cartao--esmaecido
+    .cartao-aparelho-oferta:hover
+    .cartao-aparelho-oferta-cta,
+  .home-hero-cartao--esmaecido
+    .cartao-aparelho-oferta:focus-visible
+    .cartao-aparelho-oferta-cta {
+    background: var(--mineral);
   }
 
   /* Duas linhas fixas, cada uma num mask próprio: o título sobe de baixo do
@@ -4655,6 +4752,14 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     .home-confianca {
       animation-delay: 440ms;
     }
+  }
+}
+
+/* O cartão do hero troca por crossfade; com movimento reduzido a troca é
+   instantânea, sem opacity intermediária. */
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-cartao-item {
+    transition: none;
   }
 }
 

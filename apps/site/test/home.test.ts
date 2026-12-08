@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Analise } from "../src/lib/analises.ts";
 import {
   capacidadesComDestaque,
+  cartoesDoHero,
   contarBase,
   destaquesPorCapacidade,
   EXPLICACAO_DO_RECORTE,
@@ -366,5 +367,72 @@ describe("destaques por capacidade (ticket 114)", () => {
       curadoria,
     );
     expect(blocos).toEqual([]);
+  });
+});
+
+describe("cartões do hero (ticket 120)", () => {
+  const analise = (aparelhoId: string): Analise => ({
+    aparelhoId,
+    slug: `analise-${aparelhoId}`,
+    titulo: `Análise ${aparelhoId}`,
+    descricao: `Resumo ${aparelhoId}.`,
+    data: "2026-10-20",
+    url: `/analises/analise-${aparelhoId}/`,
+    imagem: `analises/${aparelhoId}/abertura.webp`,
+    imagemAlt: `Abertura ${aparelhoId}`,
+  });
+
+  const oferta = (aparelhoId: string): Oferta => ({
+    aparelhoId,
+    loja: "Loja Fixture",
+    url: `https://loja.example.com/${aparelhoId}`,
+  });
+
+  it("monta um cartão por capacidade monitorada, em ordem crescente, e ignora null e id ausente", () => {
+    const indice = {
+      dataset: [
+        item({ id: "a", capacidadesBtu: [9000] }),
+        item({ id: "b", capacidadesBtu: [18000] }),
+        item({ id: "sem-oferta", capacidadesBtu: [24000] }),
+      ],
+      analisesPorAparelho: new Map([
+        ["a", analise("a")],
+        ["b", analise("b")],
+        ["sem-oferta", analise("sem-oferta")],
+      ]),
+      ofertasPorAparelho: new Map([
+        ["a", [oferta("a")]],
+        ["b", [oferta("b")]],
+      ]),
+    };
+    const selecao = {
+      hero: {
+        "18000": "b",
+        "12000": null,
+        "9000": "a",
+        "24000": "sem-oferta",
+        "30000": "ap-ausente",
+      },
+      destaques: {},
+      catalogo: [],
+    };
+    const cartoes = cartoesDoHero(indice, selecao);
+    expect(cartoes.map((cartao) => cartao.capacidadeBtu)).toEqual([
+      9000, 18000,
+    ]);
+    expect(cartoes.map((cartao) => cartao.aparelhoId)).toEqual(["a", "b"]);
+  });
+
+  it("não monta cartão com a seleção vazia", () => {
+    expect(
+      cartoesDoHero(
+        {
+          dataset: [],
+          analisesPorAparelho: new Map(),
+          ofertasPorAparelho: new Map(),
+        },
+        { hero: {}, destaques: {}, catalogo: [] },
+      ),
+    ).toEqual([]);
   });
 });
