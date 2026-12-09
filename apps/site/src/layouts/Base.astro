@@ -2,6 +2,9 @@
 import manifestJson from "@dados/manifest.json";
 import type { Manifest } from "@especialista-do-ar/pipeline";
 import { versaoAtualDo } from "@especialista-do-ar/pipeline";
+// Imagem de fundo do rodapé: AVIF primário, WebP fallback (mesmo padrão do hero).
+import footerAvif from "../assets/footer/footer.avif";
+import footerWebp from "../assets/footer/footer.webp";
 import Icone from "../components/primitivos/Icone.astro";
 import { carregarAnalises } from "../conteudo/analises.ts";
 import { secaoVisivel } from "../lib/analises.ts";
@@ -381,6 +384,18 @@ const navegacao: Array<{
       )
     }
     <footer class="site-footer" data-superficie="escura">
+      {/* Imagem de fundo do rodapé: AVIF primário, WebP fallback.
+          Fica atrás do conteúdo com z-index negativo. */}
+      <picture class="footer-imagem" aria-hidden="true">
+        <source type="image/avif" srcset={footerAvif.src} />
+        <source type="image/webp" srcset={footerWebp.src} />
+        <img
+          src={footerWebp.src}
+          alt=""
+          decoding="async"
+          aria-hidden="true"
+        />
+      </picture>
       <div class="shell site-footer-grid">
         <div class="rodape-bloco rodape-proveniencia">
           <p class="rodape-rotulo">Proveniência</p>
