@@ -273,7 +273,9 @@ nova exportação CSV
   texto recebe o **cartão do hero** (ticket 120,
   `components/HomeHeroCartao.astro`): `cartoesDoHero` monta no build um cartão por
   capacidade monitorada de `selecao.hero` (chave `null` não vira cartão), todos
-  empilhados na mesma célula com o de 12.000 visível e os demais `hidden`; o console
+  em camadas absolutas na mesma superfície, com o de 12.000 visível e os demais
+  `hidden`; o cartão estica até a linha da sobra da coluna do texto para fechar na
+  borda inferior do console, e a prova de confiança desce para abaixo dele; o console
   emite `capacidade-hero` e um script inline troca o cartão por crossfade de 180 ms
   só de `opacity` (instantâneo com movimento reduzido), esmaecendo o material fora
   das chaves monitoradas ou nas chaves `null`. A foto é desktop-only: o `<picture>`

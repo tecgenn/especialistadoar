@@ -4601,14 +4601,16 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
   .home-hero-grade {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    /* A primeira linha mede só o texto; o console ocupa as três e fica com a
-       sobra. O cartão do hero (ticket 120) senta abaixo da prova de confiança,
-       na coluna do texto, e o console não muda de largura por causa dele. */
-    grid-template-rows: auto auto 1fr;
+    /* A primeira linha mede só o texto. O console ocupa as duas primeiras e
+       define a altura das duas colunas; o cartão do hero (ticket 120) senta na
+       sobra da coluna do texto e fecha na mesma linha da borda inferior do
+       console. A prova de confiança desce para a última linha, abaixo do
+       cartão, e não participa dessa conta. */
+    grid-template-rows: auto 1fr auto;
     grid-template-areas:
       "texto texto texto texto texto texto console console console console console console"
-      "confianca confianca confianca confianca confianca confianca console console console console console console"
-      "cartao cartao cartao cartao cartao cartao console console console console console console";
+      "cartao cartao cartao cartao cartao cartao console console console console console console"
+      "confianca confianca confianca confianca confianca confianca . . . . . .";
     column-gap: var(--esp-8);
     row-gap: var(--esp-6);
   }
@@ -4619,18 +4621,21 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
   /* O cartão é a única peça do hero que só existe no desktop: abaixo de 64 rem
      ele não ocupa espaço nem baixa a foto. Largura máxima de 22 rem para não
-     competir com o console; a foto tem clamp próprio, menor que o quadro da
-     vitrine. Todos os cartões monitorados ficam empilhados na mesma célula,
-     então a altura é a do mais alto e a troca não salta. */
+     competir com o console. O cartão estica para preencher a linha da sobra,
+     então a borda inferior dele fecha exatamente na borda inferior do console,
+     qualquer que seja a altura que o console pedir. A superfície fica no
+     contêiner, parada durante a troca: os itens empilhados só cruzam `opacity`
+     e o campo escuro não aparece no meio do crossfade. Os itens são absolutos
+     (e não mais empilhados na grade) para não contribuírem com a altura da
+     linha: quem manda na altura é o console, e o cartão se ajusta a ela. */
   .home-hero-cartao {
     grid-area: cartao;
+    position: relative;
     display: grid;
-    align-self: start;
+    align-self: stretch;
     width: 100%;
     max-width: 22rem;
-    /* A superfície do cartão fica no contêiner, parada durante a troca: os
-       itens empilhados só cruzam `opacity` e o campo escuro não aparece no
-       meio do crossfade. */
+    min-height: 0;
     overflow: hidden;
     background: var(--giz);
     border: 1px solid var(--linha);
@@ -4638,9 +4643,11 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   }
 
   .home-hero-cartao-item {
-    grid-area: 1 / 1;
+    position: absolute;
+    inset: 0;
     display: flex;
     min-width: 0;
+    min-height: 0;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -4665,14 +4672,32 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   }
 
   .home-hero-cartao .cartao-aparelho {
-    padding: var(--esp-5);
+    padding: var(--esp-4);
+    gap: var(--esp-3);
     background: transparent;
     border: 0;
     border-radius: 0;
+    min-height: 0;
   }
 
+  /* A foto é a única peça elástica do cartão do hero: cede altura quando o
+     console é mais baixo (o cartão fecha na mesma linha dele) e a devolve
+     quando sobra espaço, sem passar do quadro da vitrine. A placa, as ações e
+     a faixa da Oferta mantêm a altura da placa de dados. */
   .home-hero-cartao .cartao-aparelho-foto {
-    height: clamp(7rem, 14vw, 9rem);
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    max-height: clamp(9rem, 34vw, 11rem);
+    padding: var(--esp-2);
+  }
+
+  /* O `<picture>` do hero acompanha o quadro elástico; sem isto a imagem
+     manteria a altura natural e seria cortada quando o quadro encolhe. */
+  .home-hero-cartao .cartao-aparelho-foto picture {
+    display: flex;
+    width: 100%;
+    height: 100%;
   }
 
   /* O esmaecido é do material — foto, quadro e faixa —, nunca do texto: a
@@ -5305,7 +5330,9 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   min-height: 44px;
   margin-block-start: var(--esp-4);
   color: var(--tinta);
-  font-size: var(--texto-pequeno);
+  /* O link de "Ver todos de N BTU/h" é a saída do bloco, não uma nota de
+     rodapé: um degrau acima da nota pequena, no tamanho de interface. */
+  font-size: var(--texto-ui);
   font-weight: var(--peso-medio);
   text-decoration: none;
 }

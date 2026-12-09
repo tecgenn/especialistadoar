@@ -654,7 +654,8 @@ O insumo é site-only, versionado, fora de `data/build/`:
 ### Hero
 
 - **Só no desktop** (≥ 1024 px). No mobile o card não aparece e as imagens não são baixadas; o console e a frase de proveniência continuam na ordem atual.
-- No desktop, o card senta na coluna do texto, **abaixo da frase de proveniência**, dentro do espaço livre ao lado do console; largura máxima de ~22 rem, foto menor que o quadro da vitrine, placa e botões nas mesmas proporções.
+- No desktop, o card senta na coluna do texto, dentro do espaço livre ao lado do console, e **a frase de proveniência desce para abaixo dele**; largura máxima de ~22 rem, foto menor que o quadro da vitrine, placa e botões nas mesmas proporções.
+- **Alinhamento (correção de 2026-12-08):** a borda inferior do card fecha **na mesma linha da borda inferior do console** em qualquer largura desktop (1024–1920 px), com o card esticando na linha da sobra e a foto como única peça elástica; a altura da linha é do console, não do conteúdo do card.
 - **Crossfade do conteúdo interno** (foto, placa, botões e faixa), 180 ms, só `opacity`; o quadro fica parado. Sem carrossel, setas, arraste, autoplay ou flip. `prefers-reduced-motion`: troca instantânea.
 - Todos os cards monitorados vão no HTML (até 6 hoje). O card da capacidade inicial (12.000) fica visível; os outros ficam `hidden`, com imagem `lazy`. A imagem do card inicial é `eager` + `fetchpriority="low"` + `decoding="async"`; as demais são `lazy`.
 - **Contrato:** o console emite um `CustomEvent` (`capacidade-hero`, com `capacidadeBtu`) a cada mudança, inclusive no primeiro render; um script inline escuta e mostra o card daquela capacidade. Sem JS, o primeiro card do arquivo fica visível e o console mantém o estado padrão.

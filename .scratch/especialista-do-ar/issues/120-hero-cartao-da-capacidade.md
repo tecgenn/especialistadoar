@@ -10,8 +10,9 @@
 
 ## Posição e desenho
 
-- [x] Só em ≥ 1024 px: o card senta na coluna do texto, abaixo da frase de proveniência, dentro do espaço livre ao lado do console; no mobile (< 1024 px) ele não aparece e as imagens não são baixadas.
-- [x] Largura máxima de ~22 rem; foto um pouco menor que o quadro da vitrine (`clamp` próprio), placa e botões nas mesmas proporções; o card não estica nem empurra o console.
+- [x] Só em ≥ 1024 px: o card senta na coluna do texto, dentro do espaço livre ao lado do console, e a frase de proveniência fica **abaixo dele**; no mobile (< 1024 px) ele não aparece, as imagens não são baixadas e a nota continua depois do console.
+- [x] Largura máxima de ~22 rem; foto um pouco menor que o quadro da vitrine, placa e botões nas mesmas proporções; o card não empurra nem muda a largura do console.
+- [x] **Correção de 2026-12-08:** a borda inferior do card fecha na **mesma linha da borda inferior do console** em 1024/1100/1280/1366/1440/1600/1920 px. O card estica na linha da sobra, os itens do crossfade são camadas absolutas (a altura é do console) e a foto é a única peça elástica, com teto no quadro da vitrine.
 - [x] O card contém todas as informações do cartão da home: foto, placa (marca, modelo, capacidade, IDRS, Classe), "Ver análise", "Ver ficha técnica" e a faixa da Oferta com os atributos de afiliado.
 - [x] Alvos de 44 px, contraste AA, foco visível; o card não é um segundo CTA do hero e não compete com o console.
 
@@ -24,7 +25,7 @@
 - [x] Fora das capacidades monitoradas **ou com chave `null`**: o card **não troca** e recebe o estado esmaecido. O esmaecimento é do material (foto, quadro e faixa), nunca do texto; a placa e os botões mantêm contraste AA e continuam operáveis.
 - [x] Sem JavaScript: o card de 12.000 (capacidade inicial) fica visível; se ele não existir, o primeiro card do arquivo. O console mantém o estado padrão e o card não depende de hidratação para aparecer.
 - [x] Sem card para a capacidade: o último card permanece **e recebe o esmaecido**; não há estado vazio nem salto de altura.
-- [x] A imagem do card inicial é `eager` + `fetchpriority="low"` + `decoding="async"`; as demais são `lazy`; o quadro tem altura fixa (sem CLS).
+- [x] A imagem do card inicial é `eager` + `fetchpriority="low"` + `decoding="async"`; as demais são `lazy`; o quadro não muda de altura entre as capacidades (sem CLS), mesmo sendo elástico para fechar na borda do console.
 
 ## Testes e documentos
 
@@ -40,6 +41,7 @@
 
 ## Notas
 
+- **Correção de 2026-12-08 (fora de ticket, a pedido do produto):** a posição do card e da nota mudou — o card passou a fechar na linha do console e a nota desceu para baixo dele; a foto deixou de ter `clamp(7rem, 14vw, 9rem)` e virou elástica com teto no quadro da vitrine. As três tentativas que ficaram entre o `49ffa1f` e esta correção foram descartadas.
 - O card não espelha todas as capacidades: ele é uma prateleira editorial das capacidades monitoradas. Fora delas, ou quando a chave está `null`, o esmaecido é o sinal de que o card não corresponde à leitura.
 - O número do console continua sendo a única região viva; o card não anuncia a troca para leitores de tela.
 - Se a capacidade inicial (12.000) não tiver escolha no hero, o primeiro card do arquivo é o visível sem JS; com JS, o evento do console corrige assim que hidrata e o card esmaece se a capacidade não tiver card.

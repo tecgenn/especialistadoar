@@ -184,11 +184,13 @@ continua sendo a única ação e a única região viva; o cartão é uma **prate
 editorial** da seleção de vitrines, não um segundo CTA nem um espelho de todas as
 capacidades.
 
-- No desktop, abaixo da prova de confiança e ao lado do console, aparece **um
-  Aparelho por capacidade monitorada** (hoje 9.000, 12.000, 18.000, 24.000, 30.000 e
-  36.000 BTU/h), com largura máxima de 22 rem e foto num quadro próprio, menor que o
-  da vitrine. O mobile não recebe o card: ele fica `display: none` e a foto real nem
-  é baixada.
+- No desktop, ao lado do console e abaixo do lead, aparece **um Aparelho por
+  capacidade monitorada** (hoje 9.000, 12.000, 18.000, 24.000, 30.000 e 36.000 BTU/h),
+  com largura máxima de 22 rem e foto num quadro próprio, menor que o da vitrine. A
+  prova de confiança desce para **abaixo do card** e a borda inferior do card fecha na
+  mesma linha da borda inferior do console em qualquer largura desktop (correção de
+  2026-12-08: o card estica na linha da sobra e a foto é a única peça elástica). O
+  mobile não recebe o card: ele fica `display: none` e a foto real nem é baixada.
 - Todos os cards monitorados vão no HTML. O de 12.000 nasce visível; os demais ficam
   `hidden` e com `lazy`, para a troca não depender de hidratação.
 - O console emite `capacidade-hero` no primeiro render e a cada mudança. Um script
