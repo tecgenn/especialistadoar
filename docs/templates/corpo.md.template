@@ -1,0 +1,48 @@
+<!--
+  Corpo de uma Análise — a prosa que vira o .mdx pelo `pnpm selecao` → "Nova Análise".
+  Este arquivo é `corpo.md`, ao lado de `dossie.json` e das imagens .webp.
+  Apague este bloco de comentário ao copiar o modelo.
+
+  - A imagem de abertura NÃO entra aqui: o script a coloca no topo do artigo.
+  - As outras figuras entram pelo placeholder {{imagem:arquivo.webp}}, numa
+    linha sozinha (sem texto antes ou depois). O arquivo precisa estar em
+    `imagens` no dossie.json. Ele pode usar o nome puro (`fluxo-de-ar.webp`) ou
+    o caminho da pasta (`imagens/fluxo-de-ar.webp`).
+  - A prosa é escrita a partir dos dados oficiais: o script não chama LLM/API,
+    não inventa texto, preço, dado nem imagem. Ele só copia e monta.
+  - Seções recomendadas abaixo. Ajuste o que a Análise pedir, mas mantenha o H2
+    de abertura decidindo a compra: é a primeira coisa que o leitor procura.
+-->
+
+## Vale a pena o Marca Modelo 12.000 BTUs?
+
+Resposta direta nas primeiras linhas: para quem é, para quem não é, e o que a
+pessoa precisa saber antes de comprar (tensão, ciclo, capacidade e o dado de
+consumo do INMETRO).
+
+{{imagem:fluxo-de-ar.webp}}
+
+## O que os dados oficiais mostram
+
+Os números do INMETRO — consumo anual, IDRS, Classe e o Registro — e a
+divergência entre o código da loja e o código do registro, quando houver.
+
+## Recursos que importam no dia a dia
+
+Uma seção por recurso que pesa na decisão (fluxo de ar, filtro, conectividade,
+modo de energia), separando o que é dado verificável do que é alegação da
+fabricante.
+
+{{imagem:conectividade.webp}}
+
+### Um recurso em detalhe
+
+Subseção (H3) quando um recurso precisa de mais espaço.
+
+## Veredito
+
+Para quem o aparelho faz sentido, para quem não faz e o que ficou de fora.
+
+## Fontes
+
+INMETRO (Registro e tabela), ficha técnica da fabricante e a data das consultas.

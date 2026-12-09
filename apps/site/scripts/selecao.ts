@@ -3,7 +3,20 @@ import { join, resolve } from "node:path";
 import { emitKeypressEvents } from "node:readline";
 import { fileURLToPath } from "node:url";
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
+import {
+  type AnaliseFrontmatter,
+  validarAnalises,
+} from "../src/lib/analises.ts";
 import { CAPACIDADES_COMERCIAIS } from "../src/lib/assistente.ts";
+import {
+  construirPacote,
+  lojaPorUrl,
+  normalizarLoja,
+  ofertasComNovaOferta,
+  type PacoteAnalise,
+  resumirPacote,
+  validarLink,
+} from "../src/lib/criacao-analise.ts";
 import { type FiltrosCurados, validarFiltros } from "../src/lib/filtros.ts";
 import { type Oferta, validarOfertas } from "../src/lib/ofertas.ts";
 import {
@@ -28,13 +41,20 @@ import {
   renderizarRelatorioLinks,
   verificarOfertas,
 } from "../src/lib/verificacao-links.ts";
+import {
+  conflitosDeImagens,
+  gravarPacote,
+  hojeIso,
+  lerDossieDaPasta,
+} from "./criacao-analise.ts";
 
 /**
- * `pnpm selecao` (ticket 118): o lugar único para ver links quebrados,
- * escolher os Aparelhos de cada vitrine e corrigir URL/loja de uma Oferta.
- * Todas as regras vivem no módulo puro `src/lib/selecao.ts`; este arquivo só
- * lê/escreve os insumos site-only. O script não publica, não commita e não
- * altera Análises.
+ * `pnpm selecao` (tickets 118 e 124): o lugar único para ver links quebrados,
+ * escolher os Aparelhos de cada vitrine, corrigir URL/loja de uma Oferta e
+ * criar uma Nova Análise a partir de uma pasta de dossiê. Todas as regras vivem
+ * nos módulos puros (`src/lib/selecao.ts` e `src/lib/criacao-analise.ts`); este
+ * arquivo só lê/escreve os insumos site-only e conduz o wizard. O script não
+ * publica e não commita.
  *
 /**
  * Uso:
@@ -45,6 +65,7 @@ import {
  *   pnpm selecao definir-destaques 12000 ap-... ap-...|--auto
  *   pnpm selecao definir-catalogo ap-... ap-...|--auto
  *   pnpm selecao editar-oferta ap-... --url https://... [--loja "Amazon"] [--indice 1]
+ *   pnpm selecao nova-analise <pasta> --url https://... [--loja "Amazon"] [--sim]
  */
 
 const SITE_DIR = fileURLToPath(new URL("../", import.meta.url));
@@ -240,6 +261,11 @@ export const OPCOES_PRINCIPAIS: readonly OpcaoMenu[] = [
     id: "5",
     rotulo: "Ofertas",
     ajuda: "corrige a URL e a loja de uma Oferta",
+  },
+  {
+    id: "6",
+    rotulo: "Nova Análise",
+    ajuda: "cria a Análise e a Oferta a partir de uma pasta de dossiê",
   },
   { id: "0", rotulo: "Sair" },
 ];
@@ -1091,10 +1117,389 @@ async function menuOfertas(ambiente: AmbienteSelecao): Promise<void> {
   await editarOfertaInterativa(ambiente, indice);
 }
 
+function mensagemDaCausa(causa: unknown): string {
+  return causa instanceof Error ? causa.message : String(causa);
+}
+
+/**
+ * Lê todos os frontmatters das Análises do diretório para a validação local
+ * depois da gravação. Só os campos escalares do contrato — `aparelhosComparados`
+ * (lista) fica de fora e continua sendo validado pelo build.
+ */
+function frontmattersDoDiretorio(diretorio: string): AnaliseFrontmatter[] {
+  return readdirSync(diretorio)
+    .filter((nome) => nome.endsWith(".mdx"))
+    .map((nome) => {
+      const dados = lerFrontmatter(readFileSync(join(diretorio, nome), "utf8"));
+      const frontmatter: AnaliseFrontmatter = {
+        aparelhoId: dados.aparelhoId ?? "",
+        slug: dados.slug ?? "",
+        titulo: dados.titulo ?? "",
+        descricao: dados.descricao ?? "",
+        data: dados.data ?? "",
+      };
+      if (dados.imagem !== undefined) {
+        frontmatter.imagem = dados.imagem;
+      }
+      if (dados.imagemAlt !== undefined) {
+        frontmatter.imagemAlt = dados.imagemAlt;
+      }
+      if (dados.imagemFoco !== undefined) {
+        frontmatter.imagemFoco = dados.imagemFoco;
+      }
+      return frontmatter;
+    });
+}
+
+/** Os campos que o wizard sabe corrigir depois de uma validação que falhou. */
+const CAMPOS_CORRIGIVEIS = [
+  ["slug", "Slug da URL (minúsculo, com hífens)"],
+  ["titulo", "Título da Análise (H1)"],
+  ["descricao", "Descrição (meta description)"],
+  ["imagem", "Arquivo da imagem de abertura (ex.: abertura.webp)"],
+  ["imagemAlt", "Texto alternativo da abertura"],
+  ["data", "Data de publicação (YYYY-MM-DD)"],
+] as const;
+
+interface OpcoesNovaAnalise {
+  /** A pasta do dossiê, quando vem por argumento. */
+  pasta?: string;
+  /** O link de afiliado, quando vem por argumento. */
+  url?: string;
+  /** A loja informada por argumento. */
+  loja?: string;
+  /** `true` não pergunta nada: exige tudo preenchido e grava ao validar. */
+  sim?: boolean;
+}
+
+/**
+ * O que o wizard mostra e pergunta. Nos testes, as respostas entram por aqui —
+ * nenhuma tecla é lida e nenhuma pasta do repositório é tocada.
+ */
+export interface DiarioWizard {
+  /** Pergunta um valor; `null` é cancelamento (Esc). */
+  perguntar(mensagem: string, atual?: string): Promise<string | null>;
+  /** Mostra um erro de validação (a mensagem já diz o que fazer). */
+  avisar(mensagem: string): void;
+  /** Mostra o progresso: o Aparelho detectado e o campo que falta. */
+  informar(mensagem: string): void;
+}
+
+/** O resultado de preparar o pacote, antes de qualquer escrita. */
+export type PreparoDaAnalise =
+  | {
+      tipo: "pronto";
+      /** A pasta do dossiê já resolvida (origem das imagens). */
+      pasta: string;
+      pacote: PacoteAnalise;
+      conflitos: string[];
+      ofertas: Oferta[];
+    }
+  | { tipo: "cancelado" }
+  | { tipo: "erro"; mensagem: string };
+
+/** Cancela o wizard sem gravar (Esc ou Enter na pergunta de valor). */
+class CanceladoWizard extends Error {
+  constructor() {
+    super("cancelado");
+  }
+}
+
+/**
+ * Nova Análise (ticket 124), a parte que só lê e valida: pasta do dossiê,
+ * Aparelho detectado, link/loja/data, campos que faltam e montagem do pacote.
+ * Não grava nada e não faz rede; qualquer erro volta como mensagem e qualquer
+ * cancelamento é um resultado. A escrita fica com o wizard.
+ */
+export async function prepararNovaAnalise(
+  ambiente: AmbienteSelecao,
+  opcoes: OpcoesNovaAnalise,
+  diario: DiarioWizard,
+): Promise<PreparoDaAnalise> {
+  try {
+    return await conduzirNovaAnalise(ambiente, opcoes, diario);
+  } catch (causa) {
+    if (causa instanceof CanceladoWizard) {
+      return { tipo: "cancelado" };
+    }
+    return { tipo: "erro", mensagem: mensagemDaCausa(causa) };
+  }
+}
+
+async function conduzirNovaAnalise(
+  ambiente: AmbienteSelecao,
+  opcoes: OpcoesNovaAnalise,
+  diario: DiarioWizard,
+): Promise<PreparoDaAnalise> {
+  /** Pergunta um valor; com `--sim` não pergunta — o valor tem de existir. */
+  const pedir = async (pergunta: string, atual?: string): Promise<string> => {
+    if (opcoes.sim === true) {
+      if (atual === undefined || atual === "") {
+        throw new Error(
+          `--sim não pergunta nada: falta um valor para "${pergunta}" no dossiê ou nos argumentos.`,
+        );
+      }
+      return atual;
+    }
+    const resposta = await diario.perguntar(pergunta, atual);
+    if (resposta === null) {
+      throw new CanceladoWizard();
+    }
+    return resposta;
+  };
+
+  let pasta = opcoes.pasta;
+  if (pasta === undefined) {
+    const resposta = await pedir(
+      "Pasta do dossiê (com dossie.json, corpo.md e as imagens .webp)",
+    );
+    if (resposta.trim() === "") {
+      throw new Error("Informe o caminho da pasta do dossiê.");
+    }
+    pasta = resolve(resposta.trim());
+  }
+
+  const lido = lerDossieDaPasta(pasta);
+  const dossie: Record<string, unknown> =
+    lido.dossie !== null &&
+    typeof lido.dossie === "object" &&
+    !Array.isArray(lido.dossie)
+      ? { ...(lido.dossie as Record<string, unknown>) }
+      : {};
+
+  const aparelhoIdInicial =
+    typeof dossie.aparelhoId === "string" ? dossie.aparelhoId.trim() : "";
+  const aparelho = ambiente.dataset.find(
+    (item) => item.id === aparelhoIdInicial,
+  );
+  if (aparelho === undefined) {
+    throw new Error(
+      aparelhoIdInicial === ""
+        ? 'Dossiê: `aparelhoId` está vazio. Encontre o id com pnpm aparelho:buscar "<marca ou modelo>" e preencha o dossie.json.'
+        : `Dossiê: o Aparelho ${aparelhoIdInicial} não existe na base publicada. Rode pnpm build ou confira o id com pnpm aparelho:buscar.`,
+    );
+  }
+  diario.informar(`Aparelho: ${rotuloDoAparelho(aparelho)} (${aparelho.id})`);
+
+  let url =
+    opcoes.url ??
+    (await pedir("Link de afiliado (https do Mercado Livre ou da Amazon)"));
+  const sugestaoDeLoja = normalizarLoja(opcoes.loja) ?? lojaPorUrl(url) ?? "";
+  const respostaLoja = (
+    await pedir("Loja (Mercado Livre ou Amazon)", sugestaoDeLoja)
+  ).trim();
+  const loja = respostaLoja === "" ? sugestaoDeLoja : respostaLoja;
+  validarLink({ url, loja });
+
+  const dataNoDossie =
+    typeof dossie.data === "string" ? dossie.data.trim() : "";
+  const respostaData = (
+    await pedir(
+      "Data de publicação (YYYY-MM-DD)",
+      dataNoDossie === "" ? hojeIso() : dataNoDossie,
+    )
+  ).trim();
+  dossie.data = respostaData === "" ? dataNoDossie || hojeIso() : respostaData;
+
+  // Os campos que faltam no dossiê são perguntados um a um, na ordem do
+  // frontmatter. Esc cancela sem gravar nada.
+  for (const [chave, rotulo] of CAMPOS_CORRIGIVEIS) {
+    const atual =
+      typeof dossie[chave] === "string" ? String(dossie[chave]).trim() : "";
+    if (atual !== "") {
+      continue;
+    }
+    diario.informar(`Falta \`${chave}\` no dossie.json.`);
+    dossie[chave] = await pedir(rotulo);
+  }
+
+  const contexto = {
+    aparelhos: ambiente.dataset,
+    slugsExistentes: readdirSync(CAMINHOS.analises)
+      .filter((nome) => nome.endsWith(".mdx"))
+      .map((nome) => nome.replace(/\.mdx$/, "")),
+    aparelhosComAnalise: new Set(
+      ambiente.analises.map((analise) => analise.aparelhoId),
+    ),
+    aparelhosComOferta: new Set(
+      ambiente.ofertas.map((oferta) => oferta.aparelhoId),
+    ),
+    arquivos: new Set(lido.arquivos),
+  };
+
+  // Em erro, nada é gravado e o wizard oferece corrigir um campo, mantendo as
+  // respostas já lidas. `--sim` não pergunta: o erro volta como resultado.
+  let pacote: PacoteAnalise | undefined;
+  let tentativas = 0;
+  while (pacote === undefined) {
+    tentativas += 1;
+    try {
+      pacote = construirPacote(dossie, lido.corpo, { url, loja }, contexto);
+    } catch (causa) {
+      diario.avisar(mensagemDaCausa(causa));
+      if (opcoes.sim === true || tentativas >= 5) {
+        return { tipo: "erro", mensagem: "" };
+      }
+      const campo = (
+        await pedir(
+          "Corrigir um campo? Digite slug, titulo, descricao, imagem, imagemAlt, data ou link — Enter cancela",
+        )
+      ).trim();
+      if (campo === "") {
+        return { tipo: "cancelado" };
+      }
+      if (campo === "link") {
+        const valor = (
+          await pedir("Novo link de afiliado (https)", url)
+        ).trim();
+        if (valor === "") {
+          return { tipo: "cancelado" };
+        }
+        url = valor;
+        continue;
+      }
+      const rotulo = CAMPOS_CORRIGIVEIS.find(([nome]) => nome === campo)?.[1];
+      if (rotulo === undefined) {
+        throw new Error(
+          `Campo desconhecido: ${campo}. Corrija o dossiê e rode de novo.`,
+        );
+      }
+      dossie[campo] = await pedir(`Novo valor de ${rotulo}`);
+    }
+  }
+
+  return {
+    tipo: "pronto",
+    pasta,
+    pacote,
+    conflitos: conflitosDeImagens(pacote),
+    ofertas: ofertasComNovaOferta(ambiente.ofertas, pacote.oferta),
+  };
+}
+
+/**
+ * Nova Análise (ticket 124): o wizard completo. Recebe a pasta de dossiê e o
+ * link de afiliado, guia os campos que faltarem, mostra o resumo do que será
+ * criado, grava com confirmação explícita e oferece uma vitrine no fim. O texto
+ * da prosa vem do dossiê: o script não chama LLM/API, não faz rede e não
+ * inventa texto, preço, dado nem imagem.
+ */
+async function menuNovaAnalise(
+  ambiente: AmbienteSelecao,
+  opcoes: OpcoesNovaAnalise = {},
+): Promise<void> {
+  process.stdout.write("\x1b[2J\x1b[H");
+  console.log("Nova Análise");
+  console.log(
+    "Monta a Análise (MDX), as imagens e a Oferta a partir de uma pasta de dossiê. Nada é gravado antes da confirmação.",
+  );
+  console.log("");
+
+  const resultado = await prepararNovaAnalise(ambiente, opcoes, {
+    perguntar,
+    avisar: (mensagem) => console.error(mensagem),
+    informar: (mensagem) => console.log(mensagem),
+  });
+
+  if (resultado.tipo === "cancelado") {
+    console.log("Nada foi gravado.");
+    return;
+  }
+  if (resultado.tipo === "erro") {
+    if (resultado.mensagem !== "") {
+      console.error(resultado.mensagem);
+    }
+    console.log("Nada foi gravado.");
+    await pausar();
+    return;
+  }
+
+  const { pacote, conflitos, ofertas, pasta } = resultado;
+  console.log("");
+  console.log(resumirPacote(pacote, conflitos));
+  console.log("");
+
+  if (opcoes.sim !== true) {
+    const confirmacao = await perguntar(
+      "Gravar agora? Digite s para gravar; Enter cancela",
+    );
+    if (confirmacao === null || !/^s(im)?$/i.test(confirmacao.trim())) {
+      console.log("Nada foi gravado.");
+      return;
+    }
+  }
+
+  let gravacao: ReturnType<typeof gravarPacote>;
+  try {
+    gravacao = gravarPacote({
+      pacote,
+      pasta,
+      sobrescrever: conflitos.length > 0,
+    });
+  } catch (causa) {
+    console.error(`Nada foi gravado: ${mensagemDaCausa(causa)}`);
+    await pausar();
+    return;
+  }
+  gravarOfertas(CAMINHOS.ofertas, ofertas);
+
+  // A porta final continua o build: a validação local só evita o erro óbvio.
+  let validacao: string;
+  try {
+    const frontmatters = frontmattersDoDiretorio(CAMINHOS.analises);
+    validarAnalises(frontmatters);
+    validarOfertas(ofertas, new Set(ambiente.dataset.map((item) => item.id)));
+    validacao = `${frontmatters.length} Análise(s) e ${ofertas.length} Oferta(s) passaram no contrato local.`;
+  } catch (causa) {
+    validacao = `ATENÇÃO: a validação local falhou depois da gravação: ${mensagemDaCausa(causa)}`;
+  }
+
+  ambiente.ofertas = ofertas;
+  ambiente.analises.push({
+    aparelhoId: pacote.frontmatter.aparelhoId,
+    imagem: pacote.frontmatter.imagem,
+    titulo: pacote.frontmatter.titulo,
+    slug: pacote.frontmatter.slug,
+  });
+  recalcularContexto(ambiente);
+
+  console.log("");
+  console.log(`Análise criada: ${pacote.caminhoMdx}`);
+  console.log(
+    `Imagens copiadas (${gravacao.imagens.length}) para src/${pacote.caminhoImagens}/`,
+  );
+  console.log(
+    `Oferta acrescentada em ofertas.json: ${pacote.oferta.loja} — ${pacote.oferta.url}`,
+  );
+  console.log(validacao);
+  console.log(LEMBRETE_DE_CHECKS);
+
+  if (opcoes.sim === true) {
+    console.log(
+      "Coloque numa vitrine depois com: pnpm selecao (Hero, Aparelhos em destaque ou Catálogo).",
+    );
+    return;
+  }
+
+  const vitrine = await perguntar(
+    "Colocar numa vitrine agora? h = hero · d = Aparelhos em destaque · c = catálogo · Enter pula",
+  );
+  const escolha = (vitrine ?? "").trim().toLowerCase();
+  if (escolha === "h") {
+    await menuHero(ambiente);
+  } else if (escolha === "d") {
+    await menuDestaques(ambiente);
+  } else if (escolha === "c") {
+    await menuCatalogo(ambiente);
+  } else {
+    console.log("Vitrine não alterada.");
+  }
+}
+
 async function menuInterativo(): Promise<void> {
   if (process.stdin.isTTY !== true) {
     console.log(
-      "O menu interativo precisa de um terminal (TTY). Use um subcomando: pnpm selecao listar, verificar-links, definir-hero, definir-destaques, definir-catalogo ou editar-oferta.",
+      "O menu interativo precisa de um terminal (TTY). Use um subcomando: pnpm selecao listar, verificar-links, definir-hero, definir-destaques, definir-catalogo, editar-oferta ou nova-analise.",
     );
     process.exitCode = 1;
     return;
@@ -1128,6 +1533,8 @@ async function menuInterativo(): Promise<void> {
         await menuCatalogo(ambiente);
       } else if (opcao === "5") {
         await menuOfertas(ambiente);
+      } else if (opcao === "6") {
+        await menuNovaAnalise(ambiente);
       }
     }
   } finally {
@@ -1217,6 +1624,31 @@ async function executarComando(
       );
       break;
     }
+    case "nova-analise": {
+      const pasta = resto[0];
+      if (pasta === undefined) {
+        throw new Error("nova-analise: informe o caminho da pasta do dossiê.");
+      }
+      const url = lerFlag(resto, "--url");
+      if (url === undefined) {
+        throw new Error(
+          "nova-analise: informe --url com o link https de afiliado (Mercado Livre ou Amazon).",
+        );
+      }
+      const sim = resto.includes("--sim");
+      if (!sim && process.stdin.isTTY !== true) {
+        throw new Error(
+          "nova-analise: sem terminal o wizard não pergunta; acrescente --sim para confirmar e gravar o pacote já validado.",
+        );
+      }
+      await menuNovaAnalise(ambiente, {
+        pasta: resolve(pasta),
+        url,
+        loja: lerFlag(resto, "--loja"),
+        sim,
+      });
+      return;
+    }
     case "editar-oferta": {
       const aparelhoId = resto[0];
       if (aparelhoId === undefined) {
@@ -1259,7 +1691,7 @@ async function executarComando(
     }
     default:
       throw new Error(
-        `Comando desconhecido: ${comando ?? "(vazio)"}. Use listar, verificar-links, definir-hero, definir-destaques, definir-catalogo ou editar-oferta.`,
+        `Comando desconhecido: ${comando ?? "(vazio)"}. Use listar, verificar-links, definir-hero, definir-destaques, definir-catalogo, editar-oferta ou nova-analise.`,
       );
   }
   console.log(LEMBRETE_DE_CHECKS);

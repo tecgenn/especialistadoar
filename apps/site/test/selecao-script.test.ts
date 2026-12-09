@@ -1,11 +1,21 @@
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
-import { describe, expect, it } from "vitest";
-import type { AmbienteSelecao } from "../scripts/selecao.ts";
+import { describe, expect, it, vi } from "vitest";
+import type { AmbienteSelecao, DiarioWizard } from "../scripts/selecao.ts";
 import {
   alternarMarcado,
   aparelhosElegiveis,
   lerFrontmatter,
   montarResumo,
+  prepararNovaAnalise,
   renderizarMenuPrincipal,
   rotuloDoAparelho,
   serializarSelecao,
@@ -100,8 +110,13 @@ describe("menu do script", () => {
     expect(menu).toContain("Ofertas");
     expect(menu).toContain("Sair");
     expect(menu).not.toContain("1. Links quebrados");
-    expect(menu).not.toContain("Nova Análise");
     expect(menu).not.toContain("Análises sem Oferta");
+    // Ticket 124: a Nova Análise entra antes de Sair, sem mover as demais.
+    expect(menu).toContain(
+      "Nova Análise — cria a Análise e a Oferta a partir de uma pasta de dossiê",
+    );
+    expect(menu.indexOf("Nova Análise")).toBeLessThan(menu.indexOf("Sair"));
+    expect(menu.indexOf("Ofertas")).toBeLessThan(menu.indexOf("Nova Análise"));
   });
 
   it("marca e desmarca sem passar do limite da tela", () => {
@@ -182,6 +197,192 @@ describe("menu do script", () => {
     });
     expect(resumo).toContain("### Pendência da seleção");
     expect(resumo).toContain("Aparelho inexistente");
+  });
+});
+
+describe("wizard da Nova Análise (ticket 124)", () => {
+  /** Um diário com respostas injetadas, na ordem em que o wizard perguntar. */
+  function diarioDe(respostas: (string | null)[]): {
+    diario: DiarioWizard;
+    perguntas: string[];
+    avisos: string[];
+    informes: string[];
+  } {
+    const fila = [...respostas];
+    const perguntas: string[] = [];
+    const avisos: string[] = [];
+    const informes: string[] = [];
+    return {
+      diario: {
+        perguntar: async (mensagem, atual) => {
+          perguntas.push(
+            atual === undefined ? mensagem : `${mensagem} [${atual}]`,
+          );
+          return fila.length === 0 ? null : (fila.shift() ?? null);
+        },
+        avisar: (mensagem) => avisos.push(mensagem),
+        informar: (mensagem) => informes.push(mensagem),
+      },
+      perguntas,
+      avisos,
+      informes,
+    };
+  }
+
+  const ambienteLimpo: AmbienteSelecao = {
+    ...ambiente,
+    analises: [],
+    ofertas: [],
+  };
+
+  function pastaDeDossie(sobrescrever: Record<string, unknown> = {}): string {
+    const pasta = mkdtempSync(join(tmpdir(), "wizard-124-"));
+    writeFileSync(
+      join(pasta, "dossie.json"),
+      JSON.stringify(
+        {
+          aparelhoId: A,
+          slug: "marca-modelo-12000-analise",
+          descricao: "Análise com os dados do INMETRO.",
+          data: "2026-12-09",
+          imagem: "abertura.webp",
+          imagemAlt: "Unidade interna branca do split, vista de frente",
+          imagens: [
+            {
+              arquivo: "abertura.webp",
+              alt: "Unidade interna branca do split, vista de frente",
+              abertura: true,
+            },
+          ],
+          ...sobrescrever,
+        },
+        null,
+        2,
+      ),
+    );
+    writeFileSync(
+      join(pasta, "corpo.md"),
+      "## Vale a pena?\n\nVale para quem tem 220 V no ponto.\n",
+    );
+    writeFileSync(join(pasta, "abertura.webp"), "RIFF\u0000WEBP");
+    return pasta;
+  }
+
+  it("guia o campo que falta e a loja, sem gravar nem tocar na rede", async () => {
+    const buscar = vi.spyOn(globalThis, "fetch");
+    const pasta = pastaDeDossie();
+    const analisesAntes = readdirSync("apps/site/src/content/analises").sort();
+    const ofertasAntes = readFileSync("apps/site/ofertas.json", "utf8");
+    const { diario, perguntas, informes } = diarioDe([
+      "", // loja: mantém a Amazon que a URL revelou
+      "", // data: mantém 2026-12-09 do dossiê
+      "Marca Modelo 12.000 BTUs: vale a pena?", // titulo, o campo que faltava
+    ]);
+
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, url: "https://amzn.to/45abcde" },
+      diario,
+    );
+
+    expect(resultado.tipo).toBe("pronto");
+    if (resultado.tipo !== "pronto") {
+      return;
+    }
+    expect(resultado.pacote.frontmatter.titulo).toBe(
+      "Marca Modelo 12.000 BTUs: vale a pena?",
+    );
+    expect(resultado.pacote.oferta).toMatchObject({
+      aparelhoId: A,
+      loja: "Amazon",
+    });
+    expect(resultado.pasta).toBe(pasta);
+    expect(perguntas[0]).toContain("Loja (Mercado Livre ou Amazon) [Amazon]");
+    expect(informes[0]).toContain("Aparelho: MARCA MODELO A");
+    expect(informes.join("\n")).toContain("Falta `titulo` no dossie.json.");
+
+    // Nada é gravado na preparação e nenhuma chamada de rede acontece.
+    expect(readdirSync("apps/site/src/content/analises").sort()).toEqual(
+      analisesAntes,
+    );
+    expect(readFileSync("apps/site/ofertas.json", "utf8")).toBe(ofertasAntes);
+    expect(buscar).not.toHaveBeenCalled();
+    buscar.mockRestore();
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("pergunta a loja quando a URL não a revela", async () => {
+    const pasta = pastaDeDossie({
+      titulo: "Marca Modelo 12.000 BTUs: vale a pena?",
+    });
+    const { diario, perguntas } = diarioDe([
+      "Amazon", // loja: a URL não diz qual é
+      "", // data
+    ]);
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, url: "https://loja-de-afiliado.example/produto" },
+      diario,
+    );
+    expect(resultado.tipo).toBe("pronto");
+    expect(perguntas[0]).toContain("Loja (Mercado Livre ou Amazon)");
+    expect(perguntas[0]).not.toContain("[Amazon]");
+    if (resultado.tipo === "pronto") {
+      expect(resultado.pacote.oferta.loja).toBe("Amazon");
+    }
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("em erro de validação oferece corrigir um campo e mantém o que já foi lido", async () => {
+    const pasta = pastaDeDossie({
+      slug: "Slug Inválido",
+      titulo: "Marca Modelo 12.000 BTUs: vale a pena?",
+    });
+    const { diario, avisos, perguntas } = diarioDe([
+      "", // loja
+      "", // data
+      "slug", // campo a corrigir
+      "marca-modelo-12000-analise", // novo valor
+    ]);
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, url: "https://amzn.to/45abcde" },
+      diario,
+    );
+    expect(avisos[0]).toContain("`slug`");
+    expect(perguntas[2]).toContain("Corrigir um campo?");
+    expect(resultado.tipo).toBe("pronto");
+    if (resultado.tipo === "pronto") {
+      expect(resultado.pacote.frontmatter.slug).toBe(
+        "marca-modelo-12000-analise",
+      );
+      expect(resultado.ofertas).toHaveLength(1);
+    }
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("cancela sem gravar e devolve o erro do Aparelho inexistente", async () => {
+    const pasta = pastaDeDossie();
+    const cancelada = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, url: "https://amzn.to/45abcde" },
+      diarioDe([null]).diario,
+    );
+    expect(cancelada).toEqual({ tipo: "cancelado" });
+
+    rmSync(pasta, { recursive: true, force: true });
+
+    const outra = pastaDeDossie({ aparelhoId: "ap-ffffffffffff" });
+    const inexistente = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta: outra, url: "https://amzn.to/45abcde" },
+      diarioDe([]).diario,
+    );
+    rmSync(outra, { recursive: true, force: true });
+    expect(inexistente).toMatchObject({ tipo: "erro" });
+    if (inexistente.tipo === "erro") {
+      expect(inexistente.mensagem).toContain("não existe na base publicada");
+    }
   });
 });
 

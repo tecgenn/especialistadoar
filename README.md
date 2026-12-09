@@ -135,9 +135,82 @@ checks (`pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm te
 O fluxo de conteúdo é **dossiê + imagens WebP + link de afiliado → Análise +
 Oferta**: o texto editorial vem do dossiê, as imagens ficam em
 `src/assets/analises/<slug>/`, e a Oferta é criada junto com a Análise em
-`ofertas.json` (a invariante é que não existe Análise sem Oferta). O passo a passo do
-`Nova Análise` fica no ticket 124; até lá, a Análise em MDX e a Oferta são
-criadas no mesmo PR.
+`ofertas.json` (a invariante é que não existe Análise sem Oferta). O menu
+principal tem a opção **Nova Análise** para montar esse pacote num passo só —
+veja [Criar uma Análise a partir de um dossiê](#criar-uma-análise-a-partir-de-um-dossiê).
+
+## Criar uma Análise a partir de um dossiê
+
+O `pnpm selecao` → **Nova Análise** monta o pacote de publicação a partir de uma
+**pasta de dossiê**: `dossie.json`, `corpo.md` e as imagens `.webp`. A prosa é
+escrita fora do script (pelo responsável, a partir dos dados oficiais); o script
+não chama LLM nem API e não inventa texto, preço, dado ou imagem. Ele só valida,
+copia e monta.
+
+A pasta é um **insumo de trabalho**: pode ficar em qualquer lugar, não precisa
+estar no repositório e **não é publicada**. O que é versionado é o MDX, as
+imagens escolhidas em `src/assets/analises/<slug>/` e a Oferta em `ofertas.json`.
+Os modelos completos estão em [`docs/templates/dossie.json.template`](docs/templates/dossie.json.template)
+e [`docs/templates/corpo.md.template`](docs/templates/corpo.md.template).
+
+```
+springer-12000/            # a pasta de trabalho (fora do repositório, de preferência)
+├── dossie.json            # metadados + lista de imagens
+├── corpo.md               # a prosa, com os placeholders {{imagem:arquivo.webp}}
+├── abertura.webp
+└── fluxo-de-ar.webp       # ou imagens/fluxo-de-ar.webp
+```
+
+**`dossie.json`** — `aparelhoId` (`ap-<12 hex>`), `slug`, `titulo`, `descricao`,
+`data` (YYYY-MM-DD), `imagem` (a abertura) e `imagemAlt`, mais `imagens`: a lista
+de `{ arquivo, alt, foco?, legenda?, abertura? }`. Só os arquivos listados em
+`imagens` são copiados, e a abertura precisa estar na lista com o mesmo `alt` de
+`imagemAlt`. `foco` ("50% 60%") vale só na abertura. As imagens precisam ser
+WebP; o script copia os bytes, sem recomprimir.
+
+**`corpo.md`** — a prosa da Análise. A **abertura é inserida pelo script no
+topo**; as outras figuras entram pelo placeholder `{{imagem:fluxo-de-ar.webp}}`,
+numa linha sozinha. O placeholder com arquivo não declarado, inline no meio do
+parágrafo ou apontando a abertura é recusado antes de qualquer escrita.
+
+```bash
+pnpm build                # a base servida precisa estar atualizada (aparelhoId)
+pnpm selecao              # menu → "Nova Análise"
+# ou, por argumento:
+pnpm selecao nova-analise ~/dossies/springer-12000 --url https://… [--loja "Amazon"]
+```
+
+O wizard mostra o **Aparelho detectado** (marca, modelo, capacidade) e pergunta
+— ou confirma — a pasta, o **link de afiliado**, a **loja** (Mercado Livre ou
+Amazon: reconhecida pela URL; se não der, pergunta em vez de adivinhar) e a
+**data** (padrão hoje), mais os campos que faltarem no `dossie.json`, um a um.
+Depois valida tudo **antes de escrever**: Aparelho na base, `slug` único, nenhuma
+Análise nem Oferta anterior para o mesmo `aparelhoId`, `corpo.md` e todas as
+imagens presentes, link https das duas lojas e os campos obrigatórios do
+frontmatter. Em erro, nada é gravado e a mensagem nomeia o campo ou arquivo e o
+que fazer; o wizard deixa corrigir um campo e tentar de novo sem perder as
+respostas já lidas.
+
+A gravação só acontece depois do **resumo do que será criado e alterado** e de
+uma confirmação explícita:
+
+- cria `src/content/analises/<slug>.mdx`, com frontmatter, imports do
+  `astro:assets`, a figura de abertura e o corpo com os placeholders trocados
+  por figuras;
+- copia as imagens para `src/assets/analises/<slug>/` (sem sobrescrever arquivo
+  existente sem confirmação);
+- acrescenta a Oferta `{ aparelhoId, loja, url }` ao fim do `ofertas.json`, sem
+  duplicar o Aparelho.
+
+Ao terminar, roda a validação local do contrato (Análise + Oferta), imprime o
+lembrete dos checks — o script **não executa o build** e **não commita** — e
+oferece **“Colocar numa vitrine agora?”** (hero, Aparelhos em destaque ou
+catálogo), reusando as telas do próprio menu. Pular é uma resposta válida: a
+seleção fica para depois, e o Aparelho já é elegível assim que a Análise e a
+Oferta existem.
+
+O script é determinístico: a validação local evita o erro óbvio, mas o `build`,
+os testes e a revisão continuam sendo a porta de entrada do PR.
 
 ## Buscar o `id` de um Aparelho para o frontmatter
 
@@ -223,6 +296,11 @@ Texto editorial, com números próprios...
 - `data` pode ficar sem aspas; o build normaliza para `YYYY-MM-DD`.
 - Imagens entram pelo componente de imagem do Astro (`astro:assets`), com `alt`.
 - O **template da Análise monta os CTAs** — o MDX não repete Oferta nem CTA.
+
+O caminho recomendado é não escrever este arquivo à mão: um dossiê + o
+`pnpm selecao` → **Nova Análise** gera o MDX, copia as imagens e cria a Oferta no
+mesmo passo, com o frontmatter validado (veja "Criar uma Análise a partir de
+um dossiê", acima).
 
 ## Comparar aparelhos
 
