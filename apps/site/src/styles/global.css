@@ -3344,8 +3344,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   }
 
   .assistente-cartao,
-  .assistente-contador-botao,
-  .assistente-analisado {
+  .assistente-contador-botao {
     transition-property: background-color, border-color;
   }
 }
@@ -3801,73 +3800,29 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
 .assistente-analisados-lista {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: start;
   gap: var(--esp-3);
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.assistente-analisado {
-  display: grid;
-  align-content: start;
-  gap: var(--esp-2);
-  height: 100%;
-  padding: var(--esp-4);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-sm);
-  background: var(--giz);
-  color: var(--tinta);
-  text-decoration: none;
-  transition:
-    border-color var(--mov-hover) var(--curva),
-    transform var(--mov-hover) var(--curva);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .assistente-analisado:hover {
-    border-color: var(--grafite);
+@media (min-width: 40rem) {
+  .assistente-analisados-lista {
+    grid-template-columns: repeat(2, minmax(0, 26rem));
   }
 }
 
-@media (hover: hover) and (pointer: fine) and (
-    prefers-reduced-motion: no-preference
-  ) {
-  .assistente-analisado:hover {
-    transform: translateY(-2px);
-  }
-
-  .assistente-analisado:active {
-    transform: translateY(1px) scale(0.985);
+@media (min-width: 64rem) {
+  .assistente-analisados-lista {
+    grid-template-columns: repeat(3, minmax(0, 26rem));
   }
 }
 
-.assistente-analisado:focus-visible {
-  outline: 2px solid var(--foco);
-  outline-offset: 2px;
-}
-
-.assistente-analisado-selo {
-  justify-self: start;
-  padding: var(--esp-1) var(--esp-2);
-  border: 1px solid var(--foco);
-  border-radius: var(--raio-xs);
-  color: var(--foco-texto);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-  font-weight: var(--peso-medio);
-  letter-spacing: var(--tracking-rotulo);
-  text-transform: uppercase;
-}
-
-.assistente-analisado-titulo {
-  font-weight: var(--peso-medio);
-}
-
-.assistente-analisado-modelo {
-  color: var(--grafite);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-pequeno);
+.assistente-analisados-lista > li {
+  display: flex;
+  min-width: 0;
 }
 
 .assistente-analisados-tabela {
@@ -3877,8 +3832,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 @media (max-width: 40rem) {
   .assistente-formas,
   .assistente-dimensoes,
-  .assistente-cartoes,
-  .assistente-analisados-lista {
+  .assistente-cartoes {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -5393,6 +5347,15 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   font-variant-numeric: tabular-nums;
 }
 
+/* O slot preenchido usa o Cartão de Aparelho como superfície (ticket 122): a
+   caixa externa perde padding, borda e fundo para não emoldurar o cartão duas
+   vezes. O índice posicional continua acima, no fluxo do slot. */
+.comparar-slot--preenchido {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
 .comparar-campo {
   display: grid;
   gap: var(--esp-2);
@@ -5449,48 +5412,12 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   font-size: var(--texto-rotulo);
 }
 
-.comparar-cartao {
-  display: grid;
-  align-content: start;
-  gap: var(--esp-2);
-  min-width: 0;
-}
-
-.comparar-cartao-marca {
-  overflow-wrap: anywhere;
-}
-
-.comparar-cartao-modelo {
-  margin: 0;
-  font-family: var(--fonte-interface);
-  font-size: var(--texto-bloco);
-  font-weight: var(--peso-semi);
-  line-height: var(--entrelinha-apertada);
-  overflow-wrap: anywhere;
-}
-
-.comparar-cartao-resumo {
-  margin: 0;
-  color: var(--grafite);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-pequeno);
-  font-variant-numeric: tabular-nums;
-}
-
 .comparar-cartao-acoes {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--esp-2);
   margin-top: var(--esp-3);
-}
-
-/* O CTA de Oferta no cartão (ticket 59) entra na área de ações, antes de
-   "Trocar", e fala a mesma língua da ficha (ticket 69). A matriz continua sem
-   qualquer elemento comercial. */
-.comparar-cartao-acoes .oferta-cartao {
-  margin-inline-end: auto;
-  font-size: var(--texto-pequeno);
 }
 
 .comparar-acao {

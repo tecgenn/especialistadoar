@@ -1,19 +1,107 @@
 ---
+import { getImage } from "astro:assets";
 import consultaJson from "@dados/consulta.json";
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
 import Assistente from "../../components/Assistente.tsx";
 import { carregarAnalises } from "../../conteudo/analises.ts";
+import { carregarFiltros } from "../../conteudo/filtros.ts";
+import { imagemDaAnalise } from "../../conteudo/imagens.ts";
+import { ofertasPublicadas } from "../../conteudo/ofertas.ts";
+import { lerSelecao } from "../../conteudo/selecao.ts";
 import Base from "../../layouts/Base.astro";
-import { agruparAnalisadosPorCapacidade } from "../../lib/analises.ts";
+import { mapaPorAparelho } from "../../lib/analises.ts";
+import { CAPACIDADES_COMERCIAIS } from "../../lib/assistente.ts";
+import {
+  type CartaoComImagem,
+  cartaoDoItem,
+} from "../../lib/cartao-aparelho.ts";
+import { destaquesPorCapacidade } from "../../lib/home.ts";
+import { indexarOfertas } from "../../lib/ofertas.ts";
+import {
+  CAPACIDADE_INICIAL_HERO,
+  criarContextoSelecao,
+  validarSelecao,
+} from "../../lib/selecao.ts";
 
-// Os cards de Aparelhos analisados (ticket 42) são montados no build: a ilha
-// recebe o mapa capacidade → analisados pronto e só consulta pelo valor
+// Os cartões do resultado (tickets 42 e 122) são montados no build com a mesma
+// lista de Aparelhos em destaque por capacidade da home (`destaques` da
+// seleção, com a regra automática quando não há lista). A ilha recebe o mapa
+// capacidade → cartão já com a imagem otimizada e só consulta pelo valor
 // recomendado, sem nenhuma chamada de rede no cliente.
+const dataset = consultaJson as ItemConsulta[];
 const { analises } = await carregarAnalises();
-const analisados = agruparAnalisadosPorCapacidade(
-  analises,
-  consultaJson as ItemConsulta[],
+const ofertas = ofertasPublicadas();
+const ofertasPorAparelho = indexarOfertas(ofertas);
+const filtros = carregarFiltros();
+const { selecao } = validarSelecao(
+  lerSelecao(),
+  criarContextoSelecao({
+    dataset,
+    analises,
+    ofertas,
+    capacidadesDestaques: filtros.btus,
+    capacidadesComerciais: CAPACIDADES_COMERCIAIS,
+    capacidadeInicialHero: CAPACIDADE_INICIAL_HERO,
+  }),
 );
+
+const indiceDestaques = {
+  dataset,
+  analisesPorAparelho: mapaPorAparelho(analises),
+  ofertasPorAparelho,
+};
+const itensPorId = new Map(dataset.map((item) => [item.id, item]));
+
+// O cartão ocupa até um terço da largura de leitura no desktop, uma coluna no
+// celular e a largura do shell entre 640 px e 1024 px.
+const TAMANHOS_DA_FOTO_ASSISTENTE =
+  "(min-width: 64rem) 20rem, (min-width: 40rem) 30vw, 100vw";
+
+const cartoes = new Map<number, CartaoComImagem[]>();
+for (const capacidadeBtu of CAPACIDADES_COMERCIAIS) {
+  const daCapacidade = await Promise.all(
+    destaquesPorCapacidade(indiceDestaques, capacidadeBtu, selecao).map(
+      async (destaque): Promise<CartaoComImagem | undefined> => {
+        const item = itensPorId.get(destaque.aparelhoId);
+        const metadados = imagemDaAnalise(destaque.analise.imagem);
+        if (item === undefined || metadados === undefined) {
+          return undefined;
+        }
+        const foto = await getImage({
+          src: metadados,
+          widths: [360, 540, 720],
+          format: "webp",
+        });
+        return {
+          cartao: cartaoDoItem({
+            item,
+            analise: {
+              url: destaque.analise.url,
+              titulo: destaque.analise.titulo,
+              imagemAlt: destaque.analise.imagemAlt,
+              imagemFoco: destaque.analise.imagemFoco,
+            },
+            ofertas: destaque.ofertas,
+            formato: "retrato",
+          }),
+          imagem: {
+            src: foto.src,
+            srcSet: foto.srcSet.attribute,
+            sizes: TAMANHOS_DA_FOTO_ASSISTENTE,
+            largura: Number(foto.attributes.width),
+            altura: Number(foto.attributes.height),
+          },
+        };
+      },
+    ),
+  );
+  const cartoesDaCapacidade = daCapacidade.filter(
+    (cartao): cartao is CartaoComImagem => cartao !== undefined,
+  );
+  if (cartoesDaCapacidade.length > 0) {
+    cartoes.set(capacidadeBtu, cartoesDaCapacidade);
+  }
+}
 
 const descricao =
   "Descubra quantos BTUs o seu ambiente pede em cinco perguntas: metragem, incidência de sol, pessoas, eletrônicos e janelas. O resultado mostra os fatores, a confiança e orientações.";
@@ -48,5 +136,5 @@ const jsonLd: Record<string, unknown> = {
     por heurística, não um Valor oficial do INMETRO.
   </p>
 
-  <Assistente client:load analisados={analisados} />
+  <Assistente client:load cartoes={cartoes} />
 </Base>

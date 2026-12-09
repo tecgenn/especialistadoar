@@ -4,6 +4,7 @@ import {
   type CartaoDeAparelho,
   classesDoCartao,
   mostraFoto,
+  mostraLogoDaMarca,
 } from "../../lib/cartao-aparelho.ts";
 import { formatarFaixa } from "../../lib/ficha.ts";
 import { formatarCapacidade, formatarClasse } from "../../lib/home.ts";
@@ -23,7 +24,13 @@ import LogoMarcaIsla from "./LogoMarcaIsla.tsx";
 export interface Props {
   cartao: CartaoDeAparelho;
   /** A foto otimizada no build; só o formato `retrato` a usa. */
-  imagem?: { src: string; largura: number; altura: number };
+  imagem?: {
+    src: string;
+    srcSet?: string;
+    sizes?: string;
+    largura: number;
+    altura: number;
+  };
   /** Conteúdo do formato `slot`: custo e as ações da página hospedeira. */
   children?: ReactNode;
 }
@@ -44,6 +51,8 @@ export default function CartaoAparelhoIsla({
         <span className="cartao-aparelho-foto">
           <img
             src={imagem.src}
+            srcSet={imagem.srcSet}
+            sizes={imagem.sizes}
             alt={analise.imagemAlt ?? ""}
             width={imagem.largura}
             height={imagem.altura}
@@ -58,7 +67,11 @@ export default function CartaoAparelhoIsla({
         <div className="cartao-aparelho-dado cartao-aparelho-dado--marca">
           <dt>Marca:</dt>
           <dd>
-            <LogoMarcaIsla marca={cartao.marca} />
+            {mostraLogoDaMarca(cartao) ? (
+              <LogoMarcaIsla marca={cartao.marca} />
+            ) : (
+              <span className="marca-logo-fallback">{cartao.marca.trim()}</span>
+            )}
           </dd>
         </div>
         <div className="cartao-aparelho-dado cartao-aparelho-dado--modelo">

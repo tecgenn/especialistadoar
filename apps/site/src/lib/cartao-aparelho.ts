@@ -49,9 +49,37 @@ export interface CartaoDeAparelho {
   formato: FormatoDoCartao;
 }
 
+/**
+ * A foto já resolvida no build para o cartão nas ilhas: `getImage` devolve o
+ * `src`, o `srcSet` responsivo e as dimensões reais, então o cliente não baixa
+ * nada além da própria imagem otimizada.
+ */
+export interface ImagemDoCartao {
+  src: string;
+  srcSet?: string;
+  sizes?: string;
+  largura: number;
+  altura: number;
+}
+
+/** O par cartão + foto que as ilhas recebem prontos do build. */
+export interface CartaoComImagem {
+  cartao: CartaoDeAparelho;
+  imagem?: ImagemDoCartao;
+}
+
 /** O cartão usa a foto apenas no formato `retrato` e quando há imagem. */
 export function mostraFoto(cartao: CartaoDeAparelho): boolean {
   return cartao.formato === "retrato";
+}
+
+/**
+ * A marca em logotipo só aparece nos formatos de vitrine. O `slot` da
+ * Comparação não baixa imagem nenhuma: a placa escreve o nome da marca em
+ * texto, como o campo de busca já fazia.
+ */
+export function mostraLogoDaMarca(cartao: CartaoDeAparelho): boolean {
+  return cartao.formato !== "slot";
 }
 
 /** A classe do cartão para o formato, junto da base. */
@@ -70,8 +98,10 @@ export function cartaoDoItem(entrada: {
     ItemConsulta,
     "id" | "marca" | "modelo" | "capacidadesBtu" | "classes" | "idrs"
   >;
-  analise: AnaliseDoCartao;
-  ofertas: readonly OfertaExibida[];
+  /** Opcional: o slot da Comparação aceita Aparelho sem Análise publicada. */
+  analise?: AnaliseDoCartao;
+  /** Opcional: o slot da Comparação aceita Aparelho sem Oferta. */
+  ofertas?: readonly OfertaExibida[];
   formato: FormatoDoCartao;
 }): CartaoDeAparelho {
   return {

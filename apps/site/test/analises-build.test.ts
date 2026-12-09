@@ -2580,14 +2580,36 @@ describe("build com uma Análise de fixture", () => {
       painel12000.match(/class="home-destaque-cartao"/g) ?? [],
     ).toHaveLength(3);
 
-    // Os cards de Aparelhos analisados do Assistente (ticket 42) são montados
-    // no build: o mapa capacidade → analisados viaja nas props da ilha, então a
-    // página traz a Análise sem baixar analises.json no cliente. O Aparelho
-    // Ausente não gera card.
+    // Os cartões do Assistente (ticket 122) são montados no build a partir da
+    // mesma lista de Aparelhos em destaque por capacidade da home: o mapa
+    // capacidade → cartões viaja nas props da ilha com Análise, Oferta e a foto
+    // já otimizada, então o cliente não baixa analises.json nem ofertas.json.
     const htmlAssistente = lerHtml("assistente");
-    expect(htmlAssistente).toContain(`/analises/${valida.slug}/`);
-    expect(htmlAssistente).toContain(valida.titulo);
+    for (const analise of [valida9000, valida, validaGree, validaAufit]) {
+      expect(htmlAssistente).toContain(`/analises/${analise.slug}/`);
+    }
+    for (const ofertaDoCartao of [
+      ofertaOutraCapacidade,
+      oferta,
+      ofertaAmazon,
+      ofertaGree,
+      ofertaAufit,
+    ]) {
+      expect(htmlAssistente).toContain(ofertaDoCartao.url);
+    }
+    // Capacidade só com Oferta não vira cartão; o Aparelho fora da tabela também
+    // não aparece.
+    expect(htmlAssistente).not.toContain(ofertaSemDestaque.url);
     expect(htmlAssistente).not.toContain(`/analises/${ausente.slug}/`);
+    // Três cartões de 12.000 e um de 9.000, todos no formato `retrato` e com a
+    // foto resolvida no build.
+    expect(
+      htmlAssistente.match(/&quot;formato&quot;:\[0,&quot;retrato&quot;\]/g) ??
+        [],
+    ).toHaveLength(4);
+    expect(htmlAssistente.match(/&quot;imagem&quot;:\[/g) ?? []).toHaveLength(
+      4,
+    );
     expect(htmlAssistente).not.toContain("analises.json");
     expect(htmlAssistente).not.toContain("ofertas.json");
 
@@ -3291,7 +3313,7 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       /@media \(hover:hover\) and \(pointer:fine\) and \(prefers-reduced-motion:no-preference\)\{[^@]*\.assistente-contador-botao:hover\{transform:translateY\(-1px\)\}/,
     );
     expect(cssAssistente).toMatch(
-      /@media \(prefers-reduced-motion:reduce\)\{[^@]*\.assistente-cartao,.assistente-contador-botao,.assistente-analisado\{transition-property:background-color,border-color\}/,
+      /@media \(prefers-reduced-motion:reduce\)\{[^@]*\.assistente-cartao,.assistente-contador-botao\{transition-property:background-color,border-color\}/,
     );
 
     const jsonLdAssistente = jsonLdDaPagina(htmlAssistente);

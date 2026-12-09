@@ -6,6 +6,7 @@ import {
   type CartaoDeAparelho,
   classesDoCartao,
   mostraFoto,
+  mostraLogoDaMarca,
 } from "../../lib/cartao-aparelho.ts";
 import { formatarFaixa } from "../../lib/ficha.ts";
 import { formatarCapacidade, formatarClasse } from "../../lib/home.ts";
@@ -112,7 +113,15 @@ const atributosDoGetImage =
   <dl class="cartao-aparelho-placa">
     <div class="cartao-aparelho-dado cartao-aparelho-dado--marca">
       <dt>Marca:</dt>
-      <dd><LogoMarca marca={cartao.marca} /></dd>
+      <dd>
+        {
+          mostraLogoDaMarca(cartao) ? (
+            <LogoMarca marca={cartao.marca} />
+          ) : (
+            <span class="marca-logo-fallback">{cartao.marca.trim()}</span>
+          )
+        }
+      </dd>
     </div>
     <div class="cartao-aparelho-dado cartao-aparelho-dado--modelo">
       <dt>Modelo:</dt>

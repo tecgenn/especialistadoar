@@ -363,9 +363,8 @@ describe("slots de instrumento (ticket 79)", () => {
   it("mostra três slots posicionais e numerados antes de qualquer escolha", async () => {
     await montar();
 
-    const slots = within(
-      screen.getByRole("list", { name: "Modelos em comparação" }),
-    ).getAllByRole("listitem");
+    const lista = screen.getByRole("list", { name: "Modelos em comparação" });
+    const slots = Array.from(lista.children) as HTMLElement[];
     expect(slots).toHaveLength(3);
     for (const [indice, slot] of slots.entries()) {
       expect(slot.textContent).toContain(`0${indice + 1}`);
@@ -376,9 +375,8 @@ describe("slots de instrumento (ticket 79)", () => {
   it("preenche as posições na ordem e deixa o último slot livre", async () => {
     await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
 
-    const slots = within(
-      screen.getByRole("list", { name: "Modelos em comparação" }),
-    ).getAllByRole("listitem");
+    const lista = screen.getByRole("list", { name: "Modelos em comparação" });
+    const slots = Array.from(lista.children) as HTMLElement[];
     expect(slots).toHaveLength(3);
     expect(
       slots.map((slot) => within(slot).queryAllByRole("article").length),
@@ -391,6 +389,80 @@ describe("slots de instrumento (ticket 79)", () => {
     for (const rotulo of ["Consumo mensal", "Custo mensal", "Custo anual"]) {
       expect(within(slots[0] as HTMLElement).getByText(rotulo)).toBeDefined();
     }
+  });
+
+  it("usa o Cartão de Aparelho sem foto, com placa, dois links de leitura e custo", async () => {
+    await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
+
+    const primeiro = cartoes()[0] as HTMLElement;
+    // A placa traz os cinco dados declarados, como na ficha e nas vitrines.
+    for (const rotulo of [
+      "Marca:",
+      "Modelo:",
+      "Capacidade:",
+      "IDRS:",
+      "Classe:",
+    ]) {
+      expect(within(primeiro).getByText(rotulo)).toBeDefined();
+    }
+    expect(primeiro.textContent).toContain("SAMSUNG");
+    expect(primeiro.textContent).toContain("WindFree AI Pro");
+    expect(primeiro.textContent).toContain("12.000 BTU/h");
+    expect(primeiro.textContent).toContain("6,2");
+    expect(primeiro.textContent).toContain("Classe:A");
+
+    const analise = within(primeiro).getByRole("link", {
+      name: "Ver análise",
+    });
+    expect(analise.getAttribute("href")).toBe("/analises/windfree/");
+    const ficha = within(primeiro).getByRole("link", {
+      name: "Ver ficha técnica",
+    });
+    expect(ficha.getAttribute("href")).toBe("/aparelhos/ap-aaaaaaaaaaaa/");
+
+    // Custo, "Trocar" e "Remover" continuam no slot, agora dentro do cartão.
+    for (const rotulo of ["Consumo mensal", "Custo mensal", "Custo anual"]) {
+      expect(within(primeiro).getByText(rotulo)).toBeDefined();
+    }
+    expect(
+      within(primeiro).getByRole("button", {
+        name: "Trocar SAMSUNG WindFree AI Pro",
+      }),
+    ).toBeDefined();
+    expect(
+      within(primeiro).getByRole("button", {
+        name: "Remover SAMSUNG WindFree AI Pro",
+      }),
+    ).toBeDefined();
+
+    // O formato `slot` não baixa imagem: nenhuma foto no cartão preenchido.
+    expect(primeiro.querySelector("img")).toBeNull();
+    expect(
+      screen
+        .getByRole("list", { name: "Modelos em comparação" })
+        .querySelectorAll("img"),
+    ).toHaveLength(0);
+  });
+
+  it("degrada o Aparelho sem Análise e sem Oferta, sem reservar vão", async () => {
+    await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
+
+    const semExtras = cartoes()[1] as HTMLElement;
+    expect(semExtras.textContent).toContain("LG");
+    expect(semExtras.textContent).toContain("Dual Inverter");
+    expect(
+      within(semExtras).queryByRole("link", { name: "Ver análise" }),
+    ).toBeNull();
+    expect(
+      within(semExtras).getByRole("link", { name: "Ver ficha técnica" }),
+    ).toBeDefined();
+    expect(semExtras.querySelector(".cartao-aparelho-ofertas")).toBeNull();
+    expect(within(semExtras).getByText("Consumo mensal")).toBeDefined();
+    expect(
+      within(semExtras).getByRole("button", {
+        name: "Remover LG Dual Inverter",
+      }),
+    ).toBeDefined();
   });
 
   it("liga as sugestões ao campo, marca a ativa e fecha com Esc", async () => {
@@ -910,7 +982,8 @@ describe("custo estimado na comparação", () => {
 
 /**
  * O CTA de Oferta no cartão de cada modelo (ticket 59): mesma linguagem e mesmo
- * marcador da ficha, dentro da área de ações. A matriz continua neutra.
+ * marcador da ficha, agora na faixa do Cartão de Aparelho compartilhado. A
+ * matriz continua neutra.
  */
 describe("CTA de Oferta no cartão", () => {
   it("mostra 'Ver oferta' com loja e marcador no modelo que tem Oferta", async () => {
@@ -923,12 +996,12 @@ describe("CTA de Oferta no cartão", () => {
     expect(cta.getAttribute("href")).toBe("https://loja.example.com/windfree");
     expect(cta.getAttribute("rel")).toBe("sponsored nofollow noopener");
     expect(cta.getAttribute("target")).toBe("_blank");
-    expect(cta.className).toBe("oferta-cartao oferta-cta oferta-cta--com-logo");
+    expect(cta.className).toBe("cartao-aparelho-oferta");
     // Loja desconhecida: o nome continua legível como texto, sem SVG.
     expect(cta.querySelector(".loja-logo-fallback")?.textContent).toBe(
       "Loja do teste",
     );
-    expect(cta.querySelector("svg.loja-logo")).toBeNull();
+    expect(cta.querySelector("img.loja-logo")).toBeNull();
   });
 
   it("substitui o nome da loja pelos logotipos oficiais em cartão de marca", async () => {
@@ -979,31 +1052,34 @@ describe("CTA de Oferta no cartão", () => {
     expect(segundo.textContent).not.toContain("amazon");
     // O aviso não é texto do CTA: só o `title` do logo o carrega.
     expect(
-      ctaUm.querySelector(".oferta-cta-rotulo")?.textContent,
+      ctaUm.querySelector(".cartao-aparelho-oferta-cta")?.textContent,
     ).not.toContain("link de afiliado");
     expect(
-      ctaDois.querySelector(".oferta-cta-rotulo")?.textContent,
+      ctaDois.querySelector(".cartao-aparelho-oferta-cta")?.textContent,
     ).not.toContain("link de afiliado");
   });
 
-  it("fica na área de ações do cartão, junto de Trocar e Remover", async () => {
+  it("fica na faixa do cartão, antes de custo, Trocar e Remover", async () => {
     await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
 
-    const acoes = cartoes()[0]?.querySelector(
-      ".comparar-cartao-acoes",
+    const cartao = cartoes()[0] as HTMLElement;
+    const faixa = cartao.querySelector(
+      ".cartao-aparelho-ofertas",
     ) as HTMLElement;
-    const cta = within(acoes).getByRole("link", { name: /Ver oferta/ });
-    const trocar = within(acoes).getByRole("button", {
+    const cta = within(faixa).getByRole("link", { name: /Ver oferta/ });
+    const trocar = within(cartao).getByRole("button", {
       name: "Trocar SAMSUNG WindFree AI Pro",
     });
-    const remover = within(acoes).getByRole("button", {
+    const remover = within(cartao).getByRole("button", {
       name: "Remover SAMSUNG WindFree AI Pro",
     });
+    const custo = within(cartao).getByText("Consumo mensal");
     expect(cta).toBeDefined();
-    expect(trocar).toBeDefined();
-    expect(remover).toBeDefined();
-    // A ordem do DOM é a ordem de leitura: a Oferta vem antes de "Trocar"
-    // (ticket 69), nunca depois das ações destrutivas.
+    // A ordem do DOM é a ordem de leitura: a Oferta vem antes do custo e das
+    // ações (ticket 69), nunca depois das ações destrutivas.
+    expect(
+      cta.compareDocumentPosition(custo) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(
       cta.compareDocumentPosition(trocar) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
@@ -1017,7 +1093,10 @@ describe("CTA de Oferta no cartão", () => {
     await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
 
     const semOferta = cartoes()[1] as HTMLElement;
-    expect(within(semOferta).queryByRole("link")).toBeNull();
+    expect(
+      within(semOferta).queryByRole("link", { name: /Ver oferta/ }),
+    ).toBeNull();
+    expect(semOferta.querySelector(".cartao-aparelho-ofertas")).toBeNull();
     expect(
       within(semOferta).queryByRole("button", { name: /oferta/i }),
     ).toBeNull();

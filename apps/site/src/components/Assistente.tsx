@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { AnalisadoNaCapacidade } from "../lib/analises.ts";
 import {
   AMBIENTES,
   AREA_POR_REFERENCIA,
@@ -27,7 +26,9 @@ import {
   SOL_RESPOSTAS,
   type SolResposta,
 } from "../lib/assistente.ts";
+import type { CartaoComImagem } from "../lib/cartao-aparelho.ts";
 import { caminhosDoIcone, type NomeDeIcone } from "../lib/icones.ts";
+import CartaoAparelhoIsla from "./cartao-aparelho/CartaoAparelhoIsla.tsx";
 
 /**
  * A ilha do Assistente (ticket 41). Ela **não calcula**: coleta respostas,
@@ -183,18 +184,19 @@ function Contador({
 }
 
 /**
- * Os CTAs do resultado (ticket 42): os Aparelhos analisados com a capacidade
- * exata — cards montados no build — e o caminho para a tabela já filtrada por
- * `?btu=X`, que desliga os filtros padrão (ADR-0019). Sem analisado na
- * capacidade, o bloco fica só com o botão da tabela, nunca vazio.
+ * Os CTAs do resultado (tickets 42 e 122): os Aparelhos em destaque da mesma
+ * lista da home — até três, no Cartão de Aparelho `retrato` com foto — e o
+ * caminho para a tabela já filtrada por `?btu=X`, que desliga os filtros padrão
+ * (ADR-0019). A lista é montada no build; sem Análise + Oferta na capacidade, o
+ * bloco fica só com o botão da tabela, nunca vazio.
  */
-function CartoesAnalisados({
+function CartoesDestaques({
   capacidadeBtu,
-  analisados,
+  cartoes,
   alternativa = false,
 }: {
   capacidadeBtu: number;
-  analisados: readonly AnalisadoNaCapacidade[];
+  cartoes: readonly CartaoComImagem[];
   alternativa?: boolean;
 }) {
   const capacidade = formatarBtu(capacidadeBtu);
@@ -203,11 +205,11 @@ function CartoesAnalisados({
     <section
       className={`assistente-analisados${alternativa ? " assistente-alternativa" : ""}`}
     >
-      {alternativa || analisados.length > 0 ? (
+      {alternativa || cartoes.length > 0 ? (
         <h3 className="assistente-analisados-titulo">
           {alternativa
             ? `Duas unidades de ${capacidade} BTU/h`
-            : `Aparelhos analisados de ${capacidade} BTU/h`}
+            : `Aparelhos em destaque de ${capacidade} BTU/h`}
         </h3>
       ) : null}
       {alternativa ? (
@@ -216,23 +218,11 @@ function CartoesAnalisados({
           {capacidade} BTU/h.
         </p>
       ) : null}
-      {analisados.length === 0 ? null : (
+      {cartoes.length === 0 ? null : (
         <ul className="assistente-analisados-lista">
-          {analisados.map((item) => (
-            <li key={item.aparelhoId}>
-              <a
-                className="assistente-analisado"
-                href={item.url}
-                data-astro-prefetch=""
-              >
-                <span className="assistente-analisado-selo">Análise</span>
-                <span className="assistente-analisado-titulo">
-                  {item.titulo}
-                </span>
-                <span className="assistente-analisado-modelo">
-                  {item.marca} {item.modelo}
-                </span>
-              </a>
+          {cartoes.map(({ cartao, imagem }) => (
+            <li key={cartao.aparelhoId}>
+              <CartaoAparelhoIsla cartao={cartao} imagem={imagem} />
             </li>
           ))}
         </ul>
@@ -262,13 +252,13 @@ function numeroMaiorQueZero(texto: string): boolean {
   return valor !== undefined && valor > 0;
 }
 
-/** Mapa build-time de analisados por capacidade, vindo da página Astro. */
+/** Mapa build-time de cartões por capacidade, vindo da página Astro. */
 interface AssistenteProps {
-  analisados?: ReadonlyMap<number, readonly AnalisadoNaCapacidade[]>;
+  cartoes?: ReadonlyMap<number, readonly CartaoComImagem[]>;
 }
 
 export default function Assistente({
-  analisados = new Map<number, readonly AnalisadoNaCapacidade[]>(),
+  cartoes = new Map<number, readonly CartaoComImagem[]>(),
 }: AssistenteProps) {
   const [estado, setEstado] = useState<EstadoAssistente>({});
   const [tela, setTela] = useState(0);
@@ -914,20 +904,19 @@ export default function Assistente({
 
               {recomendacao.capacidadeRecomendadaBtu === null ? null : (
                 <>
-                  <CartoesAnalisados
+                  <CartoesDestaques
                     capacidadeBtu={recomendacao.capacidadeRecomendadaBtu}
-                    analisados={
-                      analisados.get(recomendacao.capacidadeRecomendadaBtu) ??
-                      []
+                    cartoes={
+                      cartoes.get(recomendacao.capacidadeRecomendadaBtu) ?? []
                     }
                   />
                   {recomendacao.alternativaDividida === null ? null : (
-                    <CartoesAnalisados
+                    <CartoesDestaques
                       capacidadeBtu={
                         recomendacao.alternativaDividida.capacidadeBtu
                       }
-                      analisados={
-                        analisados.get(
+                      cartoes={
+                        cartoes.get(
                           recomendacao.alternativaDividida.capacidadeBtu,
                         ) ?? []
                       }
