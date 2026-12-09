@@ -10,6 +10,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnalisadoDaTabela } from "../conteudo/analises.ts";
 import { type AnalisadoVitrine, montarVitrine } from "../lib/analises";
+import { type CartaoDeAparelho, cartaoDoItem } from "../lib/cartao-aparelho";
 import {
   escreverIds,
   lerIds,
@@ -30,19 +31,21 @@ import {
   faixasDeCapacidade,
   rotuloDaFaixa,
 } from "../lib/faixas-capacidade";
-import { formatarFaixa } from "../lib/ficha";
+import type { OfertaExibida } from "../lib/ofertas";
 import type { OpcoesConsulta } from "../lib/opcoes";
 import { etiquetaDaClasse } from "../lib/primitivos";
 import {
   type CampoResumoFiltro,
   resumoDosFiltros,
 } from "../lib/resumo-filtros";
+import { LIMITE_CATALOGO } from "../lib/selecao";
 import {
   colunasDaTabela,
   detalheDoAparelho,
   unidadeDaColuna,
   valorDaColuna,
 } from "../lib/tabela";
+import CartaoAparelhoIsla from "./cartao-aparelho/CartaoAparelhoIsla.tsx";
 
 /**
  * A ilha de consulta do site (ADR-0008): a tabela de Aparelhos com filtros
@@ -74,8 +77,11 @@ import {
  * os modelos escolhidos em mono e as ações "Limpar seleção" e "Comparar".
  * Dock e barra formam o mesmo bloco colado no topo — a altura do dock também é
  * medida e publicada (`--altura-dock`), para a barra e o `<thead>` descerem por
- * baixo dele. A vitrine "Aparelhos com análise" (ticket 44, revisto no 52 e no
- * 74) fica fora da tabela e usa a imagem real de abertura da Análise.
+ * baixo dele. A vitrine **"Aparelhos em destaque"** (ticket 121) fica fora da
+ * tabela, acima dela: até três **Cartões de Aparelho** no formato `retangular`,
+ * sem foto, de uma seleção fixa que não é recortada pelos filtros. A legenda
+ * ocupa um slot de altura reservada e explica os dois estados sem deslocar a
+ * tabela.
  */
 export interface PropsConsulta {
   /** Opções dos filtros, derivadas do dataset no build do site. */
@@ -83,11 +89,21 @@ export interface PropsConsulta {
   /** URL do dataset enxuto de consulta (servido ao lado das páginas). */
   consultaUrl?: string;
   /**
-   * Mapa de Aparelhos analisados: aparelhoId → `AnalisadoDaTabela` (título, URL
-   * e, quando a Análise tem imagem de abertura, a versão otimizada da imagem —
-   * ticket 74).
+   * Mapa de Aparelhos analisados: aparelhoId → `AnalisadoDaTabela` (título e
+   * URL da Análise). A vitrine não usa imagem de abertura (ticket 121).
    */
   analisados?: Map<string, AnalisadoDaTabela>;
+  /**
+   * As Ofertas já exibidas (URL, loja e rótulo), por `aparelhoId`. A rede de
+   * segurança automática da vitrine usa o mesmo cartão e a mesma faixa da
+   * Oferta da seleção curada.
+   */
+  ofertas?: Map<string, readonly OfertaExibida[]>;
+  /**
+   * Os cartões fixos da vitrine, montados no build a partir de `selecao.json`
+   * (ticket 121). Lista vazia devolve a posição à regra automática.
+   */
+  cartoesDestaque?: readonly CartaoDeAparelho[];
   /** Total de Aparelhos do estado inicial, conhecido no build: o cabeçalho da
    *  tabela já nasce com a contagem, então a barra não muda de largura quando
    *  o `consulta.json` chega. Sem o total, a contagem só aparece após a carga. */
@@ -424,6 +440,8 @@ export default function Consulta({
   opcoes,
   consultaUrl = "/consulta.json",
   analisados = new Map(),
+  ofertas = new Map(),
+  cartoesDestaque = [],
   totalInicial,
 }: PropsConsulta) {
   const [motor, setMotor] = useState<MotorConsulta | null>(null);
@@ -839,15 +857,19 @@ export default function Consulta({
   // puxados para o topo (ticket 52), só destacados e com o selo à direita.
   const resultados = resultadosOrdenados;
 
-  // A vitrine "Aparelhos com análise" (ticket 44, revisto no 52) fica **fora**
-  // da tabela, acima dela, e não entra na contagem, na paginação nem na
-  // ordenação. Ela é sempre renderizada quando há ao menos uma Análise: primeiro
-  // os analisados que passam no recorte, depois similares de outras marcas até
-  // seis cartões. A ordenação dos similares é a do módulo puro `montarVitrine`.
+  // A vitrine "Aparelhos em destaque" (ticket 121) fica **fora** da tabela,
+  // acima dela, e não entra na contagem, na paginação nem na ordenação. Os
+  // cartões vêm fixos do build (`cartoesDestaque`), na ordem da seleção, e não
+  // são filtrados pelo recorte. Sem seleção, `montarVitrine` monta a rede de
+  // segurança no cliente, com a mesma regra de compatíveis, similares e
+  // recência, limitada a três cartões.
   const temFiltro = temFiltroAtivo(estado);
   const itensPorId = new Map((itens ?? []).map((item) => [item.id, item]));
+  const analisadosComOferta = new Map(
+    [...analisados].filter(([id]) => (ofertas.get(id) ?? []).length > 0),
+  );
   const analisadosVitrine: AnalisadoVitrine[] = [];
-  for (const [id, analise] of analisados) {
+  for (const [id, analise] of analisadosComOferta) {
     const item = itensPorId.get(id);
     if (item !== undefined) {
       analisadosVitrine.push({
@@ -861,14 +883,35 @@ export default function Consulta({
     filtrados,
     recorte: estado,
     marcasConhecidas: opcoes.marcasChip.map((marca) => marca.valor),
+    maximo: LIMITE_CATALOGO,
   });
+  const cartoesAutomaticos = comAnalise.map((cartao) =>
+    cartaoDoItem({
+      item: cartao.item,
+      analise: { url: cartao.url, titulo: cartao.titulo },
+      ofertas: ofertas.get(cartao.item.id) ?? [],
+      formato: "retangular",
+    }),
+  );
+  const cartoesVitrine =
+    cartoesDestaque.length > 0 ? cartoesDestaque : cartoesAutomaticos;
+  // Durante a carga da base a ilha ainda não sabe o recorte: a seleção fixa já
+  // está no HTML e a legenda nasce no estado editorial, sem mudar a altura.
+  const idsFiltrados = new Set(filtrados.map((item) => item.id));
   const somenteForaDoRecorte =
-    comAnalise.length > 0 && comAnalise.every((cartao) => cartao.foraDoRecorte);
+    motor !== null &&
+    cartoesVitrine.length > 0 &&
+    cartoesVitrine.every((cartao) => !idsFiltrados.has(cartao.aparelhoId));
   const rotuloDaMarcaFiltrada =
     estado.marca === undefined
       ? undefined
       : (opcoes.marcasChip.find((marca) => marca.valor === estado.marca)
           ?.rotulo ?? estado.marca);
+  const legendaDaVitrine = somenteForaDoRecorte
+    ? rotuloDaMarcaFiltrada === undefined
+      ? "Nenhum em destaque no recorte: os cartões são alternativas fora do recorte."
+      : `Nenhum em destaque da marca ${rotuloDaMarcaFiltrada}: alternativas fora do recorte.`
+    : "Seleção editorial com análise e oferta; a tabela abaixo reflete o filtro.";
 
   // Mudar filtro ou ordem volta para o início; "Mostrar mais" só cresce a
   // quantidade dentro do mesmo estado.
@@ -1304,71 +1347,26 @@ export default function Consulta({
         </div>
       ) : (
         <>
-          {motor === null ? (
-            <EsqueletoTabela />
-          ) : comAnalise.length === 0 ? null : (
+          {cartoesVitrine.length === 0 ? null : (
             <section
-              className="com-analise"
-              aria-labelledby="com-analise-titulo"
+              className="catalogo-destaques"
+              aria-labelledby="catalogo-destaques-titulo"
             >
-              <h2 id="com-analise-titulo">Aparelhos com análise</h2>
-              {somenteForaDoRecorte ? (
-                <p className="com-analise-legenda">
-                  {rotuloDaMarcaFiltrada === undefined
-                    ? "Nenhum Aparelho analisado passa no recorte atual. Os cartões abaixo são alternativas fora do recorte."
-                    : `Nenhum Aparelho analisado da marca ${rotuloDaMarcaFiltrada} no recorte atual. Os cartões abaixo são alternativas fora do recorte.`}
-                </p>
-              ) : null}
-              <ul>
-                {comAnalise.map((cartao) => {
-                  const imagem = analisados.get(cartao.item.id)?.imagem;
-                  return (
-                    <li key={cartao.item.id}>
-                      <a
-                        className="com-analise-item"
-                        href={cartao.url}
-                        data-astro-prefetch=""
-                      >
-                        {imagem === undefined ? null : (
-                          <span className="com-analise-imagem">
-                            <img
-                              src={imagem.src}
-                              alt={imagem.alt}
-                              width={160}
-                              height={100}
-                              loading="lazy"
-                              decoding="async"
-                            />
-                          </span>
-                        )}
-                        <span className="com-analise-texto">
-                          <span className="analisado-etiqueta">Análise</span>
-                          <span className="com-analise-marca">
-                            {cartao.item.marcaCatalogo}
-                          </span>
-                          <span className="com-analise-titulo">
-                            {cartao.titulo}
-                          </span>
-                          <span className="com-analise-detalhe">
-                            {formatarFaixa(
-                              cartao.item.capacidadesBtu,
-                              " BTU/h",
-                            )}
-                            {cartao.item.tipo === null ||
-                            cartao.item.tipo.trim() === ""
-                              ? ""
-                              : ` · ${cartao.item.tipo}`}
-                          </span>
-                        </span>
-                      </a>
-                    </li>
-                  );
-                })}
+              <h2 id="catalogo-destaques-titulo">Aparelhos em destaque</h2>
+              <p className="catalogo-destaques-legenda">{legendaDaVitrine}</p>
+              <ul className="catalogo-destaques-cartoes">
+                {cartoesVitrine.map((cartao) => (
+                  <li key={cartao.aparelhoId}>
+                    <CartaoAparelhoIsla cartao={cartao} />
+                  </li>
+                ))}
               </ul>
             </section>
           )}
 
-          {motor === null ? null : resultados.length === 0 ? (
+          {motor === null ? (
+            <EsqueletoTabela />
+          ) : resultados.length === 0 ? (
             <div className="consulta-vazio">
               <p className="consulta-vazio-titulo">
                 Nenhum Aparelho neste recorte

@@ -212,22 +212,28 @@ describe("a divulgação da Oferta não promete preço", () => {
 });
 
 /**
- * Ofertas ficam fora da ilha de consulta (ADR-0010): nada de anúncio no
- * resultado da busca.
+ * As Ofertas continuam **site-only** (ADR-0010) e entram na ilha de consulta
+ * apenas pelo **Cartão de Aparelho** da vitrine editorial (ticket 121): o
+ * resultado da busca e a tabela não dependem de comércio. O filtro e a busca
+ * também não; o `ofertas.json` nunca é baixado pelo cliente, porque as Ofertas
+ * chegam já resolvidas nas props do build.
  */
-describe("Ofertas ficam fora da ilha de consulta", () => {
-  const modulosDaIlha = [
-    "../src/components/Consulta.tsx",
-    "../src/lib/estado.ts",
-    "../src/lib/opcoes.ts",
-  ];
-
-  it("nenhum módulo da ilha menciona Oferta", () => {
-    for (const caminho of modulosDaIlha) {
+describe("Ofertas fora da busca, no cartão editorial", () => {
+  it("os módulos de filtro e busca não mencionam Oferta", () => {
+    for (const caminho of ["../src/lib/estado.ts", "../src/lib/opcoes.ts"]) {
       expect(
         readFileSync(new URL(caminho, import.meta.url), "utf8"),
       ).not.toMatch(/oferta/i);
     }
+  });
+
+  it("a ilha não baixa ofertas.json: a Oferta chega resolvida no build", () => {
+    const consulta = readFileSync(
+      new URL("../src/components/Consulta.tsx", import.meta.url),
+      "utf8",
+    );
+    expect(consulta).not.toContain("ofertas.json");
+    expect(consulta).not.toMatch(/fetch\([^)]*oferta/i);
   });
 
   it("ofertas.json não é um arquivo público servido pelo site", () => {

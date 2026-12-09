@@ -11,6 +11,7 @@
  * pura (sem Astro, sem React e sem I/O), para as duas implementações e os
  * testes falarem o mesmo contrato.
  */
+import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
 import type { OfertaExibida } from "./ofertas.ts";
 
 /** Os três formatos do cartão. */
@@ -56,4 +57,32 @@ export function mostraFoto(cartao: CartaoDeAparelho): boolean {
 /** A classe do cartão para o formato, junto da base. */
 export function classesDoCartao(cartao: CartaoDeAparelho): string {
   return `cartao-aparelho cartao-aparelho--${cartao.formato}`;
+}
+
+/**
+ * Monta o cartão a partir do Aparelho da consulta (ticket 121). A capacidade
+ * exata é a primeira declarada no Aparelho: a vitrine do catálogo não tem uma
+ * capacidade de bloco como a da home. Os três Aparelhos de duas capacidades da
+ * base mostram a menor na placa; a ficha continua com todas as Variantes.
+ */
+export function cartaoDoItem(entrada: {
+  item: Pick<
+    ItemConsulta,
+    "id" | "marca" | "modelo" | "capacidadesBtu" | "classes" | "idrs"
+  >;
+  analise: AnaliseDoCartao;
+  ofertas: readonly OfertaExibida[];
+  formato: FormatoDoCartao;
+}): CartaoDeAparelho {
+  return {
+    aparelhoId: entrada.item.id,
+    marca: entrada.item.marca,
+    modelo: entrada.item.modelo,
+    capacidadeBtu: entrada.item.capacidadesBtu[0] ?? 0,
+    classes: entrada.item.classes,
+    idrs: entrada.item.idrs,
+    analise: entrada.analise,
+    ofertas: entrada.ofertas,
+    formato: entrada.formato,
+  };
 }

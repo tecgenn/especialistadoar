@@ -2136,16 +2136,12 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   cursor: not-allowed;
 }
 
-/* Bloco "Aparelhos com análise" (ticket 44, revisto no 52): um destaque **fora**
-   da tabela, acima dela, com cartões próprios — outro material, outra leitura.
-   Sempre visível quando há Análise: mostra primeiro os analisados que passam no
-   recorte e completa com similares; a legenda explica quando só há similares.
-   Nunca mexe em contagem, paginação nem ordenação. */
-/* Vitrine (tickets 44, 52 e 74): um painel de giz com hairline, raio de 4 px e
-   sem sombra, **fora** da tabela. Cada cartão é horizontal — a imagem real de
-   abertura da Análise à esquerda, o texto à direita — e empilha em uma coluna
-   no celular. Nunca mexe em contagem, paginação nem ordenação. */
-.consulta .com-analise {
+/* Vitrine "Aparelhos em destaque" (ticket 121): um painel de giz com hairline,
+   raio de 4 px e sem sombra, **fora** da tabela e acima dela. Cada cartão é o
+   Cartão de Aparelho no formato `retangular`, sem foto: a placa, as duas ações
+   e a faixa da Oferta. A seção não entra na contagem, na ordenação nem no
+   "Mostrar mais"; os cartões não são filtrados pelo recorte. */
+.consulta .catalogo-destaques {
   margin: 0 0 var(--esp-5);
   padding: var(--esp-6);
   border: 1px solid var(--linha);
@@ -2153,7 +2149,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   background: var(--giz);
 }
 
-.com-analise h2 {
+.catalogo-destaques h2 {
   margin: 0 0 var(--esp-4);
   color: var(--mudo);
   font-family: var(--fonte-mono);
@@ -2163,7 +2159,20 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   text-transform: uppercase;
 }
 
-.com-analise ul {
+/* A legenda ocupa um **slot de altura reservada**: duas linhas no celular e
+   uma no desktop. Trocar filtros muda o texto, nunca a altura — a tabela fica
+   na mesma linha e a seção não desloca. O texto é real, em mono, e sem ícone
+   de alerta: não há erro no recorte, só uma seleção editorial fora dele. */
+.consulta .catalogo-destaques-legenda {
+  min-height: calc(var(--texto-rotulo) * var(--entrelinha-rotulo) * 2);
+  margin: 0 0 var(--esp-4);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  line-height: var(--entrelinha-rotulo);
+}
+
+.catalogo-destaques-cartoes {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-3);
@@ -2172,107 +2181,23 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   list-style: none;
 }
 
-.consulta .com-analise-item {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--esp-4);
-  height: 100%;
-  padding: var(--esp-3);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-sm);
-  background: var(--papel);
-  color: inherit;
-  text-decoration: none;
-  transition: border-color var(--mov-hover) var(--curva);
-}
-
-/* Sem imagem, o cartão não reserva o lugar dela: o texto começa na borda. */
-.consulta .com-analise-item > .com-analise-texto:first-child {
-  grid-column: 1 / -1;
-}
-
-.consulta .com-analise-item:hover {
-  border-color: var(--tinta);
-}
-
-.consulta .com-analise-item:focus-visible {
-  outline: 2px solid var(--foco);
-  outline-offset: 2px;
-}
-
-.consulta .com-analise-imagem {
-  display: block;
-  width: 6rem;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-xs);
-  background: var(--mineral);
-}
-
-.consulta .com-analise-imagem img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.consulta .com-analise-texto {
+.catalogo-destaques-cartoes > li {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--esp-1);
   min-width: 0;
-  line-height: var(--entrelinha-apertada);
-}
-
-.consulta .com-analise-texto .analisado-etiqueta {
-  margin-bottom: var(--esp-2);
-}
-
-.consulta .com-analise-marca {
-  color: var(--mudo);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-  letter-spacing: var(--tracking-rotulo);
-  text-transform: uppercase;
-}
-
-.consulta .com-analise-titulo {
-  font-size: var(--texto-ui);
-  font-weight: var(--peso-medio);
-}
-
-/* Capacidade e Tipo no cartão (ticket 52): o suficiente para avaliar a
-   alternativa sem abrir a ficha. */
-.consulta .com-analise-detalhe {
-  color: var(--mudo);
-  font-size: var(--texto-pequeno);
-}
-
-/* Legenda da vitrine quando só há similares: o recorte não foi ignorado, e a
-   marca filtrada é citada para não parecer um erro. */
-.consulta .com-analise-legenda {
-  margin: 0 0 var(--esp-4);
-  color: var(--mudo);
-  font-size: var(--texto-pequeno);
-}
-
-.consulta .com-analise-item:hover .com-analise-titulo {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
 }
 
 @media (min-width: 40rem) {
-  .com-analise ul {
+  .catalogo-destaques-cartoes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 64rem) {
-  .com-analise ul {
+  .consulta .catalogo-destaques-legenda {
+    min-height: calc(var(--texto-rotulo) * var(--entrelinha-rotulo));
+  }
+
+  .catalogo-destaques-cartoes {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

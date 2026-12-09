@@ -2951,10 +2951,13 @@ describe("build com o cartão do hero (ticket 120)", () => {
     // Uma sétima chave monitorada, sem card: prova que `null` continua em
     // `data-capacidades`, mas não monta artigo.
     hero["60000"] = null;
+    // A mesma seleção alimenta o catálogo: os três primeiros Aparelhos viram
+    // cartões fixos no formato retangular, sem foto.
+    const catalogo = aparelhos.slice(0, 3).map((item) => item.id);
     const selecaoJson = join(base, "selecao-hero.json");
     writeFileSync(
       selecaoJson,
-      `${JSON.stringify({ hero, destaques: {}, catalogo: [] }, null, 2)}\n`,
+      `${JSON.stringify({ hero, destaques: {}, catalogo }, null, 2)}\n`,
     );
 
     buildarSite(base, ofertasJson, selecaoJson);
@@ -3044,6 +3047,30 @@ describe("build com o cartão do hero (ticket 120)", () => {
     expect(html).toContain("monitoradas.has(String(capacidadeBtu))");
     expect(html).toContain("home-hero-cartao--esmaecido");
     expect(html).toContain("home-hero-cartao-item--ativo");
+
+    // Catálogo (ticket 121): a seleção curada entrega os três cartões fixos no
+    // HTML do build, antes do `consulta.json` carregar, no formato retangular
+    // sem foto. A legenda está presente para o slot reservado.
+    const catalogoHtml = lerHtml("aparelhos");
+    const inicioCatalogo = catalogoHtml.indexOf('class="catalogo-destaques"');
+    expect(inicioCatalogo).toBeGreaterThan(-1);
+    const secaoCatalogo = catalogoHtml.slice(
+      inicioCatalogo,
+      catalogoHtml.indexOf("</section>", inicioCatalogo),
+    );
+    expect(secaoCatalogo).toContain("Aparelhos em destaque");
+    expect(
+      secaoCatalogo.match(
+        /<article class="cartao-aparelho cartao-aparelho--retangular">/g,
+      ) ?? [],
+    ).toHaveLength(3);
+    expect(secaoCatalogo).not.toContain("cartao-aparelho-foto");
+    expect(secaoCatalogo).toContain('class="catalogo-destaques-legenda"');
+    expect(secaoCatalogo).toContain("Seleção editorial");
+    expect(secaoCatalogo).toContain("Ver análise");
+    expect(secaoCatalogo).toContain("Ver ficha técnica");
+    expect(secaoCatalogo).toContain("Ver oferta");
+    expect(secaoCatalogo).toContain('rel="sponsored nofollow noopener"');
   }, 600_000);
 });
 

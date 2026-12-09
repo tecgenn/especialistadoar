@@ -387,16 +387,15 @@ nova exportação CSV
   mapa `aparelhoId → { titulo, url }`; o selo "Análise" (etiqueta de contorno)
   linka a Análise, as linhas analisadas ganham destaque e a tabela respeita a
   ordenação escolhida — sem promover analisados ao topo. Os analisados viram a
-  vitrine "Aparelhos com análise" **fora** da `<table>`, sempre visível quando há
-  ao menos uma Análise: primeiro os que passam no recorte (até 6, as capacidades
-  mais compradas — 9.000, 12.000 e 18.000 BTU/h — primeiro, depois a recência) e,
-  completando as vagas, Aparelhos similares de fora do recorte por capacidade,
-  marca conhecida, atributos em comum e recência; cada cartão mostra a Marca, o
-  título da Análise, a capacidade e o Tipo, além da **imagem real de abertura**
-  da Análise (otimizada com `getImage` no build da página do catálogo, ticket
-  74), e uma legenda explica quando só há similares. O bloco não entra na
-  contagem, na ordenação nem no "Mostrar mais".
-  Os cartões repetem os analisados que também aparecem, destacados, na tabela. O
+  vitrine **"Aparelhos em destaque"** **fora** da `<table>`: até três **Cartões
+  de Aparelho** no formato `retangular`, sem foto, montados no build a partir da
+  seleção site-only (`catalogo`) e já presentes no HTML antes de o
+  `consulta.json` carregar. Sem seleção, a ilha usa `montarVitrine` como rede de
+  segurança no cliente — compatíveis, similares e recência, limitada a três
+  cartões. A legenda num slot de altura reservada explica quando os cartões
+  estão fora do recorte (nomeando a marca filtrada) ou que é uma seleção
+  editorial; o bloco não entra na contagem, na ordenação nem no "Mostrar mais".
+  O catálogo não baixa imagem de abertura: o cartão começa na placa. O
   `/assistente/`
   recebe no build o mapa capacidade → analisados e só consulta o valor
   recomendado, sem busca no cliente (ticket 42).
