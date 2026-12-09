@@ -14,6 +14,8 @@
 - [ ] `dossie.json` com `aparelhoId`, `slug`, `titulo`, `descricao`, `data` (ISO), `imagem` (abertura), `imagemAlt` e `imagens`: lista de `{ arquivo, alt, foco?, legenda?, abertura? }`.
 - [ ] `corpo.md` com a prosa e os placeholders `{{imagem:arquivo.webp}}` para as figuras que não são a abertura; a abertura é inserida pelo script no topo.
 - [ ] O script aceita o caminho da pasta por argumento ou pergunta; não presume que ela está dentro do repositório e não a copia para o site.
+- [ ] Criar `docs/templates/dossie.json.template` com exemplo completo e comentado de todos os campos (incluindo `imagens` com todos os campos opcionais).
+- [ ] Criar `docs/templates/corpo.md.template` com estrutura recomendada de seções (H2 de abertura, "O que os dados oficiais mostram", seções de recursos, "Veredito", "Fontes") e exemplos de placeholders `{{imagem:...}}`.
 
 ## Wizard e validação
 
@@ -41,6 +43,7 @@
 - [ ] `README.md`: o formato do dossiê, o passo a passo do `Nova Análise`, o que é publicado e o que não é, e a relação com a seleção.
 - [ ] `docs/agents/architecture.md`: o módulo de criação, o fluxo dossiê → MDX + assets + `ofertas.json` e a fronteira com o módulo de seleção.
 - [ ] `CONTEXT.md`: verbete **Dossiê de Análise**; **Análise** sempre com **Oferta** no fluxo.
+- [ ] `docs/templates/dossie.json.template` e `docs/templates/corpo.md.template` criados e referenciados no README.
 - [ ] `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm build` e `pnpm build:site` verdes; `data/build` e `reports` intocados.
 - [ ] `Ticket: 124` na última linha do commit.
 
