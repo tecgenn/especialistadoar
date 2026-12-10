@@ -200,6 +200,15 @@ capacidades.
 - Capacidade fora das chaves monitoradas ou com **chave `null`**: o card não troca e
   recebe o esmaecido. O esmaecido é do material (foto e faixa), nunca do texto — a
   placa e os botões seguem com AA e operáveis.
+- A **vitrine curada** completa a decisão: `selecao.json` escolhe os Aparelhos da
+  home e do Assistente (até 3 por capacidade) e do catálogo (até 3 globais, sem
+  foto), e uma lista preenchida é soberana. O **carrossel continua proibido** na
+  home; o crossfade de 180 ms do card do hero é uma troca de conteúdo reativa à
+  capacidade, não um carrossel, e não ganha setas, arraste, autoplay ou flip. Ver
+  ADR-0027.
+- **A atmosfera fica sem as curvas.** O fix do #113 de 2026-12-05 removeu as curvas
+  decorativas que desenhavam linhas sobre a imagem de fundo; restam a **lavagem radial
+  fria** e o **grão**, com a luz respirando em 18 s e animando só `opacity`.
 
 ## Relações
 

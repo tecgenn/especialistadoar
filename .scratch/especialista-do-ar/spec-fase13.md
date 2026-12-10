@@ -525,7 +525,7 @@ Fase 13 encerrada em 2026-12-05. Resultado real:
 
 # Adendo 2026-12-06 — vitrines curadas, cartão do hero e cartões compartilhados
 
-**Status:** ready-for-agent (Fase 13 reaberta; tickets **#117–#124**).
+**Status:** concluído (fechado no ticket 123, 2026-12-10; tickets **#117–#124** `done`).
 **Escopo:** o espaço livre do hero, a vitrine da home, a vitrine do catálogo, os slots da comparação, o resultado do Assistente, o insumo de seleção e o clique na marca. O resto do site não muda.
 **ADR:** ADR-0027 novo; notas datadas no ADR-0026 (home) e no ADR-0010 (Ofertas e links).
 **Skills de design:** `impeccable`, `ui-ux-pro-max` e `design-taste-frontend`; os tickets declaram os arquivos e as buscas exatas.
@@ -718,3 +718,83 @@ O insumo é site-only, versionado, fora de `data/build/`:
 - O fallback automático é a rede de segurança, não a regra principal: ele só age em capacidade nunca configurada.
 - A ordem dos tickets: 117, 118 e 119 são independentes; 120–122 dependem de 118 e 119; 124 depende de 118; 123 fecha (117, 120–122, 124). A tabela de tickets da fase (acima) já inclui os oito.
 - **Invariante do conteúdo:** a Análise e a Oferta nascem juntas (dossiê + imagens WebP + link de afiliado → Análise no MDX + Oferta no `ofertas.json`); não existe Análise sem Oferta no fluxo e nenhum card de vitrine curada sem Oferta. O catálogo usa o cartão de Aparelho, não o cartão de Análise.
+
+---
+
+## Fechamento do adendo (2026-12-10)
+
+**Status:** concluído. Tickets **#117–#124** `done`; ADR-0027 aceito, com notas
+datadas nos ADR-0026 e ADR-0010.
+
+**Resultado do QA em navegador real (build local, `agent-browser`):**
+
+- **320/390/414/768/1024/1440/1920 px** sem overflow horizontal
+  (`scrollWidth === innerWidth`) na home, no catálogo, na comparação e no
+  Assistente — os quatro deram 0 px em todas as sete larguras.
+- **Hero:** o cartão só existe a partir de 1024 px (`display: none` abaixo); os
+  dois cards monitorados (9.000 e 12.000) vão no HTML, o de 12.000 nasce ativo e
+  a troca de capacidade cruza `opacity` (0,853 medido a 72 ms do crossfade de
+  180 ms). Fora das chaves monitoradas (18.000/22.000/24.000) o card não troca e
+  recebe o esmaecido; com `prefers-reduced-motion` a transição cai para ~0 s. A
+  borda inferior do cartão fecha na borda inferior do console (delta 0) em
+  1024/1280/1440/1920 px depois da entrada. No mobile a foto real não é baixada.
+- **Cartão do hero:** placa completa (marca, modelo, capacidade, IDRS e Classe),
+  "Ver análise"/"Ver ficha técnica" com 44 px e a Oferta com 56 px, `target`,
+  `rel="sponsored nofollow noopener"` e aviso no nome acessível; anel de foco
+  ciano de 2 px. O esmaecido mexe só no material: o CTA fica `#0a1f22` sobre
+  `#ececeb` (AA folgado) e a placa/ações seguem em opacidade 1.
+- **Catálogo:** "Aparelhos em destaque" com os cartões `retangular` da seleção
+  (hoje 2), sem foto (`0` quadros de foto), sem título/selo de Análise, com
+  placa, duas ações e Oferta. A legenda muda de texto sem mudar de altura (14 px
+  no desktop; 29/43 px no celular) e a tabela não desloca.
+- **Correção do ticket 123:** o `retangular` era horizontal a partir de 768 px.
+  Na grade de três colunas do catálogo o cartão cai para ~292 px, o modelo
+  quebrava letra a letra e a faixa da Oferta vazava do cartão (em 768 px a página
+  chegava a `scrollWidth` 795). O formato passou a ser **uma coluna em todas as
+  larguras**: 0 px de overflow em 320–1920, CTA sempre dentro do cartão
+  (em 1024, borda direita do cartão 358 e do CTA 336) e o visual conferido em
+  390/768/1024/1440.
+- **Comparação:** slots com placa, custo, "Trocar" e "Remover", sem foto de
+  produto (só o logo da loja); a matriz não tem CTA nem elemento comercial.
+- **Assistente:** a leitura (topo 322) antecede os cartões (topo 1262 em 1440);
+  os cartões `retrato` têm foto `lazy` com `alt` e `width`/`height`; hoje a
+  seleção rende 1 cartão em 9.000/12.000.
+- **Marca:** na home o clique volta a `scrollY = 0` e foca `#home-titulo`, sem
+  `#` na URL; nas outras rotas navega para `/`; sem JS o `href="/"` navega.
+- **`axe` (WCAG2A/WCAG2AA):** 0 violações em 1440 e 390 px nas quatro rotas. A
+  única captura intermitente foi o H1 da home **durante** a animação de entrada
+  (cor intermediária abaixo de AA por ~700 ms); no estado final o texto é
+  `rgb(244,241,233)` sobre `rgb(8,42,69)` e a auditoria com movimento reduzido
+  passa sem violação. Foi removido o `aria-label` proibido do parágrafo
+  `.home-confianca` (o texto visível já nomeia a proveniência).
+- **`impeccable detect`:** nenhuma categoria nova. O `radial-halo` apontado na
+  home é a atmosfera do #113, documentada e mantida (lavagem radial fria e grão,
+  sem as curvas removidas no fix de 2026-12-05); o `side-tab` é o marcador de
+  linha analisada, anterior a este adendo.
+
+**Desempenho (PSI fora de cota — 429):** Lighthouse local no mesmo preset,
+comparando o commit anterior ao adendo (`66eae0d`) com o fechamento:
+
+- **Mobile (3 execuções):** 96/96 no mediano; LCP 2.510 → 2.636 ms; CLS 0; TBT
+  0–29,5 ms; bytes 274.382 → 317.965 (+43,6 KB, dos quais ~42 KB são a imagem
+  AVIF do rodapé, `lazy`, pedida pelo produto em 2026-12-09) e 18 → 20
+  requisições. A nota não caiu; o LCP móvel já era a imagem do hero antes do
+  adendo.
+- **Desktop (3 execuções):** 100/100; LCP 619 → 642 ms (faixa 619–627 antes e
+  635–652 depois); CLS 0; TBT 0; bytes 313.413 → 373.272 (+59,9 KB: rodapé,
+  foto do card do hero e logotipos da loja) e 18 → 23 requisições. Não há
+  regressão de CLS; o custo novo é conteúdo visível e a imagem do rodapé.
+- Nenhuma biblioteca, fonte, token ou JSON novo no cliente; nenhuma ilha nova;
+  o catálogo e a comparação não baixam foto de produto.
+
+**Checks:** `pnpm test` **931/931 (62 arquivos)**, `pnpm typecheck` OK,
+`pnpm lint` 0 erros (72 warnings legados), `pnpm build` reproduz `data/build` e
+`reports` byte a byte e `pnpm build:site` gera **2.434 páginas**.
+
+**Documentação sincronizada neste commit:** `docs/adr/0027-selecao-de-vitrines-e-cartao-do-hero.md`
+(novo), nota de 2026-12-06 no ADR-0026 (vitrine curada e carrossel ainda
+proibido) e no ADR-0010 (verificação no script, Ofertas site-only), `DESIGN.md`
+(`retangular` em uma coluna, catálogo e Don'ts), `CONTEXT.md`
+(formato `retangular`), `docs/agents/architecture.md` (imagem de fundo do
+rodapé), `README.md` (já sincronizado nos tickets anteriores), esta spec e
+`docs/agents/project-state.md`. Tickets **#117–#124** com `Status: done`.

@@ -81,7 +81,7 @@ O bloco de decisão da primeira tela da home: área do ambiente e incidência de
 _Avoid_: calculadora de carga térmica, formulário técnico, recomendação de compra
 
 **Atmosfera**:
-A camada decorativa da primeira tela da home (Fase 13): curvas de contorno de ar em hairline, uma lavagem fria e um grão sutil sobre o campo escuro, com deriva lenta. Não carrega dado, não é tema e não aparece em outra rota — existe para dar identidade e profundidade à home sem competir com a leitura. É `aria-hidden` e para por completo em `prefers-reduced-motion`.
+A camada decorativa da primeira tela da home (Fase 13): uma lavagem radial fria e um grão sutil sobre o campo escuro, com respiração lenta. Não carrega dado, não é tema e não aparece em outra rota — existe para dar identidade e profundidade à home sem competir com a leitura. É `aria-hidden` e para por completo em `prefers-reduced-motion`.
 _Avoid_: tema escuro, gradiente de fundo, hero animada, cenário
 
 **Vitrine editorial**:
@@ -101,7 +101,7 @@ O Cartão de Aparelho que ocupa o espaço livre do hero no desktop, um por capac
 _Avoid_: carrossel, estado vazio, segundo CTA do hero, card fora das capacidades monitoradas
 
 **Cartão de Aparelho**:
-A leitura editorial compartilhada que apresenta um Aparelho nas vitrines e no slot da Comparação: a foto (só no formato `retrato`), a **placa de dados** oficiais (marca no logotipo, modelo, capacidade, IDRS e Classe), as ações "Ver análise" (quando há Análise) e "Ver ficha técnica" (sempre) e a faixa da Oferta (quando há Oferta). Um só contrato e **uma só folha de estilo**, com duas implementações finas — Astro no build e React nas ilhas —, então a home não vira ilha por causa dele. Tem três formatos: **`retrato`** (home, hero e Assistente, com a foto no quadro de altura fixa), **`retangular`** (catálogo, sem foto e sem quadro reservado, no formato horizontal) e **`slot`** (Comparação, sem foto, com o custo, "Trocar" e "Remover" da própria página). Análise e Oferta são **opcionais no contrato**: as vitrines curadas sempre passam as duas, mas o slot da Comparação aceita qualquer Aparelho da base e degrada o que não existe. O cartão do catálogo é o do **Aparelho**, não um cartão de Análise: não repete a imagem, o título nem o selo da Análise.
+A leitura editorial compartilhada que apresenta um Aparelho nas vitrines e no slot da Comparação: a foto (só no formato `retrato`), a **placa de dados** oficiais (marca no logotipo, modelo, capacidade, IDRS e Classe), as ações "Ver análise" (quando há Análise) e "Ver ficha técnica" (sempre) e a faixa da Oferta (quando há Oferta). Um só contrato e **uma só folha de estilo**, com duas implementações finas — Astro no build e React nas ilhas —, então a home não vira ilha por causa dele. Tem três formatos: **`retrato`** (home, hero e Assistente, com a foto no quadro de altura fixa), **`retangular`** (catálogo, sem foto e sem quadro reservado, sempre em uma coluna — a divisão horizontal a partir de 768 px saiu no ticket 123 porque não cabia na grade de três colunas) e **`slot`** (Comparação, sem foto, com o custo, "Trocar" e "Remover" da própria página). Análise e Oferta são **opcionais no contrato**: as vitrines curadas sempre passam as duas, mas o slot da Comparação aceita qualquer Aparelho da base e degrada o que não existe. O cartão do catálogo é o do **Aparelho**, não um cartão de Análise: não repete a imagem, o título nem o selo da Análise.
 _Avoid_: card de produto, cartão de Análise (é o cartão do Aparelho), componente duplicado
 
 **Guia**:

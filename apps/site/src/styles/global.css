@@ -4953,39 +4953,17 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
 /* Os formatos (ticket 119). `retrato` é o cartão da vitrine da home, com foto
    no quadro. `retangular` e `slot` nunca têm foto: começam na placa e não
-   reservam quadro. O retangular é horizontal a partir de 768 px — a placa
-   ocupa a coluna da esquerda e as ações e a faixa da Oferta empilham à direita,
-   sem repetir o título nem o selo da Análise; abaixo disso, uma coluna só. O
-   `slot` é compacto e recebe o conteúdo da página hospedeira (custo, "Trocar"
-   e "Remover" na Comparação) no fim do cartão. */
+   reservam quadro. O `retangular` é sempre uma coluna — placa, as duas ações e
+   a faixa da Oferta empilhadas, sem repetir o título nem o selo da Análise. A
+   divisão horizontal que existia a partir de 768 px saiu no ticket 123: na
+   grade de três colunas do catálogo o cartão cai para ~292 px e a coluna da
+   direita não cabia, o texto do modelo quebrava letra a letra e a faixa da
+   Oferta vazava do cartão. O `slot` é compacto e recebe o conteúdo da página
+   hospedeira (custo, "Trocar" e "Remover" na Comparação) no fim do cartão. */
 .cartao-aparelho--retangular,
 .cartao-aparelho--slot {
   gap: var(--esp-3);
   padding: var(--esp-4);
-}
-
-@media (min-width: 48rem) {
-  .cartao-aparelho--retangular {
-    display: grid;
-    grid-template-areas:
-      "placa acoes"
-      "placa ofertas";
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    align-items: start;
-  }
-
-  .cartao-aparelho--retangular .cartao-aparelho-placa {
-    grid-area: placa;
-  }
-
-  .cartao-aparelho--retangular .cartao-aparelho-acoes {
-    grid-area: acoes;
-  }
-
-  .cartao-aparelho--retangular .cartao-aparelho-ofertas {
-    grid-area: ofertas;
-    margin: 0;
-  }
 }
 
 /* Com uma ação só (sem Análise), "Ver ficha técnica" ocupa a linha inteira em
