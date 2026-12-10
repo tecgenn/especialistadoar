@@ -86,7 +86,7 @@ apps/site/                            # catálogo Astro estático (fase 3)
   src/content.config.ts               # coleção `analises` (frontmatter obrigatório)
   src/conteudo/                       # glue do site (astro:content), fora de src/lib
   scripts/verificar-links.ts          # verificação manual: imprime o relatório de links
-  scripts/selecao.ts                  # menu/subcomandos: vitrines e correção de Ofertas
+  scripts/selecao.ts                  # menu/subcomandos: vitrines, Ofertas, Nova e Excluir Análise
   scripts/buscar-aparelho.ts          # busca o id de um Aparelho para o frontmatter
   functions/api/contato.ts            # Pages Function: POST /api/contato → Resend (ADR-0024)
   public/_routes.json                 # só /api/* invoca a Function; o resto é estático
@@ -360,9 +360,9 @@ nova exportação CSV
   vitrine. O glue `src/conteudo/selecao.ts` lê o insumo (`SELECAO_JSON` é a
   seam de teste) e a home consome a seleção em `lib/home.ts`. O script
   `scripts/selecao.ts` (`pnpm selecao`) abre o menu por teclas (links
-  quebrados, hero, destaques, catálogo, Ofertas), com o limite de cada tela no
-  enunciado — 1 no hero, até 3 nos destaques e no catálogo, barrado na hora — e
-  aceita subcomandos não interativos (`listar`, `verificar-links`, `definir-hero`,
+  quebrados, hero, destaques, catálogo, Ofertas, Nova Análise e Excluir Análise),
+  com o limite de cada tela no enunciado — 1 no hero, até 3 nos destaques e no
+  catálogo, barrado na hora — e aceita subcomandos não interativos (`listar`, `verificar-links`, `definir-hero`,
   `definir-destaques`, `definir-catalogo`, `editar-oferta`, `nova-analise`),
   sempre validando antes de gravar; não publica nem commita.
 - **Nova Análise (dossiê → MDX + assets + Oferta)** — o ticket 124 fecha o fluxo
@@ -391,6 +391,17 @@ nova exportação CSV
   Aparelho já tem Análise com imagem e Oferta, então é elegível às vitrines e o
   wizard reusa as telas `menuHero`/`menuDestaques`/`menuCatalogo`. Documentos:
   `docs/templates/{dossie.json.template,corpo.md.template}` e o README.
+- **Excluir Análise (menu)** — o outro lado do fluxo, no mesmo `pnpm selecao`
+  (opção 7). Remove o MDX, a pasta de imagens derivada do `imagem` do frontmatter
+  (só quando nenhuma outra Análise importa imagens dela), as Ofertas do Aparelho
+  em `ofertas.json` e as posições de `selecao.json` — no hero a capacidade fica
+  monitorada e sem card, nos destaques/catálogo o id sai da lista. As regras
+  puras são `selecaoSemAparelho` (`src/lib/selecao.ts`) e
+  `pastaDeImagensDaAnalise` (`src/lib/criacao-analise.ts`); o I/O é
+  `excluirArquivosDaAnalise` em `scripts/criacao-analise.ts`, com a raiz de site
+  injetada e o caminho conferido contra `src/assets/analises/`. A confirmação
+  exige o slug digitado, porque é a única ferramenta que apaga conteúdo
+  versionado; o script não commita.
 - **Análises (conteúdo editorial)** — também em `apps/site`, uma coleção de
   conteúdo MDX (`src/content/analises/`, com `ANALISES_BASE` para o teste apontar
   uma fixture). Cada Análise é ligada a um Aparelho por `aparelhoId` e renderiza

@@ -705,6 +705,28 @@ export function ofertasComNovaOferta(
   return proximas;
 }
 
+/**
+ * A pasta de imagens de uma Análise publicada, derivada do campo `imagem` do
+ * frontmatter (`analises/<pasta>/<arquivo>.webp` →
+ * `src/assets/analises/<pasta>`). Devolve `undefined` quando o caminho não está
+ * nesse formato: nesse caso a exclusão não apaga pasta nenhuma, em vez de
+ * adivinhar.
+ */
+export function pastaDeImagensDaAnalise(
+  imagem: string | undefined,
+): string | undefined {
+  const caminho = imagem?.trim() ?? "";
+  const partes = caminho.split("/");
+  if (partes.length !== 3 || partes[0] !== "analises") {
+    return undefined;
+  }
+  const pasta = partes[1] ?? "";
+  if (!FORMATO_SLUG.test(pasta) || (partes[2] ?? "") === "") {
+    return undefined;
+  }
+  return `src/${RAIZ_IMAGENS_ANALISES}/${pasta}`;
+}
+
 /** A capacidade do Aparelho na forma que as mensagens usam: 12.000 BTU/h. */
 export function capacidadesLegiveis(capacidadesBtu: readonly number[]): string {
   const unicas = [...new Set(capacidadesBtu)].sort((a, b) => a - b);

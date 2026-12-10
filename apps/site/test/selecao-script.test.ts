@@ -117,6 +117,14 @@ describe("menu do script", () => {
     );
     expect(menu.indexOf("Nova Análise")).toBeLessThan(menu.indexOf("Sair"));
     expect(menu.indexOf("Ofertas")).toBeLessThan(menu.indexOf("Nova Análise"));
+    // Excluir Análise fecha a lista, depois de Nova Análise e antes de Sair.
+    expect(menu).toContain(
+      "Excluir Análise — remove a Análise, as imagens e a Oferta",
+    );
+    expect(menu.indexOf("Nova Análise")).toBeLessThan(
+      menu.indexOf("Excluir Análise"),
+    );
+    expect(menu.indexOf("Excluir Análise")).toBeLessThan(menu.indexOf("Sair"));
   });
 
   it("marca e desmarca sem passar do limite da tela", () => {

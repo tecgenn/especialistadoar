@@ -414,7 +414,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
 /* Imagem de fundo do rodapé: AVIF primário, WebP fallback.
    Fica atrás do conteúdo (z-index negativo), cobre a área toda e
-   nunca carrega lazy (está acima da dobra do rodapé). */
+   carrega com `loading="lazy"`: o rodapé está sempre abaixo da dobra. */
 .footer-imagem {
   position: absolute;
   inset: 0;

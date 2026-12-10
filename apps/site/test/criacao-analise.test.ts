@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   conflitosDeImagens,
+  excluirArquivosDaAnalise,
   gravarPacote,
   hojeIso,
   lerDossieDaPasta,
@@ -22,6 +23,7 @@ import {
   construirPacote,
   lojaPorUrl,
   ofertasComNovaOferta,
+  pastaDeImagensDaAnalise,
   resumirPacote,
   validarLink,
 } from "../src/lib/criacao-analise.ts";
@@ -563,6 +565,68 @@ describe("serviço: pasta do dossiê", () => {
     expect(readFileSync(join(destino, "abertura.webp")).equals(WEBP)).toBe(
       true,
     );
+  });
+});
+
+describe("exclusão de uma Análise", () => {
+  it("deriva a pasta de imagens do frontmatter, ignorando caminho fora do formato", () => {
+    expect(
+      pastaDeImagensDaAnalise("analises/marca-modelo-12000/abertura.webp"),
+    ).toBe("src/assets/analises/marca-modelo-12000");
+    expect(pastaDeImagensDaAnalise(undefined)).toBeUndefined();
+    expect(pastaDeImagensDaAnalise("imagens/abertura.webp")).toBeUndefined();
+    expect(
+      pastaDeImagensDaAnalise("analises/marca-modelo-12000"),
+    ).toBeUndefined();
+    expect(
+      pastaDeImagensDaAnalise("analises/../fora/abertura.webp"),
+    ).toBeUndefined();
+  });
+
+  it("remove o MDX e a pasta de imagens num site temporário", () => {
+    const raiz = temporario();
+    const pastaDoMdx = join(raiz, "src/content/analises");
+    mkdirSync(pastaDoMdx, { recursive: true });
+    const mdx = join(pastaDoMdx, "analise-fixture.mdx");
+    writeFileSync(mdx, "---\nslug: analise-fixture\n---\n");
+    const pasta = join(raiz, "src/assets/analises/analise-fixture");
+    mkdirSync(pasta, { recursive: true });
+    writeFileSync(join(pasta, "abertura.webp"), WEBP);
+    writeFileSync(join(pasta, "fluxo-de-ar.webp"), WEBP);
+
+    const exclusao = excluirArquivosDaAnalise({
+      slug: "analise-fixture",
+      pastaDeImagens: "src/assets/analises/analise-fixture",
+      raizSite: raiz,
+    });
+
+    expect(exclusao).toEqual({
+      mdx: "src/content/analises/analise-fixture.mdx",
+      pastaDeImagens: "src/assets/analises/analise-fixture",
+      imagensRemovidas: 2,
+    });
+    expect(existsSync(mdx)).toBe(false);
+    expect(existsSync(pasta)).toBe(false);
+  });
+
+  it("recusa MDX ausente e pasta fora da raiz das imagens, sem remover nada", () => {
+    const raiz = temporario();
+    const pastaDoMdx = join(raiz, "src/content/analises");
+    mkdirSync(pastaDoMdx, { recursive: true });
+    const mdx = join(pastaDoMdx, "analise-fixture.mdx");
+    writeFileSync(mdx, "---\nslug: analise-fixture\n---\n");
+
+    expect(() =>
+      excluirArquivosDaAnalise({ slug: "nao-existe", raizSite: raiz }),
+    ).toThrow(/não existe/);
+    expect(() =>
+      excluirArquivosDaAnalise({
+        slug: "analise-fixture",
+        pastaDeImagens: "src/content/analises",
+        raizSite: raiz,
+      }),
+    ).toThrow(/fora de src\/assets\/analises/);
+    expect(existsSync(mdx)).toBe(true);
   });
 });
 

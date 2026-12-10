@@ -385,13 +385,16 @@ const navegacao: Array<{
     }
     <footer class="site-footer" data-superficie="escura">
       {/* Imagem de fundo do rodapé: AVIF primário, WebP fallback.
-          Fica atrás do conteúdo com z-index negativo. */}
+          Fica atrás do conteúdo com z-index negativo. O rodapé está sempre
+          abaixo da dobra, então a imagem é `lazy`: em conexão lenta ela não
+          disputa banda com o hero, as fontes e o console. */}
       <picture class="footer-imagem" aria-hidden="true">
         <source type="image/avif" srcset={footerAvif.src} />
         <source type="image/webp" srcset={footerWebp.src} />
         <img
           src={footerWebp.src}
           alt=""
+          loading="lazy"
           decoding="async"
           aria-hidden="true"
         />

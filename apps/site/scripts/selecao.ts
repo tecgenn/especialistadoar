@@ -14,6 +14,7 @@ import {
   normalizarLoja,
   ofertasComNovaOferta,
   type PacoteAnalise,
+  pastaDeImagensDaAnalise,
   resumirPacote,
   validarLink,
 } from "../src/lib/criacao-analise.ts";
@@ -34,6 +35,7 @@ import {
   LIMITE_DESTAQUES,
   SELECAO_VAZIA,
   type Selecao,
+  selecaoSemAparelho,
   validarSelecao,
 } from "../src/lib/selecao.ts";
 import {
@@ -43,6 +45,7 @@ import {
 } from "../src/lib/verificacao-links.ts";
 import {
   conflitosDeImagens,
+  excluirArquivosDaAnalise,
   gravarPacote,
   hojeIso,
   lerDossieDaPasta,
@@ -266,6 +269,11 @@ export const OPCOES_PRINCIPAIS: readonly OpcaoMenu[] = [
     id: "6",
     rotulo: "Nova Análise",
     ajuda: "cria a Análise e a Oferta a partir de uma pasta de dossiê",
+  },
+  {
+    id: "7",
+    rotulo: "Excluir Análise",
+    ajuda: "remove a Análise, as imagens e a Oferta",
   },
   { id: "0", rotulo: "Sair" },
 ];
@@ -1496,6 +1504,178 @@ async function menuNovaAnalise(
   }
 }
 
+/** As posições de `selecao.json` que apontam para o Aparelho, para o aviso. */
+function posicoesNaSelecao(selecao: Selecao, aparelhoId: string): string[] {
+  const posicoes: string[] = [];
+  for (const [chave, valor] of Object.entries(selecao.hero)) {
+    if (valor === aparelhoId) {
+      posicoes.push(`hero em ${formatarCapacidade(Number(chave))}`);
+    }
+  }
+  for (const [chave, ids] of Object.entries(selecao.destaques)) {
+    if (ids.includes(aparelhoId)) {
+      posicoes.push(`destaques em ${formatarCapacidade(Number(chave))}`);
+    }
+  }
+  if (selecao.catalogo.includes(aparelhoId)) {
+    posicoes.push("catálogo");
+  }
+  return posicoes;
+}
+
+/**
+ * `true` quando outra Análise importa imagens da mesma pasta. Nesse caso a
+ * pasta fica no disco: apagá-la quebraria a outra Análise.
+ */
+function pastaCompartilhada(pasta: string, slug: string): boolean {
+  const pastaDasImagens = pasta.replace(/^src\//, "");
+  return readdirSync(CAMINHOS.analises)
+    .filter((nome) => nome.endsWith(".mdx") && nome !== `${slug}.mdx`)
+    .some((nome) =>
+      readFileSync(join(CAMINHOS.analises, nome), "utf8").includes(
+        `${pastaDasImagens}/`,
+      ),
+    );
+}
+
+/**
+ * Excluir Análise: tira o MDX, as imagens (quando são só dela), a Oferta do
+ * Aparelho e as posições da seleção. A confirmação exige o slug digitado — é a
+ * única operação do menu que apaga conteúdo versionado.
+ */
+async function menuExcluirAnalise(ambiente: AmbienteSelecao): Promise<void> {
+  if (ambiente.analises.length === 0) {
+    process.stdout.write("\x1b[2J\x1b[H");
+    console.log("Excluir Análise — nenhuma Análise publicada.");
+    console.log("Nada para excluir: src/content/analises/ está vazio.");
+    await pausar();
+    return;
+  }
+  const resultado = await escolher(
+    ambiente.analises.map((analise, indice) => ({
+      id: String(indice),
+      rotulo: analise.titulo ?? rotuloPorId(ambiente, analise.aparelhoId),
+      ajuda: `${analise.slug ?? "sem slug"} — ${rotuloPorId(
+        ambiente,
+        analise.aparelhoId,
+      )}`,
+    })),
+    {
+      titulo: "Excluir Análise — escolha a Análise",
+      instrucao:
+        "Enter abre a confirmação; nada é apagado antes de digitar o slug.",
+      multiplo: false,
+    },
+  );
+  if (resultado.voltou) {
+    return;
+  }
+  const indice = Number(resultado.ids[0]);
+  const analise = ambiente.analises[indice];
+  if (analise === undefined) {
+    return;
+  }
+  const slug = analise.slug?.trim() ?? "";
+
+  process.stdout.write("\x1b[2J\x1b[H");
+  console.log("Excluir Análise");
+  console.log(
+    "Remove o MDX, as imagens e a Oferta do Aparelho; não commita e não publica.",
+  );
+  console.log("");
+  if (slug === "") {
+    console.error(
+      "A Análise não tem `slug` no frontmatter: sem o nome do MDX, nada foi removido.",
+    );
+    await pausar();
+    return;
+  }
+  const aparelhoId = analise.aparelhoId;
+  const pasta = pastaDeImagensDaAnalise(analise.imagem);
+  const compartilhada = pasta !== undefined && pastaCompartilhada(pasta, slug);
+  const ofertas = ambiente.ofertas.filter(
+    (oferta) => oferta.aparelhoId === aparelhoId,
+  );
+  const posicoes = posicoesNaSelecao(ambiente.selecao, aparelhoId);
+
+  console.log(`Análise: ${analise.titulo ?? slug} (${slug})`);
+  console.log(`  remove  src/content/analises/${slug}.mdx`);
+  console.log(
+    pasta === undefined
+      ? "  mantém  nenhuma pasta de imagens no frontmatter"
+      : compartilhada
+        ? `  mantém  ${pasta}/ — outra Análise usa essas imagens`
+        : `  remove  ${pasta}/`,
+  );
+  console.log(
+    ofertas.length === 0
+      ? "  remove  nenhuma Oferta do Aparelho"
+      : `  remove  ${ofertas.length} Oferta(s): ${ofertas
+          .map((oferta) => oferta.loja)
+          .join(", ")}`,
+  );
+  console.log(
+    posicoes.length === 0
+      ? "  limpa   selecao.json: nenhuma posição aponta para o Aparelho"
+      : `  limpa   selecao.json: ${posicoes.join("; ")}`,
+  );
+  console.log(
+    "\nA exclusão não tem desfazer no script: o git é a única recuperação.",
+  );
+
+  const confirmacao = await perguntar(
+    `Digite o slug (${slug}) para confirmar; Enter cancela`,
+  );
+  if (confirmacao === null || confirmacao !== slug) {
+    console.log("Nada foi removido.");
+    await pausar();
+    return;
+  }
+
+  let exclusao: ReturnType<typeof excluirArquivosDaAnalise>;
+  try {
+    exclusao = excluirArquivosDaAnalise({
+      slug,
+      pastaDeImagens: compartilhada ? undefined : pasta,
+    });
+  } catch (causa) {
+    console.error(`Nada foi removido: ${mensagemDaCausa(causa)}`);
+    await pausar();
+    return;
+  }
+
+  const ofertasRestantes = ambiente.ofertas.filter(
+    (oferta) => oferta.aparelhoId !== aparelhoId,
+  );
+  gravarOfertas(CAMINHOS.ofertas, ofertasRestantes);
+  ambiente.ofertas = ofertasRestantes;
+  ambiente.analises = ambiente.analises.filter((outra) => outra !== analise);
+  const selecaoAnterior = ambiente.selecao;
+  ambiente.selecao = selecaoSemAparelho(selecaoAnterior, aparelhoId);
+  recalcularContexto(ambiente);
+  if (!selecoesIguais(selecaoAnterior, ambiente.selecao)) {
+    gravarSelecao(CAMINHOS.selecao, ambiente.selecao);
+  }
+
+  console.log("");
+  console.log(`Análise removida: ${exclusao.mdx}`);
+  console.log(
+    exclusao.pastaDeImagens === undefined
+      ? "Pasta de imagens mantida."
+      : `Imagens removidas: ${exclusao.pastaDeImagens}/ (${exclusao.imagensRemovidas} arquivo(s)).`,
+  );
+  console.log(
+    ofertas.length === 0
+      ? "ofertas.json: sem Oferta do Aparelho para remover."
+      : `ofertas.json: ${ofertas.length} Oferta(s) removida(s).`,
+  );
+  if (ambiente.pendencia !== undefined) {
+    console.log(`ATENÇÃO — seleção: ${ambiente.pendencia}`);
+  }
+  console.log(LEMBRETE_DE_CHECKS);
+  await pausar();
+}
+
 async function menuInterativo(): Promise<void> {
   if (process.stdin.isTTY !== true) {
     console.log(
@@ -1535,6 +1715,8 @@ async function menuInterativo(): Promise<void> {
         await menuOfertas(ambiente);
       } else if (opcao === "6") {
         await menuNovaAnalise(ambiente);
+      } else if (opcao === "7") {
+        await menuExcluirAnalise(ambiente);
       }
     }
   } finally {

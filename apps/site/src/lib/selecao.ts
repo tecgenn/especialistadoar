@@ -444,6 +444,36 @@ export function definirCatalogo(
 }
 
 /**
+ * Tira um Aparelho da seleção, usado quando a Análise dele é excluída. No hero
+ * a capacidade continua monitorada e sem card (`null`), porque excluir uma
+ * Análise não deve tirar a capacidade do console; nos destaques e no catálogo
+ * o id sai da lista, e uma lista que esvazia volta à regra automática.
+ */
+export function selecaoSemAparelho(
+  selecao: Selecao,
+  aparelhoId: string,
+): Selecao {
+  const hero: Record<string, string | null> = {};
+  for (const [chave, valor] of Object.entries(selecao.hero)) {
+    hero[chave] = valor === aparelhoId ? null : valor;
+  }
+
+  const destaques: Record<string, string[]> = {};
+  for (const [chave, ids] of Object.entries(selecao.destaques)) {
+    const restantes = ids.filter((id) => id !== aparelhoId);
+    if (restantes.length > 0) {
+      destaques[chave] = restantes;
+    }
+  }
+
+  return {
+    hero,
+    destaques,
+    catalogo: selecao.catalogo.filter((id) => id !== aparelhoId),
+  };
+}
+
+/**
  * Corrige a URL e/ou a loja de uma Oferta existente, validando o contrato e a
  * posse do Aparelho. O script não cria nem remove Ofertas.
  */

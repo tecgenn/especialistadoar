@@ -17,6 +17,7 @@ import {
   idsSelecionadosDestaques,
   SELECAO_VAZIA,
   type Selecao,
+  selecaoSemAparelho,
   validarSelecao,
 } from "../src/lib/selecao.ts";
 
@@ -266,6 +267,14 @@ describe("mutações do script", () => {
     expect(() => definirCatalogo(SELECAO_VAZIA, [E], contexto)).toThrow(
       /não tem Oferta/,
     );
+  });
+
+  it("tira o Aparelho da seleção ao excluir a Análise, sem desmonitorar o hero", () => {
+    const semA = selecaoSemAparelho(selecaoValida, A);
+    expect(semA.hero).toEqual({ "9000": null, "12000": B, "18000": null });
+    expect(semA.destaques).toEqual({ "12000": [B] });
+    expect(semA.catalogo).toEqual([B, C]);
+    expect(validar(semA).selecao).toEqual(semA);
   });
 
   it("edita URL e loja de uma Oferta existente, validando o contrato", () => {

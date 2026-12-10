@@ -26,7 +26,7 @@ pnpm build:site  # site Astro (apps/site/dist), sobre data/build/ — rode pnpm 
 pnpm dev:site    # Astro em modo dev (site)
 pnpm preview:site # pré-visualiza o build do site
 pnpm verificar-links # verifica os links das Ofertas e lista os quebrados (manual, sem CI)
-pnpm selecao   # menu das vitrines: links, hero, destaques, catálogo e Ofertas
+pnpm selecao   # menu das vitrines e das Análises: links, hero, destaques, catálogo, Ofertas, Nova e Excluir Análise
 pnpm aparelho:buscar "termo" # busca Aparelho por marca/modelo/potência e imprime o id
 pnpm test        # suíte Vitest (uma passada)
 pnpm test:watch  # Vitest em watch
@@ -129,8 +129,10 @@ nada devolve a posição à **regra automática**. Só Aparelhos **elegíveis**
 (Análise com imagem + Oferta) aparecem, sem digitar id. O menu aponta uma
 Análise sem Oferta como **estado inválido** — fora de card, sem fluxo separado
 de cadastro. O script valida antes de gravar: em erro, nada é escrito.
-Ele **não publica, não commita e não altera Análises**; ao terminar, lembra os
-checks (`pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test`).
+Ele **não publica e não commita**; ao terminar, lembra os checks
+(`pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test`). A
+única ferramenta que remove conteúdo versionado é **Excluir Análise**, e só
+depois da confirmação com o slug digitado.
 
 O fluxo de conteúdo é **dossiê + imagens WebP + link de afiliado → Análise +
 Oferta**: o texto editorial vem do dossiê, as imagens ficam em
@@ -211,6 +213,25 @@ Oferta existem.
 
 O script é determinístico: a validação local evita o erro óbvio, mas o `build`,
 os testes e a revisão continuam sendo a porta de entrada do PR.
+
+## Excluir uma Análise
+
+`pnpm selecao` → **Excluir Análise** tira uma Análise publicada dos dois lados do
+site:
+
+- o MDX em `src/content/analises/<slug>.mdx`;
+- a pasta de imagens derivada do `imagem` do frontmatter
+  (`src/assets/analises/<pasta>/`), **só** quando nenhuma outra Análise importa
+  imagens dela — pasta compartilhada fica no disco;
+- as Ofertas do `aparelhoId` em `ofertas.json` (a invariante Análise ↔ Oferta
+  vale nos dois sentidos);
+- as posições de `selecao.json` que apontam para o Aparelho: no hero a
+  capacidade continua monitorada e sem card, nos destaques e no catálogo o id
+  sai da lista, e uma lista que esvazia volta à regra automática.
+
+Antes de apagar, a tela mostra exatamente o que sai e o que fica, e exige o
+**slug digitado** como confirmação — Enter cancela. O script não commita: a
+recuperação é o git.
 
 ## Buscar o `id` de um Aparelho para o frontmatter
 
