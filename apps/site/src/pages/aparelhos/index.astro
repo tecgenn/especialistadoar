@@ -1,47 +1,84 @@
 ---
-import { getImage } from "astro:assets";
 import aparelhosJson from "@dados/aparelhos.json";
 import consultaJson from "@dados/consulta.json";
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
 import type { Aparelho } from "@especialista-do-ar/pipeline";
-import type { ImageMetadata } from "astro";
 import Consulta from "../../components/Consulta.tsx";
 import { carregarAnalises, mapaAnalisados } from "../../conteudo/analises.ts";
 import { carregarFiltros } from "../../conteudo/filtros.ts";
+import { ofertasPublicadas } from "../../conteudo/ofertas.ts";
+import { lerSelecao } from "../../conteudo/selecao.ts";
 import Base from "../../layouts/Base.astro";
+import { CAPACIDADES_COMERCIAIS } from "../../lib/assistente.ts";
+import { cartaoDoItem } from "../../lib/cartao-aparelho.ts";
+import { indexarOfertas, ofertaExibida } from "../../lib/ofertas.ts";
 import { opcoesDe } from "../../lib/opcoes.ts";
+import {
+  CAPACIDADE_INICIAL_HERO,
+  criarContextoSelecao,
+  idsSelecionadosCatalogo,
+  validarSelecao,
+} from "../../lib/selecao.ts";
 
 const dataset = consultaJson as ItemConsulta[];
 // Os chips (marcas e capacidades conhecidas) vêm da curadoria do site; o resto
 // continua no `<select>`. A curadoria é validada aqui, no build.
-const opcoes = opcoesDe(dataset, carregarFiltros());
+const filtros = carregarFiltros();
+const opcoes = opcoesDe(dataset, filtros);
 
 // Mapa de Aparelhos analisados para a tabela (ticket 28).
 const { analises } = await carregarAnalises();
 const idsDaBase = new Set((aparelhosJson as Aparelho[]).map((a) => a.id));
 const analisados = mapaAnalisados(analises, idsDaBase);
 
-// A vitrine da tabela mostra a imagem real de abertura de cada Análise (ticket
-// 74). A otimização acontece aqui, no build: a ilha recebe só a URL pronta.
-const imagensDasAnalises = import.meta.glob<ImageMetadata>(
-  "../../assets/**/*.{avif,jpeg,jpg,png,webp}",
-  { eager: true, import: "default" },
+// A vitrine do catálogo (ticket 121) é montada no build a partir da seleção
+// site-only: até três cartões fixos, no formato `retangular` sem foto. A validação
+// é a mesma da home — id inexistente, Análise sem imagem ou Aparelho sem Oferta
+// falham o build. A lista vazia devolve a posição à regra automática, que a ilha
+// resolve no cliente para continuar seguindo o recorte.
+const ofertas = ofertasPublicadas();
+const { selecao } = validarSelecao(
+  lerSelecao(),
+  criarContextoSelecao({
+    dataset,
+    analises,
+    ofertas,
+    capacidadesDestaques: filtros.btus,
+    capacidadesComerciais: CAPACIDADES_COMERCIAIS,
+    capacidadeInicialHero: CAPACIDADE_INICIAL_HERO,
+  }),
 );
-for (const analise of analises) {
-  const analisado = analisados.get(analise.aparelhoId);
-  if (analisado === undefined || analise.imagem === undefined) {
-    continue;
-  }
-  const meta = imagensDasAnalises[`../../assets/${analise.imagem}`];
-  if (meta === undefined) {
-    continue;
-  }
-  const otimizada = await getImage({ src: meta, width: 160, format: "webp" });
-  analisado.imagem = {
-    src: otimizada.src,
-    alt: analise.imagemAlt ?? "",
-  };
-}
+
+const aparelhoPorId = new Map(dataset.map((item) => [item.id, item]));
+const analisePorAparelho = new Map(
+  analises.map((analise) => [analise.aparelhoId, analise]),
+);
+const ofertasPorAparelho = indexarOfertas(ofertas);
+const cartoesCatalogo = (idsSelecionadosCatalogo(selecao) ?? []).flatMap(
+  (aparelhoId) => {
+    const item = aparelhoPorId.get(aparelhoId);
+    const analise = analisePorAparelho.get(aparelhoId);
+    if (item === undefined || analise === undefined) {
+      return [];
+    }
+    return [
+      cartaoDoItem({
+        item,
+        analise: { url: analise.url, titulo: analise.titulo },
+        ofertas: (ofertasPorAparelho.get(aparelhoId) ?? []).map(ofertaExibida),
+        formato: "retangular",
+      }),
+    ];
+  },
+);
+// A ilha recebe as Ofertas já exibidas (URL, loja e rótulo) para a rede de
+// segurança automática montar os mesmos cartões sem baixar `ofertas.json`.
+const ofertasExibidas = new Map(
+  [...ofertasPorAparelho].map(([aparelhoId, lista]) => [
+    aparelhoId,
+    lista.map(ofertaExibida),
+  ]),
+);
 
 const descricao =
   "Tabela de aparelhos de ar-condicionado com os Dados declarados do INMETRO: compare marca, modelo, capacidade, consumo, IDRS e Classe, com filtros e ordenação.";
@@ -78,6 +115,8 @@ const jsonLd: Record<string, unknown> = {
       client:load
       opcoes={opcoes}
       analisados={analisados}
+      ofertas={ofertasExibidas}
+      cartoesDestaque={cartoesCatalogo}
       totalInicial={dataset.length}
     />
   </div>

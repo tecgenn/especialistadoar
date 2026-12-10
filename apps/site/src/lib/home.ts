@@ -10,9 +10,18 @@
  * capacidade sem nenhum Aparelho com Análise publicada ou Oferta.
  */
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
+import type { Analise } from "./analises.ts";
 import type { FiltrosCurados } from "./filtros.ts";
 import type { Oferta, OfertaExibida } from "./ofertas.ts";
 import { ofertaExibida } from "./ofertas.ts";
+import {
+  capacidadesDoHero,
+  heroDaCapacidade,
+  idsSelecionadosDestaques,
+  LIMITE_DESTAQUES,
+  SELECAO_VAZIA,
+  type Selecao,
+} from "./selecao.ts";
 
 /** As contagens reais da base servida, usadas na `description` da home. */
 export interface ContagensDaBase {
@@ -129,10 +138,12 @@ export function jsonLdPerguntasFrequentes(
 }
 
 /**
- * Um cartão da entrada editorial por capacidade da home (ticket 96). Os valores
- * técnicos são os oficiais do `consulta.json`; a Análise e a Oferta são site-only
- * e chegam indexadas pelo build. Nunca há um cartão só com Oferta órfã, porque
- * o glue das Ofertas valida os ids antes de indexar.
+ * Um cartão da vitrine única da home (ticket 114). Um **Aparelho em destaque**
+ * exige uma Análise publicada com imagem de abertura **e** ao menos uma Oferta:
+ * os dados técnicos são os oficiais do `consulta.json`, e a leitura é a própria
+ * Análise. Nunca há um cartão só com Oferta órfã, porque o glue das Ofertas
+ * valida os ids antes de indexar — e nunca um cartão só com Análise, porque a
+ * regra também exige a Oferta.
  */
 export interface CartaoDestaquePorCapacidade {
   aparelhoId: string;
@@ -140,73 +151,128 @@ export interface CartaoDestaquePorCapacidade {
   modelo: string;
   /** A capacidade exata do bloco, não a lista de Variantes do Aparelho. */
   capacidadeBtu: number;
-  tipo: string | null;
-  /** Todos os IDRS declarados: a ficha mostra faixa quando as Variantes divergem. */
+  /** Todas as Classes declaradas: a placa mostra faixa quando as Variantes divergem. */
+  classes: readonly string[];
+  /** Todos os IDRS declarados: a placa mostra faixa quando as Variantes divergem. */
   idrs: readonly number[];
-  /** Todos os consumos anuais declarados, em kWh/ano. */
-  consumoAnualKwh: readonly number[];
-  analise: { titulo: string; url: string } | null;
-  /** Todas as Ofertas do Aparelho, na ordem do arquivo — nunca só a primeira. */
+  /** A Análise publicada que dá título e foto ao cartão. */
+  analise: Analise;
+  /** Todas as Ofertas do Aparelho principal, na ordem do arquivo. */
   ofertas: readonly OfertaExibida[];
 }
 
 /** Os índices site-only que o build junta ao dataset de consulta. */
 export interface IndiceDestaquesHome {
   dataset: readonly ItemConsulta[];
-  /** Análises publicadas, indexadas pelo `aparelhoId`. */
-  analisesPorAparelho: ReadonlyMap<string, { titulo: string; url: string }>;
+  /** Análises publicadas, indexadas pelo `aparelhoId` do Aparelho principal. */
+  analisesPorAparelho: ReadonlyMap<string, Analise>;
   /** Ofertas publicadas e validadas, indexadas pelo `aparelhoId`. */
   ofertasPorAparelho: ReadonlyMap<string, readonly Oferta[]>;
 }
 
-const MAXIMO_CARTOES_POR_CAPACIDADE = 3;
+const MAXIMO_CARTOES_POR_CAPACIDADE = LIMITE_DESTAQUES;
+
+/** Monta o cartão de um Aparelho, ou `undefined` quando ele não é elegível. */
+function cartaoDoAparelho(
+  indice: IndiceDestaquesHome,
+  item: ItemConsulta,
+  capacidadeBtu: number,
+): CartaoDestaquePorCapacidade | undefined {
+  const analise = indice.analisesPorAparelho.get(item.id);
+  const ofertas = indice.ofertasPorAparelho.get(item.id) ?? [];
+  if (
+    analise === undefined ||
+    analise.imagem === undefined ||
+    ofertas.length === 0
+  ) {
+    return undefined;
+  }
+  return {
+    aparelhoId: item.id,
+    marca: item.marca,
+    modelo: item.modelo,
+    capacidadeBtu,
+    classes: item.classes,
+    idrs: item.idrs,
+    analise,
+    ofertas: ofertas.map(ofertaExibida),
+  };
+}
 
 /**
- * Seleciona até três Aparelhos de uma capacidade que tenham Análise publicada
- * e/ou Oferta. Não é um ranking: os analisados abrem e os demais seguem a ordem
- * do dataset, sem promessa de serem "os melhores". Um Aparelho com as duas
- * coisas ocupa um único cartão. IDRS e consumo seguem declarados como faixa
- * quando as Variantes divergem, como na ficha — não vale só a última.
+ * Seleciona até três **Aparelhos em destaque** de uma capacidade. Quando a
+ * seleção tem lista para a capacidade, ela é soberana e a ordem é a da lista;
+ * sem lista (ou com lista vazia), a regra automática continua valendo: os que
+ * têm Análise publicada com imagem de abertura **e** ao menos uma Oferta, da
+ * Análise mais nova para a mais antiga — nunca um ranking de qualidade. Um
+ * Aparelho só com Análise ou só com Oferta não entra; a comparação de Aparelhos
+ * usa as Ofertas do principal, não as do comparado. Classe e IDRS seguem
+ * declarados como faixa quando as Variantes divergem, como na ficha.
  */
 export function destaquesPorCapacidade(
   indice: IndiceDestaquesHome,
   capacidadeBtu: number,
+  selecao: Selecao = SELECAO_VAZIA,
 ): CartaoDestaquePorCapacidade[] {
-  const { dataset, analisesPorAparelho, ofertasPorAparelho } = indice;
-  return dataset
-    .map((item, ordem) => ({ item, ordem }))
-    .filter(({ item }) => {
-      if (!item.capacidadesBtu.includes(capacidadeBtu)) {
-        return false;
+  const selecionados = idsSelecionadosDestaques(selecao, capacidadeBtu);
+  if (selecionados !== undefined) {
+    const porId = new Map(indice.dataset.map((item) => [item.id, item]));
+    return selecionados.flatMap((aparelhoId) => {
+      const item = porId.get(aparelhoId);
+      if (item === undefined) {
+        return [];
       }
-      return (
-        analisesPorAparelho.has(item.id) ||
-        (ofertasPorAparelho.get(item.id)?.length ?? 0) > 0
-      );
-    })
-    .sort((a, b) => {
-      const analiseA = analisesPorAparelho.has(a.item.id) ? 0 : 1;
-      const analiseB = analisesPorAparelho.has(b.item.id) ? 0 : 1;
-      return analiseA - analiseB || a.ordem - b.ordem;
-    })
-    .slice(0, MAXIMO_CARTOES_POR_CAPACIDADE)
-    .map(({ item }) => {
-      const analise = analisesPorAparelho.get(item.id);
-      return {
-        aparelhoId: item.id,
-        marca: item.marca,
-        modelo: item.modelo,
-        capacidadeBtu,
-        tipo: item.tipo,
-        idrs: item.idrs,
-        consumoAnualKwh: item.consumosKwh,
-        analise:
-          analise === undefined
-            ? null
-            : { titulo: analise.titulo, url: analise.url },
-        ofertas: (ofertasPorAparelho.get(item.id) ?? []).map(ofertaExibida),
-      };
+      const cartao = cartaoDoAparelho(indice, item, capacidadeBtu);
+      return cartao === undefined ? [] : [cartao];
     });
+  }
+
+  const { dataset } = indice;
+  return dataset
+    .filter((item) => item.capacidadesBtu.includes(capacidadeBtu))
+    .flatMap((item) => {
+      const cartao = cartaoDoAparelho(indice, item, capacidadeBtu);
+      return cartao === undefined ? [] : [cartao];
+    })
+    .sort((a, b) =>
+      a.analise.data === b.analise.data
+        ? 0
+        : a.analise.data < b.analise.data
+          ? 1
+          : -1,
+    )
+    .slice(0, MAXIMO_CARTOES_POR_CAPACIDADE);
+}
+
+/**
+ * Os cartões do hero (ticket 120): no máximo um **Aparelho em destaque** por
+ * capacidade monitorada, na ordem crescente da seleção. Chave `null` significa
+ * "capacidade monitorada sem card" e não vira cartão; um id fora da base
+ * também é ignorado em silêncio, porque a validação do build já é a garantia.
+ * Fora das chaves de `selecao.hero` nada aparece — o hero é uma prateleira
+ * editorial, não um espelho de todas as capacidades.
+ */
+export function cartoesDoHero(
+  indice: IndiceDestaquesHome,
+  selecao: Selecao = SELECAO_VAZIA,
+): CartaoDestaquePorCapacidade[] {
+  const porId = new Map(indice.dataset.map((item) => [item.id, item]));
+  const cartoes: CartaoDestaquePorCapacidade[] = [];
+  for (const capacidadeBtu of capacidadesDoHero(selecao)) {
+    const { monitorada, aparelhoId } = heroDaCapacidade(selecao, capacidadeBtu);
+    if (!monitorada || aparelhoId === null) {
+      continue;
+    }
+    const item = porId.get(aparelhoId);
+    if (item === undefined) {
+      continue;
+    }
+    const cartao = cartaoDoAparelho(indice, item, capacidadeBtu);
+    if (cartao !== undefined) {
+      cartoes.push(cartao);
+    }
+  }
+  return cartoes;
 }
 
 export interface BlocoDestaquePorCapacidade {
@@ -215,23 +281,24 @@ export interface BlocoDestaquePorCapacidade {
 }
 
 /**
- * As capacidades exatas da curadoria que existem na base e têm pelo menos um
- * Aparelho com Análise ou Oferta, na ordem da curadoria. Não há teto de blocos:
- * toda capacidade com conteúdo aparece. Uma capacidade sem destaque não vira
- * bloco vazio — o recorte segue disponível na tabela, caminho completo da base.
+ * As capacidades exatas da seleção que existem na base e têm pelo menos um
+ * Aparelho em destaque, na ordem da seleção. Não há teto de blocos: toda
+ * capacidade com conteúdo aparece. Uma capacidade sem destaque não vira bloco
+ * vazio — o recorte segue disponível na tabela, caminho completo da base.
  */
 export function capacidadesComDestaque(
   indice: IndiceDestaquesHome,
-  curadoria: FiltrosCurados,
+  filtros: FiltrosCurados,
+  selecao: Selecao = SELECAO_VAZIA,
 ): BlocoDestaquePorCapacidade[] {
   const presentes = new Set(
     indice.dataset.flatMap((item) => item.capacidadesBtu),
   );
-  return curadoria.btus
+  return filtros.btus
     .filter((capacidade) => presentes.has(capacidade))
     .map((capacidadeBtu) => ({
       capacidadeBtu,
-      cartoes: destaquesPorCapacidade(indice, capacidadeBtu),
+      cartoes: destaquesPorCapacidade(indice, capacidadeBtu, selecao),
     }))
     .filter((bloco) => bloco.cartoes.length > 0);
 }
@@ -244,4 +311,17 @@ export function formatarNumero(valor: number): string {
 /** Capacidade legível: 9.000 BTU/h. */
 export function formatarCapacidade(btu: number): string {
   return `${formatarNumero(btu)} BTU/h`;
+}
+
+/**
+ * Classe energética legível: a letra, ou a faixa "A – C" quando as Variantes
+ * divergem; o travessão é o dado ausente, como na ficha.
+ */
+export function formatarClasse(classes: readonly string[]): string {
+  const primeira = classes.at(0);
+  const ultima = classes.at(-1);
+  if (primeira === undefined || ultima === undefined) {
+    return "—";
+  }
+  return primeira === ultima ? primeira : `${primeira} – ${ultima}`;
 }

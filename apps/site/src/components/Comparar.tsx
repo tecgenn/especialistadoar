@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { cartaoDoItem } from "../lib/cartao-aparelho.ts";
 import {
   capacidadesDiferem,
   custosDaComparacao,
@@ -26,7 +27,7 @@ import { indexarOfertas, type Oferta, ofertaExibida } from "../lib/ofertas.ts";
 import type { TarifasCuradas } from "../lib/tarifas.ts";
 import { caminhoComBusca, mesclarChaves } from "../lib/url.ts";
 import CamposCusto from "./CamposCusto.tsx";
-import OfertaCartaoIsla from "./comparar/OfertaCartaoIsla.tsx";
+import CartaoAparelhoIsla from "./cartao-aparelho/CartaoAparelhoIsla.tsx";
 import { useCusto } from "./useCusto.ts";
 
 /**
@@ -311,22 +312,27 @@ export default function Comparar({
         {ROTULOS_CAMPOS.map((rotulo, slot) => {
           const item = selecionados[slot];
           if (item !== undefined && editando !== slot) {
-            const resumo = resumoDaSugestao(item);
+            const analise = analisados.get(item.id);
+            const cartao = cartaoDoItem({
+              item,
+              analise:
+                analise === undefined
+                  ? undefined
+                  : { url: analise.url, titulo: analise.titulo },
+              ofertas: (ofertasPorAparelho.get(item.id) ?? []).map(
+                ofertaExibida,
+              ),
+              formato: "slot",
+            });
             return (
-              <li className="comparar-slot" key={rotulo}>
+              <li
+                className="comparar-slot comparar-slot--preenchido"
+                key={rotulo}
+              >
                 <span className="comparar-slot-indice" aria-hidden="true">
                   0{slot + 1}
                 </span>
-                <article className="comparar-cartao">
-                  <p className="comparar-cartao-marca leitura-rotulo">
-                    {item.marcaCatalogo}
-                  </p>
-                  <p className="comparar-cartao-modelo">{item.modelo}</p>
-                  <p className="comparar-cartao-resumo">
-                    {resumo.capacidade}
-                    <span aria-hidden="true"> · </span>
-                    {resumo.tipo}
-                  </p>
+                <CartaoAparelhoIsla cartao={cartao}>
                   {mostrarCusto ? (
                     <>
                       <dl className="comparar-cartao-custo leitura">
@@ -345,14 +351,6 @@ export default function Comparar({
                     </>
                   ) : null}
                   <div className="comparar-cartao-acoes">
-                    {(ofertasPorAparelho.get(item.id) ?? []).map((oferta) => (
-                      // Mesmo cartão da ficha e da home (tickets 106 e 108): o
-                      // nome da loja vira logotipo e o aviso fica no tooltip.
-                      <OfertaCartaoIsla
-                        key={`${oferta.aparelhoId}-${oferta.url}`}
-                        oferta={ofertaExibida(oferta)}
-                      />
-                    ))}
                     <button
                       type="button"
                       className="comparar-acao botao botao-secundario"
@@ -370,7 +368,7 @@ export default function Comparar({
                       Remover
                     </button>
                   </div>
-                </article>
+                </CartaoAparelhoIsla>
               </li>
             );
           }

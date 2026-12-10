@@ -1,0 +1,56 @@
+// Dossiê de Análise — o insumo de trabalho do `pnpm selecao` → "Nova Análise".
+// Copie este arquivo para uma pasta de trabalho (de preferência fora do
+// repositório), renomeie para `dossie.json` e apague as linhas de comentário:
+// JSON não aceita `//`. O exemplo abaixo mostra todos os campos, inclusive os
+// opcionais. Guia completo no README ("Criar uma Análise a partir de um dossiê").
+{
+  // O Aparelho da base servida (`ap-<12 hex>`). Encontre com:
+  //   pnpm aparelho:buscar "marca ou modelo"
+  "aparelhoId": "ap-0123456789ab",
+
+  // A URL pública: /analises/<slug>/. Minúsculas, números e hífens simples.
+  // Também vira o nome do MDX e da pasta das imagens. Precisa ser único.
+  "slug": "marca-modelo-12000-analise",
+
+  // O H1 da Análise.
+  "titulo": "Marca Modelo 12.000 BTUs: vale a pena?",
+
+  // A meta description (e o resumo no analises.json).
+  "descricao": "Análise do Marca Modelo 12.000 BTUs: consumo do INMETRO, IDRS, recursos e as ressalvas antes de comprar.",
+
+  // A data de publicação, no formato YYYY-MM-DD.
+  "data": "2026-12-09",
+
+  // A imagem de abertura: um arquivo .webp da pasta do dossiê (ou de imagens/).
+  // O script a coloca no topo do artigo e o site a usa no cartão da home.
+  "imagem": "abertura.webp",
+
+  // O texto alternativo da abertura. Precisa ser igual ao `alt` da entrada
+  // correspondente em `imagens` — um texto só, usado nos dois lugares.
+  "imagemAlt": "Unidade interna branca do split, vista de frente",
+
+  // Todas as imagens do dossiê, inclusive a abertura. Só os arquivos listados
+  // aqui são copiados para o site; os demais ficam na pasta de trabalho.
+  "imagens": [
+    {
+      "arquivo": "abertura.webp",
+      "alt": "Unidade interna branca do split, vista de frente",
+      // Legenda opcional: sem ela, a figura não tem <figcaption>.
+      "legenda": "O modelo de 12.000 BTU/h visto de frente.",
+      // Ponto focal opcional da abertura, no formato "X% Y%" (0 a 100). Vale
+      // só na abertura; o site usa no cartão da home e no índice de Análises.
+      "foco": "50% 60%",
+      // Marca a abertura. Se aparecer, precisa apontar o mesmo arquivo de
+      // `imagem` (acima); sem a marca, `imagem` já define a abertura.
+      "abertura": true
+    },
+    {
+      "arquivo": "fluxo-de-ar.webp",
+      "alt": "Saídas de ar do painel do split",
+      "legenda": "O ar sai por microfuros do painel."
+      // As demais imagens não têm `foco`: elas aparecem inteiras no artigo.
+      // Também podem ficar em `imagens/fluxo-de-ar.webp`; o nome no site é o
+      // nome do arquivo, então dois arquivos não podem ter o mesmo nome.
+    }
+  ]
+}

@@ -1,0 +1,423 @@
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
+import { describe, expect, it, vi } from "vitest";
+import type { AmbienteSelecao, DiarioWizard } from "../scripts/selecao.ts";
+import {
+  alternarMarcado,
+  aparelhosElegiveis,
+  lerFrontmatter,
+  montarResumo,
+  prepararNovaAnalise,
+  renderizarMenuPrincipal,
+  rotuloDoAparelho,
+  serializarSelecao,
+} from "../scripts/selecao.ts";
+import type { FiltrosCurados } from "../src/lib/filtros.ts";
+import type { Oferta } from "../src/lib/ofertas.ts";
+import {
+  CAPACIDADE_INICIAL_HERO,
+  criarContextoSelecao,
+  type Selecao,
+} from "../src/lib/selecao.ts";
+
+/**
+ * Fumaça do script de seleção (ticket 118) com dados injetados: o menu, o
+ * resumo, o rótulo dos Aparelhos e o parser de frontmatter. Nenhuma rede, sem
+ * gravar arquivo e sem abrir o menu interativo.
+ */
+
+const A = "ap-00000000000a";
+const E = "ap-00000000000e";
+
+function item(
+  id: string,
+  modelo: string,
+  capacidadesBtu: number[],
+): ItemConsulta {
+  return {
+    id,
+    marca: "MARCA",
+    marcaCatalogo: "MARCA",
+    modelo,
+    tipo: "Split Hi-Wall",
+    funcao: "Refrigerar",
+    capacidadesBtu,
+    tensoes: [220],
+    classes: ["A"],
+    idrs: [7],
+    consumosKwh: [300],
+  };
+}
+
+const dataset = [
+  item(A, "MODELO A", [9000, 12000]),
+  item(E, "MODELO E", [24000]),
+];
+const filtros: FiltrosCurados = {
+  marcas: [],
+  btus: [9000, 12000],
+  classes: [],
+};
+const analises = [
+  { aparelhoId: A, imagem: "analises/a.webp" },
+  { aparelhoId: E, imagem: "analises/e.webp" },
+];
+const ofertas: Oferta[] = [
+  { aparelhoId: A, loja: "Amazon", url: "https://www.amazon.com.br/a" },
+];
+const contexto = criarContextoSelecao({
+  dataset,
+  analises,
+  ofertas,
+  capacidadesDestaques: filtros.btus,
+  capacidadesComerciais: [9000, 12000, 18000, 24000],
+  capacidadeInicialHero: CAPACIDADE_INICIAL_HERO,
+});
+const selecao: Selecao = {
+  hero: { "9000": A, "12000": null },
+  destaques: { "9000": [A] },
+  catalogo: [A],
+};
+
+const ambiente: AmbienteSelecao = {
+  dataset,
+  filtros,
+  ofertas,
+  analises,
+  contexto,
+  selecao,
+};
+
+describe("menu do script", () => {
+  it("mostra as ferramentas e a legenda de teclas, sem numeração", () => {
+    const menu = renderizarMenuPrincipal();
+    expect(menu).toContain("Seleção de vitrines — escolha a ferramenta");
+    expect(menu).toContain("↑/↓ navega · Enter escolhe · Esc/b sai");
+    expect(menu).toContain("Links quebrados");
+    expect(menu).toContain("Hero");
+    expect(menu).toContain(
+      "Aparelhos em destaque — até 3 Aparelhos por capacidade (home e Assistente)",
+    );
+    expect(menu).toContain("Catálogo");
+    expect(menu).toContain("Ofertas");
+    expect(menu).toContain("Sair");
+    expect(menu).not.toContain("1. Links quebrados");
+    expect(menu).not.toContain("Análises sem Oferta");
+    // Ticket 124: a Nova Análise entra antes de Sair, sem mover as demais.
+    expect(menu).toContain(
+      "Nova Análise — cria a Análise e a Oferta a partir de uma pasta de dossiê",
+    );
+    expect(menu.indexOf("Nova Análise")).toBeLessThan(menu.indexOf("Sair"));
+    expect(menu.indexOf("Ofertas")).toBeLessThan(menu.indexOf("Nova Análise"));
+    // Excluir Análise fecha a lista, depois de Nova Análise e antes de Sair.
+    expect(menu).toContain(
+      "Excluir Análise — remove a Análise, as imagens e a Oferta",
+    );
+    expect(menu.indexOf("Nova Análise")).toBeLessThan(
+      menu.indexOf("Excluir Análise"),
+    );
+    expect(menu.indexOf("Excluir Análise")).toBeLessThan(menu.indexOf("Sair"));
+  });
+
+  it("marca e desmarca sem passar do limite da tela", () => {
+    const marcados = ["a", "b"];
+    expect(alternarMarcado(marcados, "c", 3)).toEqual({
+      marcados: ["a", "b", "c"],
+      limiteAtingido: false,
+    });
+    expect(alternarMarcado(["a", "b", "c"], "d", 3)).toEqual({
+      marcados: ["a", "b", "c"],
+      limiteAtingido: true,
+    });
+    expect(alternarMarcado(marcados, "b", 3)).toEqual({
+      marcados: ["a"],
+      limiteAtingido: false,
+    });
+  });
+
+  it("grava a seleção no formato compacto, com capacidades em ordem", () => {
+    const texto = serializarSelecao({
+      hero: { "12000": A, "9000": null },
+      destaques: { "12000": [A], "9000": [A, E] },
+      catalogo: [A],
+    });
+    expect(texto).toBe(
+      [
+        "{",
+        '  "hero": {',
+        '    "9000": null,',
+        `    "12000": "${A}"`,
+        "  },",
+        '  "destaques": {',
+        `    "9000": ["${A}", "${E}"],`,
+        `    "12000": ["${A}"]`,
+        "  },",
+        `  "catalogo": ["${A}"]`,
+        "}",
+        "",
+      ].join("\n"),
+    );
+    expect(JSON.parse(texto)).toEqual({
+      hero: { "12000": A, "9000": null },
+      destaques: { "12000": [A], "9000": [A, E] },
+      catalogo: [A],
+    });
+  });
+
+  it("lista só Aparelhos elegíveis, opcionalmente por capacidade", () => {
+    expect(aparelhosElegiveis(ambiente).map((aparelho) => aparelho.id)).toEqual(
+      [A],
+    );
+    expect(
+      aparelhosElegiveis(ambiente, 9000).map((aparelho) => aparelho.id),
+    ).toEqual([A]);
+    expect(aparelhosElegiveis(ambiente, 24000)).toEqual([]);
+  });
+
+  it("imprime marca, modelo e capacidade no rótulo", () => {
+    expect(rotuloDoAparelho(dataset[0] as ItemConsulta)).toBe(
+      "MARCA MODELO A — 9.000 BTU/h / 12.000 BTU/h",
+    );
+  });
+
+  it("resume a seleção e aponta a Análise sem Oferta como estado inválido", () => {
+    const resumo = montarResumo(ambiente);
+    expect(resumo).toContain("## Seleção atual");
+    expect(resumo).toContain("Catálogo: 1 fixo(s).");
+    expect(resumo).toContain("- 9.000 BTU/h: MARCA MODELO A");
+    expect(resumo).toContain("- 12.000 BTU/h: sem card");
+    expect(resumo).toContain("### Estado inválido: Análise sem Oferta");
+    expect(resumo).toContain("MARCA MODELO E");
+  });
+
+  it("mostra a pendência quando o insumo atual é inválido", () => {
+    const resumo = montarResumo({
+      ...ambiente,
+      pendencia: "Seleção: catálogo, item 1: Aparelho inexistente.",
+    });
+    expect(resumo).toContain("### Pendência da seleção");
+    expect(resumo).toContain("Aparelho inexistente");
+  });
+});
+
+describe("wizard da Nova Análise (ticket 124)", () => {
+  /** Um diário com respostas injetadas, na ordem em que o wizard perguntar. */
+  function diarioDe(respostas: (string | null)[]): {
+    diario: DiarioWizard;
+    perguntas: string[];
+    avisos: string[];
+    informes: string[];
+  } {
+    const fila = [...respostas];
+    const perguntas: string[] = [];
+    const avisos: string[] = [];
+    const informes: string[] = [];
+    return {
+      diario: {
+        perguntar: async (mensagem, atual) => {
+          perguntas.push(
+            atual === undefined ? mensagem : `${mensagem} [${atual}]`,
+          );
+          return fila.length === 0 ? null : (fila.shift() ?? null);
+        },
+        avisar: (mensagem) => avisos.push(mensagem),
+        informar: (mensagem) => informes.push(mensagem),
+      },
+      perguntas,
+      avisos,
+      informes,
+    };
+  }
+
+  const ambienteLimpo: AmbienteSelecao = {
+    ...ambiente,
+    analises: [],
+    ofertas: [],
+  };
+
+  function pastaDeDossie(sobrescrever: Record<string, unknown> = {}): string {
+    const pasta = mkdtempSync(join(tmpdir(), "wizard-124-"));
+    writeFileSync(
+      join(pasta, "dossie.json"),
+      JSON.stringify(
+        {
+          aparelhoId: A,
+          slug: "marca-modelo-12000-analise",
+          descricao: "Análise com os dados do INMETRO.",
+          data: "2026-12-09",
+          imagem: "abertura.webp",
+          imagemAlt: "Unidade interna branca do split, vista de frente",
+          imagens: [
+            {
+              arquivo: "abertura.webp",
+              alt: "Unidade interna branca do split, vista de frente",
+              abertura: true,
+            },
+          ],
+          ...sobrescrever,
+        },
+        null,
+        2,
+      ),
+    );
+    writeFileSync(
+      join(pasta, "corpo.md"),
+      "## Vale a pena?\n\nVale para quem tem 220 V no ponto.\n",
+    );
+    writeFileSync(join(pasta, "abertura.webp"), "RIFF\u0000WEBP");
+    return pasta;
+  }
+
+  it("guia o campo que falta e a loja, sem gravar nem tocar na rede", async () => {
+    const buscar = vi.spyOn(globalThis, "fetch");
+    const pasta = pastaDeDossie();
+    const analisesAntes = readdirSync("apps/site/src/content/analises").sort();
+    const ofertasAntes = readFileSync("apps/site/ofertas.json", "utf8");
+    const { diario, perguntas, informes } = diarioDe([
+      "", // loja: mantém a Amazon que a URL revelou
+      "", // data: mantém 2026-12-09 do dossiê
+      "Marca Modelo 12.000 BTUs: vale a pena?", // titulo, o campo que faltava
+    ]);
+
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, url: "https://amzn.to/45abcde" },
+      diario,
+    );
+
+    expect(resultado.tipo).toBe("pronto");
+    if (resultado.tipo !== "pronto") {
+      return;
+    }
+    expect(resultado.pacote.frontmatter.titulo).toBe(
+      "Marca Modelo 12.000 BTUs: vale a pena?",
+    );
+    expect(resultado.pacote.oferta).toMatchObject({
+      aparelhoId: A,
+      loja: "Amazon",
+    });
+    expect(resultado.pasta).toBe(pasta);
+    expect(perguntas[0]).toContain("Loja (Mercado Livre ou Amazon) [Amazon]");
+    expect(informes[0]).toContain("Aparelho: MARCA MODELO A");
+    expect(informes.join("\n")).toContain("Falta `titulo` no dossie.json.");
+
+    // Nada é gravado na preparação e nenhuma chamada de rede acontece.
+    expect(readdirSync("apps/site/src/content/analises").sort()).toEqual(
+      analisesAntes,
+    );
+    expect(readFileSync("apps/site/ofertas.json", "utf8")).toBe(ofertasAntes);
+    expect(buscar).not.toHaveBeenCalled();
+    buscar.mockRestore();
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("pergunta a loja quando a URL não a revela", async () => {
+    const pasta = pastaDeDossie({
+      titulo: "Marca Modelo 12.000 BTUs: vale a pena?",
+    });
+    const { diario, perguntas } = diarioDe([
+      "Amazon", // loja: a URL não diz qual é
+      "", // data
+    ]);
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, url: "https://loja-de-afiliado.example/produto" },
+      diario,
+    );
+    expect(resultado.tipo).toBe("pronto");
+    expect(perguntas[0]).toContain("Loja (Mercado Livre ou Amazon)");
+    expect(perguntas[0]).not.toContain("[Amazon]");
+    if (resultado.tipo === "pronto") {
+      expect(resultado.pacote.oferta.loja).toBe("Amazon");
+    }
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("em erro de validação oferece corrigir um campo e mantém o que já foi lido", async () => {
+    const pasta = pastaDeDossie({
+      slug: "Slug Inválido",
+      titulo: "Marca Modelo 12.000 BTUs: vale a pena?",
+    });
+    const { diario, avisos, perguntas } = diarioDe([
+      "", // loja
+      "", // data
+      "slug", // campo a corrigir
+      "marca-modelo-12000-analise", // novo valor
+    ]);
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, url: "https://amzn.to/45abcde" },
+      diario,
+    );
+    expect(avisos[0]).toContain("`slug`");
+    expect(perguntas[2]).toContain("Corrigir um campo?");
+    expect(resultado.tipo).toBe("pronto");
+    if (resultado.tipo === "pronto") {
+      expect(resultado.pacote.frontmatter.slug).toBe(
+        "marca-modelo-12000-analise",
+      );
+      expect(resultado.ofertas).toHaveLength(1);
+    }
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("cancela sem gravar e devolve o erro do Aparelho inexistente", async () => {
+    const pasta = pastaDeDossie();
+    const cancelada = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, url: "https://amzn.to/45abcde" },
+      diarioDe([null]).diario,
+    );
+    expect(cancelada).toEqual({ tipo: "cancelado" });
+
+    rmSync(pasta, { recursive: true, force: true });
+
+    const outra = pastaDeDossie({ aparelhoId: "ap-ffffffffffff" });
+    const inexistente = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta: outra, url: "https://amzn.to/45abcde" },
+      diarioDe([]).diario,
+    );
+    rmSync(outra, { recursive: true, force: true });
+    expect(inexistente).toMatchObject({ tipo: "erro" });
+    if (inexistente.tipo === "erro") {
+      expect(inexistente.mensagem).toContain("não existe na base publicada");
+    }
+  });
+});
+
+describe("frontmatter", () => {
+  it("lê chave/valor, remove aspas e ignora listas e aninhados", () => {
+    const dados = lerFrontmatter(
+      [
+        "---",
+        'aparelhoId: "ap-00000000000a"',
+        "slug: analise-fixture",
+        "data: 2026-10-20",
+        "aparelhosComparados:",
+        "  - ap-00000000000b",
+        "imagem: analises/a.webp",
+        "---",
+        "",
+        "Corpo.",
+      ].join("\n"),
+    );
+    expect(dados.aparelhoId).toBe(A);
+    expect(dados.slug).toBe("analise-fixture");
+    expect(dados.data).toBe("2026-10-20");
+    expect(dados.imagem).toBe("analises/a.webp");
+    expect(dados.aparelhosComparados).toBeUndefined();
+  });
+
+  it("devolve objeto vazio sem frontmatter", () => {
+    expect(lerFrontmatter("Corpo sem frontmatter.")).toEqual({});
+  });
+});

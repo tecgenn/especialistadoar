@@ -30,6 +30,11 @@ export const ICONES = {
   filtro: ["M3 5h18", "M6 12h12", "M10 19h4"],
   /** Confirmação de etapa e resultado. */
   check: ["m4 12 5 5L20 6"],
+  /** Indicador discreto de procedência: escudo com check, ao lado de um texto. */
+  "escudo-check": [
+    "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",
+    "m9 12 2 2 4-4",
+  ],
   /** Aparelhos em destaque: identificação da seção de modelos. */
   "ar-condicionado": [
     "M4 6h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z",
@@ -40,11 +45,26 @@ export const ICONES = {
   ],
   /** Análises em destaque: artigo editorial com linhas de texto. */
   analise: ["M6 3h9l4 4v14H6z", "M15 3v4h4", "M9 12h7", "M9 16h5"],
+  /** Menu de navegação do celular (ticket 112). */
+  menu: ["M4 7h16", "M4 12h16", "M4 17h16"],
+  /** Comparação de Aparelhos: dois painéis lado a lado. */
+  comparar: ["M3.5 5.5h7v13h-7z", "M13.5 5.5h7v13h-7z"],
+  /** Assistente: bússola com a agulha. */
+  bussola: [
+    "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z",
+    "m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z",
+  ],
   /** Perguntas frequentes: balão de fala com a interrogação. */
   perguntas: [
     "M4 5h16v11H9l-5 4z",
     "M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.4v.3",
     "M12 15h.01",
+  ],
+  /** Ajuda e dúvidas: interrogação em círculo, ponto mais abaixo dentro do círculo. */
+  ajuda: [
+    "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z",
+    "M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.4v.3",
+    "M12 17h.01",
   ],
   /** Metodologia: camadas de dados e de ensaio. */
   camadas: ["m12 3 9 5-9 5-9-5 9-5Z", "m3 12 9 5 9-5", "m3 16 9 5 9-5"],

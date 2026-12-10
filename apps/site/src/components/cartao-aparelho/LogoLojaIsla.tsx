@@ -1,14 +1,15 @@
-import { dadosDoLogoDaLoja, nomeDaLojaParaLeitura } from "../../lib/lojas";
-import { MARCADOR_OFERTA } from "../../lib/ofertas";
-import { URL_DOS_LOGOS_OFICIAIS } from "../urls-dos-logos";
+import { dadosDoLogoDaLoja, nomeDaLojaParaLeitura } from "../../lib/lojas.ts";
+import { MARCADOR_OFERTA } from "../../lib/ofertas.ts";
+import { URL_DOS_LOGOS_OFICIAIS } from "../urls-dos-logos.ts";
 
 type Props = {
   loja: string;
 };
 
 /**
- * Espelho React de `LogoLoja.astro` para a Comparação (tickets 106 e 108):
- * os mesmos SVGs oficiais, nos mesmos cartões de marca.
+ * Espelho React de `LogoLoja.astro` para o Cartão de Aparelho nas ilhas
+ * (tickets 106, 108 e 119): os mesmos SVGs oficiais, nos mesmos cartões de
+ * marca, com o aviso de afiliado no `title`.
  */
 export default function LogoLojaIsla({ loja }: Props) {
   const dados = dadosDoLogoDaLoja(loja);

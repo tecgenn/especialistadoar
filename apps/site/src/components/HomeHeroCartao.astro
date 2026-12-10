@@ -1,0 +1,98 @@
+---
+import { imagemDaAnalise } from "../conteudo/imagens.ts";
+import type { CartaoDestaquePorCapacidade } from "../lib/home.ts";
+import CartaoAparelho from "./cartao-aparelho/CartaoAparelho.astro";
+
+/**
+ * O cartão do **Aparelho em destaque** no espaço livre do hero (ticket 120).
+ * Só existe no desktop: o container fica `display: none` abaixo de 64 rem e a
+ * foto do cartão só é resolvida nesse breakpoint (GIF transparente no resto),
+ * então o mobile não baixa uma imagem que nunca vê.
+ *
+ * Todos os cartões monitorados vão no HTML, empilhados na mesma célula da
+ * grade. O da capacidade inicial (12.000, ou o primeiro do arquivo) nasce
+ * visível; os demais nascem `hidden` e com `lazy`. O script inline escuta o
+ * evento `capacidade-hero` do console e troca a classe ativa — o crossfade de
+ * 180 ms é só de `opacity`, com o quadro parado. Capacidade fora das chaves
+ * monitoradas, ou chave `null`, não troca o cartão e só acrescenta o esmaecido.
+ */
+interface Props {
+  cartoes: CartaoDestaquePorCapacidade[];
+  /**
+   * Todas as capacidades monitoradas em ordem crescente, inclusive as de chave
+   * `null`.
+   */
+  capacidades: readonly number[];
+  /** A capacidade visível sem JavaScript. */
+  capacidadeInicial: number;
+}
+
+const { cartoes, capacidades, capacidadeInicial } = Astro.props;
+const inicial =
+  cartoes.find((cartao) => cartao.capacidadeBtu === capacidadeInicial) ??
+  cartoes[0];
+const ativo = (capacidadeBtu: number) =>
+  inicial?.capacidadeBtu === capacidadeBtu;
+---
+
+<div
+  class="home-hero-cartao"
+  data-hero-cartao
+  data-capacidades={capacidades.join(",")}
+>
+  {
+    cartoes.map((cartao) => (
+      <div
+        class:list={[
+          "home-hero-cartao-item",
+          { "home-hero-cartao-item--ativo": ativo(cartao.capacidadeBtu) },
+        ]}
+        data-capacidade={cartao.capacidadeBtu}
+        hidden={!ativo(cartao.capacidadeBtu)}
+      >
+        <CartaoAparelho
+          cartao={{ ...cartao, formato: "retrato" }}
+          imagem={imagemDaAnalise(cartao.analise.imagem)}
+          fotoInicial={ativo(cartao.capacidadeBtu)}
+          apenasDesktop
+          tamanhos="(min-width: 64rem) 20rem, 0px"
+        />
+      </div>
+    ))
+  }
+</div>
+
+<script is:inline>
+  (() => {
+    for (const cartao of document.querySelectorAll("[data-hero-cartao]")) {
+      const itens = Array.from(cartao.querySelectorAll("[data-capacidade]"));
+      const monitoradas = new Set(
+        (cartao.getAttribute("data-capacidades") ?? "")
+          .split(",")
+          .filter(Boolean),
+      );
+      const mostrar = (capacidadeBtu) => {
+        const alvo = itens.find(
+          (item) => item.getAttribute("data-capacidade") === String(capacidadeBtu),
+        );
+        if (alvo === undefined) {
+          cartao.classList.add("home-hero-cartao--esmaecido");
+          return;
+        }
+        for (const item of itens) {
+          item.hidden = false;
+          item.classList.toggle("home-hero-cartao-item--ativo", item === alvo);
+        }
+        cartao.classList.remove("home-hero-cartao--esmaecido");
+      };
+      window.addEventListener("capacidade-hero", (evento) => {
+        const capacidadeBtu = evento.detail?.capacidadeBtu;
+        if (!monitoradas.has(String(capacidadeBtu))) {
+          cartao.classList.add("home-hero-cartao--esmaecido");
+          return;
+        }
+        mostrar(capacidadeBtu);
+      });
+    }
+  })();
+</script>

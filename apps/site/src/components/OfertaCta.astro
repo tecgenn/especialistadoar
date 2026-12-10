@@ -7,17 +7,19 @@ import OfertaCartao from "./OfertaCartao.astro";
  * O cartão comercial de uma Análise: um `CtaCartao` com as Ofertas do Aparelho.
  * Existe para a Análise não repetir o mesmo bloco no topo e no fim (ticket 47).
  * Nunca é chamado com lista vazia — o template só o renderiza quando há Oferta.
+ * O `marca` opcional põe o logotipo do produto no topo do cartão (ticket 114).
  */
 interface Props {
   titulo: string;
   descricao: string;
   ofertas: Oferta[];
+  marca?: string;
 }
 
-const { titulo, descricao, ofertas } = Astro.props;
+const { titulo, descricao, ofertas, marca } = Astro.props;
 ---
 
-<CtaCartao titulo={titulo} descricao={descricao}>
+<CtaCartao titulo={titulo} descricao={descricao} marca={marca}>
   <ul class="cta-ofertas">
     {ofertas.map((oferta) => (
       <li>

@@ -1,19 +1,29 @@
 ---
+import LogoMarca from "./primitivos/LogoMarca.astro";
+
 /**
  * Um CTA em cartão da Análise (ticket 47). O cartão é o bloco visual do CTA; as
  * ações dentro dele são botões — nunca links soltos no meio do texto. A
  * divulgação de afiliado vive no próprio link de Oferta (ticket 106), não aqui.
+ *
+ * Nos CTAs de produto (ticket 114), o logotipo da Marca identifica o modelo no
+ * topo do cartão, ao lado do título. Os CTAs genéricos (Assistente, tabela) não
+ * recebem `marca` e continuam só com o título.
  */
 interface Props {
   titulo: string;
   descricao?: string;
+  marca?: string;
 }
 
-const { titulo, descricao } = Astro.props;
+const { titulo, descricao, marca } = Astro.props;
 ---
 
 <section class="cta-cartao">
-  <h2 class="cta-cartao-titulo">{titulo}</h2>
+  <div class="cta-cartao-cabecalho">
+    {marca ? <LogoMarca marca={marca} /> : null}
+    <h2 class="cta-cartao-titulo">{titulo}</h2>
+  </div>
   {descricao ? <p class="cta-cartao-descricao">{descricao}</p> : null}
   <div class="cta-cartao-acoes"><slot /></div>
 </section>

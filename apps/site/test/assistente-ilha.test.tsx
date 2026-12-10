@@ -5,10 +5,11 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Assistente from "../src/components/Assistente.tsx";
-import type { AnalisadoNaCapacidade } from "../src/lib/analises.ts";
+import type { CartaoComImagem } from "../src/lib/cartao-aparelho.ts";
 
 /**
  * A ilha do Assistente (ticket 41) conduz cinco telas e guarda o estado na URL.
@@ -70,6 +71,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
 });
 
 describe("wizard do Assistente", () => {
@@ -260,62 +262,174 @@ describe("resultado do Assistente", () => {
   });
 });
 
-describe("CTAs do resultado com Aparelhos analisados (ticket 42)", () => {
-  const analisado = (
+describe("cartões de Aparelhos em destaque no resultado (tickets 42 e 122)", () => {
+  function cartao(
     capacidadeBtu: number,
-    over: Partial<AnalisadoNaCapacidade> = {},
-  ): AnalisadoNaCapacidade => ({
-    aparelhoId: "ap-aaaaaaaaaaaa",
-    titulo: "Vale a pena o modelo analisado?",
-    url: "/analises/modelo-analisado/",
-    marca: "SAMSUNG",
-    modelo: "AR60H12D1CWNAZ",
-    capacidadeBtu,
-    ...over,
-  });
+    over: {
+      aparelhoId?: string;
+      marca?: string;
+      modelo?: string;
+      analiseTitulo?: string;
+      semAnalise?: boolean;
+      semOferta?: boolean;
+    } = {},
+  ): CartaoComImagem {
+    const aparelhoId = over.aparelhoId ?? "ap-aaaaaaaaaaaa";
+    const modelo = over.modelo ?? "AR60H12D1CWNAZ";
+    return {
+      cartao: {
+        aparelhoId,
+        marca: over.marca ?? "SAMSUNG",
+        modelo,
+        capacidadeBtu,
+        classes: ["A"],
+        idrs: [6.2],
+        analise: over.semAnalise
+          ? undefined
+          : {
+              url:
+                over.analiseTitulo === undefined
+                  ? `/analises/modelo-analisado-${aparelhoId}/`
+                  : "/analises/modelo-analisado/",
+              titulo: over.analiseTitulo ?? "Vale a pena o modelo analisado?",
+              imagemAlt: `Foto do ${modelo}`,
+              imagemFoco: "50% 40%",
+            },
+        ofertas: over.semOferta
+          ? []
+          : [
+              {
+                loja: "Mercado Livre",
+                url: `https://www.mercadolivre.com.br/${aparelhoId}`,
+                rotulo: "Ver oferta",
+              },
+            ],
+        formato: "retrato",
+      },
+      imagem: {
+        src: `/_astro/${aparelhoId}.webp`,
+        srcSet: `/_astro/${aparelhoId}-360.webp 360w, /_astro/${aparelhoId}-540.webp 540w`,
+        sizes: "(min-width: 64rem) 20rem, (min-width: 40rem) 30vw, 100vw",
+        largura: 360,
+        altura: 240,
+      },
+    };
+  }
 
   function mapa(
-    entradas: Array<[number, AnalisadoNaCapacidade[]]> = [],
-  ): Map<number, AnalisadoNaCapacidade[]> {
+    entradas: Array<[number, CartaoComImagem[]]> = [],
+  ): Map<number, CartaoComImagem[]> {
     return new Map(entradas);
+  }
+
+  function secaoDoResultado(nome: RegExp): HTMLElement {
+    const titulo = screen.getByRole("heading", { name: nome });
+    const secao = titulo.closest("section");
+    expect(secao).not.toBeNull();
+    return secao as HTMLElement;
   }
 
   // O caminho do `verResultado`: sala, 24 m², sol à tarde, 1 pessoa e zero
   // equipamentos — 18.000 BTU/h, com alternativa de 2 × 9.000 BTU/h.
-  it("mostra os cards da capacidade exata com o selo e o link da Análise", async () => {
+  it("mostra até três cartões com foto, placa, os dois links e a Oferta", async () => {
+    const buscar = vi.fn();
+    vi.stubGlobal("fetch", buscar);
     window.history.replaceState(null, "", "/assistente/");
-    render(<Assistente analisados={mapa([[18000, [analisado(18000)]]])} />);
+    render(
+      <Assistente
+        cartoes={mapa([
+          [
+            18000,
+            [
+              cartao(18000, {
+                aparelhoId: "ap-aaaaaaaaaaaa",
+                modelo: "Modelo Um",
+              }),
+              cartao(18000, {
+                aparelhoId: "ap-bbbbbbbbbbbb",
+                marca: "LG",
+                modelo: "Modelo Dois",
+              }),
+              cartao(18000, {
+                aparelhoId: "ap-cccccccccccc",
+                marca: "MIDEA",
+                modelo: "Modelo Três",
+              }),
+            ],
+          ],
+        ])}
+      />,
+    );
     await verResultado();
 
     expect(
       screen.getByRole("heading", {
-        name: "Aparelhos analisados de 18.000 BTU/h",
+        name: "Aparelhos em destaque de 18.000 BTU/h",
       }),
     ).toBeDefined();
-    const card = screen.getByRole("link", {
-      name: /Vale a pena o modelo analisado/,
+
+    const secao = secaoDoResultado(/Aparelhos em destaque de 18\.000/);
+    const cartoes = within(secao).getAllByRole("article");
+    expect(cartoes).toHaveLength(3);
+
+    const primeiro = cartoes[0] as HTMLElement;
+    expect(
+      within(primeiro).getByRole("img", { name: "Samsung" }),
+    ).toBeDefined();
+    expect(primeiro.textContent).toContain("Modelo Um");
+    expect(primeiro.textContent).toContain("18.000 BTU/h");
+    expect(primeiro.textContent).toContain("6,2");
+    expect(primeiro.textContent).toContain("A");
+
+    const foto = primeiro.querySelector("img");
+    expect(foto?.getAttribute("src")).toBe("/_astro/ap-aaaaaaaaaaaa.webp");
+    expect(foto?.getAttribute("srcset")).toContain("360w");
+    expect(foto?.getAttribute("sizes")).toContain("20rem");
+    expect(foto?.getAttribute("alt")).toBe("Foto do Modelo Um");
+    expect(foto?.getAttribute("width")).toBe("360");
+    expect(foto?.getAttribute("height")).toBe("240");
+    expect(foto?.getAttribute("loading")).toBe("lazy");
+    expect(foto?.getAttribute("decoding")).toBe("async");
+    expect(foto?.getAttribute("style")).toContain("object-position");
+
+    expect(
+      within(primeiro)
+        .getByRole("link", { name: "Ver análise" })
+        .getAttribute("href"),
+    ).toBe("/analises/modelo-analisado-ap-aaaaaaaaaaaa/");
+    expect(
+      within(primeiro)
+        .getByRole("link", { name: "Ver ficha técnica" })
+        .getAttribute("href"),
+    ).toBe("/aparelhos/ap-aaaaaaaaaaaa/");
+    const oferta = within(primeiro).getByRole("link", {
+      name: "Ver oferta — Mercado Livre — link de afiliado",
     });
-    expect(card.getAttribute("href")).toBe("/analises/modelo-analisado/");
-    expect(card.textContent).toContain("Análise");
-    expect(card.textContent).toContain("SAMSUNG AR60H12D1CWNAZ");
+    expect(oferta.getAttribute("href")).toBe(
+      "https://www.mercadolivre.com.br/ap-aaaaaaaaaaaa",
+    );
+    expect(oferta.getAttribute("rel")).toBe("sponsored nofollow noopener");
+    expect(oferta.getAttribute("target")).toBe("_blank");
+
     expect(
       screen
         .getByRole("link", { name: "Ver todos os aparelhos de 18.000 BTU/h" })
         .getAttribute("href"),
     ).toBe("/aparelhos/?btu=18000");
+    expect(buscar).not.toHaveBeenCalled();
   });
 
-  it("sem analisado na capacidade exata, mantém o botão da tabela e não deixa bloco vazio", async () => {
+  it("sem cartão na capacidade exata, mantém o botão da tabela e não deixa bloco vazio", async () => {
     window.history.replaceState(null, "", "/assistente/");
-    render(<Assistente analisados={mapa([[12000, [analisado(12000)]]])} />);
+    render(<Assistente cartoes={mapa([[12000, [cartao(12000)]]])} />);
     await verResultado();
 
     expect(
       screen.queryByRole("heading", {
-        name: /Aparelhos analisados de 18\.000/,
+        name: /Aparelhos em destaque de 18\.000/,
       }),
     ).toBeNull();
-    expect(screen.queryByRole("link", { name: /modelo analisado/ })).toBeNull();
+    expect(screen.queryAllByRole("article")).toHaveLength(0);
     expect(
       screen
         .getByRole("link", { name: "Ver todos os aparelhos de 18.000 BTU/h" })
@@ -323,13 +437,25 @@ describe("CTAs do resultado com Aparelhos analisados (ticket 42)", () => {
     ).toBe("/aparelhos/?btu=18000");
   });
 
-  it("oferece a alternativa dividida com os analisados e a tabela de 9.000 BTU/h", async () => {
+  it("oferece a alternativa dividida com os cartões da capacidade alternativa", async () => {
     window.history.replaceState(null, "", "/assistente/");
     render(
       <Assistente
-        analisados={mapa([
-          [18000, [analisado(18000)]],
-          [9000, [analisado(9000, { aparelhoId: "ap-bbbbbbbbbbbb" })]],
+        cartoes={mapa([
+          [18000, [cartao(18000, { aparelhoId: "ap-aaaaaaaaaaaa" })]],
+          [
+            9000,
+            [
+              cartao(9000, {
+                aparelhoId: "ap-bbbbbbbbbbbb",
+                marca: "LG",
+              }),
+              cartao(9000, {
+                aparelhoId: "ap-cccccccccccc",
+                marca: "MIDEA",
+              }),
+            ],
+          ],
         ])}
       />,
     );
@@ -343,25 +469,21 @@ describe("CTAs do resultado com Aparelhos analisados (ticket 42)", () => {
         .getByRole("link", { name: "Ver todos os aparelhos de 9.000 BTU/h" })
         .getAttribute("href"),
     ).toBe("/aparelhos/?btu=9000");
-    // A alternativa aparece mesmo com analisado na capacidade exata.
+    const principal = secaoDoResultado(/Aparelhos em destaque de 18\.000/);
+    const alternativa = secaoDoResultado(/Duas unidades de 9\.000/);
+    expect(within(principal).getAllByRole("article")).toHaveLength(1);
+    expect(within(alternativa).getAllByRole("article")).toHaveLength(2);
     expect(
-      screen.getByRole("heading", {
-        name: "Aparelhos analisados de 18.000 BTU/h",
-      }),
+      within(principal).getByRole("link", { name: "Ver análise" }),
     ).toBeDefined();
-    // Cada capacidade tem o seu card, sem misturar os analisados.
-    expect(
-      screen.getAllByRole("link", { name: /Vale a pena o modelo/ }),
-    ).toHaveLength(2);
   });
 
-  it("sem nenhuma Análise, mantém o caminho para a tabela e não cria cards órfãos", async () => {
+  it("sem nenhum cartão, mantém o caminho para a tabela e não cria cartões órfãos", async () => {
     window.history.replaceState(null, "", "/assistente/");
     render(<Assistente />);
     await verResultado();
 
-    expect(screen.queryByText("Análise")).toBeNull();
-    expect(screen.queryByRole("link", { name: /modelo analisado/ })).toBeNull();
+    expect(screen.queryAllByRole("article")).toHaveLength(0);
     expect(
       screen
         .getByRole("link", { name: "Ver todos os aparelhos de 18.000 BTU/h" })

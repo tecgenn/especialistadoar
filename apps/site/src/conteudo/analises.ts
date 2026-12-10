@@ -44,12 +44,10 @@ export function carregarAnalises(): Promise<AnalisesCarregadas> {
   return carregadas;
 }
 
-/** Um item do mapa de analisados: título, URL e, quando houver, a imagem. */
+/** Um item do mapa de analisados: título e URL da Análise. */
 export interface AnalisadoDaTabela {
   titulo: string;
   url: string;
-  /** A imagem de abertura otimizada no build (ticket 74). */
-  imagem?: { src: string; alt: string };
 }
 
 /**
@@ -57,8 +55,8 @@ export interface AnalisadoDaTabela {
  * Só entram Análises válidas cujo Aparelho está na Versão atual (idsDaBase).
  * O valor traz o título e a URL da Análise; o aviso de afiliado saiu da tabela
  * (ticket 44) e o selo leva para a Análise, que tem o banner de transparência.
- * A imagem de abertura é anexada pela página do catálogo, depois da otimização
- * do build (ticket 74).
+ * A vitrine do catálogo não usa imagem (ticket 121): os cartões são retangulares
+ * e começam na placa.
  */
 export function mapaAnalisados(
   analises: readonly Analise[],

@@ -1,13 +1,14 @@
 /* ==========================================================================
-   Fontes — três vozes, self-hosted via Fontsource, apenas o subset latin.
+   Fontes — quatro vozes, self-hosted via Fontsource, apenas o subset latin.
 
-   A grotesca opera, a serifa lê, o mono mede. Cada família tem um único
-   arquivo variável latin (sem latin-ext, cirílico, grego ou vietnamita) e
-   uma face de fallback com métricas ajustadas para o texto não pular quando
-   a fonte real chega. Nenhuma requisição a CDN de fontes.
+   A grotesca opera e assina, a serifa lê, o mono mede, o Fraunces assina a
+   marca. Cada família tem um único arquivo variável latin (sem latin-ext,
+   cirílico, grego ou vietnamita) e uma face de fallback com métricas ajustadas
+   para o texto não pular quando a fonte real chega — o Fraunces tem uma, no
+   eixo 16 da marca. Nenhuma requisição a CDN de fontes.
    ========================================================================== */
 
-/* --- Schibsted Grotesk: interface, títulos e navegação ----------------- */
+/* --- Schibsted Grotesk: interface, H1, títulos e navegação ------------- */
 @font-face {
   font-family: "Schibsted Grotesk Variable";
   font-style: normal;
@@ -68,4 +69,35 @@
   descent-override: 18.91%;
   line-gap-override: 0%;
   src: local("Courier New"), local("Liberation Mono");
+}
+
+/* --- Fraunces: assinatura da marca ---------------------------------------
+   O arquivo `opsz` traz os eixos óptico (9–144) e de peso (100–900), mas o
+   site usa só o nome da marca em opsz 16. A face de fallback repete a métrica
+   vertical da fonte real (ascendente 97,8%, descendente 25,5%, entrelinha 0)
+   e tem o `size-adjust` calibrado pela largura real, medida no navegador
+   contra a pilha Liberation Serif / Times New Roman, metricamente compatível
+   entre si e por isso calibrada igual em toda plataforma.
+
+   O `size-adjust` também multiplica as métricas sobrescritas (CSS Fonts 5,
+   §4.4 e §4.5), então o ascendente e o descendente são compensados para a
+   caixa de linha não pular quando o Fraunces chega. */
+@font-face {
+  font-family: "Fraunces Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2")
+    format("woff2-variations");
+}
+
+@font-face {
+  font-family: "Marca Fallback";
+  font-style: normal;
+  font-weight: 100 900;
+  size-adjust: 117.3%;
+  ascent-override: 83.4%;
+  descent-override: 21.8%;
+  line-gap-override: 0%;
+  src: local("Liberation Serif"), local("Times New Roman");
 }

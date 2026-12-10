@@ -9,6 +9,7 @@ const fontesCss = readFileSync(join(estilosDir, "fontes.css"), "utf8");
 const baseCss = readFileSync(join(estilosDir, "base.css"), "utf8");
 const globalCss = readFileSync(join(estilosDir, "global.css"), "utf8");
 const primitivosCss = readFileSync(join(estilosDir, "primitivos.css"), "utf8");
+const designMd = readFileSync(join(raiz, "DESIGN.md"), "utf8");
 
 /** Declarações `--token: valor;` na ordem em que aparecem. */
 function declaracoes(css: string): Map<string, string> {
@@ -81,6 +82,15 @@ describe("tokens do sistema visual", () => {
       "foco",
       "foco-texto",
       "foco-lavado",
+      "foco-lavado-escuro",
+      "profundo",
+      "profundo-2",
+      "brisa",
+      "brisa-lavado",
+      "veu-frio",
+      "ar-linha",
+      "ar-linha-forte",
+      "marfim",
       "azul-frio",
       "azul-frio-hover",
       "azul-frio-ativo",
@@ -100,7 +110,9 @@ describe("tokens do sistema visual", () => {
     const tipografia = [
       "fonte-interface",
       "fonte-leitura",
+      "fonte-marca",
       "fonte-mono",
+      "opsz-marca",
       "texto-display",
       "texto-manchete",
       "texto-secao",
@@ -127,19 +139,25 @@ describe("tokens do sistema visual", () => {
       "raio-xs",
       "raio-sm",
       "raio-md",
+      "raio-lg",
       "sombra-sobreposicao",
+      "sombra-console",
       "mov-hover",
       "mov-painel",
       "mov-destaque",
+      "mov-atmosfera",
+      "mov-respiro",
       "curva",
       "largura-shell",
       "largura-leitura",
       "largura-catalogo",
       "calha",
       "altura-cabecalho",
+      "altura-cabecalho-total",
       "z-conteudo",
       "z-barra",
       "z-dock",
+      "z-cabecalho",
       "z-painel",
       "z-menu",
     ];
@@ -156,7 +174,7 @@ describe("tokens do sistema visual", () => {
     expect(medidas).toEqual([2, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128]);
   });
 
-  it("aposentou o âmbar de sinal e a escala térmica", () => {
+  it("aposentou o âmbar de sinal, a escala térmica e o --sol", () => {
     for (const token of [
       "sinal",
       "sinal-texto",
@@ -165,12 +183,14 @@ describe("tokens do sistema visual", () => {
       "escala-neutro",
       "escala-morno",
       "escala-quente",
+      "sol",
     ]) {
       expect(tokens.has(token), `--${token} ainda declarado`).toBe(false);
     }
     for (const css of [tokensCss, baseCss, primitivosCss, globalCss]) {
-      expect(css).not.toMatch(/--sinal|--escala-/);
+      expect(css).not.toMatch(/--sinal|--escala-|--sol\b/);
     }
+    expect(designMd).not.toMatch(/--sol\b/);
   });
 
   it("usa o nome legado apenas como alias dos tokens novos", () => {
@@ -203,6 +223,16 @@ describe("contraste dos pares documentados", () => {
     ["mudo", "papel", 4.5],
     ["mudo-escuro", "tinta", 4.5],
     ["mudo-escuro", "azul-frio-escuro", 4.5],
+    // Cabeçalho da capa (ticket 111): marfim e mudo escuro sobre o campo
+    // profundo, ciano do item ativo sobre o mesmo campo.
+    ["marfim", "profundo", 12],
+    ["marfim", "profundo-2", 7],
+    ["mudo-escuro", "profundo", 4.5],
+    ["foco", "profundo", 3],
+    // A brisa é preenchimento/borda no campo (10:1) e fundo de chip com a
+    // tinta por cima; nunca texto sobre giz.
+    ["brisa", "profundo", 4.5],
+    ["tinta", "brisa", 4.5],
     ["frio-texto", "giz", 4.5],
     ["frio-texto", "papel", 4.5],
     ["azul-frio", "giz", 4.5],
@@ -299,38 +329,46 @@ describe("fontes self-hosted", () => {
     .map((achado) => achado[1])
     .filter((arquivo): arquivo is string => Boolean(arquivo));
 
-  it("carrega as três famílias com font-display swap", () => {
+  it("carrega as quatro famílias com font-display swap", () => {
     for (const familia of [
       "Schibsted Grotesk Variable",
       "Source Serif 4 Variable",
       "Azeret Mono Variable",
+      "Fraunces Variable",
     ]) {
       expect(fontesCss).toContain(`"${familia}"`);
     }
-    expect(fontesCss.match(/font-display:\s*swap/g)).toHaveLength(3);
+    expect(fontesCss.match(/font-display:\s*swap/g)).toHaveLength(4);
   });
 
   it("usa apenas o subset latin", () => {
-    expect(arquivos).toHaveLength(3);
+    expect(arquivos).toHaveLength(4);
     for (const arquivo of arquivos) {
-      expect(arquivo).toContain("-latin-wght-normal.woff2");
+      expect(arquivo).toMatch(/-latin-(?:wght|opsz)-normal\.woff2$/);
       expect(arquivo).not.toMatch(/latin-ext|cyrillic|greek|vietnamese/);
     }
+    // Só o Fraunces traz o eixo óptico; as outras três famílias vêm do peso.
+    expect(
+      arquivos.filter((arquivo) =>
+        arquivo.includes("-latin-opsz-normal.woff2"),
+      ),
+    ).toHaveLength(1);
   });
 
-  it("fica dentro do orçamento de 130 KB no primeiro carregamento", () => {
+  it("fica dentro do orçamento de 190 KB no primeiro carregamento", () => {
     const bytes = arquivos.reduce(
       (total, arquivo) => total + statSync(join(estilosDir, arquivo)).size,
       0,
     );
-    expect(bytes).toBeLessThanOrEqual(130 * 1024);
+    expect(bytes).toBeLessThanOrEqual(190 * 1024);
   });
 
-  it("declara fallbacks métricos para as três famílias", () => {
+  it("declara fallbacks métricos para as quatro famílias", () => {
     for (const fallback of [
       "Grotesca Fallback",
       "Serifa Fallback",
       "Mono Fallback",
+      "Marca Fallback",
     ]) {
       const bloco = new RegExp(
         `@font-face\\s*{[^}]*"${fallback}"[^}]*}`,
@@ -343,10 +381,86 @@ describe("fontes self-hosted", () => {
     }
   });
 
+  it("calibra o Fraunces no eixo óptico da assinatura da marca", () => {
+    expect(fontesCss).toContain('"Marca Fallback"');
+    expect(fontesCss).not.toContain('"Display Fallback"');
+    expect(valor("fonte-marca")).toContain("Marca Fallback");
+    expect(valor("opsz-marca")).toBe("16");
+    expect(tokens.has("fonte-display")).toBe(false);
+    expect(tokens.has("opsz-display")).toBe(false);
+  });
+
   it("não faz requisição a CDN de fontes", () => {
     for (const css of [fontesCss, baseCss, tokensCss, globalCss]) {
       expect(css).not.toMatch(/fonts\.googleapis\.com|fonts\.gstatic\.com/);
     }
+  });
+
+  it("usa a grotesca no H1 e no nome da marca, sem eixo óptico", () => {
+    const titulo = /\.home-titulo\s*\{([^}]*)\}/s.exec(globalCss)?.[1] ?? "";
+    expect(titulo).toContain("font-family: var(--fonte-interface)");
+    expect(titulo).not.toContain("font-variation-settings");
+    const marca = /\.marca-nome\s*\{([^}]*)\}/s.exec(globalCss)?.[1] ?? "";
+    expect(marca).toContain("font-family: var(--fonte-interface)");
+    expect(marca).not.toContain("font-variation-settings");
+    expect(marca).toContain("font-size: 1.25rem");
+  });
+});
+
+describe("documento normativo", () => {
+  it("o DESIGN.md documenta as cores de campo e marfim com os valores do tokens.css", () => {
+    const chaves: Array<[string, string]> = [
+      ["ink", "tinta"],
+      ["chalk", "giz"],
+      ["paper", "papel"],
+      ["focus", "foco"],
+      ["deep", "profundo"],
+      ["deep-2", "profundo-2"],
+      ["breeze", "brisa"],
+      ["ivory", "marfim"],
+    ];
+    for (const [chave, token] of chaves) {
+      const documentado = new RegExp(
+        `^\\s{2}${chave}:\\s*"(#[0-9a-f]{6})"\\s*$`,
+        "im",
+      ).exec(designMd)?.[1];
+      expect(documentado, `DESIGN.md sem a cor ${chave}`).toBeTruthy();
+      expect(documentado?.toLowerCase(), `DESIGN.md:${chave}`).toBe(
+        valor(token).toLowerCase(),
+      );
+    }
+  });
+
+  it("o DESIGN.md registra o raio do painel e a ausência do --sol", () => {
+    const documentado = /^\s{2}lg:\s*"(14px)"\s*$/m.exec(designMd)?.[1];
+    expect(documentado).toBe(valor("raio-lg"));
+    expect(designMd).not.toMatch(/--sol\b/);
+    expect(tokens.has("sol")).toBe(false);
+  });
+
+  it("o DESIGN.md registra a grotesca no display e na marca", () => {
+    expect(designMd).toContain("Fraunces Variable");
+    expect(designMd).toMatch(/190\s*KB/);
+    expect(designMd).toMatch(/\| Display da home \| Grotesca \|/);
+    expect(tokens.has("fonte-display")).toBe(false);
+    expect(tokens.get("fonte-marca")).toContain("Fraunces Variable");
+  });
+
+  it("o DESIGN.md descreve a assinatura da marca com os mesmos valores do CSS", () => {
+    const bloco =
+      /^ {2}brand:\s*([\s\S]*?)^ {2}[\w-]+:/m.exec(designMd)?.[1] ?? "";
+    expect(bloco).toContain('fontSize: "1.25rem"');
+    expect(bloco).toContain("fontWeight: 600");
+    expect(bloco).toContain("lineHeight: 1.1");
+    expect(bloco).toContain('letterSpacing: "-0.01em"');
+
+    const marca = /\.marca-nome\s*\{([^}]*)\}/s.exec(globalCss)?.[1] ?? "";
+    expect(marca).toContain("font-size: 1.25rem");
+    expect(marca).toContain("font-weight: var(--peso-semi)");
+    expect(marca).toContain("line-height: 1.1");
+    expect(marca).toContain("letter-spacing: var(--tracking-apertado)");
+    expect(valor("peso-semi")).toBe("600");
+    expect(valor("tracking-apertado")).toBe("-0.01em");
   });
 });
 

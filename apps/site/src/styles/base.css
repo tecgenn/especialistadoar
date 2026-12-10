@@ -14,6 +14,10 @@
 
 html {
   text-size-adjust: 100%;
+  /* O hero é full-bleed; o clip impede que a deriva decorativa crie rolagem
+     horizontal sem transformar o documento num scrollport vertical (o que
+     quebraria o cabeçalho sticky). `hidden` fica de fora de propósito. */
+  overflow-x: clip;
   background: var(--papel);
   color: var(--tinta);
   scroll-behavior: auto;

@@ -2,16 +2,23 @@
 import manifestJson from "@dados/manifest.json";
 import type { Manifest } from "@especialista-do-ar/pipeline";
 import { versaoAtualDo } from "@especialista-do-ar/pipeline";
+// Imagem de fundo do rodapé: AVIF primário, WebP fallback (mesmo padrão do hero).
+import footerAvif from "../assets/footer/footer.avif";
+import footerWebp from "../assets/footer/footer.webp";
+import Icone from "../components/primitivos/Icone.astro";
 import { carregarAnalises } from "../conteudo/analises.ts";
 import { secaoVisivel } from "../lib/analises.ts";
+import type { NomeDeIcone } from "../lib/icones.ts";
 import { PAGINAS_INSTITUCIONAIS } from "../lib/institucionais.ts";
 import "../styles/global.css";
-import grotescaLatim from "@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url";
+import schibstedLatim from "@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url";
 
-/** Larguras do shell (ticket 67): o catálogo, a ficha e a home usam a largura
- *  de shell; artigos e institucionais usam a coluna de leitura; a página
- *  ampla dispensa o teto e alinha cabeçalho, main e rodapé na largura útil. */
-type Largura = "shell" | "leitura" | "ampla";
+/** Larguras do shell (tickets 67 e 113): o catálogo, a ficha e as demais
+ *  rotas usam a largura de shell; artigos e institucionais usam a coluna de
+ *  leitura; a página ampla dispensa o teto; a capa da home também dispensa o
+ *  teto e o padding para o campo do hero atravessar a viewport, com o conteúdo
+ *  interno de volta à shell. */
+type Largura = "shell" | "leitura" | "ampla" | "capa";
 
 /** Imagem social de uma rota. Só a Análise publica uma hoje: sem cartão de
  *  marca aprovado, as demais rotas omitem `og:image` em vez de inventar uma
@@ -42,6 +49,19 @@ interface Props {
   largura?: Largura;
   /** Página de erro que não deve ser indexada (ticket 85). */
   noindex?: boolean;
+  /**
+   * A rota é a página de capa (ticket 111): só a home declara. O cabeçalho
+   * nasce transparente com tinta marfim sobre a banda profunda e vira barra
+   * sólida a partir de 24 px de rolagem. Sem JavaScript o estado transparente
+   * não existe — o cabeçalho nasce sólido, como nas demais rotas.
+   */
+  capa?: boolean;
+  /**
+   * Na home, o clique na marca rola ao topo e devolve o foco ao H1 (ticket
+   * 117). Fora dela o link continua navegando para `/`. Sem JavaScript o
+   * comportamento é o do link comum: a URL não ganha `#`.
+   */
+  marcaAoTopo?: boolean;
 }
 
 const {
@@ -53,6 +73,8 @@ const {
   jsonLd,
   largura = "shell",
   noindex = false,
+  capa = false,
+  marcaAoTopo = false,
 } = Astro.props;
 const blocosJsonLd =
   jsonLd === undefined ? [] : Array.isArray(jsonLd) ? jsonLd : [jsonLd];
@@ -69,18 +91,22 @@ function estaAtivo(href: string): boolean {
   return caminho === href || caminho.startsWith(href);
 }
 
-const navegacao = [
-  { href: "/aparelhos/", rotulo: "Aparelhos" },
-  { href: "/comparar/", rotulo: "Comparar" },
-  { href: "/assistente/", rotulo: "Assistente" },
+const navegacao: Array<{
+  href: string;
+  rotulo: string;
+  icone: NomeDeIcone;
+}> = [
+  { href: "/aparelhos/", rotulo: "Aparelhos", icone: "ar-condicionado" },
+  { href: "/comparar/", rotulo: "Comparar", icone: "comparar" },
+  { href: "/assistente/", rotulo: "Assistente", icone: "bussola" },
   ...(secaoVisivel(analises)
-    ? [{ href: "/analises/", rotulo: "Análises" }]
+    ? [{ href: "/analises/", rotulo: "Análises", icone: "analise" }]
     : []),
 ];
 ---
 
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-capa={capa ? "sim" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -133,11 +159,41 @@ const navegacao = [
     }
     <link
       rel="preload"
-      href={grotescaLatim}
+      href={schibstedLatim}
       as="font"
       type="font/woff2"
       crossorigin
     />
+    {
+      /* O menu do celular (ticket 112) precisa saber que há JavaScript antes
+         da primeira pintura: com o flag, o painel nasce fechado; sem ele, o
+         painel fica estático no fluxo, com todos os links visíveis. */
+    }
+    <script is:inline>
+      document.documentElement.dataset.menu = "js";
+    </script>
+    {
+      /* A capa (ticket 111): o cabeçalho começa transparente sobre a banda
+         profunda e troca para sólido a partir de 24 px de rolagem. O estado
+         transparente é progressivo — sem este script o atributo
+         `data-capa-visivel` não existe e o cabeçalho nasce sólido, como nas
+         demais rotas. */
+      capa && (
+        <script is:inline>
+          (() => {
+            const raiz = document.documentElement;
+            const marcar = () => {
+              const visivel = window.scrollY < 24 ? "sim" : "nao";
+              if (raiz.dataset.capaVisivel !== visivel) {
+                raiz.dataset.capaVisivel = visivel;
+              }
+            };
+            marcar();
+            window.addEventListener("scroll", marcar, { passive: true });
+          })();
+        </script>
+      )
+    }
     {
       blocosJsonLd.map((bloco) => (
         <script type="application/ld+json" set:html={JSON.stringify(bloco)} />
@@ -148,9 +204,35 @@ const navegacao = [
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <header class="site-header">
       <div class="shell site-header-inner">
-        <a class="marca" href="/" data-astro-prefetch>{NOME_DO_SITE}</a>
-        <nav class="site-nav" aria-label="Navegação principal">
-          <ul>
+        <a
+          class="marca"
+          href="/"
+          data-astro-prefetch
+          data-marca-topo={marcaAoTopo ? "" : undefined}
+        >
+          <span class="marca-nome">{NOME_DO_SITE}</span>
+        </a>
+        {
+          /* Botão do menu sanduíche (ticket 112): só existe abaixo de 900 px e
+             só com JavaScript — sem ele o painel é uma lista no fluxo. */
+        }
+        <button
+          type="button"
+          class="menu-botao"
+          data-menu-botao
+          aria-expanded="false"
+          aria-controls="menu-navegacao"
+          aria-label="Abrir menu de navegação"
+        >
+          <Icone nome="menu" tamanho={24} class="icone-abrir" />
+          <Icone nome="x" tamanho={24} class="icone-fechar" />
+        </button>
+        <nav
+          class="site-nav"
+          id="menu-navegacao"
+          aria-label="Navegação principal"
+        >
+          <ul class="menu-secoes">
             {
               navegacao.map((item) => (
                 <li>
@@ -159,7 +241,27 @@ const navegacao = [
                     data-astro-prefetch
                     aria-current={estaAtivo(item.href) ? "page" : undefined}
                   >
-                    {item.rotulo}
+                    <Icone nome={item.icone} tamanho={18} />
+                    <span class="site-nav-rotulo">{item.rotulo}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <a class="menu-busca" href="/aparelhos/" data-astro-prefetch>
+            <Icone nome="lupa" tamanho={18} />
+            <span>Buscar aparelhos</span>
+          </a>
+          <ul class="menu-institucional">
+            {
+              Object.values(PAGINAS_INSTITUCIONAIS).map((pagina) => (
+                <li>
+                  <a
+                    href={pagina.href}
+                    data-astro-prefetch
+                    aria-current={caminho === pagina.href ? "page" : undefined}
+                  >
+                    {pagina.rotuloRodape}
                   </a>
                 </li>
               ))
@@ -168,6 +270,74 @@ const navegacao = [
         </nav>
       </div>
     </header>
+    {
+      /* Menu sanduíche do celular (ticket 112). Sem biblioteca: o estado vive
+         em `data-menu-aberto` no documento, então o CSS cuida da visibilidade
+         e do fade; o botão anuncia o estado e o foco entra no primeiro item ao
+         abrir e volta ao botão ao fechar pelo botão ou por `Esc`. O painel não
+         prende o foco e a página continua rolando — nenhum `overflow: hidden`. */
+    }
+    <script is:inline>
+      (() => {
+        const raiz = document.documentElement;
+        const botao = document.querySelector("[data-menu-botao]");
+        const painel = document.getElementById("menu-navegacao");
+        if (!botao || !painel) return;
+
+        const ROTULO_ABRIR = "Abrir menu de navegação";
+        const ROTULO_FECHAR = "Fechar menu de navegação";
+        const aberto = () => raiz.dataset.menuAberto === "sim";
+
+        const definir = (estado, devolverFoco) => {
+          raiz.dataset.menuAberto = estado ? "sim" : "nao";
+          botao.setAttribute("aria-expanded", estado ? "true" : "false");
+          botao.setAttribute(
+            "aria-label",
+            estado ? ROTULO_FECHAR : ROTULO_ABRIR,
+          );
+          if (!estado && devolverFoco) botao.focus();
+        };
+
+        botao.addEventListener("click", () => {
+          if (aberto()) {
+            definir(false, true);
+            return;
+          }
+          definir(true, false);
+          const primeiro = painel.querySelector("a");
+          if (primeiro) requestAnimationFrame(() => primeiro.focus());
+        });
+
+        document.addEventListener("keydown", (evento) => {
+          if (evento.key === "Escape" && aberto()) definir(false, true);
+        });
+
+        // Toque ou clique fora do cabeçalho fecha sem roubar o foco de quem
+        // tocou. O clique no próprio botão é ignorado aqui: quem alterna é o
+        // listener de `click` acima.
+        document.addEventListener("pointerdown", (evento) => {
+          if (!aberto() || !(evento.target instanceof Element)) return;
+          const alvo = evento.target;
+          if (alvo.closest("#menu-navegacao") || alvo.closest("[data-menu-botao]")) {
+            return;
+          }
+          definir(false, false);
+        });
+
+        painel.addEventListener("click", (evento) => {
+          if (!aberto() || !(evento.target instanceof Element)) return;
+          if (evento.target.closest("a")) definir(false, false);
+        });
+
+        // Ao passar para o desktop, o painel deixa de existir no layout e o
+        // estado não pode continuar "aberto".
+        window
+          .matchMedia("(min-width: 56.25rem)")
+          .addEventListener("change", (evento) => {
+            if (evento.matches && aberto()) definir(false, false);
+          });
+      })();
+    </script>
     <main
       id="conteudo"
       class:list={["shell", `principal-${largura}`]}
@@ -175,7 +345,60 @@ const navegacao = [
     >
       <slot />
     </main>
+    {
+      /* A marca volta ao topo na home (ticket 117). O link continua sendo `/`,
+         então sem JavaScript a navegação acontece como antes e a URL não ganha
+         `#`. Fica depois do `<main>` para o H1 já existir quando o script
+         roda. O foco vai para o H1 depois da rolagem, com `preventScroll` para
+         não deslocar a página de volta; o anel de foco segue `:focus-visible`,
+         que não aparece no clique de ponteiro e aparece no teclado. */
+      marcaAoTopo && (
+        <script is:inline>
+          (() => {
+            const link = document.querySelector("[data-marca-topo]");
+            const titulo = document.getElementById("home-titulo");
+            if (!link || !titulo) return;
+            const reduzirMovimento = window.matchMedia(
+              "(prefers-reduced-motion: reduce)",
+            );
+            link.addEventListener("click", (evento) => {
+              if (
+                evento.defaultPrevented ||
+                evento.button !== 0 ||
+                evento.metaKey ||
+                evento.ctrlKey ||
+                evento.shiftKey ||
+                evento.altKey
+              ) {
+                return;
+              }
+              evento.preventDefault();
+              window.scrollTo({
+                top: 0,
+                behavior: reduzirMovimento.matches ? "auto" : "smooth",
+              });
+              titulo.focus({ preventScroll: true });
+            });
+          })();
+        </script>
+      )
+    }
     <footer class="site-footer" data-superficie="escura">
+      {/* Imagem de fundo do rodapé: AVIF primário, WebP fallback.
+          Fica atrás do conteúdo com z-index negativo. O rodapé está sempre
+          abaixo da dobra, então a imagem é `lazy`: em conexão lenta ela não
+          disputa banda com o hero, as fontes e o console. */}
+      <picture class="footer-imagem" aria-hidden="true">
+        <source type="image/avif" srcset={footerAvif.src} />
+        <source type="image/webp" srcset={footerWebp.src} />
+        <img
+          src={footerWebp.src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          aria-hidden="true"
+        />
+      </picture>
       <div class="shell site-footer-grid">
         <div class="rodape-bloco rodape-proveniencia">
           <p class="rodape-rotulo">Proveniência</p>
@@ -218,20 +441,17 @@ const navegacao = [
           </ul>
         </nav>
         <div class="rodape-bloco rodape-transparencia">
-          <p class="rodape-rotulo">Transparência com o Leitor</p>
+          <p class="rodape-rotulo">Transparência</p>
           <p>
             O Especialista do Ar é um projeto técnico e editorial independente.
             Não é filiado ao INMETRO nem ao Procel e não vende produtos
             diretamente.
           </p>
           <p>
-            Acompanhamos preços em lojas parceiras e podemos receber comissão de
-            afiliado quando alguém compra por um link deste site, sem custo
-            adicional para o visitante. Alguns links deste site são de afiliado —{" "}
-            <a href={PAGINAS_INSTITUCIONAIS.termos.href} data-astro-prefetch>
-              saiba mais nos Termos de Uso
-            </a>
-            .
+            Alguns aparelhos possuem links de afiliados, pelos quais podemos
+            receber comissão em caso de compra, sem custo adicional ao
+            visitante. Esses links não representam recomendação ou garantia de
+            compra. A monetização ajuda a manter o projeto.
           </p>
         </div>
       </div>

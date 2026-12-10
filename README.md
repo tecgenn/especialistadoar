@@ -26,6 +26,7 @@ pnpm build:site  # site Astro (apps/site/dist), sobre data/build/ — rode pnpm 
 pnpm dev:site    # Astro em modo dev (site)
 pnpm preview:site # pré-visualiza o build do site
 pnpm verificar-links # verifica os links das Ofertas e lista os quebrados (manual, sem CI)
+pnpm selecao   # menu das vitrines e das Análises: links, hero, destaques, catálogo, Ofertas, Nova e Excluir Análise
 pnpm aparelho:buscar "termo" # busca Aparelho por marca/modelo/potência e imprime o id
 pnpm test        # suíte Vitest (uma passada)
 pnpm test:watch  # Vitest em watch
@@ -66,9 +67,171 @@ Se algum link estiver quebrado, aparece a loja, a URL e o motivo — e o comando
 | Loja X | https://lojax.com/produto | HTTP 404 |
 ```
 
-Para corrigir, atualize a Oferta em `apps/site/ofertas.json` e abra um PR normal.
-`ofertas.json` inválido (fora do schema) ainda faz o comando falhar — é erro de
-configuração, não link quebrado.
+Para corrigir, atualize a Oferta em `apps/site/ofertas.json` e abra um PR normal —
+ou use `pnpm selecao` (opções "Links quebrados" ou "Ofertas") para editar a URL
+e a loja sem abrir o JSON. `ofertas.json` inválido (fora do schema) ainda faz o
+comando falhar — é erro de configuração, não link quebrado.
+
+## Seleção das vitrines
+
+`apps/site/selecao.json` é o insumo **site-only** que escolhe os Aparelhos das
+vitrines editoriais. Como `filtros.json` e `ofertas.json`, ele nunca entra em
+`data/build/`, na API nem no `consulta.json`.
+
+```json
+{
+  "hero": { "9000": "ap-…", "12000": "ap-…", "18000": null },
+  "destaques": { "9000": ["ap-…"], "12000": ["ap-…"] },
+  "catalogo": ["ap-…", "ap-…"]
+}
+```
+
+- **`hero`** — 1 Aparelho por capacidade monitorada. O arquivo começa com
+  **9.000, 12.000, 18.000, 24.000, 30.000 e 36.000 BTU/h**; `null` é "monitorada,
+  sem card agora". O conjunto é data-driven: incluir ou remover uma capacidade é
+  editar a chave, não o código.
+- **`destaques`** — até 3 ids por capacidade; alimenta a home e o Assistente
+  (o Assistente reusa a mesma lista, sem menu próprio). As chaves são as
+  capacidades de `filtros.json`.
+- **`catalogo`** — até 3 ids globais. A vitrine selecionada do catálogo usa o cartão
+  de Aparelho no formato retangular, sem foto, sob "Aparelhos em destaque"
+  (ticket 121).
+- **Aparelho em destaque** exige **Análise publicada com imagem de abertura** e
+  ao menos uma **Oferta**. Um id sem uma das duas coisas **falha o build**, com a
+  posição, a capacidade e o id na mensagem; id mal formado, inexistente, repetido
+  na mesma lista, lista acima do limite (1 no hero, 3 nos destaques, 3 no
+  catálogo) e capacidade não comercial/fora de `filtros.json` também falham. O
+  build avisa, sem falhar, quando uma capacidade monitorada não tem card
+  elegível ou quando uma Análise está sem Oferta.
+- **Seleção preenchida é soberana.** Sem lista para uma capacidade, vale a
+regra automática: os Aparelhos com Análise + Oferta, da Análise mais recente para
+a mais antiga (até 3). Uma lista vazia também devolve a posição à regra
+automática.
+
+```bash
+pnpm selecao                       # menu por teclas (setas + Enter)
+pnpm selecao listar                # estado atual, Aparelhos elegíveis e pendências
+pnpm selecao verificar-links       # mesmo relatório do comando acima
+pnpm selecao definir-hero 12000 ap-…|null
+pnpm selecao definir-destaques 12000 ap-… ap-…|--auto
+pnpm selecao definir-catalogo ap-… ap-…|--auto
+pnpm selecao editar-oferta ap-… --url https://… [--loja "Amazon"] [--indice 1]
+```
+
+O menu é operado por teclas: **↑/↓** navegam, **Enter** escolhe (ou confirma) e
+**Esc/b** volta — no menu principal, sai. O menu principal escolhe **uma**
+ferramenta por vez; as telas de seleção aceitam mais de um Aparelho. Cada tela
+tem um **enunciado** com o que pode ser feito e o limite: **1** Aparelho por
+capacidade no hero, **até 3** nos Aparelhos em destaque (home e Assistente) e
+**até 3** no catálogo. O limite é barrado na hora, com aviso, e nada é truncado
+em silêncio. As telas reabrem com a seleção atual marcada; confirmar sem marcar
+nada devolve a posição à **regra automática**. Só Aparelhos **elegíveis**
+(Análise com imagem + Oferta) aparecem, sem digitar id. O menu aponta uma
+Análise sem Oferta como **estado inválido** — fora de card, sem fluxo separado
+de cadastro. O script valida antes de gravar: em erro, nada é escrito.
+Ele **não publica e não commita**; ao terminar, lembra os checks
+(`pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test`). A
+única ferramenta que remove conteúdo versionado é **Excluir Análise**, e só
+depois da confirmação com o slug digitado.
+
+O fluxo de conteúdo é **dossiê + imagens WebP + link de afiliado → Análise +
+Oferta**: o texto editorial vem do dossiê, as imagens ficam em
+`src/assets/analises/<slug>/`, e a Oferta é criada junto com a Análise em
+`ofertas.json` (a invariante é que não existe Análise sem Oferta). O menu
+principal tem a opção **Nova Análise** para montar esse pacote num passo só —
+veja [Criar uma Análise a partir de um dossiê](#criar-uma-análise-a-partir-de-um-dossiê).
+
+## Criar uma Análise a partir de um dossiê
+
+O `pnpm selecao` → **Nova Análise** monta o pacote de publicação a partir de uma
+**pasta de dossiê**: `dossie.json`, `corpo.md` e as imagens `.webp`. A prosa é
+escrita fora do script (pelo responsável, a partir dos dados oficiais); o script
+não chama LLM nem API e não inventa texto, preço, dado ou imagem. Ele só valida,
+copia e monta.
+
+A pasta é um **insumo de trabalho**: pode ficar em qualquer lugar, não precisa
+estar no repositório e **não é publicada**. O que é versionado é o MDX, as
+imagens escolhidas em `src/assets/analises/<slug>/` e a Oferta em `ofertas.json`.
+Os modelos completos estão em [`docs/templates/dossie.json.template`](docs/templates/dossie.json.template)
+e [`docs/templates/corpo.md.template`](docs/templates/corpo.md.template).
+
+```
+springer-12000/            # a pasta de trabalho (fora do repositório, de preferência)
+├── dossie.json            # metadados + lista de imagens
+├── corpo.md               # a prosa, com os placeholders {{imagem:arquivo.webp}}
+├── abertura.webp
+└── fluxo-de-ar.webp       # ou imagens/fluxo-de-ar.webp
+```
+
+**`dossie.json`** — `aparelhoId` (`ap-<12 hex>`), `slug`, `titulo`, `descricao`,
+`data` (YYYY-MM-DD), `imagem` (a abertura) e `imagemAlt`, mais `imagens`: a lista
+de `{ arquivo, alt, foco?, legenda?, abertura? }`. Só os arquivos listados em
+`imagens` são copiados, e a abertura precisa estar na lista com o mesmo `alt` de
+`imagemAlt`. `foco` ("50% 60%") vale só na abertura. As imagens precisam ser
+WebP; o script copia os bytes, sem recomprimir.
+
+**`corpo.md`** — a prosa da Análise. A **abertura é inserida pelo script no
+topo**; as outras figuras entram pelo placeholder `{{imagem:fluxo-de-ar.webp}}`,
+numa linha sozinha. O placeholder com arquivo não declarado, inline no meio do
+parágrafo ou apontando a abertura é recusado antes de qualquer escrita.
+
+```bash
+pnpm build                # a base servida precisa estar atualizada (aparelhoId)
+pnpm selecao              # menu → "Nova Análise"
+# ou, por argumento:
+pnpm selecao nova-analise ~/dossies/springer-12000 --url https://… [--loja "Amazon"]
+```
+
+O wizard mostra o **Aparelho detectado** (marca, modelo, capacidade) e pergunta
+— ou confirma — a pasta, o **link de afiliado**, a **loja** (Mercado Livre ou
+Amazon: reconhecida pela URL; se não der, pergunta em vez de adivinhar) e a
+**data** (padrão hoje), mais os campos que faltarem no `dossie.json`, um a um.
+Depois valida tudo **antes de escrever**: Aparelho na base, `slug` único, nenhuma
+Análise nem Oferta anterior para o mesmo `aparelhoId`, `corpo.md` e todas as
+imagens presentes, link https das duas lojas e os campos obrigatórios do
+frontmatter. Em erro, nada é gravado e a mensagem nomeia o campo ou arquivo e o
+que fazer; o wizard deixa corrigir um campo e tentar de novo sem perder as
+respostas já lidas.
+
+A gravação só acontece depois do **resumo do que será criado e alterado** e de
+uma confirmação explícita:
+
+- cria `src/content/analises/<slug>.mdx`, com frontmatter, imports do
+  `astro:assets`, a figura de abertura e o corpo com os placeholders trocados
+  por figuras;
+- copia as imagens para `src/assets/analises/<slug>/` (sem sobrescrever arquivo
+  existente sem confirmação);
+- acrescenta a Oferta `{ aparelhoId, loja, url }` ao fim do `ofertas.json`, sem
+  duplicar o Aparelho.
+
+Ao terminar, roda a validação local do contrato (Análise + Oferta), imprime o
+lembrete dos checks — o script **não executa o build** e **não commita** — e
+oferece **“Colocar numa vitrine agora?”** (hero, Aparelhos em destaque ou
+catálogo), reusando as telas do próprio menu. Pular é uma resposta válida: a
+seleção fica para depois, e o Aparelho já é elegível assim que a Análise e a
+Oferta existem.
+
+O script é determinístico: a validação local evita o erro óbvio, mas o `build`,
+os testes e a revisão continuam sendo a porta de entrada do PR.
+
+## Excluir uma Análise
+
+`pnpm selecao` → **Excluir Análise** tira uma Análise publicada dos dois lados do
+site:
+
+- o MDX em `src/content/analises/<slug>.mdx`;
+- a pasta de imagens derivada do `imagem` do frontmatter
+  (`src/assets/analises/<pasta>/`), **só** quando nenhuma outra Análise importa
+  imagens dela — pasta compartilhada fica no disco;
+- as Ofertas do `aparelhoId` em `ofertas.json` (a invariante Análise ↔ Oferta
+  vale nos dois sentidos);
+- as posições de `selecao.json` que apontam para o Aparelho: no hero a
+  capacidade continua monitorada e sem card, nos destaques e no catálogo o id
+  sai da lista, e uma lista que esvazia volta à regra automática.
+
+Antes de apagar, a tela mostra exatamente o que sai e o que fica, e exige o
+**slug digitado** como confirmação — Enter cancela. O script não commita: a
+recuperação é o git.
 
 ## Buscar o `id` de um Aparelho para o frontmatter
 
@@ -154,6 +317,11 @@ Texto editorial, com números próprios...
 - `data` pode ficar sem aspas; o build normaliza para `YYYY-MM-DD`.
 - Imagens entram pelo componente de imagem do Astro (`astro:assets`), com `alt`.
 - O **template da Análise monta os CTAs** — o MDX não repete Oferta nem CTA.
+
+O caminho recomendado é não escrever este arquivo à mão: um dossiê + o
+`pnpm selecao` → **Nova Análise** gera o MDX, copia as imagens e cria a Oferta no
+mesmo passo, com o frontmatter validado (veja "Criar uma Análise a partir de
+um dossiê", acima).
 
 ## Comparar aparelhos
 

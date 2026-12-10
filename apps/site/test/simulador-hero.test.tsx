@@ -4,21 +4,21 @@ import { afterEach, describe, expect, it } from "vitest";
 import SimuladorHero from "../src/components/SimuladorHero.tsx";
 
 /**
- * A ilha do simulador do hero (tickets 104 e 110) exercitada em jsdom. O HTML
- * servido já traz o estado padrão; a ilha acrescenta a interação e o foco do
- * CTA. O contrato do cálculo e das contagens é conferido no seam de build
- * (`analises-build.test.ts`), então aqui só o que o HTML estático não prova: o
- * resultado padrão renderizado pela ilha e o foco depois do fragmento.
+ * O console do hero (tickets 104 e 113) exercitado em jsdom. O HTML servido já
+ * traz o estado padrão; a ilha acrescenta a interação. O contrato do cálculo e
+ * das contagens é conferido no seam de build (`analises-build.test.ts`), então
+ * aqui só o que o HTML estático não prova: o resultado padrão renderizado pela
+ * ilha, o `aria-pressed` dos chips e as duas saídas contextuais.
  */
 
 /** Contagens de fixture: uma por capacidade comercial usada nos testes. */
 const RESUMOS = {
+  "12000": { total: 420, classeA: 340 },
   "18000": { total: 318, classeA: 256 },
   "24000": { total: 210, classeA: 150 },
 };
 
-function abrir(hash = "") {
-  window.history.replaceState(null, "", `/${hash}`);
+function abrir() {
   render(<SimuladorHero resumos={RESUMOS} />);
 }
 
@@ -28,23 +28,22 @@ function area(): HTMLElement {
 
 afterEach(() => {
   cleanup();
-  window.history.replaceState(null, "", "/");
 });
 
-describe("simulador do hero", () => {
-  it("abre com 20 m² e sol à tarde, devolvendo 18.000 BTU/h", () => {
+describe("console do hero", () => {
+  it("abre com 16 m² e sol à tarde, devolvendo 12.000 BTU/h", () => {
     abrir();
 
-    expect((area() as HTMLInputElement).value).toBe("20");
+    expect((area() as HTMLInputElement).value).toBe("16");
     expect(screen.getByText("Tarde").getAttribute("aria-pressed")).toBe("true");
     expect(document.querySelector(".hero-simulador-leitura")?.textContent).toBe(
-      "18.000BTU/h",
+      "12.000BTU/h",
     );
     expect(
       screen
         .getByRole("link", { name: /Continuar no Assistente/ })
         .getAttribute("href"),
-    ).toBe("/assistente/?forma=metros&area=20&sol=tarde");
+    ).toBe("/assistente/?forma=metros&area=16&sol=tarde");
     expect(
       screen
         .getByRole("link", { name: /Continuar no Assistente/ })
@@ -52,12 +51,12 @@ describe("simulador do hero", () => {
     ).toBe("");
     expect(
       screen
-        .getByRole("link", { name: /Ver aparelhos de 18.000 BTU\/h/ })
+        .getByRole("link", { name: /Ver aparelhos de 12.000 BTU\/h/ })
         .getAttribute("href"),
-    ).toBe("/aparelhos/?btu=18000");
+    ).toBe("/aparelhos/?btu=12000");
     expect(
       screen
-        .getByRole("link", { name: /Ver aparelhos de 18.000 BTU\/h/ })
+        .getByRole("link", { name: /Ver aparelhos de 12.000 BTU\/h/ })
         .getAttribute("data-astro-prefetch"),
     ).toBe("");
   });
@@ -65,11 +64,9 @@ describe("simulador do hero", () => {
   it("anuncia só a capacidade recomendada, sem reler a conta inteira", () => {
     abrir();
 
-    const anuncio = document.querySelector(
-      ".hero-simulador-anuncio",
-    ) as HTMLElement;
+    const anuncio = document.querySelector('[role="status"]') as HTMLElement;
     expect(anuncio.getAttribute("role")).toBe("status");
-    expect(anuncio.textContent).toBe("Capacidade recomendada: 18.000 BTU/h");
+    expect(anuncio.textContent).toBe("Capacidade recomendada: 12.000 BTU/h");
     const resultado = document.querySelector(".hero-simulador-resultado");
     expect(resultado?.contains(anuncio)).toBe(true);
     expect(resultado?.getAttribute("aria-live")).toBeNull();
@@ -82,21 +79,45 @@ describe("simulador do hero", () => {
     expect(resultado?.textContent).toContain("22.500 BTU/h");
   });
 
-  it("leva o foco ao controle de área quando o CTA abre #simulador", () => {
+  it("troca o aria-pressed do sol e leva área e sol para as duas saídas", () => {
     abrir();
 
-    window.history.replaceState(null, "", "/#simulador");
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    fireEvent.click(screen.getByRole("button", { name: "Manhã" }));
 
-    expect(document.activeElement).toBe(area());
+    expect(screen.getByText("Manhã").getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText("Tarde").getAttribute("aria-pressed")).toBe(
+      "false",
+    );
+    expect(
+      screen
+        .getByRole("link", { name: /Continuar no Assistente/ })
+        .getAttribute("href"),
+    ).toBe("/assistente/?forma=metros&area=16&sol=manha");
+    expect(
+      screen
+        .getByRole("link", { name: /Ver aparelhos de 12.000 BTU\/h/ })
+        .getAttribute("href"),
+    ).toBe("/aparelhos/?btu=12000");
   });
 
-  it("não rouba o foco para outro fragmento nem no carregamento sem hash", () => {
-    abrir();
+  it("emite a capacidade do hero no mount e a cada mudança", () => {
+    const eventos: CustomEvent[] = [];
+    const ouvinte = (evento: Event) => {
+      eventos.push(evento as CustomEvent);
+    };
+    window.addEventListener("capacidade-hero", ouvinte);
+    try {
+      abrir();
 
-    window.history.replaceState(null, "", "/#aparelhos");
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
+      expect(eventos).toHaveLength(1);
+      expect(eventos[0]?.detail).toEqual({ capacidadeBtu: 12000 });
 
-    expect(document.activeElement).toBe(document.body);
+      fireEvent.change(area(), { target: { value: "30" } });
+
+      expect(eventos).toHaveLength(2);
+      expect(eventos[1]?.detail).toEqual({ capacidadeBtu: 24000 });
+    } finally {
+      window.removeEventListener("capacidade-hero", ouvinte);
+    }
   });
 });

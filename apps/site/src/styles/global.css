@@ -38,6 +38,15 @@ main.principal-leitura {
   max-width: calc(var(--largura-leitura) + 2 * var(--calha));
 }
 
+/* A capa (ticket 113): o main perde o teto e o padding para o campo do hero
+   atravessar a viewport. O hero devolve o conteúdo à shell por dentro; o resto
+   da home volta a um `.shell` normal. */
+main.principal-capa {
+  max-width: none;
+  padding-block: 0;
+  padding-inline: 0;
+}
+
 /* Skip link: primeiro focável do DOM, visível só no foco, leva ao main. */
 .skip-link {
   position: absolute;
@@ -61,9 +70,47 @@ main.principal-leitura {
   transform: translateY(0);
 }
 
+/* --- Cabeçalho global (ticket 111) -------------------------------------
+   O cabeçalho gruda em todas as rotas, na altura de sempre (64/72 px). A
+   troca de estado é de cor, nunca de altura, e não usa backdrop-filter: a
+   capa começa transparente sobre a banda profunda e vira barra sólida em giz
+   com hairline a partir de 24 px de rolagem. */
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-cabecalho);
   background: var(--giz);
   border-bottom: 1px solid var(--linha);
+  color: var(--tinta);
+  transition:
+    background-color var(--mov-hover) var(--curva),
+    border-color var(--mov-hover) var(--curva),
+    color var(--mov-hover) var(--curva);
+}
+
+/* A banda profunda é pintada dentro do próprio cabeçalho (`::before`), não
+   como elemento separado: assim ela viaja com a barra e não deixa uma tira
+   de papel entre ela e a página. Sem o atributo `data-capa-visivel` — isto é,
+   sem JavaScript — ela fica em opacidade zero e o cabeçalho nasce sólido. */
+html[data-capa="sim"] .site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--profundo);
+  opacity: 0;
+  transition: opacity var(--mov-hover) var(--curva);
+}
+
+html[data-capa="sim"][data-capa-visivel="sim"] .site-header::before {
+  opacity: 1;
+}
+
+/* Na capa o cabeçalho é transparente: quem dá o fundo é a banda. */
+html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
+  background: transparent;
+  border-bottom-color: transparent;
+  color: var(--marfim);
 }
 
 .site-header-inner {
@@ -75,46 +122,57 @@ main.principal-leitura {
 }
 
 .marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-3);
   flex-shrink: 0;
-  color: var(--tinta);
-  font-family: var(--fonte-interface);
-  font-size: 1.0625rem;
-  font-weight: var(--peso-semi);
-  letter-spacing: var(--tracking-apertado);
+  /* A cor vem do cabeçalho: na capa ela é marfim, nas demais rotas é tinta. */
+  color: inherit;
   text-decoration: none;
   white-space: nowrap;
 }
 
-/* No celular a navegação é uma faixa horizontal com rolagem: as quatro seções
-   continuam no DOM e nenhuma é escondida atrás de um menu. */
+/* O nome da marca usa a mesma grotesca da interface (Schibsted), já
+   carregada e usada no H1 da home: moderna, legível e com peso suficiente
+   para funcionar como assinatura no cabeçalho sem competir com o H1. */
+.marca-nome {
+  font-family: var(--fonte-interface);
+  font-size: 1.25rem;
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--tracking-apertado);
+  line-height: 1.1;
+}
+
+/* --- Navegação (ticket 112) ---------------------------------------------
+   Acima de 900 px não há botão nem painel: a navegação é uma fileira de
+   seções, cada item com ícone de 18 px + rótulo. Abaixo de 900 px o botão
+   abre o painel; sem JavaScript o painel fica estático, numa segunda linha
+   do cabeçalho, e nenhum link fica inalcançável. */
 .site-nav {
   min-width: 0;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
 }
 
-.site-nav::-webkit-scrollbar {
-  display: none;
-}
-
-.site-nav ul {
+.menu-secoes {
   display: flex;
   align-items: stretch;
-  gap: var(--esp-6);
+  gap: var(--esp-5);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.site-nav li {
+.menu-secoes li {
   margin: 0;
 }
 
-.site-nav a {
+/* Ícone de 18 px + rótulo. O `padding-inline` de 4 px e o `gap` de 16 px da
+   lista devolvem os 24 px de respiro que a faixa tinha sem ícone. */
+.menu-secoes a {
   display: inline-flex;
   align-items: center;
+  gap: var(--esp-2);
   min-height: var(--altura-cabecalho);
+  padding-inline: var(--esp-2);
   box-shadow: inset 0 -2px 0 transparent;
   color: var(--grafite);
   font-weight: var(--peso-medio);
@@ -122,22 +180,257 @@ main.principal-leitura {
   white-space: nowrap;
   transition:
     color var(--mov-hover) var(--curva),
+    background-color var(--mov-hover) var(--curva),
     box-shadow var(--mov-hover) var(--curva);
 }
 
-.site-nav a:hover {
+.menu-secoes a:hover {
   color: var(--tinta);
 }
 
-/* O item ativo tem barra ciano de 2 px embaixo — nunca um pill. */
-.site-nav a[aria-current="page"] {
+/* O item ativo tem barra ciano de 2 px e fundo lavado — nunca um pill. */
+.menu-secoes a[aria-current="page"] {
+  background: var(--foco-lavado);
   box-shadow: inset 0 -2px 0 var(--foco);
   color: var(--tinta);
+}
+
+/* O botão de menu, o link de busca e a linha institucional pertencem ao
+   painel do celular: acima de 900 px eles não existem no layout. */
+.menu-botao,
+.menu-busca,
+.menu-institucional {
+  display: none;
+}
+
+/* Na capa o texto claro do campo é o marfim; o secundário é o mudo escuro,
+   que é AA sobre o fundo profundo. O foco também vira marfim. Só vale na
+   fileira horizontal: o painel do celular é giz sólido, com tinta e foco
+   ciano. */
+@media (min-width: 56.25rem) {
+  html[data-capa="sim"][data-capa-visivel="sim"] .menu-secoes a {
+    color: var(--mudo-escuro);
+  }
+
+  html[data-capa="sim"][data-capa-visivel="sim"] .menu-secoes a:hover {
+    color: var(--marfim);
+  }
+
+  html[data-capa="sim"][data-capa-visivel="sim"]
+    .menu-secoes
+    a[aria-current="page"] {
+    background: var(--foco-lavado-escuro);
+    color: var(--marfim);
+  }
+
+  html[data-capa="sim"][data-capa-visivel="sim"] .site-header :focus-visible {
+    outline-color: var(--marfim);
+  }
+}
+
+/* --- Menu do celular (ticket 112) ---------------------------------------
+   Abaixo de 900 px a fileira horizontal some. Com JavaScript, o botão de
+   44 px abre um painel sólido logo abaixo do cabeçalho, com as seções em
+   linhas de 56 px, o atalho de busca e os institucionais. Sem JavaScript o
+   painel é uma segunda linha estática do cabeçalho — todos os links seguem
+   no fluxo — e o botão nem aparece. */
+@media (width < 56.25rem) {
+  .site-header-inner {
+    flex-wrap: wrap;
+    column-gap: var(--esp-5);
+    row-gap: 0;
+  }
+
+  .marca {
+    min-height: var(--altura-cabecalho);
+  }
+
+  html[data-menu="js"] .menu-botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-xs);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .menu-botao:hover {
+    border-color: currentColor;
+  }
+
+  /* O glifo alterna entre os três traços e o X pelo estado; o nome acessível
+     do botão é que anuncia a ação. */
+  .menu-botao .icone-fechar {
+    display: none;
+  }
+
+  html[data-menu-aberto="sim"] .menu-botao .icone-fechar {
+    display: block;
+  }
+
+  html[data-menu-aberto="sim"] .menu-botao .icone-abrir {
+    display: none;
+  }
+
+  /* Sobre a banda profunda da capa o contorno ciano some; o botão usa marfim,
+     como o resto da tinta do cabeçalho transparente. */
+  html[data-capa="sim"][data-capa-visivel="sim"] .menu-botao:focus-visible {
+    outline-color: var(--marfim);
+  }
+
+  /* Painel em fluxo (sem JavaScript): segunda linha do cabeçalho, estática. */
+  .site-nav {
+    order: 3;
+    flex: 1 0 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-4);
+    padding-block: var(--esp-2) var(--esp-4);
+    border-top: 1px solid var(--linha);
+  }
+
+  .menu-secoes {
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+  }
+
+  .menu-secoes li + li {
+    border-top: 1px solid var(--linha);
+  }
+
+  .menu-secoes a {
+    width: 100%;
+    min-height: 56px;
+    padding-inline: 0;
+    gap: var(--esp-3);
+    font-size: var(--texto-ui);
+    white-space: normal;
+  }
+
+  .menu-busca {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--esp-3);
+    min-height: 56px;
+    padding-inline: 0;
+    color: var(--tinta);
+    font-size: var(--texto-ui);
+    font-weight: var(--peso-medio);
+    text-decoration: none;
+  }
+
+  .menu-busca:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--foco);
+  }
+
+  .menu-institucional {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--esp-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .menu-institucional li {
+    margin: 0;
+  }
+
+  .menu-institucional a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--grafite);
+    font-size: var(--texto-pequeno);
+    text-decoration: none;
+  }
+
+  .menu-institucional a:hover,
+  .menu-institucional a[aria-current="page"] {
+    color: var(--tinta);
+    text-decoration: underline;
+    text-decoration-color: var(--foco);
+  }
+
+  /* Com JavaScript o painel sai do fluxo: sobrepõe abaixo do cabeçalho,
+     sólido em giz, com a sombra única das sobreposições. A visibilidade é
+     animada em 120 ms por opacidade, nunca pela altura; sob
+     `prefers-reduced-motion` a troca é instantânea (regra global). */
+  html[data-menu="js"] .site-nav {
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    order: 0;
+    flex: none;
+    max-height: calc(100dvh - var(--altura-cabecalho-total));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: var(--esp-3);
+    padding: var(--esp-3) var(--calha) var(--esp-5);
+    border-top: 0;
+    background: var(--giz);
+    box-shadow: var(--sombra-sobreposicao);
+    color: var(--tinta);
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity var(--mov-hover) var(--curva),
+      visibility 0s linear var(--mov-hover);
+  }
+
+  html[data-menu="js"][data-menu-aberto="sim"] .site-nav {
+    visibility: visible;
+    opacity: 1;
+    transition:
+      opacity var(--mov-hover) var(--curva),
+      visibility 0s linear 0s;
+  }
+
+  /* A regra global de `prefers-reduced-motion` zera a duração, mas não o
+     atraso da visibilidade: aqui a troca é instantânea, sem fade e sem janela
+     de 120 ms em que o painel ainda existe na tela. */
+  @media (prefers-reduced-motion: reduce) {
+    html[data-menu="js"] .site-nav {
+      transition: none;
+    }
+  }
 }
 
 .site-footer {
   background: var(--azul-frio-escuro);
   color: var(--giz);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+
+/* Imagem de fundo do rodapé: AVIF primário, WebP fallback.
+   Fica atrás do conteúdo (z-index negativo), cobre a área toda e
+   carrega com `loading="lazy"`: o rodapé está sempre abaixo da dobra. */
+.footer-imagem {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  overflow: clip;
+  background: var(--azul-frio-escuro);
+}
+
+.footer-imagem img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
 }
 
 /* Rodapé (tickets 67, 95 e 100): proveniência, navegação institucional e um
@@ -154,6 +447,8 @@ main.principal-leitura {
 }
 
 .site-footer-grid {
+  position: relative;
+  z-index: 1;
   display: grid;
   gap: var(--esp-8);
   padding-block: var(--esp-8) var(--esp-9);
@@ -249,8 +544,9 @@ main.principal-leitura {
    logo abaixo dela (ticket 73). */
 .consulta .barra-ferramentas {
   position: sticky;
-  /* Abaixo do dock de seleção quando ele existe; sem dock, cola no topo. */
-  top: var(--altura-dock, 0px);
+  /* Abaixo do cabeçalho global (ticket 111) e do dock de seleção quando ele
+     existe; sem dock, cola logo abaixo da barra do cabeçalho. */
+  top: calc(var(--altura-cabecalho-total) + var(--altura-dock, 0px));
   z-index: var(--z-barra);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1268,10 +1564,14 @@ main.principal-leitura {
    sobrepor. Alvo de ordenação de 44 px. */
 .consulta .tabela-aparelhos thead th {
   position: sticky;
-  /* Logo abaixo da barra de ferramentas sticky — e do dock, quando há seleção
-     (tickets 73 e 74): as alturas são medidas pela ilha e publicadas no
-     contêiner; sem medida, cola no topo. */
-  top: calc(var(--altura-dock, 0px) + var(--altura-barra-catalogo, 0px));
+  /* Logo abaixo do cabeçalho global (ticket 111) e da barra de ferramentas
+     sticky — e do dock, quando há seleção (tickets 73 e 74): as alturas são
+     medidas pela ilha e publicadas no contêiner; sem medida, cola no topo. */
+  top: calc(
+    var(--altura-cabecalho-total) +
+    var(--altura-dock, 0px) +
+    var(--altura-barra-catalogo, 0px)
+  );
   z-index: 2;
   padding: 0;
   background: var(--papel);
@@ -1743,7 +2043,7 @@ main.principal-leitura {
    a única do sistema (nível 3) e o raio é o de sobreposição. */
 .consulta .barra-selecao {
   position: sticky;
-  top: 0;
+  top: var(--altura-cabecalho-total);
   z-index: var(--z-dock);
   display: flex;
   flex-wrap: wrap;
@@ -1862,16 +2162,12 @@ main.principal-leitura {
   cursor: not-allowed;
 }
 
-/* Bloco "Aparelhos com análise" (ticket 44, revisto no 52): um destaque **fora**
-   da tabela, acima dela, com cartões próprios — outro material, outra leitura.
-   Sempre visível quando há Análise: mostra primeiro os analisados que passam no
-   recorte e completa com similares; a legenda explica quando só há similares.
-   Nunca mexe em contagem, paginação nem ordenação. */
-/* Vitrine (tickets 44, 52 e 74): um painel de giz com hairline, raio de 4 px e
-   sem sombra, **fora** da tabela. Cada cartão é horizontal — a imagem real de
-   abertura da Análise à esquerda, o texto à direita — e empilha em uma coluna
-   no celular. Nunca mexe em contagem, paginação nem ordenação. */
-.consulta .com-analise {
+/* Vitrine "Aparelhos em destaque" (ticket 121): um painel de giz com hairline,
+   raio de 4 px e sem sombra, **fora** da tabela e acima dela. Cada cartão é o
+   Cartão de Aparelho no formato `retangular`, sem foto: a placa, as duas ações
+   e a faixa da Oferta. A seção não entra na contagem, na ordenação nem no
+   "Mostrar mais"; os cartões não são filtrados pelo recorte. */
+.consulta .catalogo-destaques {
   margin: 0 0 var(--esp-5);
   padding: var(--esp-6);
   border: 1px solid var(--linha);
@@ -1879,7 +2175,7 @@ main.principal-leitura {
   background: var(--giz);
 }
 
-.com-analise h2 {
+.catalogo-destaques h2 {
   margin: 0 0 var(--esp-4);
   color: var(--mudo);
   font-family: var(--fonte-mono);
@@ -1889,7 +2185,20 @@ main.principal-leitura {
   text-transform: uppercase;
 }
 
-.com-analise ul {
+/* A legenda ocupa um **slot de altura reservada**: duas linhas no celular e
+   uma no desktop. Trocar filtros muda o texto, nunca a altura — a tabela fica
+   na mesma linha e a seção não desloca. O texto é real, em mono, e sem ícone
+   de alerta: não há erro no recorte, só uma seleção editorial fora dele. */
+.consulta .catalogo-destaques-legenda {
+  min-height: calc(var(--texto-rotulo) * var(--entrelinha-rotulo) * 2);
+  margin: 0 0 var(--esp-4);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  line-height: var(--entrelinha-rotulo);
+}
+
+.catalogo-destaques-cartoes {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-3);
@@ -1898,107 +2207,23 @@ main.principal-leitura {
   list-style: none;
 }
 
-.consulta .com-analise-item {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--esp-4);
-  height: 100%;
-  padding: var(--esp-3);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-sm);
-  background: var(--papel);
-  color: inherit;
-  text-decoration: none;
-  transition: border-color var(--mov-hover) var(--curva);
-}
-
-/* Sem imagem, o cartão não reserva o lugar dela: o texto começa na borda. */
-.consulta .com-analise-item > .com-analise-texto:first-child {
-  grid-column: 1 / -1;
-}
-
-.consulta .com-analise-item:hover {
-  border-color: var(--tinta);
-}
-
-.consulta .com-analise-item:focus-visible {
-  outline: 2px solid var(--foco);
-  outline-offset: 2px;
-}
-
-.consulta .com-analise-imagem {
-  display: block;
-  width: 6rem;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-xs);
-  background: var(--mineral);
-}
-
-.consulta .com-analise-imagem img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.consulta .com-analise-texto {
+.catalogo-destaques-cartoes > li {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--esp-1);
   min-width: 0;
-  line-height: var(--entrelinha-apertada);
-}
-
-.consulta .com-analise-texto .analisado-etiqueta {
-  margin-bottom: var(--esp-2);
-}
-
-.consulta .com-analise-marca {
-  color: var(--mudo);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-  letter-spacing: var(--tracking-rotulo);
-  text-transform: uppercase;
-}
-
-.consulta .com-analise-titulo {
-  font-size: var(--texto-ui);
-  font-weight: var(--peso-medio);
-}
-
-/* Capacidade e Tipo no cartão (ticket 52): o suficiente para avaliar a
-   alternativa sem abrir a ficha. */
-.consulta .com-analise-detalhe {
-  color: var(--mudo);
-  font-size: var(--texto-pequeno);
-}
-
-/* Legenda da vitrine quando só há similares: o recorte não foi ignorado, e a
-   marca filtrada é citada para não parecer um erro. */
-.consulta .com-analise-legenda {
-  margin: 0 0 var(--esp-4);
-  color: var(--mudo);
-  font-size: var(--texto-pequeno);
-}
-
-.consulta .com-analise-item:hover .com-analise-titulo {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
 }
 
 @media (min-width: 40rem) {
-  .com-analise ul {
+  .catalogo-destaques-cartoes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 64rem) {
-  .com-analise ul {
+  .consulta .catalogo-destaques-legenda {
+    min-height: calc(var(--texto-rotulo) * var(--entrelinha-rotulo));
+  }
+
+  .catalogo-destaques-cartoes {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
@@ -2388,12 +2613,16 @@ main.principal-leitura {
    parar atrás dela. */
 @media (width >= 56.25rem) {
   .aparelho [id] {
-    scroll-margin-top: calc(var(--esp-8) + var(--esp-1));
+    scroll-margin-top: calc(
+      var(--altura-cabecalho-total) +
+      var(--esp-8) +
+      var(--esp-1)
+    );
   }
 
   .ficha-indice {
     position: sticky;
-    top: 0;
+    top: var(--altura-cabecalho-total);
     z-index: var(--z-conteudo);
     flex-wrap: nowrap;
     padding-block: 0;
@@ -2764,6 +2993,15 @@ main.principal-leitura {
   background: var(--giz);
 }
 
+/* Nos CTAs de produto, o logotipo da Marca identifica o modelo ao lado do
+   título (ticket 114); os CTAs genéricos seguem só com o título. */
+.cta-cartao-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
 .cta-cartao-titulo {
   margin: 0;
   font-size: var(--texto-bloco);
@@ -2875,150 +3113,6 @@ main.principal-leitura {
   font-family: var(--fonte-leitura);
   font-size: var(--texto-corpo);
   line-height: var(--entrelinha-corpo);
-}
-
-/* Análises em destaque na home (tickets 71 e 108): grade estática com as três
-   Análises mais recentes. Cada cartão é imagem real (16:10) quando existe,
-   título, resumo e uma linha de Oferta por loja. A data de publicação não é
-   exibida. Sem imagem, o cartão abre pelo título — nunca por uma fotografia
-   inventada. Sem carrossel, sem controles e sem script: HTML puro. */
-.analises-destaque {
-  padding-block: var(--esp-6);
-  margin-block: 0;
-  border-top: 1px solid var(--linha);
-}
-
-/* O cabeçalho da seção é o primitivo do ticket 102; aqui só o respiro até a
-   grade é próprio da seção. */
-.analises-destaque-cabecalho {
-  margin-bottom: var(--esp-6);
-}
-
-/* “Todas as análises” vive no slot de ações do cabeçalho (ticket 108): alvo de
-   44 px, seta desenhada e sublinhado só no hover. */
-.analises-destaque-todas {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--esp-2);
-  min-height: 44px;
-  color: var(--tinta);
-  font-size: var(--texto-pequeno);
-  font-weight: var(--peso-medio);
-  text-decoration: none;
-}
-
-.analises-destaque-todas:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--foco);
-  text-underline-offset: 0.2em;
-}
-
-/* 1 coluna no celular, 2 a partir de 640 px e 3 a partir de 1024 px. Com uma
-   Análise só, a coluna mantém a largura da grade — o cartão não estica para a
-   linha inteira. */
-.analises-destaque-grade {
-  display: grid;
-  grid-template-columns: 1fr;
-  align-items: stretch;
-  gap: var(--esp-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.analises-destaque-grade > li {
-  display: flex;
-}
-
-@media (min-width: 40rem) {
-  .analises-destaque-grade {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 64rem) {
-  .analises-destaque-grade {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* O cartão é uma caixa de giz com hairline e raio de 4 px, sem sombra. Só a
-   borda reage ao hover; a imagem não dá zoom. */
-.analises-cartao {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 100%;
-  overflow: hidden;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-sm);
-  background: var(--giz);
-  transition: border-color var(--mov-hover) var(--curva);
-}
-
-.analises-cartao-imagem {
-  overflow: hidden;
-  background: var(--mineral);
-}
-
-.analises-cartao-imagem img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-}
-
-.analises-cartao-texto {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--esp-2);
-  padding: var(--esp-6);
-}
-
-.analises-cartao h3 {
-  margin: 0;
-  font-size: var(--texto-bloco);
-  font-weight: var(--peso-medio);
-  letter-spacing: var(--tracking-apertado);
-  line-height: var(--entrelinha-apertada);
-}
-
-.analises-cartao a {
-  text-decoration: none;
-}
-
-.analises-cartao:hover {
-  border-color: var(--tinta);
-}
-
-.analises-cartao:hover h3 a,
-.analises-cartao h3 a:focus-visible {
-  text-decoration: underline;
-  text-decoration-color: var(--foco);
-  text-underline-offset: 0.15em;
-}
-
-.analises-cartao-resumo {
-  margin: 0;
-  color: var(--texto-suave);
-  font-size: var(--texto-pequeno);
-  line-height: var(--entrelinha-ui);
-}
-
-/* A Oferta fica no rodapé do cartão, uma linha por loja; o `margin-top: auto`
-   alinha as linhas comerciais entre os cartões da mesma fileira. */
-.analises-cartao-ofertas {
-  display: grid;
-  margin: auto 0 0;
-  padding: var(--esp-2) 0 0;
-  border-top: 1px solid var(--linha);
-  list-style: none;
-}
-
-.analises-cartao-ofertas li + li {
-  border-top: 1px solid var(--linha);
 }
 
 /* Ficha no celular: o resumo vira uma coluna e as células da grade de condições
@@ -3276,8 +3370,7 @@ main.principal-leitura {
   }
 
   .assistente-cartao,
-  .assistente-contador-botao,
-  .assistente-analisado {
+  .assistente-contador-botao {
     transition-property: background-color, border-color;
   }
 }
@@ -3733,73 +3826,29 @@ main.principal-leitura {
 
 .assistente-analisados-lista {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: start;
   gap: var(--esp-3);
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.assistente-analisado {
-  display: grid;
-  align-content: start;
-  gap: var(--esp-2);
-  height: 100%;
-  padding: var(--esp-4);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-sm);
-  background: var(--giz);
-  color: var(--tinta);
-  text-decoration: none;
-  transition:
-    border-color var(--mov-hover) var(--curva),
-    transform var(--mov-hover) var(--curva);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .assistente-analisado:hover {
-    border-color: var(--grafite);
+@media (min-width: 40rem) {
+  .assistente-analisados-lista {
+    grid-template-columns: repeat(2, minmax(0, 26rem));
   }
 }
 
-@media (hover: hover) and (pointer: fine) and (
-    prefers-reduced-motion: no-preference
-  ) {
-  .assistente-analisado:hover {
-    transform: translateY(-2px);
-  }
-
-  .assistente-analisado:active {
-    transform: translateY(1px) scale(0.985);
+@media (min-width: 64rem) {
+  .assistente-analisados-lista {
+    grid-template-columns: repeat(3, minmax(0, 26rem));
   }
 }
 
-.assistente-analisado:focus-visible {
-  outline: 2px solid var(--foco);
-  outline-offset: 2px;
-}
-
-.assistente-analisado-selo {
-  justify-self: start;
-  padding: var(--esp-1) var(--esp-2);
-  border: 1px solid var(--foco);
-  border-radius: var(--raio-xs);
-  color: var(--foco-texto);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-  font-weight: var(--peso-medio);
-  letter-spacing: var(--tracking-rotulo);
-  text-transform: uppercase;
-}
-
-.assistente-analisado-titulo {
-  font-weight: var(--peso-medio);
-}
-
-.assistente-analisado-modelo {
-  color: var(--grafite);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-pequeno);
+.assistente-analisados-lista > li {
+  display: flex;
+  min-width: 0;
 }
 
 .assistente-analisados-tabela {
@@ -3809,8 +3858,7 @@ main.principal-leitura {
 @media (max-width: 40rem) {
   .assistente-formas,
   .assistente-dimensoes,
-  .assistente-cartoes,
-  .assistente-analisados-lista {
+  .assistente-cartoes {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -3836,32 +3884,126 @@ main.principal-leitura {
   }
 }
 
-/* Home como hub (ticket 46): hero, leitura de cobertura, capacidades em destaque,
-   Análises em destaque, FAQ e metodologia.
-   Tudo é gerado no build — nada depende de JSON no cliente. O topo foi refeito
-   no ticket 93: o H1 é o elemento gráfico da primeira tela — display grande em
-   duas linhas, com entrada por mask — e o simulador de ambiente é a única
-   leitura de escala (ticket 94 removeu a régua de capacidade). Não há painel
-   lateral nem linha decorativa animada. Nada depende de Análise para o hero
-   existir. */
+/* Home como hub (ticket 46): hero, Aparelhos em destaque, Análises em
+   destaque, FAQ e metodologia. Tudo é gerado no build — nada depende de JSON
+   no cliente.
+
+   O topo foi refeito no ticket 113: a primeira tela é um campo de ar escuro
+   full-bleed com três camadas decorativas (luz fria, curvas de contorno e
+   grão estático) e, ao lado do texto, o console do ambiente como única
+   superfície clara. O CTA "Encontrar meu ar ideal" saiu: o console é a ação. */
 .home-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--esp-6);
-  margin-bottom: var(--esp-8);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block: var(--esp-8) var(--esp-10);
+  background: var(--profundo);
+  color: var(--marfim);
 }
 
-/* O H1 é a peça da primeira tela: a escala display abre acima do token só aqui,
-   porque é a única linha do site que precisa carregar a página inteira. No
-   celular o texto flui e quebra sozinho; no desktop ele vira duas linhas fixas,
-   cada uma com o próprio mask para a entrada. */
+/* Sobre o campo, o foco é marfim; dentro do painel claro, volta ao ciano. */
+.home-hero :focus-visible {
+  outline-color: var(--marfim);
+}
+
+.home-hero .hero-simulador :focus-visible {
+  outline-color: var(--foco);
+}
+
+/* Duas camadas ficam atrás do conteúdo e não recebem ponteiro. A luz
+   respira (18 s, opacidade); o grão é um tile SVG estático. Nada anima
+   filter, mix-blend-mode, background-position ou box-shadow. */
+.home-hero-campo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.home-hero-luz {
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(120% 90% at 78% 0%, var(--veu-frio) 0%, transparent 58%),
+    radial-gradient(80% 70% at 12% 100%, var(--profundo-2) 0%, transparent 64%);
+  opacity: 0.8;
+}
+
+.home-hero-grao {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.5'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  opacity: 0.16;
+}
+
+/* Imagem de fundo do hero (ticket 113): AVIF primário, WebP fallback,
+   desktop acima de 1023 px e mobile abaixo. Fica atrás das camadas
+   decorativas (luz, curvas e grão) que seguem no HTML. Carrega imediatamente
+   — é acima da dobra, nunca lazy. */
+.home-hero-imagem {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  overflow: clip;
+}
+
+.home-hero-imagem img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.home-hero-grade {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-areas:
+    "texto"
+    "console"
+    "confianca";
+  gap: var(--esp-6);
+  align-items: start;
+}
+
+.home-hero-texto {
+  grid-area: texto;
+  display: grid;
+  gap: var(--esp-5);
+  min-width: 0;
+}
+
+.home-hero-console {
+  grid-area: console;
+  min-width: 0;
+}
+
+/* O H1 é a peça da primeira tela: a escala display abre acima do token só
+   aqui. A voz é a grotesca da interface; no celular o texto flui e quebra
+   sozinho, no desktop ele vira duas linhas fixas, cada uma com o próprio mask
+   para a entrada. */
 .home-titulo {
   margin: 0;
-  font-size: clamp(2.75rem, 6.4vw, 5.25rem);
+  color: var(--marfim);
+  font-family: var(--fonte-interface);
+  font-size: clamp(2.5rem, 3.9vw, 3.5rem);
   font-weight: var(--peso-medio);
   letter-spacing: var(--tracking-display);
   line-height: var(--entrelinha-display);
   text-wrap: balance;
+}
+
+/* O foco no H1 é programático (ticket 117), depois do clique na marca. O anel
+   acompanha `:focus-visible`, então aparece na navegação por teclado e não no
+   clique de ponteiro; o `tabindex="-1"` não põe o H1 na ordem de tabulação. */
+.home-titulo:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 4px;
 }
 
 /* Abaixo do desktop as linhas são inline: a quebra é a natural do texto, sem
@@ -3881,32 +4023,83 @@ main.principal-leitura {
 }
 
 .home-hero-lead {
-  max-width: 56ch;
+  max-width: 52ch;
   margin: 0;
+  color: var(--mudo-escuro);
   font-family: var(--fonte-leitura);
   font-size: var(--texto-bloco);
   line-height: var(--entrelinha-corpo);
 }
 
-/* Ação única do hero (ticket 103): ancora no simulador, que abre a resposta
-   para a primeira pergunta do visitante. O alvo de 44 px vem do primitivo
-   `.botao`; aqui só o respiro até o simulador. */
-.home-hero-acao {
-  display: flex;
+/* A prova de confiança: ícone discreto de escudo com check ao lado do texto.
+   O ícone não é um selo nem uma certificação do INMETRO — apenas indica a
+   origem dos dados. O texto é o elemento principal, mas em tom secundário e
+   tamanho menor, como a nota de estimativa do simulador. */
+.home-confianca {
+  grid-area: confianca;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-3);
+  margin: 0;
+  color: var(--mudo-escuro);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
 }
 
-/* --- Simulador do hero (tickets 93 e 104) -------------------------------
-   A promessa da home executada: área + sol viram capacidade comercial, com a
-   conta aberta e a contagem real de Aparelhos. É instrumento, não card: uma
-   hairline abre o bloco e a leitura grande fica em mono. O título e o rótulo
-   de "Incidência de sol" falam a língua da interface — o simulador é o
-   primeiro instrumento de decisão da página, não um formulário técnico.     */
+.home-confianca-icone {
+  flex: none;
+}
+
+/* O cartão do hero só existe no desktop (ticket 120). Abaixo de 64 rem ele não
+   ocupa espaço e a foto real nem é resolvida; o mobile continua com o console
+   e a prova de confiança na ordem atual. */
+.home-hero-cartao {
+  display: none;
+}
+
+/* --- Console do ambiente no hero (tickets 93, 104 e 113) -----------------
+   A promessa da home executada na primeira tela: área + sol viram capacidade
+   comercial, com a conta aberta e a contagem real de Aparelhos. É a única
+   superfície clara do campo: painel giz de raio 14 px, hairline e a única
+   sombra do site. O console traz título de interface, conta aberta e a
+   contagem real de Aparelhos.                                            */
 .hero-simulador {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-6);
-  padding-top: var(--esp-6);
-  border-top: 1px solid var(--linha);
+  padding: var(--esp-6);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-lg);
+  background: var(--giz);
+  color: var(--tinta);
+  box-shadow: var(--sombra-console);
+}
+
+.hero-simulador-cabecalho {
+  display: grid;
+  gap: var(--esp-2);
+}
+
+/* O título é interface em caixa de frase, no tamanho de seção: a promessa do
+   bloco antes do controle, não um rótulo mono em caixa alta. */
+.hero-simulador-titulo {
+  margin: 0;
+  color: var(--tinta);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-secao);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-apertado);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.hero-simulador-apoio {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--mudo);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
 }
 
 .hero-simulador-controles {
@@ -3925,33 +4118,6 @@ main.principal-leitura {
   font-size: var(--texto-rotulo);
   letter-spacing: var(--tracking-rotulo);
   line-height: var(--entrelinha-rotulo);
-}
-
-.hero-simulador-cabecalho {
-  display: grid;
-  gap: var(--esp-2);
-}
-
-/* O título é interface em caixa de frase, no tamanho de seção: a promessa do
-   bloco antes do controle, não um rótulo mono em caixa alta. */
-.hero-simulador-titulo {
-  margin: 0;
-  color: var(--tinta);
-  font-family: var(--fonte-interface);
-  font-size: var(--texto-secao);
-  font-weight: var(--peso-medio);
-  letter-spacing: var(--tracking-apertado);
-  line-height: 1.2;
-  text-wrap: balance;
-}
-
-.hero-simulador-apoio {
-  max-width: 46ch;
-  margin: 0;
-  color: var(--mudo);
-  font-family: var(--fonte-interface);
-  font-size: var(--texto-pequeno);
-  line-height: var(--entrelinha-pequena);
 }
 
 .hero-simulador-etiqueta {
@@ -4002,8 +4168,9 @@ main.principal-leitura {
   letter-spacing: var(--tracking-unidade);
 }
 
-/* Trilho e preenchimento em duas camadas: o controle nativo fica transparente
-   por cima, então não há gradiente nem pseudo-trilho de navegador diferente. */
+/* Trilho e preenchimento em camadas: o controle nativo fica transparente por
+   cima, então não há gradiente nem pseudo-trilho de navegador diferente. As
+   marcas da régua são a cada 4 m², com os extremos em traço mais alto. */
 .hero-area-trilho {
   position: relative;
   display: flex;
@@ -4024,14 +4191,38 @@ main.principal-leitura {
   position: absolute;
   left: 0;
   top: 50%;
+  z-index: 0;
   height: 2px;
   background: var(--azul-frio);
   transform: translateY(-50%);
   transition: width 120ms var(--curva);
 }
 
+.hero-area-marcas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero-area-marcas span {
+  position: absolute;
+  top: 50%;
+  width: 1px;
+  height: 7px;
+  background: var(--linha);
+  transform: translate(-50%, -50%);
+}
+
+.hero-area-marcas span:first-child,
+.hero-area-marcas span:last-child {
+  height: 11px;
+  background: var(--grafite);
+}
+
 .hero-area-campo {
   position: relative;
+  z-index: 2;
   width: 100%;
   height: 44px;
   margin: 0;
@@ -4045,6 +4236,8 @@ main.principal-leitura {
   background: transparent;
 }
 
+/* O marcador é o detalhe de brisa do console: preenchimento frio com o
+   contorno azul-frio, que sustenta o alvo sobre o giz. */
 .hero-area-campo::-webkit-slider-thumb {
   appearance: none;
   width: 18px;
@@ -4052,7 +4245,7 @@ main.principal-leitura {
   margin-top: 13px;
   border: 2px solid var(--azul-frio);
   border-radius: 50%;
-  background: var(--giz);
+  background: var(--brisa);
 }
 
 .hero-area-campo::-moz-range-track {
@@ -4065,7 +4258,7 @@ main.principal-leitura {
   height: 14px;
   border: 2px solid var(--azul-frio);
   border-radius: 50%;
-  background: var(--giz);
+  background: var(--brisa);
 }
 
 .hero-area-limites {
@@ -4093,10 +4286,10 @@ main.principal-leitura {
 }
 
 .hero-sol-opcao {
-  min-height: 32px;
+  min-height: 44px;
   padding: 0 var(--esp-4);
   border: 1px solid var(--linha);
-  border-radius: var(--raio-xs);
+  border-radius: var(--raio-md);
   background: var(--giz);
   color: var(--grafite);
   font-family: var(--fonte-interface);
@@ -4107,14 +4300,22 @@ main.principal-leitura {
     border-color 120ms var(--curva);
 }
 
-.hero-sol-opcao:hover {
-  border-color: var(--grafite);
+/* O selecionado é preenchimento de brisa com tinta por cima (11,7:1). A
+   brisa nunca aparece como texto sobre giz. */
+.hero-sol-opcao[aria-pressed="true"] {
+  border-color: var(--brisa);
+  background: var(--brisa);
+  color: var(--tinta);
 }
 
-.hero-sol-opcao[aria-pressed="true"] {
-  border-color: var(--tinta);
-  background: var(--tinta);
-  color: var(--giz);
+@media (hover: hover) and (pointer: fine) {
+  .hero-sol-opcao:hover {
+    border-color: var(--azul-frio);
+  }
+
+  .hero-sol-opcao[aria-pressed="true"]:hover {
+    border-color: var(--brisa);
+  }
 }
 
 .hero-simulador-resultado {
@@ -4122,23 +4323,28 @@ main.principal-leitura {
   align-content: start;
   gap: var(--esp-3);
   min-width: 0;
+  padding-top: var(--esp-5);
+  border-top: 1px solid var(--linha);
 }
 
 .hero-simulador-leitura {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--esp-2);
+  gap: var(--esp-3);
   margin: 0;
   font-family: var(--fonte-mono);
   font-variant-numeric: tabular-nums;
 }
 
+/* A leitura é o centro do console: mono grande, com a unidade um degrau
+   abaixo, no tamanho pedido pelo ticket (3rem–4.25rem). */
 .hero-simulador-numero {
-  font-size: var(--texto-leitura);
+  color: var(--tinta);
+  font-size: clamp(3rem, 6vw, 4.25rem);
   font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
 }
 
 /* O número entra de novo a cada mudança: um passo de 12 px que acompanha o
@@ -4151,7 +4357,7 @@ main.principal-leitura {
 
 .hero-simulador-unidade {
   color: var(--mudo);
-  font-size: var(--texto-unidade);
+  font-size: var(--texto-pequeno);
   letter-spacing: var(--tracking-unidade);
 }
 
@@ -4197,25 +4403,40 @@ main.principal-leitura {
 }
 
 .hero-simulador-acoes {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: var(--esp-3);
   margin-top: var(--esp-2);
 }
 
+.hero-simulador-acoes .botao {
+  width: 100%;
+}
+
 .hero-simulador-nota {
-  max-width: 46ch;
+  grid-column: 1 / -1;
+  max-width: none;
   color: var(--mudo);
   font-size: var(--texto-unidade);
   letter-spacing: var(--tracking-unidade);
   line-height: var(--entrelinha-pequena);
 }
 
+/* Atmosfera: a luz respira em 18 s. Só opacidade entra na animação. */
+@keyframes hero-respira {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 0.95;
+  }
+}
+
 /* Entrada única do hero: o conteúdo já nasce no estado final no HTML; a
    animação só descreve a chegada quando o visitante permite movimento. O
-   título sobe linha a linha do mask (700 ms cada, 80 ms de intervalo) e a leitura
-   e as ações chegam enquanto a última linha assenta, com 12 px de subida. É a
-   única sequência orquestrada da página. */
+   título sobe linha a linha do mask (700 ms cada, 80 ms de intervalo); o
+   console e as promessas chegam com 12 px de subida. */
 @keyframes hero-entra {
   from {
     opacity: 0;
@@ -4239,6 +4460,10 @@ main.principal-leitura {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .home-hero-luz {
+    animation: hero-respira var(--mov-respiro) ease-in-out infinite alternate;
+  }
+
   /* Abaixo do desktop o título entra inteiro; aqui ele sobe linha a linha. */
   .home-titulo {
     animation: hero-entra 520ms var(--curva) 80ms both;
@@ -4248,35 +4473,167 @@ main.principal-leitura {
     animation: hero-entra 520ms var(--curva) 260ms both;
   }
 
-  .home-hero-acao {
-    animation: hero-entra 520ms var(--curva) 300ms both;
+  .home-hero-console {
+    animation: hero-entra 520ms var(--curva) 340ms both;
   }
 
-  .hero-simulador {
-    animation: hero-entra 520ms var(--curva) 340ms both;
+  .home-confianca {
+    animation: hero-entra 520ms var(--curva) 420ms both;
   }
 }
 
-/* Cores forçadas não têm opacidade intermediária confiável: mostra o final. */
+/* Cores forçadas não têm opacidade intermediária confiável: mostra o final e
+   para a atmosfera. */
 @media (forced-colors: active) {
+  .home-hero-luz,
   .home-titulo,
   .home-titulo-texto,
   .home-hero-lead,
-  .home-hero-acao,
-  .hero-simulador {
+  .home-hero-console,
+  .home-confianca,
+  .hero-simulador-numero {
     animation: none;
   }
 }
 
-/* Desktop (ticket 93): o título ocupa a largura toda e a leitura divide a linha
-   com as ações, alinhadas à direita na base da coluna. As colunas usam
-   minmax(0, …) para nenhuma marca longa empurrar a página para fora da
-   viewport em 1024 px. */
+/* Desktop (ticket 113): texto 6/12 e console 6/12, com o console alinhado ao
+   topo do texto. As colunas usam minmax(0, …) para nenhuma marca longa
+   empurrar a página para fora da viewport em 1024 px. */
 @media (min-width: 64rem) {
   .home-hero {
-    gap: var(--esp-8);
-    margin-bottom: var(--esp-9);
-    padding-top: var(--esp-5);
+    padding-block: var(--esp-9) var(--esp-10);
+  }
+
+  .home-hero-grade {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    /* A primeira linha mede só o texto. O console ocupa as duas primeiras e
+       define a altura das duas colunas; o cartão do hero (ticket 120) senta na
+       sobra da coluna do texto e fecha na mesma linha da borda inferior do
+       console. A prova de confiança desce para a última linha, abaixo do
+       cartão, e não participa dessa conta. */
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "texto texto texto texto texto texto console console console console console console"
+      "cartao cartao cartao cartao cartao cartao console console console console console console"
+      "confianca confianca confianca confianca confianca confianca . . . . . .";
+    column-gap: var(--esp-8);
+    row-gap: var(--esp-6);
+  }
+
+  .home-hero-console {
+    align-self: start;
+  }
+
+  /* O cartão é a única peça do hero que só existe no desktop: abaixo de 64 rem
+     ele não ocupa espaço nem baixa a foto. Largura máxima de 22 rem para não
+     competir com o console. O cartão estica para preencher a linha da sobra,
+     então a borda inferior dele fecha exatamente na borda inferior do console,
+     qualquer que seja a altura que o console pedir. A superfície fica no
+     contêiner, parada durante a troca: os itens empilhados só cruzam `opacity`
+     e o campo escuro não aparece no meio do crossfade. Os itens são absolutos
+     (e não mais empilhados na grade) para não contribuírem com a altura da
+     linha: quem manda na altura é o console, e o cartão se ajusta a ela. */
+  .home-hero-cartao {
+    grid-area: cartao;
+    position: relative;
+    display: grid;
+    align-self: stretch;
+    width: 100%;
+    max-width: 22rem;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--giz);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-lg);
+  }
+
+  .home-hero-cartao-item {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 180ms var(--curva),
+      visibility 0s 180ms;
+  }
+
+  /* O atributo `hidden` continua no HTML sem JS (e no primeiro render); a
+     regra o mantém no fluxo empilhado para a troca não mudar a altura. */
+  .home-hero-cartao-item[hidden] {
+    display: flex;
+  }
+
+  .home-hero-cartao-item--ativo {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      opacity 180ms var(--curva),
+      visibility 0s 0s;
+  }
+
+  .home-hero-cartao .cartao-aparelho {
+    padding: var(--esp-4);
+    gap: var(--esp-3);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    min-height: 0;
+  }
+
+  /* A foto é a única peça elástica do cartão do hero: cede altura quando o
+     console é mais baixo (o cartão fecha na mesma linha dele) e a devolve
+     quando sobra espaço, sem passar do quadro da vitrine. A placa, as ações e
+     a faixa da Oferta mantêm a altura da placa de dados. */
+  .home-hero-cartao .cartao-aparelho-foto {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    max-height: clamp(9rem, 34vw, 11rem);
+    padding: var(--esp-2);
+  }
+
+  /* O `<picture>` do hero acompanha o quadro elástico; sem isto a imagem
+     manteria a altura natural e seria cortada quando o quadro encolhe. */
+  .home-hero-cartao .cartao-aparelho-foto picture {
+    display: flex;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* O esmaecido é do material — foto, quadro e faixa —, nunca do texto: a
+     placa e os botões continuam com o contraste e a operabilidade do cartão. */
+  .home-hero-cartao--esmaecido .cartao-aparelho-foto {
+    background: var(--mineral);
+  }
+
+  .home-hero-cartao--esmaecido .cartao-aparelho-foto img {
+    opacity: 0.45;
+  }
+
+  .home-hero-cartao--esmaecido .cartao-aparelho-oferta {
+    background: var(--mineral);
+  }
+
+  .home-hero-cartao--esmaecido .cartao-aparelho-oferta .loja-marca {
+    opacity: 0.45;
+  }
+
+  .home-hero-cartao--esmaecido .cartao-aparelho-oferta-cta {
+    background: var(--mineral);
+  }
+
+  .home-hero-cartao--esmaecido
+    .cartao-aparelho-oferta:hover
+    .cartao-aparelho-oferta-cta,
+  .home-hero-cartao--esmaecido
+    .cartao-aparelho-oferta:focus-visible
+    .cartao-aparelho-oferta-cta {
+    background: var(--mineral);
   }
 
   /* Duas linhas fixas, cada uma num mask próprio: o título sobe de baixo do
@@ -4293,18 +4650,13 @@ main.principal-leitura {
     display: block;
   }
 
-  /* Controles à esquerda, leitura e ação à direita: a linha fecha no mesmo
-     eixo da régua abaixo. */
   .hero-simulador {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    column-gap: var(--esp-8);
-    row-gap: var(--esp-5);
-    align-items: start;
+    padding: var(--esp-7);
   }
 }
 
 /* No desktop as duas linhas fixas sobem do próprio mask, 80 ms uma da outra;
-   a leitura e as ações chegam quando a segunda já está assentando. */
+   o console e as promessas chegam quando a segunda já está assentando. */
 @media (min-width: 64rem) {
   @media (prefers-reduced-motion: no-preference) {
     .home-titulo {
@@ -4320,16 +4672,24 @@ main.principal-leitura {
     }
 
     .home-hero-lead {
-      animation-delay: 340ms;
+      animation-delay: 300ms;
     }
 
-    .home-hero-acao {
-      animation-delay: 380ms;
+    .home-hero-console {
+      animation-delay: 360ms;
     }
 
-    .hero-simulador {
-      animation-delay: 400ms;
+    .home-confianca {
+      animation-delay: 440ms;
     }
+  }
+}
+
+/* O cartão do hero troca por crossfade; com movimento reduzido a troca é
+   instantânea, sem opacity intermediária. */
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-cartao-item {
+    transition: none;
   }
 }
 
@@ -4338,8 +4698,7 @@ main.principal-leitura {
    régua de 1 px; daí vêm análises → perguntas → metodologia. Cada bloco respira
    com o mesmo ritmo; nenhum deles flutua. A faixa de cobertura saiu no 105. */
 .home-destaques,
-.home-faq,
-.home-metodologia {
+.home-antes {
   padding-block: var(--esp-6);
   margin-block: 0;
   border-top: 1px solid var(--linha);
@@ -4349,15 +4708,118 @@ main.principal-leitura {
   margin-bottom: var(--esp-5);
 }
 
-.home-faq .cabecalho-secao,
-.home-metodologia .cabecalho-secao {
-  margin-bottom: var(--esp-4);
+.home-antes .cabecalho-secao {
+  margin-bottom: var(--esp-3);
 }
 
-/* Aparelhos em destaque (tickets 96 e 107): uma seção só, com o seletor de
-   capacidade no cabeçalho e os modelos em cartões separados. O seletor nasce
-   com duas ou mais capacidades; com uma só, a capacidade é um rótulo estático.
-   Rolagem horizontal dos chips no celular, nunca quebra de linha. */
+/* "Antes de decidir" (ticket 115): o FAQ e a metodologia, antes duas seções
+   de largura inteira, dividem uma seção e um controle segmentado. O controle
+   nasce `hidden` no HTML: sem JavaScript ele não existe e as duas listas
+   aparecem empilhadas. Com JavaScript, um painel visível por vez. */
+.home-antes-controle {
+  display: inline-flex;
+  gap: var(--esp-1);
+  margin-block-end: var(--esp-5);
+  padding: 2px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-xs);
+  background: var(--papel);
+}
+
+.home-antes-aba {
+  min-height: 44px;
+  padding-inline: var(--esp-5);
+  border: 1px solid transparent;
+  border-radius: var(--raio-xs);
+  background: transparent;
+  color: var(--grafite);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-medio);
+  line-height: var(--entrelinha-ui);
+  cursor: pointer;
+  transition:
+    background-color var(--mov-hover) var(--curva),
+    border-color var(--mov-hover) var(--curva),
+    color var(--mov-hover) var(--curva);
+}
+
+.home-antes-aba:hover {
+  border-color: var(--linha);
+  color: var(--tinta);
+}
+
+.home-antes-aba[aria-selected="true"] {
+  border-color: var(--linha);
+  background: var(--giz);
+  color: var(--tinta);
+}
+
+.home-antes-aba:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.home-antes-painel {
+  max-width: 68ch;
+}
+
+.home-antes-painel[hidden] {
+  display: none;
+}
+
+/* Sem JavaScript o título do painel nomeia cada lista empilhada; com as abas,
+   quem nomeia o painel é a própria aba (aria-labelledby). */
+.home-antes-painel-titulo {
+  margin: 0 0 var(--esp-3);
+  font-size: var(--texto-secao);
+  font-weight: var(--peso-medio);
+  line-height: var(--entrelinha-ui);
+}
+
+[data-abas="js"] .home-antes-painel-titulo {
+  display: none;
+}
+
+/* A troca de painel é imediata: um fade de 120 ms, nunca animação de altura,
+   e o estado final já está no HTML. */
+[data-abas="js"] .home-antes-painel:not([hidden]) {
+  animation: antes-painel-entra var(--mov-hover) var(--curva) both;
+}
+
+@keyframes antes-painel-entra {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-abas="js"] .home-antes-painel:not([hidden]) {
+    animation: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .home-antes-controle {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .home-antes-aba {
+    padding-inline: var(--esp-4);
+    font-size: var(--texto-pequeno);
+  }
+}
+
+/* Aparelhos em destaque (ticket 114): a única vitrine de produto da home. O
+   seletor de capacidade vive no cabeçalho e nasce com duas ou mais
+   capacidades; com uma só, a capacidade é um rótulo estático. Rolagem
+   horizontal dos chips no celular, nunca quebra de linha. */
 .home-destaques-seletor {
   display: grid;
   gap: var(--esp-1);
@@ -4434,9 +4896,13 @@ main.principal-leitura {
   margin-block-start: var(--esp-5);
 }
 
+/* Cartões iguais: 1 coluna no celular, até 2 a partir de 640 px e até 3 a
+   partir de 1024 px. Cada cartão ocupa no máximo 26rem e a fileira fica
+   alinhada à esquerda — com um cartão só, ele não estica para a linha inteira. */
 .home-destaques-cartoes {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  justify-content: start;
   align-items: stretch;
   gap: var(--esp-5);
   margin: 0;
@@ -4446,173 +4912,329 @@ main.principal-leitura {
 
 @media (min-width: 40rem) {
   .home-destaques-cartoes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 26rem));
   }
 }
 
 @media (min-width: 64rem) {
   .home-destaques-cartoes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 26rem));
   }
 }
 
 .home-destaque-cartao {
+  display: flex;
   min-width: 0;
   margin-block: 0;
-  padding: var(--esp-6);
+}
+
+/* O cartão é uma caixa de giz com hairline e raio de painel (14 px), sem
+   sombra. A revisão do #114 o deixou compacto: o resumo da Análise saiu, o
+   título desceu um degrau e o padding é 16/16/24 px. O cartão não é mais
+   clicável — as ações são botões próprios —, então não há hover de borda nem
+   zoom na foto. */
+.cartao-aparelho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  width: 100%;
+  height: 100%;
+  padding: var(--esp-5);
   background: var(--giz);
   border: 1px solid var(--linha);
+  border-radius: var(--raio-lg);
+}
+
+@media (min-width: 64rem) {
+  .cartao-aparelho {
+    padding: var(--esp-6);
+  }
+}
+
+/* Os formatos (ticket 119). `retrato` é o cartão da vitrine da home, com foto
+   no quadro. `retangular` e `slot` nunca têm foto: começam na placa e não
+   reservam quadro. O `retangular` é sempre uma coluna — placa, as duas ações e
+   a faixa da Oferta empilhadas, sem repetir o título nem o selo da Análise. A
+   divisão horizontal que existia a partir de 768 px saiu no ticket 123: na
+   grade de três colunas do catálogo o cartão cai para ~292 px e a coluna da
+   direita não cabia, o texto do modelo quebrava letra a letra e a faixa da
+   Oferta vazava do cartão. O `slot` é compacto e recebe o conteúdo da página
+   hospedeira (custo, "Trocar" e "Remover" na Comparação) no fim do cartão. */
+.cartao-aparelho--retangular,
+.cartao-aparelho--slot {
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+}
+
+/* Com uma ação só (sem Análise), "Ver ficha técnica" ocupa a linha inteira em
+   vez de dividir o espaço com um vão reservado. */
+.cartao-aparelho-acoes--unica {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A foto vive num quadro de tamanho fixo, independente da proporção do
+   arquivo: o cartão não muda de altura quando chega uma imagem nova. As fotos
+   atuais têm recortes diferentes (uma panorâmica, outra quase quadrada); até o
+   reexporte num padrão único, `contain` mostra a foto inteira em vez de cortar
+   o aparelho, e o fundo giz apaga a emenda do fundo branco da foto. */
+.cartao-aparelho-foto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: clamp(9rem, 34vw, 11rem);
+  padding: var(--esp-3);
+  overflow: hidden;
+  border: 1px solid var(--linha);
   border-radius: var(--raio-sm);
-  transition: border-color var(--mov-hover) var(--curva);
+  background: var(--giz);
 }
 
-.home-destaque-cartao:hover {
-  border-color: var(--tinta);
-}
-
-.home-destaque-cartao article {
-  display: grid;
-  gap: var(--esp-4);
-  align-content: start;
+.cartao-aparelho-foto img {
+  display: block;
+  width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 
-.home-destaque-identidade {
+/* A placa de dados no centro do cartão: fundo mineral (a superfície de dado do
+   sistema), raio de 4 px e os pares rótulo/valor em mono, como a ficha. A
+   grade fixa as linhas — marca, modelo, capacidade e o par IDRS/Classe —, e o
+   modelo reserva duas linhas, de modo que os dois cartões tenham a mesma
+   altura em qualquer largura, mesmo com nomes de tamanhos diferentes. */
+.cartao-aparelho-placa {
   display: grid;
-  gap: var(--esp-1);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: baseline;
+  gap: var(--esp-3) var(--esp-4);
   margin: 0;
+  padding: var(--esp-4);
+  background: var(--mineral);
+  border-radius: var(--raio-sm);
+  font-family: var(--fonte-mono);
 }
 
-.home-destaque-marca {
-  color: var(--mudo);
-  font-family: var(--fonte-mono);
+.cartao-aparelho-dado {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--esp-2);
+  min-width: 0;
+}
+
+/* Marca, modelo e capacidade ocupam a largura toda; IDRS e Classe fecham a
+   placa na mesma linha. */
+.cartao-aparelho-dado--marca,
+.cartao-aparelho-dado--modelo,
+.cartao-aparelho-dado--capacidade {
+  grid-column: 1 / -1;
+}
+
+.cartao-aparelho-dado--marca {
+  align-items: center;
+}
+
+.cartao-aparelho-dado--classe {
+  justify-self: end;
+}
+
+/* O logotipo da marca fica numa caixa fixa (60 × 20 px): os `viewBox` oficiais
+   vão de 2,4:1 (LG) a 5,9:1 (Samsung), e era essa proporção que fazia a
+   Samsung parecer maior. A caixa iguala a largura ocupada e alinha o modelo
+   seguinte na mesma coluna nos dois cartões. */
+.cartao-aparelho-dado--marca .marca-logo {
+  width: 60px;
+  height: 20px;
+}
+
+.cartao-aparelho-dado--marca .marca-logo-imagem {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* O modelo fica com o rótulo acima do valor e ocupa a largura inteira da
+   placa: assim o serial de 23 a 31 caracteres cabe numa linha em todas as
+   larguras (224 px na placa de um cartão de 320 px) e não quebra no meio do
+   número. */
+.cartao-aparelho-dado--modelo {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.cartao-aparelho-dado dt {
+  flex: none;
+  color: var(--grafite);
   font-size: var(--texto-rotulo);
   letter-spacing: var(--tracking-rotulo);
   line-height: var(--entrelinha-rotulo);
   text-transform: uppercase;
 }
 
-.home-destaque-modelo {
-  font-size: var(--texto-bloco);
-  font-weight: var(--peso-medio);
-  letter-spacing: var(--tracking-apertado);
-  line-height: var(--entrelinha-apertada);
+.cartao-aparelho-dado dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--tinta);
+  font-size: var(--texto-pequeno);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--entrelinha-pequena);
   overflow-wrap: anywhere;
 }
 
-.home-destaque-modelo a {
-  color: var(--tinta);
-  text-decoration: none;
-}
-
-.home-destaque-modelo a:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--foco);
-  text-underline-offset: 0.15em;
-}
-
-.home-destaque-atributos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--esp-2) var(--esp-4);
-  margin: 0;
-  color: var(--grafite);
-  font-size: var(--texto-pequeno);
-  line-height: var(--entrelinha-pequena);
-}
-
-.home-destaque-leituras {
+/* As duas ações de leitura, lado a lado e do mesmo peso: botão secundário do
+   sistema (hairline, giz) com hover que tinge o fundo de mineral e escurece a
+   borda — nunca papel, que some sobre o giz. */
+.cartao-aparelho-acoes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--esp-4);
-  margin: 0;
+  gap: var(--esp-3);
 }
 
-.home-destaque-leituras div {
-  display: grid;
-  gap: var(--esp-1);
-  min-width: 0;
-}
-
-.home-destaque-leituras dt {
-  color: var(--mudo);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-  letter-spacing: var(--tracking-rotulo);
-  line-height: var(--entrelinha-rotulo);
-  text-transform: uppercase;
-}
-
-.home-destaque-leituras dd {
-  margin: 0;
-  font-family: var(--fonte-mono);
+.cartao-aparelho-acao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  /* 4 px de padding lateral no celular: com dois botões iguais de 44 px na
+     largura de 320 px, é o que mantém "Ver ficha técnica" numa linha só. */
+  padding: var(--esp-2);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-xs);
+  color: var(--tinta);
+  font-family: var(--fonte-interface);
   font-size: var(--texto-pequeno);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: var(--tracking-unidade);
-  line-height: var(--entrelinha-pequena);
+  font-weight: var(--peso-medio);
+  line-height: var(--entrelinha-rotulo);
+  text-align: center;
+  text-decoration: none;
+  text-wrap: balance;
+  transition:
+    border-color var(--mov-hover) var(--curva),
+    background-color var(--mov-hover) var(--curva);
 }
 
-.home-destaque-acoes {
+.cartao-aparelho-acao:hover {
+  border-color: var(--tinta);
+  background: var(--mineral);
+}
+
+.cartao-aparelho-acao:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+/* A faixa da Oferta ocupa a largura do cartão e desce para a base, alinhando
+   os rodapés da fileira: badge da loja à esquerda e "Ver oferta" à direita,
+   justificados com `space-between` dentro de um único link. */
+.cartao-aparelho-ofertas {
   display: grid;
   gap: var(--esp-2);
   margin: auto 0 0;
-  padding-block-start: var(--esp-3);
-  font-size: var(--texto-pequeno);
-}
-
-.home-destaque-acoes a {
-  color: var(--azul-frio-texto);
-  text-decoration: underline;
-  text-decoration-color: var(--linha);
-  text-underline-offset: 0.15em;
-}
-
-.home-destaque-acoes a:hover {
-  text-decoration-color: var(--foco);
-}
-
-.home-destaque-analise {
-  align-items: center;
-  justify-self: start;
-  min-height: 44px;
-  display: inline-flex;
-}
-
-/* Uma linha por Oferta, cada uma com o logo da loja e o marcador mínimo dentro
-   do link (ticket 106): o cartão não escolhe "a melhor" loja. */
-.home-destaque-ofertas {
-  display: grid;
-  gap: var(--esp-2);
-  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* O CTA de Oferta compartilhado mantém a cor do link, sem herdar o
-   sublinhado dos links editoriais do cartão (ticket 106). */
-.home-destaque-acoes .oferta-cartao {
+.cartao-aparelho-oferta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  min-height: 56px;
+  padding: var(--esp-2) var(--esp-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--papel);
+  text-decoration: none;
+  transition:
+    border-color var(--mov-hover) var(--curva),
+    background-color var(--mov-hover) var(--curva);
+}
+
+.cartao-aparelho-oferta:hover {
+  border-color: var(--tinta);
+}
+
+.cartao-aparelho-oferta:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+/* O badge da loja cresce um degrau (logo de 20 px) e assume a mesma altura do
+   botão — 44 px, o alvo do sistema —, para o fundo colorido fechar rente ao
+   fundo de "Ver oferta" e a faixa ler como um par. */
+.cartao-aparelho-oferta .loja-marca {
+  min-height: 44px;
+  padding: 0 var(--esp-3);
+}
+
+.cartao-aparelho-oferta .loja-logo {
+  height: 20px;
+}
+
+/* "Ver oferta" é a única ação preenchida do cartão e usa a brisa da capa —
+   preenchimento de brisa com a tinta por cima, o mesmo par do chip ativo do
+   console —, em vez do azul-frio escuro do botão primário. A brisa dá o
+   destaque comercial sem sombra, pill nem cor de urgência, e o hover aprofunda
+   a mistura com o azul-frio. O ícone é a etiqueta de preço desenhada, no mesmo
+   traço de 1,8 px, substituindo a seta pequena. */
+.cartao-aparelho-oferta-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: 44px;
+  padding-inline: var(--esp-4);
+  border-radius: var(--raio-xs);
+  background: var(--brisa);
+  color: var(--tinta);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-semi);
+  white-space: nowrap;
+  transition: background-color var(--mov-hover) var(--curva);
+}
+
+.cartao-aparelho-oferta:hover .cartao-aparelho-oferta-cta,
+.cartao-aparelho-oferta:focus-visible .cartao-aparelho-oferta-cta {
+  background: color-mix(in srgb, var(--brisa) 66%, var(--azul-frio));
+}
+
+.cartao-aparelho-oferta-icone {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+/* O painel fecha no caminho completo da tabela: a capacidade exata, não uma
+   contagem nem um ranking. */
+.home-destaques-ver-todos {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: 44px;
+  margin-block-start: var(--esp-4);
+  color: var(--tinta);
+  /* O link de "Ver todos de N BTU/h" é a saída do bloco, não uma nota de
+     rodapé: um degrau acima da nota pequena, no tamanho de interface. */
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-medio);
   text-decoration: none;
 }
 
-/* FAQ (ticket 71), metodologia (ticket 99) e a densidade do ticket 109:
-   `<details>` nativo, fechado por padrão, em grade de duas colunas a partir de
-   900 px. Cada item fecha em 56 px — índice em mono, título em 1 rem e `+`/`−`
-   em ciano —, então as linhas deixam de ocupar meia página sem perder uma
-   palavra do texto. Abrir um item cresce a própria linha da grade e nada mais.
-   A metodologia reaproveita a mesma interação, mas mantém o texto editorial na
-   fonte de leitura — ela explica, não é um item de FAQ. */
-.home-faq-lista,
-.home-metodologia-lista {
-  display: grid;
-  align-content: start;
+.home-destaques-ver-todos:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--foco);
+  text-underline-offset: 0.2em;
 }
 
-@media (min-width: 56.25rem) {
-  .home-faq-lista,
-  .home-metodologia-lista {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--esp-8);
-  }
+/* FAQ (ticket 71), metodologia (ticket 99) e a densidade agora em uma coluna
+   de leitura (ticket 115): `<details>` nativo, fechado por padrão, um painel
+   por vez no controle segmentado. Cada item fecha em 56 px — índice em mono,
+   título em 1 rem e `+`/`−` em ciano. A metodologia reaproveita a mesma
+   interação, mas mantém o texto editorial na fonte de leitura — ela explica,
+   não é um item de FAQ. */
+.home-antes-lista {
+  display: grid;
+  align-content: start;
 }
 
 .home-pergunta,
@@ -4682,29 +5304,15 @@ main.principal-leitura {
    `<details>` (ticket 99) mantém a fonte de leitura; só o título do `summary`
    usa a interface, e o `+`/`−` fica em mono. A nota de fontes saiu no ticket
    109: ela vive no rodapé, junto da Proveniência. */
-.home-metodologia-lista p {
+.home-tema p {
   max-width: 68ch;
   margin: 0;
   padding-block-end: var(--esp-4);
 }
 
 @media (max-width: 40rem) {
-  .home-hero {
-    gap: var(--esp-5);
-    margin-bottom: var(--esp-7);
-  }
-
-  .hero-simulador-acoes {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .hero-sol-opcao {
-    min-height: 44px;
-  }
-
-  .home-destaques-cartoes {
-    grid-template-columns: 1fr;
+  .hero-simulador {
+    padding: var(--esp-5);
   }
 }
 
@@ -4741,6 +5349,15 @@ main.principal-leitura {
   letter-spacing: var(--tracking-rotulo);
   line-height: var(--entrelinha-rotulo);
   font-variant-numeric: tabular-nums;
+}
+
+/* O slot preenchido usa o Cartão de Aparelho como superfície (ticket 122): a
+   caixa externa perde padding, borda e fundo para não emoldurar o cartão duas
+   vezes. O índice posicional continua acima, no fluxo do slot. */
+.comparar-slot--preenchido {
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 .comparar-campo {
@@ -4799,48 +5416,12 @@ main.principal-leitura {
   font-size: var(--texto-rotulo);
 }
 
-.comparar-cartao {
-  display: grid;
-  align-content: start;
-  gap: var(--esp-2);
-  min-width: 0;
-}
-
-.comparar-cartao-marca {
-  overflow-wrap: anywhere;
-}
-
-.comparar-cartao-modelo {
-  margin: 0;
-  font-family: var(--fonte-interface);
-  font-size: var(--texto-bloco);
-  font-weight: var(--peso-semi);
-  line-height: var(--entrelinha-apertada);
-  overflow-wrap: anywhere;
-}
-
-.comparar-cartao-resumo {
-  margin: 0;
-  color: var(--grafite);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-pequeno);
-  font-variant-numeric: tabular-nums;
-}
-
 .comparar-cartao-acoes {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--esp-2);
   margin-top: var(--esp-3);
-}
-
-/* O CTA de Oferta no cartão (ticket 59) entra na área de ações, antes de
-   "Trocar", e fala a mesma língua da ficha (ticket 69). A matriz continua sem
-   qualquer elemento comercial. */
-.comparar-cartao-acoes .oferta-cartao {
-  margin-inline-end: auto;
-  font-size: var(--texto-pequeno);
 }
 
 .comparar-acao {
@@ -4957,13 +5538,13 @@ main.principal-leitura {
    acima para o canto não se sobrepor quando as duas direções rolam. */
 .comparar-matriz thead {
   position: sticky;
-  top: 0;
+  top: var(--altura-cabecalho-total);
   z-index: 2;
 }
 
 .comparar-matriz thead th {
   position: sticky;
-  top: 0;
+  top: var(--altura-cabecalho-total);
   z-index: 2;
   background: var(--papel);
   color: var(--mudo);

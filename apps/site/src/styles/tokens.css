@@ -37,6 +37,24 @@
   --foco: #0f8fa8;
   --foco-texto: #0b6f83;
   --foco-lavado: color-mix(in srgb, var(--foco) 18%, var(--giz));
+  /* O lavado sobre campo escuro é translúcido: um ciano misturado com giz
+     viraria um retângulo claro no campo da capa (ticket 111). */
+  --foco-lavado-escuro: color-mix(in srgb, var(--foco) 22%, transparent);
+
+  /* Campo escuro e marfim (tickets 111 e 113; paleta "brisa fria" de
+     2026-12-02): o chão da capa da home é um azul de ar profundo, frio mas
+     claramente azul, e não o petróleo esverdeado. A atmosfera completa — curvas
+     de ar, luz e grão — vive no hero do #113. O âmbar de sol foi aposentado: o
+     acento é a brisa, que só aparece como preenchimento/borda no campo ou como
+     fundo de chip com a tinta por cima, nunca como texto sobre giz. */
+  --profundo: #082a45;
+  --profundo-2: #0f3d5c;
+  --brisa: #9fe3d8;
+  --brisa-lavado: color-mix(in srgb, var(--brisa) 16%, transparent);
+  --veu-frio: color-mix(in srgb, #d9f6f1 22%, transparent);
+  --ar-linha: color-mix(in srgb, var(--brisa) 18%, transparent);
+  --ar-linha-forte: color-mix(in srgb, var(--brisa) 38%, transparent);
+  --marfim: #f4f1e9;
 
   /* Azul-frio / gelo: família primária do sistema "instrumento de climatização".
      Base: #0E6B8A — azul frio puro, sem viés esverdeado, AA sobre giz/papel.
@@ -72,9 +90,18 @@
   --fonte-interface:
     "Schibsted Grotesk Variable", "Grotesca Fallback", system-ui, sans-serif;
   --fonte-leitura: "Source Serif 4 Variable", "Serifa Fallback", Georgia, serif;
+  /* A assinatura da marca é o único lugar do Fraunces (ticket 111): H1 e
+     títulos falam a grotesca, como o resto da página. A fallback é calibrada
+     para o eixo óptico 16, o do nome assinado. */
+  --fonte-marca:
+    "Fraunces Variable", "Marca Fallback", Georgia, "Times New Roman", serif;
   --fonte-mono:
     "Azeret Mono Variable", "Mono Fallback", ui-monospace, SFMono-Regular,
     Menlo, monospace;
+
+  /* Eixo óptico do Fraunces: 16 no nome da marca, onde a letra alta e fina
+     seria frágil. */
+  --opsz-marca: 16;
 
   --texto-display: clamp(2.75rem, 5.2vw, 4.5rem);
   --texto-manchete: clamp(2rem, 3.2vw, 2.75rem);
@@ -120,18 +147,27 @@
   --esp-10: 96px;
   --esp-11: 128px;
 
-  /* --- Raio: 2 px em controles, 4 px em painéis, 8 px em sobreposição -- */
+  /* --- Raio: 2 px em controles, 8 px em sobreposição, 14 px em painéis ---- */
   --raio-xs: 2px;
   --raio-sm: 4px;
   --raio-md: 8px;
+  --raio-lg: 14px;
 
-  /* --- Elevação: quase plana; a única sombra é a de sobreposição ------- */
+  /* --- Elevação: quase plana; sobreposição e o console do hero ----------- */
   --sombra-sobreposicao: 0 1px 0 var(--linha), 0 16px 40px rgb(10 31 34 / 0.1);
+  /* O console é a única superfície clara dentro do campo escuro do hero; a
+     sombra nasce do contraste com o fundo, não decora o painel. */
+  --sombra-console:
+    0 1px 0 rgb(255 255 255 / 0.08), 0 32px 80px rgb(2 16 28 / 0.45);
 
   /* --- Movimento ------------------------------------------------------ */
   --mov-hover: 120ms;
   --mov-painel: 180ms;
   --mov-destaque: 240ms;
+  /* A atmosfera do hero é lenta de propósito: 24 s de deriva das curvas e
+     18 s de respiração da luz, ambas alternadas e só de transform/opacity. */
+  --mov-atmosfera: 24s;
+  --mov-respiro: 18s;
   --curva: cubic-bezier(0.2, 0, 0, 1);
 
   /* --- Larguras e ritmo ----------------------------------------------- */
@@ -140,11 +176,18 @@
   --largura-catalogo: var(--largura-shell);
   --calha: clamp(1rem, 4vw, 3rem);
   --altura-cabecalho: 64px;
+  /* O conteúdo do cabeçalho mede 64/72 px; a hairline inferior soma 1 px. Os
+     elementos sticky descontam a altura externa, senão 1 px de cada camada
+     escorrega por baixo da barra (ticket 111). */
+  --altura-cabecalho-total: calc(var(--altura-cabecalho) + 1px);
 
   /* --- z-index -------------------------------------------------------- */
   --z-conteudo: 1;
   --z-barra: 20;
   --z-dock: 30;
+  /* O cabeçalho gruda acima do dock e da barra do catálogo, mas abaixo do
+     painel de filtros e do menu (ticket 111). */
+  --z-cabecalho: 35;
   --z-painel: 40;
   --z-menu: 50;
 

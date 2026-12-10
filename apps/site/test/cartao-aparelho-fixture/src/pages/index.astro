@@ -1,0 +1,73 @@
+---
+import abertura from "../../../../src/assets/analises/lg-dual-inverter-ai-voice-9000/abertura.webp";
+import CartaoAparelho from "../../../../src/components/cartao-aparelho/CartaoAparelho.astro";
+import type { CartaoDeAparelho } from "../../../../src/lib/cartao-aparelho.ts";
+import "../../../../src/styles/global.css";
+
+/**
+ * Página de teste do Cartão de Aparelho no build (ticket 119). Não é uma rota
+ * do site: o teste constrói este fixture com o Astro real e olha o HTML dos
+ * três formatos. A foto é uma das imagens de Análise já publicadas.
+ */
+const ofertas = [
+  {
+    loja: "Mercado Livre",
+    url: "https://www.mercadolivre.com.br/p/MLB123",
+    rotulo: "Ver oferta",
+  },
+];
+
+const retrato: CartaoDeAparelho = {
+  aparelhoId: "ap-03be1a749866",
+  marca: "LG",
+  modelo: "S3NQ09AA31F+S3UQ09AA31F",
+  capacidadeBtu: 9000,
+  classes: ["A"],
+  idrs: [7.0],
+  analise: {
+    url: "/analises/lg-dual-inverter-ai-voice-9000/",
+    titulo: "LG Dual Inverter AI Voice 9.000 BTUs",
+    imagemAlt: "Unidade interna do LG Dual Inverter",
+    imagemFoco: "50% 40%",
+  },
+  ofertas,
+  formato: "retrato",
+};
+
+const retangular: CartaoDeAparelho = {
+  ...retrato,
+  aparelhoId: "ap-111111111111",
+  formato: "retangular",
+};
+
+const slot: CartaoDeAparelho = {
+  aparelhoId: "ap-222222222222",
+  marca: "Midea",
+  modelo: "Xtreme Save 12.000",
+  capacidadeBtu: 12000,
+  classes: ["B", "A"],
+  idrs: [5.3, 5.9],
+  formato: "slot",
+};
+---
+
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cartão de Aparelho</title>
+  </head>
+  <body>
+    <main>
+      <CartaoAparelho cartao={retrato} imagem={abertura} />
+      <CartaoAparelho cartao={retangular} />
+      <CartaoAparelho cartao={slot}>
+        <dl class="custo-do-slot">
+          <dt>Custo estimado</dt>
+          <dd>R$ 40,61</dd>
+        </dl>
+        <button type="button" class="botao botao-secundario">Trocar</button>
+        <button type="button" class="botao botao-texto">Remover</button>
+      </CartaoAparelho>
+    </main>
+  </body>
+</html>

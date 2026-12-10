@@ -40,3 +40,15 @@ URL e **reporta as quebradas**, para o site não exibir links mortos.
 > **Revisão (2026-10-19, ticket 15):** não há mais job agendado; a verificação é
 > **manual** (`pnpm verificar-links`), imprime o resultado no terminal e não sai com
 > código 1 por link quebrado. Ver ADR-0014.
+
+> **Nota do adendo (2026-12-06, tickets 118 e 123):** a verificação de links passa
+> a viver também no **script de gerenciamento** (`pnpm selecao` → "Links
+> quebrados"), que reusa o mesmo módulo de `lib/verificacao-links.ts`: ao escolher
+> um link quebrado, o script oferece editar a URL daquela Oferta. Nada muda no
+> contrato de Oferta — ela continua **site-only**, fora de `data/build/`, da API e
+> do `consulta.json`, sem preço e com `rel="sponsored nofollow noopener"` e o aviso
+> no nome acessível. A novidade é o fluxo de conteúdo: **Nova Análise** cria o MDX
+> e a Oferta juntos, então não existe Análise sem Oferta no caminho normal; uma
+> Análise antiga sem Oferta é apontada como estado inválido pelo script e não vira
+> cartão de vitrine. A verificação continua **manual**, sem workflow agendado
+> (ADR-0014).

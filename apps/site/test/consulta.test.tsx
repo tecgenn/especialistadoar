@@ -12,7 +12,12 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Consulta from "../src/components/Consulta.tsx";
+import {
+  type CartaoDeAparelho,
+  cartaoDoItem,
+} from "../src/lib/cartao-aparelho.ts";
 import type { FiltrosCurados } from "../src/lib/filtros.ts";
+import type { OfertaExibida } from "../src/lib/ofertas.ts";
 import { opcoesDe } from "../src/lib/opcoes.ts";
 
 /**
@@ -1155,13 +1160,29 @@ describe("layout central (tickets 50 e 67)", () => {
             ["lg-split", { titulo: "Análise LG", url: "/analises/lg/" }],
           ])
         }
+        ofertas={
+          new Map([
+            [
+              "lg-split",
+              [
+                {
+                  loja: "Amazon",
+                  url: "https://www.amazon.com.br/dp/lg",
+                  rotulo: "Ver oferta",
+                },
+              ],
+            ],
+          ])
+        }
       />,
     );
     await screen.findByText(/aparelho\(s\) com Dados declarados/);
 
     const busca = document.querySelector(".busca") as HTMLElement;
     const avancon = screen.getByRole("button", { name: "Pesquisa avançada" });
-    const vitrine = document.querySelector(".com-analise") as HTMLElement;
+    const vitrine = document.querySelector(
+      ".catalogo-destaques",
+    ) as HTMLElement;
     const ordenacao = document.querySelector(".linha-ordenacao") as HTMLElement;
     const tabela = screen.getByRole("table");
     const antes = (a: Node, b: Node) =>
@@ -1559,9 +1580,59 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
     ],
   ]);
 
+  /** Ofertas exibidas: a vitrine do catálogo exige Análise **e** Oferta. */
+  const ofertasDosAnalisados = new Map<string, OfertaExibida[]>([
+    [
+      "lg-split",
+      [
+        {
+          loja: "Amazon",
+          url: "https://www.amazon.com.br/dp/lg-split",
+          rotulo: "Ver oferta",
+        },
+      ],
+    ],
+    [
+      "midea-oficial",
+      [
+        {
+          loja: "Mercado Livre",
+          url: "https://meli.la/midea-oficial",
+          rotulo: "Ver oferta",
+        },
+      ],
+    ],
+  ]);
+
+  /** Um cartão fixo da vitrine, como o build o entrega à ilha. */
+  function cartaoFixo(id: string, titulo: string): CartaoDeAparelho {
+    const item = itens.find((candidato) => candidato.id === id);
+    if (item === undefined) {
+      throw new Error(`Aparelho de teste inexistente: ${id}`);
+    }
+    return cartaoDoItem({
+      item,
+      analise: { url: `/analises/${id}/`, titulo },
+      ofertas: [
+        {
+          loja: "Amazon",
+          url: `https://www.amazon.com.br/dp/${id}`,
+          rotulo: "Ver oferta",
+        },
+      ],
+      formato: "retangular",
+    });
+  }
+
   async function montarComAnalisados(url = TODOS) {
     window.history.replaceState(null, "", url);
-    render(<Consulta opcoes={opcoesDe(itens)} analisados={analisadosMap} />);
+    render(
+      <Consulta
+        opcoes={opcoesDe(itens)}
+        analisados={analisadosMap}
+        ofertas={ofertasDosAnalisados}
+      />,
+    );
     await screen.findByText(/aparelho\(s\) com Dados declarados/);
   }
 
@@ -1661,11 +1732,11 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
     expect(linhas[0]?.classList.contains("linha-analisado")).toBe(false);
   });
 
-  it("no recorte inicial, a vitrine mostra os analisados do recorte, fora da tabela", async () => {
+  it("no recorte inicial, a vitrine mostra os Aparelhos em destaque sem foto, fora da tabela", async () => {
     // A carga limpa ("/") é o padrão (só Tensão 220 V), sem filtro "ativo".
     await montarComAnalisados("/");
 
-    const bloco = document.querySelector(".com-analise") as HTMLElement;
+    const bloco = document.querySelector(".catalogo-destaques") as HTMLElement;
     expect(bloco).not.toBeNull();
     expect(bloco.closest("table")).toBeNull();
     const tabela = screen.getByRole("table");
@@ -1673,38 +1744,71 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
       bloco.compareDocumentPosition(tabela) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
 
-    // Título único e direto — sem a linha explicativa repetida.
-    expect(within(bloco).getByText("Aparelhos com análise")).toBeDefined();
-    expect(bloco.textContent).not.toMatch(/não passam nos filtros atuais/);
+    expect(within(bloco).getByText("Aparelhos em destaque")).toBeDefined();
 
-    // O item mostra a Marca e o **título da Análise**, como no tooltip.
-    const links = within(bloco).getAllByRole("link");
-    expect(links).toHaveLength(2);
-    expect(links[0]?.textContent).toContain("LG");
-    expect(links[0]?.textContent).toContain("Análise do LG Dual Inverter");
-    expect(links[1]?.textContent).toContain("Análise do Midea Xtreme Save");
+    // Dois cartões fixos no formato retangular, sem quadro de foto e sem repetir
+    // a identidade da Análise (título ou selo): é o cartão do Aparelho.
+    const cartoes = [...bloco.querySelectorAll(".cartao-aparelho--retangular")];
+    expect(cartoes).toHaveLength(2);
+    expect(bloco.querySelector(".cartao-aparelho-foto")).toBeNull();
+    expect(bloco.querySelector(".cartao-aparelho--retrato")).toBeNull();
+    expect(bloco.querySelector(".analisado-etiqueta")).toBeNull();
+    expect(bloco.textContent).not.toContain("Análise do LG Dual Inverter");
+    expect(bloco.textContent).not.toContain("Análise do Midea Xtreme Save");
+    // As únicas imagens são os logotipos de marca e de loja — nenhuma foto.
+    for (const imagem of bloco.querySelectorAll("img")) {
+      expect(
+        imagem.classList.contains("marca-logo-imagem") ||
+          imagem.classList.contains("loja-logo"),
+      ).toBe(true);
+    }
 
-    // Cada cartão traz capacidade e Tipo: dá para avaliar sem abrir a ficha.
-    expect(links[0]?.textContent).toContain("9.000 BTU/h · Split Hi-Wall");
-    expect(links[1]?.textContent).toContain("12.000 BTU/h · Split Hi-Wall");
-    // Nenhum cartão está fora do recorte, então não há legenda de similares.
-    expect(bloco.querySelector(".com-analise-legenda")).toBeNull();
+    // A placa mostra os dados oficiais e as duas ações de leitura.
+    for (const rotulo of [
+      "Marca:",
+      "Modelo:",
+      "Capacidade:",
+      "IDRS:",
+      "Classe:",
+    ]) {
+      expect(within(bloco).getAllByText(rotulo)).toHaveLength(2);
+    }
+    expect(
+      within(bloco).getAllByRole("link", { name: "Ver análise" }),
+    ).toHaveLength(2);
+    expect(
+      within(bloco).getAllByRole("link", { name: "Ver ficha técnica" }),
+    ).toHaveLength(2);
+    // E a faixa da Oferta leva ao link comercial com os atributos de afiliado.
+    const ofertas = within(bloco).getAllByRole("link", {
+      name: /link de afiliado/,
+    });
+    expect(ofertas).toHaveLength(2);
+    expect(ofertas[0]?.getAttribute("rel")).toBe("sponsored nofollow noopener");
+    expect(ofertas[0]?.getAttribute("target")).toBe("_blank");
+
+    // A legenda é editorial: a seleção é fixa e a tabela reflete o filtro.
+    const legenda = bloco.querySelector(".catalogo-destaques-legenda");
+    expect(legenda?.textContent).toContain("Seleção editorial");
+    expect(legenda?.textContent).toContain("tabela abaixo reflete o filtro");
   });
 
-  it("com filtro ativo, completa a vitrine com similares fora do recorte", async () => {
+  it("os cartões aparecem mesmo com o filtro, e a legenda continua editorial", async () => {
     await montarComAnalisados("/?marca=LG");
 
-    const bloco = document.querySelector(".com-analise") as HTMLElement;
+    const bloco = document.querySelector(".catalogo-destaques") as HTMLElement;
     expect(bloco).not.toBeNull();
-    const links = within(bloco).getAllByRole("link");
-    // O LG passa no recorte e abre a vitrine; o Midea, de outra marca, entra
-    // como similar (mesma capacidade do recorte: 12.000 BTU/h).
-    expect(links).toHaveLength(2);
-    expect(links[0]?.textContent).toContain("Análise do LG Dual Inverter");
-    expect(links[1]?.textContent).toContain("Análise do Midea Xtreme Save");
+    const cartoes = [...bloco.querySelectorAll(".cartao-aparelho--retangular")];
+    // O LG passa no recorte e abre; o Midea, de outra marca, entra como similar
+    // (mesma capacidade do recorte: 12.000 BTU/h).
+    expect(cartoes).toHaveLength(2);
+    expect(cartoes[0]?.textContent).toContain("Dual Inverter");
+    expect(cartoes[1]?.textContent).toContain("Xtreme Save");
 
-    // Como há ao menos um compatível, não é preciso explicar a exceção.
-    expect(bloco.querySelector(".com-analise-legenda")).toBeNull();
+    // Como há ao menos um compatível, a legenda é a editorial.
+    const legenda = bloco.querySelector(".catalogo-destaques-legenda");
+    expect(legenda?.textContent).toContain("Seleção editorial");
+    expect(legenda?.textContent).not.toContain("fora do recorte");
 
     // ...e o analisado compatível continua, destacado, na tabela.
     const linha = screen
@@ -1713,24 +1817,24 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
     expect(linha?.classList.contains("linha-analisado")).toBe(true);
   });
 
-  it("com filtro de marca sem Análise, mostra similares e cita a marca na legenda", async () => {
+  it("com filtro de marca sem destaque, mantém os cartões e nomeia a marca na legenda", async () => {
     await montarComAnalisados("/?marca=GREE");
 
-    // Os analisados são LG e MIDEA: nenhum passa no filtro GREE, mas a vitrine
-    // continua visível como alternativa.
-    const bloco = document.querySelector(".com-analise") as HTMLElement;
+    // Os analisados são LG e MIDEA: nenhum passa no filtro GREE, mas os cartões
+    // continuam visíveis como alternativas.
+    const bloco = document.querySelector(".catalogo-destaques") as HTMLElement;
     expect(bloco).not.toBeNull();
-    expect(within(bloco).getByText("Aparelhos com análise")).toBeDefined();
+    expect(within(bloco).getByText("Aparelhos em destaque")).toBeDefined();
 
-    const links = within(bloco).getAllByRole("link");
-    expect(links).toHaveLength(2);
+    const cartoes = [...bloco.querySelectorAll(".cartao-aparelho--retangular")];
+    expect(cartoes).toHaveLength(2);
     // A capacidade do recorte (12.000 BTU/h do GREE) puxa o Midea para cima.
-    expect(links[0]?.textContent).toContain("Análise do Midea Xtreme Save");
-    expect(links[1]?.textContent).toContain("Análise do LG Dual Inverter");
+    expect(cartoes[0]?.textContent).toContain("Xtreme Save");
+    expect(cartoes[1]?.textContent).toContain("Dual Inverter");
 
     // A legenda explica que os cartões estão fora do recorte e nomeia o GREE,
     // para a exceção não parecer um erro de filtro.
-    const legenda = bloco.querySelector(".com-analise-legenda");
+    const legenda = bloco.querySelector(".catalogo-destaques-legenda");
     expect(legenda?.textContent).toContain("fora do recorte");
     expect(legenda?.textContent).toContain("GREE");
 
@@ -1748,10 +1852,12 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
     // genérica ainda explica por que os cartões estão ali.
     await montarComAnalisados("/?q=zzzzzz");
 
-    const bloco = document.querySelector(".com-analise") as HTMLElement;
+    const bloco = document.querySelector(".catalogo-destaques") as HTMLElement;
     expect(bloco).not.toBeNull();
-    expect(within(bloco).getAllByRole("link")).toHaveLength(2);
-    const legenda = bloco.querySelector(".com-analise-legenda");
+    expect(bloco.querySelectorAll(".cartao-aparelho--retangular")).toHaveLength(
+      2,
+    );
+    const legenda = bloco.querySelector(".catalogo-destaques-legenda");
     expect(legenda?.textContent).toContain("fora do recorte");
     expect(legenda?.textContent).not.toContain("marca");
     expect(
@@ -1759,7 +1865,7 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
     ).toBeDefined();
   });
 
-  it("limita a vitrine a 6 e abre com as capacidades mais compradas", async () => {
+  it("limita a rede de segurança a 3 e abre com as capacidades mais compradas", async () => {
     const mapaAmplo = new Map<string, { titulo: string; url: string }>([
       ["elgin-d", { titulo: "Análise Elgin", url: "/analises/elgin/" }],
       ["daikin-f", { titulo: "Análise Daikin", url: "/analises/daikin/" }],
@@ -1772,62 +1878,90 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
       ["gree-split", { titulo: "Análise Gree", url: "/analises/gree/" }],
       ["hitachi-e", { titulo: "Análise Hitachi", url: "/analises/hitachi/" }],
     ]);
+    const ofertasAmplas = new Map<string, OfertaExibida[]>(
+      [...mapaAmplo.keys()].map((id) => [
+        id,
+        [
+          {
+            loja: "Amazon",
+            url: `https://www.amazon.com.br/dp/${id}`,
+            rotulo: "Ver oferta",
+          },
+        ],
+      ]),
+    );
     // TODOS desliga o filtro padrão: os sete analisados passam no recorte.
     window.history.replaceState(null, "", TODOS);
-    render(<Consulta opcoes={opcoesDe(itens)} analisados={mapaAmplo} />);
+    render(
+      <Consulta
+        opcoes={opcoesDe(itens)}
+        analisados={mapaAmplo}
+        ofertas={ofertasAmplas}
+      />,
+    );
     await screen.findByText(/aparelho\(s\) com Dados declarados/);
 
-    const bloco = document.querySelector(".com-analise") as HTMLElement;
+    const bloco = document.querySelector(".catalogo-destaques") as HTMLElement;
     expect(bloco).not.toBeNull();
-    const links = within(bloco).getAllByRole("link");
-    expect(links).toHaveLength(6);
+    const cartoes = [...bloco.querySelectorAll(".cartao-aparelho--retangular")];
+    expect(cartoes).toHaveLength(3);
     // O primeiro analisado do mapa é o Elgin (30.000 BTU/h), mas as capacidades
     // mais compradas abrem a vitrine: o LG (9.000) vem primeiro.
-    expect(links[0]?.textContent).toContain("Análise LG");
-    // O 6º slot é o primeiro "demais" na ordem das Análises: o Elgin.
-    expect(links[5]?.textContent).toContain("Análise Elgin");
-    // O corte de 6 deixa o Daikin de fora.
-    expect(within(bloco).queryByText(/Análise Daikin/)).toBeNull();
+    expect(cartoes[0]?.textContent).toContain("Dual Inverter");
+    // O terceiro slot é o Springer, a última capacidade de destaque na ordem.
+    expect(cartoes[2]?.textContent).toContain("Springer Inverter");
+    // O corte de 3 deixa o Daikin de fora.
+    expect(within(bloco).queryByText("Classe F")).toBeNull();
     // A tabela continua com os oito Aparelhos do dataset.
     expect(
       screen.getByText("8 aparelho(s) com Dados declarados."),
     ).toBeDefined();
   });
 
-  it("usa a imagem real de abertura no cartão da vitrine", async () => {
-    const comImagem = new Map(analisadosMap);
-    comImagem.set("lg-split", {
-      ...(analisadosMap.get("lg-split") ?? {
-        titulo: "Análise do LG Dual Inverter",
-        url: "/analises/lg-dual-inverter/",
-      }),
-      imagem: {
-        src: "/_astro/abertura-lg.webp",
-        alt: "Unidade interna branca do split LG",
-      },
-    });
-    window.history.replaceState(null, "", TODOS);
-    render(<Consulta opcoes={opcoesDe(itens)} analisados={comImagem} />);
+  it("os cartões fixos da seleção ignoram o recorte, mantêm a ordem e não baixam foto", async () => {
+    const selecionados = [
+      cartaoFixo("elgin-d", "Análise Elgin"),
+      cartaoFixo("lg-split", "Análise LG"),
+      cartaoFixo("daikin-f", "Análise Daikin"),
+    ];
+    window.history.replaceState(null, "", "/?marca=GREE");
+    render(
+      <Consulta
+        opcoes={opcoesDe(itens)}
+        analisados={analisadosMap}
+        ofertas={ofertasDosAnalisados}
+        cartoesDestaque={selecionados}
+      />,
+    );
     await screen.findByText(/aparelho\(s\) com Dados declarados/);
 
-    const bloco = document.querySelector(".com-analise") as HTMLElement;
-    const cartoes = [...bloco.querySelectorAll(".com-analise-item")];
-    const lg = cartoes.find((cartao) =>
-      cartao.textContent?.includes("Análise do LG Dual Inverter"),
-    );
-    const imagem = lg?.querySelector(".com-analise-imagem img");
-    expect(imagem?.getAttribute("src")).toBe("/_astro/abertura-lg.webp");
-    expect(imagem?.getAttribute("alt")).toBe(
-      "Unidade interna branca do split LG",
-    );
-    expect(imagem?.getAttribute("loading")).toBe("lazy");
-    expect(imagem?.getAttribute("width")).toBe("160");
+    const bloco = document.querySelector(".catalogo-destaques") as HTMLElement;
+    const cartoes = [...bloco.querySelectorAll(".cartao-aparelho--retangular")];
+    // Os três cartões são exatamente os da seleção, na ordem dela, mesmo sem
+    // nenhum passar no recorte GREE.
+    expect(cartoes).toHaveLength(3);
+    expect(cartoes[0]?.textContent).toContain("Classe D");
+    expect(cartoes[1]?.textContent).toContain("Dual Inverter");
+    expect(cartoes[2]?.textContent).toContain("Classe F");
+    expect(bloco.querySelector(".cartao-aparelho-foto")).toBeNull();
+    expect(
+      bloco.querySelectorAll("img:not(.marca-logo-imagem):not(.loja-logo)"),
+    ).toHaveLength(0);
 
-    // A Análise sem imagem continua abrindo pelo texto, sem quadrado vazio.
-    const midea = cartoes.find((cartao) =>
-      cartao.textContent?.includes("Análise do Midea Xtreme Save"),
-    );
-    expect(midea?.querySelector(".com-analise-imagem")).toBeNull();
+    const legenda = bloco.querySelector(".catalogo-destaques-legenda");
+    expect(legenda?.textContent).toContain("fora do recorte");
+    expect(legenda?.textContent).toContain("GREE");
+
+    // A tabela abaixo reflete o filtro, não entra na contagem da seção e não
+    // carrega elemento comercial: a Oferta só existe no cartão editorial.
+    expect(
+      screen.getByText("1 aparelho(s) com Dados declarados."),
+    ).toBeDefined();
+    const tabela = screen.getByRole("table");
+    expect(tabela.querySelector('[rel*="sponsored"]')).toBeNull();
+    expect(
+      within(tabela).queryByRole("link", { name: /link de afiliado/ }),
+    ).toBeNull();
   });
 
   it("o bloco não altera a contagem nem o 'Mostrar mais'", async () => {
@@ -1867,6 +2001,20 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
             ["lg-0", { titulo: "Análise LG 0", url: "/analises/lg-0/" }],
           ])
         }
+        ofertas={
+          new Map([
+            [
+              "lg-0",
+              [
+                {
+                  loja: "Amazon",
+                  url: "https://www.amazon.com.br/dp/lg-0",
+                  rotulo: "Ver oferta",
+                },
+              ],
+            ],
+          ])
+        }
       />,
     );
     await screen.findByText(/aparelho\(s\) com Dados declarados/);
@@ -1875,21 +2023,21 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
       screen.getByText("55 aparelho(s) com Dados declarados."),
     ).toBeDefined();
     expect(screen.getAllByRole("row").slice(1)).toHaveLength(50);
-    expect(document.querySelector(".com-analise")).not.toBeNull();
+    expect(document.querySelector(".catalogo-destaques")).not.toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: /Mostrar mais/ }));
     await waitFor(() =>
       expect(screen.getAllByRole("row").slice(1)).toHaveLength(55),
     );
-    expect(document.querySelector(".com-analise")).not.toBeNull();
+    expect(document.querySelector(".catalogo-destaques")).not.toBeNull();
   });
 
-  it("sem analisados, não há selo nem bloco", async () => {
+  it("sem analisados, não há selo nem vitrine", async () => {
     render(<Consulta opcoes={opcoesDe(itens)} analisados={new Map()} />);
     await screen.findByText(/aparelho\(s\) com Dados declarados/);
     expect(screen.queryByText("Análise")).toBeNull();
-    expect(screen.queryByText("Aparelhos com análise")).toBeNull();
-    expect(document.querySelector(".com-analise")).toBeNull();
+    expect(screen.queryByText("Aparelhos em destaque")).toBeNull();
+    expect(document.querySelector(".catalogo-destaques")).toBeNull();
   });
 });
 
@@ -2014,7 +2162,7 @@ describe("seleção para comparar (ticket 51)", () => {
     const regra =
       css.match(/\n\.consulta \.barra-selecao \{([^}]*)\}/)?.[1] ?? "";
     expect(regra).toMatch(/position:\s*sticky/);
-    expect(regra).toMatch(/top:\s*0/);
+    expect(regra).toMatch(/top:\s*var\(--altura-cabecalho-total\)/);
     expect(regra).toMatch(/background:\s*var\(--tinta\)/);
     expect(regra).toMatch(/border-radius:\s*var\(--raio-md\)/);
     expect(regra).toMatch(/z-index:\s*var\(--z-dock\)/);
@@ -2022,7 +2170,9 @@ describe("seleção para comparar (ticket 51)", () => {
 
     const barraRegra =
       css.match(/\n\.consulta \.barra-ferramentas \{([^}]*)\}/)?.[1] ?? "";
-    expect(barraRegra).toMatch(/top:\s*var\(--altura-dock/);
+    expect(barraRegra).toMatch(
+      /top:\s*calc\(var\(--altura-cabecalho-total\) \+ var\(--altura-dock/,
+    );
   });
 
   it("com 3 selecionados desabilita os demais e explica o limite", async () => {
@@ -2181,12 +2331,26 @@ describe("seleção para comparar (ticket 51)", () => {
     expect(caixaCss).toMatch(/height:\s*20px/);
   });
 
-  it("empilha a vitrine numa coluna no celular", () => {
+  it("empilha a vitrine e reserva a altura da legenda", () => {
     const css = cssDaConsulta();
-    const lista = css.match(/\n\.com-analise ul \{([^}]*)\}/)?.[1] ?? "";
+    const lista =
+      css.match(/\n\.catalogo-destaques-cartoes \{([^}]*)\}/)?.[1] ?? "";
     expect(lista).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)/);
     expect(css).toMatch(
-      /@media \(min-width: 40rem\) \{[^}]*\.com-analise ul \{[^}]*repeat\(2/,
+      /@media \(min-width: 40rem\) \{[^}]*\.catalogo-destaques-cartoes \{[^}]*repeat\(2/,
+    );
+    expect(css).toMatch(
+      /@media \(min-width: 64rem\) \{[\s\S]*?\.catalogo-destaques-cartoes \{[\s\S]*?repeat\(3/,
+    );
+
+    // A legenda ocupa o slot reservado: 2 linhas no celular, 1 no desktop.
+    const legenda =
+      css.match(/\n\.consulta \.catalogo-destaques-legenda \{([^}]*)\}/)?.[1] ??
+      "";
+    expect(legenda).toMatch(/min-height:/);
+    expect(legenda).toMatch(/font-family:\s*var\(--fonte-mono\)/);
+    expect(css).toMatch(
+      /@media \(min-width: 64rem\) \{[^}]*\.catalogo-destaques-legenda \{[^}]*min-height/,
     );
   });
 });
@@ -2384,7 +2548,9 @@ describe("barra de ferramentas e painel mobile (ticket 73)", () => {
     const regra =
       css.match(/\n\.consulta \.barra-ferramentas \{([^}]*)\}/)?.[1] ?? "";
     expect(regra).toMatch(/position:\s*sticky/);
-    expect(regra).toMatch(/top:\s*var\(--altura-dock/);
+    expect(regra).toMatch(
+      /top:\s*calc\(var\(--altura-cabecalho-total\) \+ var\(--altura-dock/,
+    );
     expect(regra).toMatch(/background:\s*var\(--giz\)/);
     expect(regra).toMatch(/border-bottom:\s*1px solid var\(--linha\)/);
     expect(regra).toMatch(/z-index:\s*var\(--z-barra\)/);
@@ -2396,7 +2562,7 @@ describe("barra de ferramentas e painel mobile (ticket 73)", () => {
     // As alturas medidas do dock e da barra empurram o <thead> sticky para
     // baixo das duas.
     expect(css).toMatch(
-      /thead th\s*\{[^}]*top:\s*calc\(var\(--altura-dock, 0px\) \+ var\(--altura-barra-catalogo/,
+      /thead th\s*\{[^}]*top:\s*calc\(\s*var\(--altura-cabecalho-total\)\s*\+\s*var\(--altura-dock, 0px\)/,
     );
     // Chips de 32 px e raio de 2 px — nenhum pill, nenhum hex de Classe.
     const chip = css.match(/\n\.consulta \.chip-filtro \{([^}]*)\}/)?.[1] ?? "";
