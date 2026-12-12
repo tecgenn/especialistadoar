@@ -41,15 +41,13 @@ Analyze what was just built and update the file:
 
 **Frontier** — rewrite this section entirely. Derive it from the issue tracker per `docs/agents/issue-tracker.md`: open tickets with no open blocker and no assignee. Don't reconstruct it from memory of this session — the tracker is the source of truth for ticket status.
 
-**Completed** — append a new entry at the end of the log (never edit past entries):
+**Completed** — append one line at the end of the log (never edit past entries):
 
 ```
-### NN — Ticket title (YYYY-MM-DD)
-
-- **Changed:** key files/modules affected
-- **What works:** the behaviour this ticket delivered
-- **Ticket:** #NN (local tracker: `NN-slug`)
+- **NN** (YYYY-MM-DD) — Ticket title: the behaviour this ticket delivered, in one sentence.
 ```
+
+One sentence, in the language the log already uses. What the ticket changed in behaviour is the part that has no other home; the files it touched, the checks it ran and the discussion live in the ticket and in `git log --grep "Ticket: NN"`. A long entry is a sign the work was not understood, not a sign it was thorough.
 
 Completion criterion: Done when Frontier rewritten and Completed entry appended.
 
