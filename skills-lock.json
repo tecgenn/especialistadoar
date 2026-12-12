@@ -147,6 +147,12 @@
       "skillPath": "skills/engineering/resolving-merge-conflicts/SKILL.md",
       "computedHash": ""
     },
+    "review-docs": {
+      "source": "gabrielpenteado/matt-pocock-custom-skills",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/review-docs/SKILL.md",
+      "computedHash": ""
+    },
     "scaffold-exercises": {
       "source": "gabrielpenteado/matt-pocock-custom-skills",
       "sourceType": "github",

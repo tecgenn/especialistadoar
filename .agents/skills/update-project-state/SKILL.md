@@ -64,7 +64,7 @@ Completion criterion: Done when ticket is marked done in the tracker.
 
 Run `/review-docs` against the diff this work produced — the commit range you are about to record, or `git diff` when the work is still uncommitted. It returns, per doc, whether `architecture.md`, `AGENTS.md`, `CONTEXT.md` or the ADRs need to change, with the sentence to edit.
 
-Put its findings in the "Review Needed" section of the final report. Do not apply them here: `architecture.md` and `AGENTS.md` wait for the user, and `CONTEXT.md` and the ADRs belong to `/grill-with-docs`.
+Its findings go in the "Review Needed" section of the final report, and the edits stay there: `architecture.md` and `AGENTS.md` wait for the user, `CONTEXT.md` and the ADRs for `/grill-with-docs`.
 
 Completion criterion: Done when `/review-docs` has run for this change and its findings are in the report, or nothing was flagged and the section is omitted.
 
