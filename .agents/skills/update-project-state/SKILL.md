@@ -62,70 +62,15 @@ In the configured tracker:
 
 Completion criterion: Done when ticket is marked done in the tracker.
 
-### 4. Analyze architecture.md
+### 4. Review the memory docs
 
-Read `docs/agents/architecture.md`. If it does not exist, skip this step.
+Run `/review-docs` against the diff this work produced — the commit range you are about to record, or `git diff` when the work is still uncommitted. It returns, per doc, whether `architecture.md`, `AGENTS.md`, `CONTEXT.md` or the ADRs need to change, with the sentence to edit.
 
-Review whether recent changes affected:
+Put its findings in the "Review Needed" section of the final report. Do not apply them here: `architecture.md` and `AGENTS.md` wait for the user, and `CONTEXT.md` and the ADRs belong to `/grill-with-docs`.
 
-- system structure
-- modules
-- dependencies
-- data flow
-- technical boundaries
-- infrastructure
+Completion criterion: Done when `/review-docs` has run for this change and its findings are in the report, or nothing was flagged and the section is omitted.
 
-If the architecture changed significantly, add it to the "Review Needed" section of the final report. Do not rewrite automatically.
-
-Completion criterion: Done when architecture.md has been reviewed and flagged if needed.
-
-### 5. Analyze AGENTS.md
-
-Read `AGENTS.md` at the repo root. If it does not exist, skip this step.
-
-Review whether recent changes revealed a new permanent engineering rule.
-
-**Requires review:**
-
-- a new mandatory testing rule
-- a new coding standard
-- a permanent repository convention
-
-**Does not require review:**
-
-- a one-time implementation choice
-- a local code pattern
-- a temporary workaround
-
-If needed, add it to the "Review Needed" section. Do not modify automatically.
-
-Completion criterion: Done when AGENTS.md has been reviewed and flagged if needed.
-
-### 6. Analyze CONTEXT.md
-
-Do not modify CONTEXT.md.
-
-Check whether changes introduced:
-
-- new business concepts
-- new terminology
-- changed domain rules
-
-If a `CONTEXT-MAP.md` exists at the root, check each context's `CONTEXT.md` that is relevant to the area changed.
-
-If changes are detected, add it to the "Review Needed" section with the action: "Execute `/grill-with-docs` to resolve the new terms."
-
-Completion criterion: Done when CONTEXT.md has been reviewed and flagged if needed.
-
-### 7. Analyze ADRs
-
-Never create, modify, or delete ADRs.
-
-If a significant architectural decision was discovered during the work — one that is hard to reverse, surprising without context, and the result of a real trade-off — add it to the "Review Needed" section with the action: "Execute `/grill-with-docs` to document the decision."
-
-Completion criterion: Done when ADRs have been reviewed and flagged if needed.
-
-### 8. Final Report
+### 5. Final Report
 
 After analysis, produce a summary:
 

@@ -13,18 +13,6 @@
       "skillPath": "skills/engineering/audit-project-knowledge/SKILL.md",
       "computedHash": ""
     },
-    "batch-grill-me": {
-      "source": "gabrielpenteado/matt-pocock-custom-skills",
-      "sourceType": "github",
-      "skillPath": "skills/in-progress/batch-grill-me/SKILL.md",
-      "computedHash": ""
-    },
-    "claude-handoff": {
-      "source": "gabrielpenteado/matt-pocock-custom-skills",
-      "sourceType": "github",
-      "skillPath": "skills/in-progress/claude-handoff/SKILL.md",
-      "computedHash": ""
-    },
     "code-review": {
       "source": "gabrielpenteado/matt-pocock-custom-skills",
       "sourceType": "github",
@@ -35,12 +23,6 @@
       "source": "gabrielpenteado/matt-pocock-custom-skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/codebase-design/SKILL.md",
-      "computedHash": ""
-    },
-    "design-an-interface": {
-      "source": "gabrielpenteado/matt-pocock-custom-skills",
-      "sourceType": "github",
-      "skillPath": "skills/deprecated/design-an-interface/SKILL.md",
       "computedHash": ""
     },
     "design-taste-frontend": {
@@ -123,12 +105,6 @@
       "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
       "computedHash": ""
     },
-    "loop-me": {
-      "source": "gabrielpenteado/matt-pocock-custom-skills",
-      "sourceType": "github",
-      "skillPath": "skills/in-progress/loop-me/SKILL.md",
-      "computedHash": ""
-    },
     "migrate-to-shoehorn": {
       "source": "gabrielpenteado/matt-pocock-custom-skills",
       "sourceType": "github",
@@ -157,12 +133,6 @@
       "source": "gabrielpenteado/matt-pocock-custom-skills",
       "sourceType": "github",
       "skillPath": "skills/deprecated/qa/SKILL.md",
-      "computedHash": ""
-    },
-    "request-refactor-plan": {
-      "source": "gabrielpenteado/matt-pocock-custom-skills",
-      "sourceType": "github",
-      "skillPath": "skills/deprecated/request-refactor-plan/SKILL.md",
       "computedHash": ""
     },
     "research": {
@@ -195,12 +165,6 @@
       "skillPath": "skills/misc/setup-pre-commit/SKILL.md",
       "computedHash": ""
     },
-    "setup-ts-deep-modules": {
-      "source": "gabrielpenteado/matt-pocock-custom-skills",
-      "sourceType": "github",
-      "skillPath": "skills/in-progress/setup-ts-deep-modules/SKILL.md",
-      "computedHash": ""
-    },
     "tdd": {
       "source": "gabrielpenteado/matt-pocock-custom-skills",
       "sourceType": "github",
@@ -217,12 +181,6 @@
       "source": "gabrielpenteado/matt-pocock-custom-skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/to-github/SKILL.md",
-      "computedHash": ""
-    },
-    "to-questionnaire": {
-      "source": "gabrielpenteado/matt-pocock-custom-skills",
-      "sourceType": "github",
-      "skillPath": "skills/in-progress/to-questionnaire/SKILL.md",
       "computedHash": ""
     },
     "to-spec": {
@@ -259,12 +217,6 @@
       "source": "gabrielpenteado/matt-pocock-custom-skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/wayfinder/SKILL.md",
-      "computedHash": ""
-    },
-    "wizard": {
-      "source": "gabrielpenteado/matt-pocock-custom-skills",
-      "sourceType": "github",
-      "skillPath": "skills/in-progress/wizard/SKILL.md",
       "computedHash": ""
     },
     "writing-beats": {
