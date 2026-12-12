@@ -110,9 +110,7 @@ describe("tokens do sistema visual", () => {
     const tipografia = [
       "fonte-interface",
       "fonte-leitura",
-      "fonte-marca",
       "fonte-mono",
-      "opsz-marca",
       "texto-display",
       "texto-manchete",
       "texto-secao",
@@ -329,46 +327,38 @@ describe("fontes self-hosted", () => {
     .map((achado) => achado[1])
     .filter((arquivo): arquivo is string => Boolean(arquivo));
 
-  it("carrega as quatro famílias com font-display swap", () => {
+  it("carrega as três famílias com font-display swap", () => {
     for (const familia of [
       "Schibsted Grotesk Variable",
       "Source Serif 4 Variable",
       "Azeret Mono Variable",
-      "Fraunces Variable",
     ]) {
       expect(fontesCss).toContain(`"${familia}"`);
     }
-    expect(fontesCss.match(/font-display:\s*swap/g)).toHaveLength(4);
+    expect(fontesCss.match(/font-display:\s*swap/g)).toHaveLength(3);
   });
 
   it("usa apenas o subset latin", () => {
-    expect(arquivos).toHaveLength(4);
+    expect(arquivos).toHaveLength(3);
     for (const arquivo of arquivos) {
-      expect(arquivo).toMatch(/-latin-(?:wght|opsz)-normal\.woff2$/);
+      expect(arquivo).toMatch(/-latin-wght-normal\.woff2$/);
       expect(arquivo).not.toMatch(/latin-ext|cyrillic|greek|vietnamese/);
     }
-    // Só o Fraunces traz o eixo óptico; as outras três famílias vêm do peso.
-    expect(
-      arquivos.filter((arquivo) =>
-        arquivo.includes("-latin-opsz-normal.woff2"),
-      ),
-    ).toHaveLength(1);
   });
 
-  it("fica dentro do orçamento de 190 KB no primeiro carregamento", () => {
+  it("fica dentro do orçamento de 130 KB no primeiro carregamento", () => {
     const bytes = arquivos.reduce(
       (total, arquivo) => total + statSync(join(estilosDir, arquivo)).size,
       0,
     );
-    expect(bytes).toBeLessThanOrEqual(190 * 1024);
+    expect(bytes).toBeLessThanOrEqual(130 * 1024);
   });
 
-  it("declara fallbacks métricos para as quatro famílias", () => {
+  it("declara fallbacks métricos para as três famílias", () => {
     for (const fallback of [
       "Grotesca Fallback",
       "Serifa Fallback",
       "Mono Fallback",
-      "Marca Fallback",
     ]) {
       const bloco = new RegExp(
         `@font-face\\s*{[^}]*"${fallback}"[^}]*}`,
@@ -381,11 +371,10 @@ describe("fontes self-hosted", () => {
     }
   });
 
-  it("calibra o Fraunces no eixo óptico da assinatura da marca", () => {
-    expect(fontesCss).toContain('"Marca Fallback"');
-    expect(fontesCss).not.toContain('"Display Fallback"');
-    expect(valor("fonte-marca")).toContain("Marca Fallback");
-    expect(valor("opsz-marca")).toBe("16");
+  it("não declara família de display nem assinatura própria", () => {
+    expect(fontesCss).not.toMatch(/Fraunces|Marca Fallback/);
+    expect(tokens.has("fonte-marca")).toBe(false);
+    expect(tokens.has("opsz-marca")).toBe(false);
     expect(tokens.has("fonte-display")).toBe(false);
     expect(tokens.has("opsz-display")).toBe(false);
   });
@@ -438,12 +427,12 @@ describe("documento normativo", () => {
     expect(tokens.has("sol")).toBe(false);
   });
 
-  it("o DESIGN.md registra a grotesca no display e na marca", () => {
-    expect(designMd).toContain("Fraunces Variable");
-    expect(designMd).toMatch(/190\s*KB/);
+  it("o DESIGN.md registra a grotesca no display e na marca, sem família extra", () => {
+    expect(designMd).not.toMatch(/Fraunces/);
+    expect(designMd).toMatch(/130\s*KB/);
     expect(designMd).toMatch(/\| Display da home \| Grotesca \|/);
     expect(tokens.has("fonte-display")).toBe(false);
-    expect(tokens.get("fonte-marca")).toContain("Fraunces Variable");
+    expect(tokens.has("fonte-marca")).toBe(false);
   });
 
   it("o DESIGN.md descreve a assinatura da marca com os mesmos valores do CSS", () => {

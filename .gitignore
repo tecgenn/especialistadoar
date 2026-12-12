@@ -11,3 +11,6 @@ coverage/
 .worktree
 __pycache__/
 *.pyc
+
+# TypeScript incremental build info
+*.tsbuildinfo

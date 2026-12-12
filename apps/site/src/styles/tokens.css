@@ -90,18 +90,11 @@
   --fonte-interface:
     "Schibsted Grotesk Variable", "Grotesca Fallback", system-ui, sans-serif;
   --fonte-leitura: "Source Serif 4 Variable", "Serifa Fallback", Georgia, serif;
-  /* A assinatura da marca é o único lugar do Fraunces (ticket 111): H1 e
-     títulos falam a grotesca, como o resto da página. A fallback é calibrada
-     para o eixo óptico 16, o do nome assinado. */
-  --fonte-marca:
-    "Fraunces Variable", "Marca Fallback", Georgia, "Times New Roman", serif;
+  /* A assinatura da marca é a grotesca da interface (ticket 111): não há
+     família extra nem face de fallback dedicada para o nome. */
   --fonte-mono:
     "Azeret Mono Variable", "Mono Fallback", ui-monospace, SFMono-Regular,
     Menlo, monospace;
-
-  /* Eixo óptico do Fraunces: 16 no nome da marca, onde a letra alta e fina
-     seria frágil. */
-  --opsz-marca: 16;
 
   --texto-display: clamp(2.75rem, 5.2vw, 4.5rem);
   --texto-manchete: clamp(2rem, 3.2vw, 2.75rem);

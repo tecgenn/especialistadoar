@@ -216,3 +216,12 @@ capacidades.
   oferta), ADR-0015 (Análises separadas da ficha), ADR-0020 (Assistente determinístico).
 - `DESIGN.md` (contrato visual), `CONTEXT.md` (verbetes "Atmosfera" e "Aparelho em destaque"),
   `.scratch/especialista-do-ar/spec-fase13.md`.
+
+## Revisão (2026-12-11)
+
+A decisão 3 é encerrada: o **Fraunces sai do projeto**. O nome da marca nunca chegou a usar
+`--fonte-marca` — o `.marca-nome` sempre falou a grotesca da interface —, então a família era
+código morto: nenhum elemento a consumia e o navegador não a baixava. A revisão de 2026-12-02
+já havia restringido o papel ao nome; esta remove a família, as tokens `--fonte-marca` e
+`--opsz-marca` e a face `Marca Fallback`. O site fica com **três vozes** (grotesca, serifa,
+mono) e o orçamento de fontes de 190 KB cai para 130 KB (~121 KB medidos em três arquivos).

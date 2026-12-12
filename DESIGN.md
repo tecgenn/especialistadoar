@@ -164,7 +164,7 @@ O site é um instrumento de medição, não uma vitrine. A superfície lembra um
 
 A densidade é deliberada. O catálogo é o produto, então a tabela pode ser densa e a ficha pode ser longa; o que não pode existir é ruído. Cada ornamento tem função: a linha separa atributos, a numeração ordena listas, o mono identifica uma unidade ou uma fonte, o ciano assinala a interação e o dado analisado. O visitante deve sentir que está lendo um instrumento confiável e não uma página de marketing.
 
-A voz editorial é sóbria e brasileira. A serifa conta a análise; a grotesca organiza a interface; o mono mede; o display assina. O contraste entre as quatro vozes é o sistema. Não há ilustração decorativa, personagem, mascote, glassmorphism, gradiente de página, pill, card arredondado ou selo de "melhor". O que existe é o dado, a escala e o caminho para decidir. A única exceção é o campo de ar da capa: na home, a primeira tela é um céu profundo com luz e grão, e o console do ambiente é a superfície clara que ancora a leitura.
+A voz editorial é sóbria e brasileira. A serifa conta a análise; a grotesca organiza a interface e assina a marca; o mono mede. O contraste entre as três vozes é o sistema. Não há ilustração decorativa, personagem, mascote, glassmorphism, gradiente de página, pill, card arredondado ou selo de "melhor". O que existe é o dado, a escala e o caminho para decidir. A única exceção é o campo de ar da capa: na home, a primeira tela é um céu profundo com luz e grão, e o console do ambiente é a superfície clara que ancora a leitura.
 
 **Key Characteristics:**
 - Grade de medição visível: hairlines e numeração de 1 px.
@@ -245,15 +245,14 @@ Nenhum componente inventa um nome alternativo para o mesmo valor.
 
 ## Typography
 
-Quatro vozes, uma hierarquia. A grotesca opera; a serifa lê; o mono mede; o display assina. A escala é fixa e não cresce por vaidade: o maior título da home é o mesmo em qualquer breakpoint, só ajustado por `clamp()`.
+Três vozes, uma hierarquia. A grotesca opera e assina; a serifa lê; o mono mede. A escala é fixa e não cresce por vaidade: o maior título da home é o mesmo em qualquer breakpoint, só ajustado por `clamp()`.
 
 ### Fontes
 - **Schibsted Grotesk Variable** — títulos, navegação, botões, tabela e formulários. Pesos 400/500/600/700. `font-display: swap`.
 - **Source Serif 4 Variable** — corpo de leitura, análises, textos institucionais e explicações longas. Pesos 400/500/600. Itálico real para ênfase editorial.
 - **Azeret Mono Variable** — rótulos de campo, unidades, números de registro, versão da tabela, procedência e legendas de dados. Pesos 400/500/600. Sempre com `font-variant-numeric: tabular-nums` quando há colunas de números.
-- **Fraunces Variable** — retirada da marca. Eixos óptico (9–144) e de peso (100–900). Entrou no ticket 111 como a quarta voz, mas a revisão de 2026-12-02 restringiu o papel ao nome no cabeçalho: o H1, os títulos e agora o nome da marca usam a grotesca, como o resto da página. `font-display: swap`.
 
-Todas são self-hosted via Fontsource, subconjunto `latin` apenas, e apenas um arquivo por família é pré-carregado. Desde a revisão de 2026-12-02 o pré-carregado é a **Schibsted Grotesk** (a voz do H1 e da interface da primeira tela); o Fraunces, a serifa e o mono entram depois, sem bloquear a primeira pintura. O orçamento segue em **190 KB** e o build mede ~187 KB nos quatro arquivos. Cada família tem uma face de fallback com `size-adjust` calibrado pela largura real, para a troca não deslocar o layout (CLS, ticket 88). O nome da marca usa a grotesca da interface (Schibsted), já pré-carregada, e por isso não precisa de fonte extra nem de face de fallback dedicada.
+Todas são self-hosted via Fontsource, subconjunto `latin` apenas, e apenas um arquivo por família é pré-carregado. Desde a revisão de 2026-12-02 o pré-carregado é a **Schibsted Grotesk** (a voz do H1, da interface e da marca); a serifa e o mono entram depois, sem bloquear a primeira pintura. O orçamento é de **130 KB** e o build mede ~121 KB nos três arquivos. Cada família tem uma face de fallback com `size-adjust` calibrado pela largura real, para a troca não deslocar o layout (CLS, ticket 88). O nome da marca usa a grotesca da interface (Schibsted), já pré-carregada, e por isso não precisa de fonte extra nem de face de fallback dedicada.
 
 ### Escala
 | Papel | Fonte | Tamanho | Peso | Entrelinha | Tracking |
@@ -280,8 +279,7 @@ A leitura do console do hero é a exceção da escala: o número sobe para `clam
 - Um `<h1>` por página. Na ficha, o H1 é `Marca — Modelo`; na análise, o título editorial.
 - Rótulos em mono são maiúsculos e curtos: `CAPACIDADE`, `CONSUMO ANUAL`, `REGISTRO`.
 - Números sempre com unidade e separador pt-BR: `12.000 BTU/h`, `416 kWh/ano`, `R$ 40,61`.
-- A serifa de leitura (Source Serif 4) nunca é usada em botão, tabela, campo ou navegação. O Fraunces só assina o nome da marca; nunca display, títulos ou texto de interface.
-- O `opsz` do Fraunces fica em 16, o do nome da marca; não há uso em display.
+- A serifa de leitura (Source Serif 4) nunca é usada em botão, tabela, campo ou navegação, nem na assinatura da marca.
 - O mono nunca é usado em parágrafo corrido; só em rótulo, número, unidade, código e proveniência.
 - Medida de leitura: 62–68 caracteres. Texto institucional e análise usam a coluna de leitura; a ficha usa a coluna larga com blocos de 68ch.
 
@@ -303,7 +301,7 @@ O layout é uma grade de 12 colunas com uma régua visível no topo de cada seç
 
 ### Cabeçalho e navegação
 - Altura: 64 px no celular, 72 px no desktop (65/73 px com a hairline; `--altura-cabecalho-total` é o valor que os elementos sticky descontam). A barra é `position: sticky; top: 0` em todas as rotas, com `z-index: 35` (`--z-cabecalho`), acima do dock e da barra do catálogo e abaixo do painel de filtros e do menu.
-- Marca à esquerda: só o nome em Fraunces 600 (o símbolo anterior foi retirado em 2026-12-02; o próximo logo entra depois, sem placeholder). Navegação à direita em grotesca 500, cada item com ícone de 18 px e rótulo, `padding-inline` de 4 px e 16 px de calha entre os itens para devolver o respiro que a faixa tinha sem ícone. O item ativo tem barra de 2 px ciano embaixo **e** fundo lavado; nunca um pill. Hover troca só a cor.
+- Marca à esquerda: só o nome em grotesca 600 (Schibsted), a mesma voz do resto da página (o símbolo anterior foi retirado em 2026-12-02; o próximo logo entra depois, sem placeholder). Navegação à direita em grotesca 500, cada item com ícone de 18 px e rótulo, `padding-inline` de 4 px e 16 px de calha entre os itens para devolver o respiro que a faixa tinha sem ícone. O item ativo tem barra de 2 px ciano embaixo **e** fundo lavado; nunca um pill. Hover troca só a cor.
 - Só a home declara a página de capa: o cabeçalho pinta a própria banda `--profundo` num `::before` para continuar o campo do hero (ticket 113) sem uma tira de papel entre os dois; a partir de 24 px de rolagem a banda some e a barra vira giz sólida, com tinta escura e hairline. A tinta sobre a banda é marfim e o item ativo usa o ciano lavado translúcido. A troca é de cor sólida em 120 ms, sem `backdrop-filter`. Sem JavaScript o estado transparente não existe: o cabeçalho nasce sólido em qualquer rota.
 - Abaixo de 900 px a fileira horizontal dá lugar a um **menu sanduíche** (ticket 112). O botão tem **44 × 44 px** com ícone de 24 px, `aria-expanded`, `aria-controls="menu-navegacao"` e nome acessível que alterna **“Abrir menu de navegação”** / **“Fechar menu de navegação”**; o glifo troca dos três traços para o X pelo estado `data-menu-aberto`. O painel abre logo abaixo do cabeçalho, **sólido em `--giz`** com a sombra única de sobreposição e sem `backdrop-filter`: as seções em linhas de **56 px** com ícone de 18 px + rótulo, na ordem do desktop (Análises só quando há Análise publicada), o link **“Buscar aparelhos”** com a lupa levando ao catálogo e uma linha com **Contato, Política de Privacidade e Termos de Uso**, cada destino com alvo de 44 px. O painel não cobre a página inteira: a altura máxima é a da janela menos o cabeçalho, com rolagem interna, e o `body` não ganha `overflow: hidden`.
 - O painel fecha com `Esc`, com toque ou clique fora e ao escolher um destino. Ao abrir, o foco vai ao **primeiro item**; ao fechar pelo botão ou por `Esc`, volta ao **botão**. O foco não fica preso: sem `tabindex` negativo, `Tab` segue para o conteúdo da página. A abertura e o fechamento são de **visibilidade + opacidade em 120 ms** (`--mov-hover`), nunca de altura, e `prefers-reduced-motion` zera o fade e o atraso.
