@@ -15,6 +15,12 @@ files it touched, the checks it ran and the discussion live in the ticket and in
 No ticket is ready: **#101** (Atualização da Análise Samsung WindFree AI Pro) is `claimed`
 and every other ticket is `done`. The Fase 13 addendum closed at #123/#124 on 2026-12-10.
 
+The **Fase 14** spec and tickets were written on 2026-12-14 from a closed grill with a
+discardable prototype: `.scratch/especialista-do-ar/spec-fase14.md` and tickets
+**#125–#133** (cards, catalog, table, advanced search, class palette, hero slider, two
+model fixes, QA). None started yet; the frontier is **#125**, **#126**, **#131** and
+**#132** — every one of them unblocked.
+
 Out of ticket (2026-12-11): review of the skills/test refactor. Done: Fraunces removed (three
 voices, 130 KB budget), `update-project-state` down to four steps, `/review-docs` added,
 eight unused skills pruned. Pending: split the build tests by scenario.
