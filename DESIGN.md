@@ -197,7 +197,7 @@ A paleta é clara e fria: chão quase branco e neutro, azul-frio/gelo como cor d
 - **Azul-frio escuro** (`#084D66`): fundo do rodapé e de faixas escuras de largura total; substitui o petróleo profundo como superfície escura primária.
 
 ### Petróleo (legado — dado histórico)
-- **Tinta petróleo** (`#0A1F22`): texto principal. É o "preto" do sistema, com subtom verde-azulado; o cabeçalho da tabela usa grafite sobre papel.
+- **Tinta petróleo** (`#0A1F22`): texto principal. É o "preto" do sistema, com subtom verde-azulado; o cabeçalho da tabela usa grafite sobre o cinza do próprio cabeçalho (mineral a 60% sobre giz).
 - **Petróleo** (`#123F45`): mantido no contrato como legado; não é mais hover de botão primário nem cor de ação.
 - **Petróleo profundo** (`#0B2C30`): mantido no contrato como legado; não é mais fundo de seções escuras nem dock.
 
@@ -218,8 +218,8 @@ A paleta é clara e fria: chão quase branco e neutro, azul-frio/gelo como cor d
 
 ### Neutral
 - **Giz** (`#FDFDFB`): superfície de cartões, tabela, campos e páginas de leitura.
-- **Papel** (`#F8F8F7`): fundo da página, cabeçalho da tabela, chips inativos, blocos secundários. Branco quase puro e neutro, sem viés mineral esverdeado.
-- **Mineral** (`#ECECEB`): preenchimento de barras e fundo do botão secundário em estado pressed. A zebra da tabela é quase branca, não mineral.
+- **Papel** (`#F8F8F7`): fundo da página, chips inativos, blocos secundários. Branco quase puro e neutro, sem viés mineral esverdeado.
+- **Mineral** (`#ECECEB`): preenchimento de barras e fundo do botão secundário em estado pressed. A zebra da tabela é quase branca; o cabeçalho da tabela é o mineral a 60% sobre giz.
 - **Hairline** (`#D5D8D5`): toda borda de 1 px sobre papel claro.
 - **Hairline escura** (`#24454A`): borda de 1 px sobre tinta ou petróleo.
 - **Grafite** (`#4B5D5F`): texto secundário sobre giz (6,8:1).
@@ -325,7 +325,7 @@ O layout é uma grade de 12 colunas com uma régua visível no topo de cada seç
 - Quando a seleção para comparar tem ao menos um item, o dock sobe acima da barra, sticky em `top: var(--altura-cabecalho-total)` com `--z-dock` e a sombra única do sistema; nunca cobre a linha que está sendo lida. A ilha também mede o dock e publica `--altura-dock`: a barra gruda em `calc(var(--altura-cabecalho-total) + var(--altura-dock))` e o `<thead>` em `calc(var(--altura-cabecalho-total) + var(--altura-dock) + var(--altura-barra-catalogo))`, então cabeçalho, dock e barra formam um bloco só e nenhuma linha some atrás deles. Sem seleção o dock não existe e as duas alturas valem 0.
 
 ### Tabela
-- Cabeçalho em mono maiúsculo, fundo papel, hairline inferior de 1 px.
+- Cabeçalho em mono maiúsculo, fundo `--mineral` a 60% sobre `--giz`, hairline inferior de 1 px.
 - Linhas de 52 px no desktop e 48 px no celular. Zebra quase branca (55% papel + 45% giz) em todas as linhas pares.
 - Números alinhados à direita, texto à esquerda, Classe centrada. Nunca centralizar texto corrido.
 - A primeira coluna é o checkbox de comparação — quadrado de **20 px** dentro de um alvo de **44 px** —, com `aria-label` "Comparar Marca Modelo"; a coluna Modelo é a única com link.
@@ -373,7 +373,7 @@ O sistema é quase plano. Profundidade vem de tom, hairline e sobreposição só
 
 - **Nível 0** — página em papel quase branco.
 - **Nível 1** — giz com hairline de 1 px: cartões, tabela, campos, painéis.
-- **Nível 2** — **azul-frio escuro** (`--azul-frio-escuro`): rodapé. Cabeçalhos de tabela são claros (papel, texto grafite). O petróleo (`--petroleo-profundo`) permanece como legado mas não é usado em superfícies novas.
+- **Nível 2** — **azul-frio escuro** (`--azul-frio-escuro`): rodapé. Cabeçalhos de tabela são claros (mineral a 60% sobre giz, texto grafite). O petróleo (`--petroleo-profundo`) permanece como legado mas não é usado em superfícies novas.
 - **Nível 2.0** — **console do hero**: giz sobre o campo profundo, hairline, raio de 14 px e a sombra do painel (`--sombra-console`). É a única superfície de conteúdo com sombra no site.
 - **Nível 3** — sobreposição: dock de seleção, painel de filtros aberto no celular, menus e tooltips.
 
@@ -491,14 +491,14 @@ O controle é um trilho `--papel` com hairline de 1 px, raio de 2 px e dois bot�
 "Perguntas frequentes" é a primeira aba e abre ativa. A seção usa o cabeçalho do #102 com lead curto ("Entenda os critérios e escolha com mais segurança.") e, fechada a 1440 px, mede **647 px** contra os ~1.200 px das duas listas antigas. A nota de **Fontes** continua fora da home: a origem da base, a Portaria 269/2021 e o ciclo de 2.080 h/ano vivem na coluna **Proveniência** do rodapé, que concentra a proveniência desde o #100; a Portaria segue no tópico "Vigência da classificação". Nada de promessa de economia, recomendação de compra ou segunda linguagem visual, e o JSON-LD `FAQPage` não muda, porque descreve o FAQ, não a metodologia.
 
 ### Tabela de Aparelhos
-Decisão do ticket 72 sobre a base do 27/50/63: a tabela deixa de ser uma grade uniforme e passa a ter **hierarquia de instrumento**. As colunas, nesta ordem, são seleção, Marca, Modelo (com `Função · Tensão`), Capacidade, Consumo, IDRS, Classe, Tipo e Análise — identificação, depois medida, depois qualificação, com o selo na última coluna e só quando há Análise publicada.
+Decisão do ticket 72 sobre a base do 27/50/63, com a coluna "Análise" removida no ticket 127: a tabela deixa de ser uma grade uniforme e passa a ter **hierarquia de instrumento**. As colunas, nesta ordem, são seleção, Marca, Modelo (com `Função · Tensão`), Capacidade, Consumo, IDRS, Classe e Tipo — identificação, depois medida, depois qualificação.
 
 - **Identificação.** A Marca é o dado secundário: mono de 0,75 rem, maiúscula, em `--mudo`. O Modelo é o único link e o único peso 500 da linha; sob ele, em 0,75 rem e `--mudo`, vêm `Função · Tensão`.
 - **Medida.** Capacidade, Consumo e IDRS usam mono tabular, alinhamento à direita e uma unidade uma vez por célula (`12.000 BTU/h`, `416 kWh/ano`; IDRS não tem unidade), em 0,6875 rem e `--mudo`. O cabeçalho também alinha à direita.
 - **Qualificação.** A Classe é a mesma etiqueta do primitivo (`EtiquetaClasse`): a letra em mono na variante forte, fundo lavado a 10% e borda de 2 px na variante forte, com a explicação no `title` e no texto para leitor de tela — a cor nunca é o único sinal. O Tipo lê em `--grafite`.
-- **Linha analisada.** Marcador ciano de 2 px (`--foco`) no fio esquerdo da linha, fundo lavado a 6% e o selo "Análise" na coluna própria; a linha não sobe para o topo.
+- **Linha analisada.** Marcador ciano de 3 px (`--foco`) no fio esquerdo da linha e fundo lavado a 7%; a linha não sobe para o topo. Nenhuma outra marca: sem selo, ícone ou coluna — a Análise é reconhecida só pela linha (ticket 127).
 - **Densidade.** O respiro horizontal entre colunas é de 0,4 rem e a linha fecha em ~59 px (44 px de alvo + padding das células + hairline); o contêiner é centralizado na shell (`--largura-shell`) para não abrir folga lateral em telas muito largas.
-- **Ordenação.** Cabeçalho em mono maiúsculo sobre papel, botão de 44 px de alvo e `aria-sort` no `th`; as duas setas ficam sempre visíveis — chevrons desenhados de 8 px, nunca glifos —, a ativa em `--azul-frio` e a outra na hairline.
+- **Ordenação.** Cabeçalho em mono maiúsculo sobre o cinza do cabeçalho (`--mineral` a 60% sobre `--giz`), botão de 44 px de alvo e `aria-sort` no `th`; as duas setas ficam sempre visíveis — chevrons desenhados de 8 px, nunca glifos —, a ativa em `--azul-frio` e a outra na hairline.
 - **Rolagem.** A tabela nunca vira cartões. Abaixo de 900 px ela mantém `min-width: 60 rem` dentro de um contêiner `/role="region"`, focável e rotulado, com `overflow-x: auto`, `overflow-y: clip` (para o `<thead>` continuar grudado no topo da página), `overscroll-behavior-x: contain` e barra de rolagem visível. Seleção e Modelo são `position: sticky; left: 0` (o Modelo deslocado pela largura da seleção), a Marca viaja entre as duas e passa por baixo do Modelo; a camada é corpo < cabeçalho < canto do cabeçalho. O aviso "Deslize para ver as colunas" aparece abaixo de 900 px e some depois de 24 px de rolagem só onde existe `animation-timeline`; sem suporte, permanece, sem JS. O único JS ligado à rolagem é o fallback do cabeçalho: onde `clip` resolve como `hidden` e cria um scrollport vertical, a ilha publica `--deslocamento-cabecalho` para o `<thead>` parar abaixo da barra em vez de aparecer entre as linhas.
 - **Estados.** Carregando é um esqueleto com a altura da primeira página (50 linhas, a mesma altura da tabela real; com o anúncio em região viva), então a chegada do `consulta.json` não desloca a página; erro de rede é um alerta com "Tentar de novo"; recorte vazio é um estado com título, uma frase e "Limpar filtros". "Mostrar mais" continua em blocos de 50 e informa quantos restam em mono.
 

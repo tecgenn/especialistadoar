@@ -223,11 +223,12 @@ nova exportação CSV
   linha por Aparelho, cabeçalhos `<button>` com `aria-sort` e alvo de 44 px,
   ordenação por `ordenar` do entry isomórfico, 50 linhas e "Mostrar mais" (+50)
   com quantos restam. As colunas são seleção, Marca, Modelo (com
-  `Função · Tensão`), Capacidade, Consumo, IDRS, Classe, Tipo e Análise; a
+  `Função · Tensão`), Capacidade, Consumo, IDRS, Classe e Tipo; a
   medida lê em mono tabular à direita, com a unidade uma vez por célula, e a
-  Classe reusa o `EtiquetaClasse`. O selo "Análise" — etiqueta de contorno com
-  link para a Análise — tem **coluna própria**, criada só quando há Análise
-  publicada. A tabela nunca vira cartões: abaixo de 900 px ela mantém
+  Classe reusa o `EtiquetaClasse`. A coluna "Análise" saiu no ticket 127: a
+  Análise publicada marca a linha só pelo fundo `--foco` a 7% e pela barra de
+  3 px à esquerda — sem selo, ícone ou célula —, e o `<thead>` ganhou fundo
+  mineral a 60% sobre giz. A tabela nunca vira cartões: abaixo de 900 px ela mantém
   `min-width: 60 rem` dentro de um contêiner rolável (focável, rotulado,
   `overflow-y: clip` para o `<thead>` seguir a rolagem vertical), com seleção e
   Modelo `sticky` à esquerda e o aviso "Deslize para ver as colunas" que some
@@ -422,8 +423,8 @@ nova exportação CSV
   **Aparelho em destaque** (`HomeDestaques`, montado no build — o cliente não
   baixa `analises.json` nem `ofertas.json`): só com Análise e Oferta, com a
   Análise como leitura e a Oferta como ação. A ilha da tabela recebe no build o
-  mapa `aparelhoId → { titulo, url }`; o selo "Análise" (etiqueta de contorno)
-  linka a Análise, as linhas analisadas ganham destaque e a tabela respeita a
+  mapa `aparelhoId → { titulo, url }`; as linhas analisadas ganham destaque
+  (fundo e barra do Ticket 127, sem selo) e a tabela respeita a
   ordenação escolhida — sem promover analisados ao topo. Os analisados viram a
   vitrine **"Aparelhos em destaque"** **fora** da `<table>`: até três **Cartões
   de Aparelho** no formato `retangular`, sem foto, montados no build a partir da

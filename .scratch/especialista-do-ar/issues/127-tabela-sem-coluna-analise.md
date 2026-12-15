@@ -6,15 +6,15 @@
 
 **Skills:** `impeccable` — `reference/layout.md` (tabela densa) e `reference/polish.md`. `design-taste-frontend` — `references/tables.md`.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Sem `<col>`, sem `<th>`, sem célula e sem componente de selo de Análise; a condição que ligava a coluna saiu.
-- [ ] Linha analisada com fundo e barra; nenhuma outra marca visual.
-- [ ] Cabeçalho cinza, sticky, com a hairline inferior mantida.
-- [ ] Largura das colunas de dados não muda ao filtrar por marca ou capacidade.
-- [ ] `consulta.test.tsx` afirma a ausência da coluna e a presença do destaque na linha.
-- [ ] Navegador real em 320/390/768/1024/1440 px: nenhuma coluna órfã e nenhum overflow horizontal novo.
-- [ ] `DESIGN.md`: "Tabela", "Tabela de Aparelhos" e a nota do marcador da linha revisadas.
-- [ ] `architecture.md`: a saída da coluna e o que ficou no lugar.
-- [ ] `pnpm test`, `pnpm typecheck`, `pnpm lint` verdes.
-- [ ] `Ticket: 127` na última linha do commit.
+- [x] Sem `<col>`, sem `<th>`, sem célula e sem componente de selo de Análise; a condição que ligava a coluna saiu.
+- [x] Linha analisada com fundo e barra; nenhuma outra marca visual.
+- [x] Cabeçalho cinza, sticky, com a hairline inferior mantida.
+- [x] Largura das colunas de dados não muda ao filtrar por marca ou capacidade.
+- [x] `consulta.test.tsx` afirma a ausência da coluna e a presença do destaque na linha.
+- [x] Navegador real em 320/390/768/1024/1440 px: nenhuma coluna órfã e nenhum overflow horizontal novo.
+- [x] `DESIGN.md`: "Tabela", "Tabela de Aparelhos" e a nota do marcador da linha revisadas.
+- [x] `architecture.md`: a saída da coluna e o que ficou no lugar.
+- [x] `pnpm test`, `pnpm typecheck`, `pnpm lint` verdes.
+- [x] `Ticket: 127` na última linha do commit.

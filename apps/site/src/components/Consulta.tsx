@@ -61,10 +61,11 @@ import CartaoAparelhoIsla from "./cartao-aparelho/CartaoAparelhoIsla.tsx";
  *
  * A tabela é um instrumento (ticket 72): identificação, medida e qualificação em
  * hierarquia, números em mono tabular alinhados à direita, Classe como etiqueta
- * com letra e cor e o selo "Análise" na última coluna. Abaixo de 900 px ela
- * **continua tabela**: rola na horizontal dentro do próprio contêiner (focável,
- * `role="region"`), com a seleção e o Modelo fixos à esquerda e o cabeçalho
- * acompanhando a rolagem vertical. Nenhum JS foi acrescentado para isso.
+ * com letra e cor. O Aparelho analisado é marcado só pela linha (ticket 127).
+ * Abaixo de 900 px ela **continua tabela**: rola na horizontal dentro do
+ * próprio contêiner (focável, `role="region"`), com a seleção e o Modelo fixos
+ * à esquerda e o cabeçalho acompanhando a rolagem vertical. Nenhum JS foi
+ * acrescentado para isso.
  *
  * A seleção para comparar (tickets 51 e 74) vira um **dock** escuro acima da
  * barra: só existe com ao menos um Aparelho marcado, mostra a contagem `N de 3`,
@@ -83,8 +84,10 @@ export interface PropsConsulta {
   /** URL do dataset enxuto de consulta (servido ao lado das páginas). */
   consultaUrl?: string;
   /**
-   * Mapa de Aparelhos analisados: aparelhoId → `AnalisadoDaTabela` (título e
-   * URL da Análise). A vitrine não usa imagem de abertura (ticket 121).
+   * Mapa de Aparelhos analisados: aparelhoId → `AnalisadoDaTabela`. Marca a
+   * linha do analisado (fundo e barra do Ticket 127) e alimenta a vitrine
+   * "Aparelhos em destaque" junto das Ofertas. A vitrine não usa imagem de
+   * abertura (ticket 121).
    */
   analisados?: Map<string, AnalisadoDaTabela>;
   /**
@@ -329,37 +332,6 @@ const FILTRO_DESLIGADO: Record<CampoResumoFiltro, FiltrosConsulta> = {
   tipo: { tipo: undefined },
   classe: { classe: undefined },
 };
-
-/**
- * O selo "Análise" (ticket 44, movido para a coluna própria no 50): etiqueta de
- * contorno — não a pílula azul dos chips — com link para a Análise e tooltip
- * contendo **apenas** o título. O `aria-describedby` leva o título a leitores de
- * tela.
- */
-function SeloAnalise({
-  itemId,
-  analise,
-}: {
-  itemId: string;
-  analise: { titulo: string; url: string };
-}) {
-  const tooltipId = `analise-tooltip-${itemId}`;
-  return (
-    <span className="analisado-selo">
-      <a
-        href={analise.url}
-        className="analisado-link analisado-etiqueta"
-        aria-describedby={tooltipId}
-        data-astro-prefetch="false"
-      >
-        Análise
-      </a>
-      <span className="analisado-tooltip" role="tooltip" id={tooltipId}>
-        {analise.titulo}
-      </span>
-    </span>
-  );
-}
 
 /**
  * O esqueleto de linhas do carregamento (ticket 72): a forma da tabela antes de
@@ -855,7 +827,7 @@ export default function Consulta({
     : filtrados;
 
   // A tabela respeita sempre a ordenação escolhida: os analisados não são mais
-  // puxados para o topo (ticket 52), só destacados e com o selo à direita.
+  // puxados para o topo (ticket 52), só destacados pela linha (ticket 127).
   const resultados = resultadosOrdenados;
 
   // A vitrine "Aparelhos em destaque" (ticket 121) fica **fora** da tabela,
@@ -922,9 +894,6 @@ export default function Consulta({
   const exibidos = resultados.slice(0, mostrados);
   /** Quantos Aparelhos ainda cabem em "Mostrar mais" (ticket 72). */
   const restantes = Math.max(0, resultados.length - mostrados);
-  /** A coluna "Análise" só existe quando há ao menos uma Análise publicada. */
-  const temAnalises = analisados.size > 0;
-
   // O chip aceso **é** o valor do filtro: o campo de busca "Outras marcas" não
   // repete esse valor e fica vazio enquanto o chip estiver ativo (um valor por
   // vez). Um link antigo pode trazer a Marca oficial (`?marca=SPRINGER MIDEA`),
@@ -1391,7 +1360,6 @@ export default function Consulta({
                         className={`col-${coluna.campo}`}
                       />
                     ))}
-                    {temAnalises ? <col className="col-analise" /> : null}
                   </colgroup>
                   <thead>
                     <tr>
@@ -1415,11 +1383,6 @@ export default function Consulta({
                           </th>
                         ),
                       )}
-                      {temAnalises ? (
-                        <th scope="col" data-campo="analise">
-                          Análise
-                        </th>
-                      ) : null}
                     </tr>
                   </thead>
                   <tbody>
@@ -1436,7 +1399,7 @@ export default function Consulta({
                           }
                         >
                           <td data-campo="selecao" data-label="Comparar">
-                            {/* O selo de 20 px vive dentro de um alvo de 44 px. */}
+                            {/* A caixa de 20 px vive dentro de um alvo de 44 px. */}
                             <label className="celula-selecao">
                               <input
                                 type="checkbox"
@@ -1507,16 +1470,6 @@ export default function Consulta({
                               </td>
                             );
                           })}
-                          {temAnalises ? (
-                            <td data-campo="analise" data-label="Análise">
-                              {analise === undefined ? null : (
-                                <SeloAnalise
-                                  itemId={item.id}
-                                  analise={analise}
-                                />
-                              )}
-                            </td>
-                          ) : null}
                         </tr>
                       );
                     })}

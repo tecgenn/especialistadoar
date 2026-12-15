@@ -1674,53 +1674,31 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
     await screen.findByText(/aparelho\(s\) com Dados declarados/);
   }
 
-  it("mostra o selo 'Análise' na última coluna, ao lado do Tipo", async () => {
+  it("não tem coluna de Análise: nem <col>, nem <th>, nem célula, nem selo", async () => {
     await montarComAnalisados();
-    const tabela = screen.getByRole("table");
-    const links = within(tabela).getAllByRole("link", { name: "Análise" });
-    expect(links).toHaveLength(2);
-    // O texto "Análise" está dentro do <a> da etiqueta de contorno.
-    expect(links[0]?.getAttribute("href")).toBe("/analises/lg-dual-inverter/");
-    expect(links[0]?.getAttribute("data-astro-prefetch")).toBe("false");
-    expect(links[0]?.classList.contains("analisado-etiqueta")).toBe(true);
-    // O selo tem coluna própria, depois de Tipo (ticket 72).
-    const linha = links[0]?.closest("tr") as HTMLElement;
-    const celulas = [...linha.querySelectorAll("td")];
-    expect(celulas[0]?.getAttribute("data-campo")).toBe("selecao");
-    const ultima = celulas.at(-1);
-    expect(ultima?.getAttribute("data-campo")).toBe("analise");
-    expect(ultima?.querySelector(".analisado-selo")).not.toBeNull();
-    // E o cabeçalho nomeia a coluna, porque há Análise publicada.
-    expect(screen.getByRole("columnheader", { name: "Análise" })).toBeDefined();
+    // Nenhuma parte da coluna existe no DOM, mesmo com Análise publicada.
+    expect(
+      document.querySelector(".tabela-aparelhos col.col-analise"),
+    ).toBeNull();
+    expect(document.querySelector('[data-campo="analise"]')).toBeNull();
+    expect(screen.queryByRole("columnheader", { name: "Análise" })).toBeNull();
+    expect(document.querySelector(".analisado-selo")).toBeNull();
+    expect(document.querySelector(".analisado-etiqueta")).toBeNull();
+    expect(document.querySelector('[role="tooltip"]')).toBeNull();
+    // A última coluna de dados é Tipo.
+    const primeiraLinha = screen.getAllByRole("row")[1] as HTMLElement;
+    const celulas = [...primeiraLinha.querySelectorAll("td")];
+    expect(celulas.at(-1)?.getAttribute("data-campo")).toBe("tipo");
   });
 
-  it("a célula da Marca não tem selo para aparelhos sem Análise", async () => {
+  it("a linha de um Aparelho sem Análise não ganha destaque", async () => {
     await montarComAnalisados();
     const linhas = screen.getAllByRole("row").slice(1);
     const primeira = linhas[0]; // Daikin (Classe F): não tem Análise
-    const celulas = [...(primeira?.querySelectorAll("td") ?? [])];
-    expect(celulas[1]?.getAttribute("data-campo")).toBe("marca");
-    expect(celulas[1]?.querySelector(".analisado-selo")).toBeNull();
-    expect(celulas[1]?.textContent?.trim()).toBe("DAIKIN");
-    const colunaAnalise = celulas.find(
-      (celula) => celula.getAttribute("data-campo") === "analise",
-    );
-    expect(colunaAnalise?.textContent).toBe("");
-    expect(colunaAnalise?.querySelector(".analisado-selo")).toBeNull();
-  });
-
-  it("o tooltip do selo traz apenas o título da Análise", async () => {
-    await montarComAnalisados();
-    const tabela = screen.getByRole("table");
-    const selo = within(tabela)
-      .getAllByRole("link", { name: "Análise" })[0]
-      ?.closest(".analisado-selo");
-    expect(selo).not.toBeNull();
-    const tooltip = selo?.querySelector('[role="tooltip"]');
-    expect(tooltip?.textContent).toBe("Análise do LG Dual Inverter");
-    expect(tooltip?.textContent).not.toContain("afiliado");
-    const link = selo?.querySelector("a");
-    expect(link?.getAttribute("aria-describedby")).toBe(tooltip?.id);
+    expect(primeira?.classList.contains("linha-analisado")).toBe(false);
+    expect(
+      primeira?.querySelector('[data-campo="marca"]')?.textContent,
+    ).toContain("DAIKIN");
   });
 
   it("destaca as linhas dos analisados onde quer que a ordenação os ponha", async () => {
@@ -2070,10 +2048,13 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
     expect(document.querySelector(".catalogo-destaques")).not.toBeNull();
   });
 
-  it("sem analisados, não há selo nem vitrine", async () => {
+  it("sem analisados, não há destaque de linha, coluna nem vitrine", async () => {
     render(<Consulta opcoes={opcoesDe(itens)} analisados={new Map()} />);
     await screen.findByText(/aparelho\(s\) com Dados declarados/);
     expect(screen.queryByText("Análise")).toBeNull();
+    expect(document.querySelector(".linha-analisado")).toBeNull();
+    expect(document.querySelector('[data-campo="analise"]')).toBeNull();
+    expect(document.querySelector(".analisado-selo")).toBeNull();
     expect(screen.queryByText("Aparelhos em destaque")).toBeNull();
     expect(document.querySelector(".catalogo-destaques")).toBeNull();
   });
@@ -2398,6 +2379,54 @@ describe("seleção para comparar (ticket 51)", () => {
  * e qualificação; densidade; e, abaixo de 900 px, rolagem horizontal com
  * seleção e Modelo fixos, sem virar cartões.
  */
+describe("tabela sem a coluna Análise (ticket 127)", () => {
+  it("o cabeçalho é cinza, sticky e mantém a hairline inferior", () => {
+    const css = cssDaConsulta();
+    const th =
+      css.match(/\.consulta \.tabela-aparelhos thead th \{([^}]*)\}/)?.[1] ??
+      "";
+    expect(th).toMatch(/position:\s*sticky/);
+    expect(th).toMatch(
+      /background:\s*color-mix\(in srgb, var\(--mineral\) 60%, var\(--giz\)\)/,
+    );
+    expect(th).toMatch(/box-shadow:\s*inset 0 -1px 0 var\(--linha\)/);
+    // Os cantos fixos acompanham o mesmo fundo para cobrir o que passa por baixo.
+    const cantos =
+      css.match(
+        /\.consulta \.tabela-aparelhos thead \[data-campo="selecao"\],\s*\.consulta \.tabela-aparelhos thead \[data-campo="modelo"\] \{([^}]*)\}/,
+      )?.[1] ?? "";
+    expect(cantos).toMatch(
+      /background:\s*color-mix\(in srgb, var\(--mineral\) 60%, var\(--giz\)\)/,
+    );
+  });
+
+  it("a linha analisada usa fundo de 7% e barra interna de 3 px", () => {
+    const css = cssDaConsulta();
+    expect(css).toMatch(
+      /tr\.linha-analisado td\s*\{[^}]*var\(--foco\) 7%, var\(--giz\)/,
+    );
+    expect(css).toMatch(
+      /tr\.linha-analisado td:first-child\s*\{[^}]*border-inline-start:\s*3px solid var\(--foco\)/,
+    );
+    // A primeira célula mantém um fio transparente de mesma largura.
+    expect(css).toMatch(
+      /tbody td:first-child\s*\{[^}]*border-inline-start:\s*3px solid transparent/,
+    );
+    // Nenhuma outra marca visual: nada de selo, coluna ou ícone na tabela.
+    expect(css).not.toMatch(/\.analisado-selo/);
+    expect(css).not.toMatch(/\.analisado-tooltip/);
+    expect(css).not.toMatch(/\.col-analise/);
+  });
+
+  it("as colunas de dados mantêm largura fixa, sem depender do conteúdo", () => {
+    const css = cssDaConsulta();
+    expect(css).toMatch(
+      /\.consulta \.tabela-aparelhos\s*\{[^}]*table-layout:\s*fixed/,
+    );
+    expect(css).not.toMatch(/\.col-analise/);
+  });
+});
+
 describe("tabela de instrumento (ticket 72)", () => {
   it("envolve a tabela num contêiner de rolagem focável, com nome e aviso", async () => {
     await montar();

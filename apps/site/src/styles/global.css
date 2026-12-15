@@ -1411,7 +1411,8 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
 /* Tabela de Aparelhos (ticket 27; instrumento do 72): uma linha por Aparelho,
    hierarquia entre identificação (Marca, Modelo), medida (Capacidade, Consumo,
-   IDRS) e qualificação (Classe, Tipo), com o selo "Análise" na última coluna.
+   IDRS) e qualificação (Classe, Tipo). O Aparelho analisado é marcado só pela
+   linha — fundo `--foco` a 7% e barra de 3 px à esquerda (ticket 127).
 
    A tabela nunca vira cartão: abaixo de 900 px ela rola na horizontal dentro do
    `.tabela-rolagem`, com a seleção e o Modelo fixos à esquerda. `table-layout:
@@ -1521,10 +1522,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   width: 12%;
 }
 
-.consulta .tabela-aparelhos .col-analise {
-  width: 6rem;
-}
-
 /* Densidade: o respiro horizontal entre colunas é o mínimo que separa os dados
    sem encostar. O vertical mantém a linha em ~52 px no desktop. */
 .consulta .tabela-aparelhos th,
@@ -1549,9 +1546,9 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   background: color-mix(in srgb, var(--azul-frio) 4%, var(--giz));
 }
 
-/* Cabeçalho: mono maiúsculo sobre papel, hairline de 1 px embaixo. Grudado no
-   topo da página; as colunas fixas sobem uma camada para o canto não se
-   sobrepor. Alvo de ordenação de 44 px. */
+/* Cabeçalho: mono maiúsculo sobre cinza (`--mineral` a 60% sobre `--giz`),
+   hairline de 1 px embaixo. Grudado no topo da página; as colunas fixas sobem
+   uma camada para o canto não se sobrepor. Alvo de ordenação de 44 px. */
 .consulta .tabela-aparelhos thead th {
   position: sticky;
   /* Logo abaixo do cabeçalho global (ticket 111) e da barra de ferramentas
@@ -1564,7 +1561,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   );
   z-index: 2;
   padding: 0;
-  background: var(--papel);
+  background: color-mix(in srgb, var(--mineral) 60%, var(--giz));
   color: var(--mudo);
   font-family: var(--fonte-mono);
   font-size: var(--texto-rotulo);
@@ -1889,14 +1886,11 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
    na variante forte, fundo lavado e borda na mesma variante) e o Tipo lê em
    mudo. Nenhuma das duas usa cor sozinha como sinal. */
 .consulta .tabela-aparelhos td[data-campo="classe"],
-.consulta .tabela-aparelhos th[data-campo="classe"],
-.consulta .tabela-aparelhos td[data-campo="analise"],
-.consulta .tabela-aparelhos th[data-campo="analise"] {
+.consulta .tabela-aparelhos th[data-campo="classe"] {
   text-align: center;
 }
 
-.consulta .tabela-aparelhos th[data-campo="classe"] button,
-.consulta .tabela-aparelhos th[data-campo="analise"] button {
+.consulta .tabela-aparelhos th[data-campo="classe"] button {
   justify-content: center;
 }
 
@@ -1959,7 +1953,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 .consulta .tabela-aparelhos thead [data-campo="selecao"],
 .consulta .tabela-aparelhos thead [data-campo="modelo"] {
   z-index: 3;
-  background: var(--papel);
+  background: color-mix(in srgb, var(--mineral) 60%, var(--giz));
 }
 
 /* O canto fixo do cabeçalho precisa cobrir tanto a zebra quanto o conteúdo que
@@ -1972,57 +1966,19 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 /* O fio transparente na primeira coluna mantém as colunas alinhadas quando uma
    linha analisada ganha o marcador. */
 .consulta .tabela-aparelhos tbody td:first-child {
-  border-inline-start: 2px solid transparent;
+  border-inline-start: 3px solid transparent;
 }
 
-/* Linha do analisado (ticket 44; instrumento do 72): marcador ciano de 2 px no
-   fio esquerdo da linha e um fundo levemente lavado — sem puxar a linha para o
-   topo e sem virar um grupo à parte. O marcador fica na célula fixa, então
-   acompanha a rolagem horizontal. */
+/* Linha do analisado (ticket 44; instrumento do 72; só a linha desde o 127):
+   marcador ciano de 3 px no fio esquerdo da linha e um fundo lavado a 7% — sem
+   puxar a linha para o topo, sem selo, ícone ou coluna. O marcador fica na
+   célula fixa, então acompanha a rolagem horizontal. */
 .consulta .tabela-aparelhos tbody tr.linha-analisado td {
-  background: color-mix(in srgb, var(--foco) 6%, var(--giz));
+  background: color-mix(in srgb, var(--foco) 7%, var(--giz));
 }
 
 .consulta .tabela-aparelhos tbody tr.linha-analisado td:first-child {
-  border-inline-start: 2px solid var(--foco);
-}
-
-/* Selo "Análise" (ticket 44, na coluna própria desde o 72): etiqueta de
-   contorno em ciano de texto, discreta na última coluna. O tooltip traz só o
-   título da Análise. */
-.consulta .analisado-selo {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-.consulta .analisado-etiqueta {
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.5rem;
-  padding: 0.05rem 0.4rem;
-  border: 1px solid color-mix(in srgb, var(--foco) 45%, var(--linha));
-  border-radius: var(--raio-xs);
-  background: transparent;
-  color: var(--foco-texto);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-  font-weight: var(--peso-medio);
-  letter-spacing: 0.04em;
-  text-decoration: none;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.consulta a.analisado-etiqueta:hover {
-  border-color: var(--foco);
-  background: var(--foco-lavado);
-  color: var(--foco-texto);
-}
-
-.consulta a.analisado-etiqueta:focus-visible {
-  outline: 2px solid var(--foco);
-  outline-offset: 2px;
+  border-inline-start: 3px solid var(--foco);
 }
 
 /* Dock de seleção para comparar (tickets 51 e 74): a barra escura de tinta
@@ -2239,48 +2195,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   .consulta .tabela-aparelhos th,
   .consulta .tabela-aparelhos td {
     padding-block: 0.4rem;
-  }
-}
-
-/* O tooltip do selo abre para a esquerda, porque o selo vive na última coluna. */
-/* Tooltip do selo: aparece no hover, foco e toque. */
-.consulta .analisado-tooltip {
-  position: absolute;
-  bottom: 120%;
-  right: 0;
-  max-width: 20rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.375rem;
-  background: var(--texto);
-  color: #fff;
-  font-size: 0.8rem;
-  font-weight: 400;
-  white-space: normal;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
-  z-index: 10;
-}
-
-.consulta .analisado-tooltip::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  right: 1rem;
-  border: 0.4rem solid transparent;
-  border-top-color: var(--texto);
-}
-
-.consulta .analisado-selo:hover .analisado-tooltip,
-.consulta .analisado-link:focus + .analisado-tooltip,
-.consulta .analisado-selo:focus-within .analisado-tooltip {
-  opacity: 1;
-}
-
-/* No celular, o tooltip precisa de espaço — e nunca estica a página. */
-@media (max-width: 40rem) {
-  .consulta .analisado-tooltip {
-    max-width: min(16rem, 70vw);
   }
 }
 
