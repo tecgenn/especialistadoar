@@ -871,31 +871,27 @@ describe("chips de marca, capacidade, função, tipo e classe", () => {
     return chip(nome).getAttribute("aria-pressed");
   }
 
-  it("mostra as faixas de capacidade como chips e todas as exatas no select", async () => {
+  it("mostra as capacidades curadas como chips e todas as capacidades no select", async () => {
     await montar(curadoria);
 
     expect(chip("Midea")).toBeDefined();
     expect(chip("LG")).toBeDefined();
-    // As quatro faixas com Aparelho na base; as vazias não são renderizadas.
-    for (const faixa of [
-      "Até 9.000 BTU/h",
-      "9.001–12.000 BTU/h",
-      "12.001–18.000 BTU/h",
-      "24.001–30.000 BTU/h",
-    ]) {
-      expect(chip(faixa)).toBeDefined();
-    }
+    // Ticket 126: os chips de capacidade são as capacidades curadas de
+    // `filtros.json` que existem na base (9.000 e 12.000; 24.000 está na
+    // curadoria, mas não na base) — nada de faixas.
+    const grupoCapacidade = screen.getByRole("group", { name: "Capacidade" });
     expect(
-      screen.queryByRole("button", { name: "18.001–24.000 BTU/h" }),
-    ).toBeNull();
-    expect(
-      screen.queryByRole("button", { name: "Acima de 30.000 BTU/h" }),
-    ).toBeNull();
+      within(grupoCapacidade)
+        .getAllByRole("button")
+        .map((botao) => botao.textContent),
+    ).toEqual(["9.000 BTU/h", "12.000 BTU/h"]);
+    expect(screen.queryByRole("button", { name: /Até|Acima/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /–/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Samsung" })).toBeNull();
 
     // A Marca fora da curadoria é um campo de busca (ticket 61), sem a lista
     // longa do `<select>` antigo; o `<select>` do campo Capacidade guarda todas
-    // as exatas — inclusive as que antes eram chips —, sem repetir as faixas.
+    // as capacidades da base, com "Todas as capacidades" como opção vazia.
     expect(
       screen.getByRole("searchbox", { name: "Outras marcas" }).tagName,
     ).toBe("INPUT");
@@ -909,6 +905,58 @@ describe("chips de marca, capacidade, função, tipo e classe", () => {
     ]);
 
     expect(pressionado("Midea")).toBe("false");
+  });
+
+  it("mostra as seis capacidades curadas como chips", async () => {
+    // Uma base com as seis capacidades curadas de `filtros.json`: os chips são
+    // exatamente as seis — nem faixas, nem mais.
+    const capacidades = [9000, 12000, 18000, 24000, 30000, 36000];
+    const baseSeis: ItemConsulta[] = capacidades.map((btu) => ({
+      id: `capacidade-${btu}`,
+      marca: "LG",
+      marcaCatalogo: "LG",
+      modelo: `Modelo ${btu}`,
+      tipo: "Split Hi-Wall",
+      funcao: "Frio",
+      capacidadesBtu: [btu],
+      tensoes: [220],
+      classes: ["A"],
+      idrs: [5],
+      consumosKwh: [300],
+    }));
+    servirConsulta(baseSeis);
+    window.history.replaceState(null, "", TODOS);
+    render(
+      <Consulta
+        opcoes={opcoesDe(baseSeis, { ...curadoria, btus: capacidades })}
+      />,
+    );
+    await screen.findByText(/aparelho\(s\) com Dados declarados/);
+    abrirPesquisaAvancada();
+
+    const grupoCapacidade = screen.getByRole("group", { name: "Capacidade" });
+    expect(
+      within(grupoCapacidade)
+        .getAllByRole("button")
+        .map((botao) => botao.textContent),
+    ).toEqual([
+      "9.000 BTU/h",
+      "12.000 BTU/h",
+      "18.000 BTU/h",
+      "24.000 BTU/h",
+      "30.000 BTU/h",
+      "36.000 BTU/h",
+    ]);
+    // O select traz todas as capacidades da base, com a opção vazia na frente.
+    expect(opcoesDoSelect("Capacidade exata")).toEqual([
+      "Todas as capacidades",
+      "9.000",
+      "12.000",
+      "18.000",
+      "24.000",
+      "30.000",
+      "36.000",
+    ]);
   });
 
   it("mostra função, tipo e classe como chips (classe com data-classe)", async () => {
@@ -968,7 +1016,7 @@ describe("chips de marca, capacidade, função, tipo e classe", () => {
     );
   });
 
-  it("restaura da URL a capacidade exata no select, sem acender faixa", async () => {
+  it("restaura da URL a capacidade exata no chip e no select", async () => {
     window.history.replaceState(null, "", "/?marca=MIDEA&btu=12000");
     render(<Consulta opcoes={opcoesDe(itens, curadoria)} />);
     await screen.findByText(/aparelho\(s\) com Dados declarados/);
@@ -977,123 +1025,117 @@ describe("chips de marca, capacidade, função, tipo e classe", () => {
     expect(
       (screen.getByLabelText("Capacidade exata") as HTMLSelectElement).value,
     ).toBe("12000");
-    for (const faixa of [
-      "Até 9.000 BTU/h",
-      "9.001–12.000 BTU/h",
-      "12.001–18.000 BTU/h",
-    ]) {
-      expect(pressionado(faixa)).toBe("false");
-    }
+    expect(pressionado("12.000 BTU/h")).toBe("true");
+    expect(pressionado("9.000 BTU/h")).toBe("false");
     await waitFor(() => expect(screen.getAllByRole("link")).toHaveLength(1));
   });
 
-  it("filtra pela faixa de capacidade e limpa no segundo clique", async () => {
+  it("filtra pela capacidade do chip e limpa no segundo clique", async () => {
     await montar(curadoria);
-    fireEvent.click(chip("9.001–12.000 BTU/h"));
+    fireEvent.click(chip("12.000 BTU/h"));
     await waitFor(() => expect(screen.getAllByRole("link")).toHaveLength(3));
-    expect(pressionado("9.001–12.000 BTU/h")).toBe("true");
+    expect(pressionado("12.000 BTU/h")).toBe("true");
     const busca = new URLSearchParams(window.location.search);
-    expect(busca.get("btuMin")).toBe("9001");
-    expect(busca.get("btuMax")).toBe("12000");
-    expect(busca.get("btu")).toBeNull();
+    expect(busca.get("btu")).toBe("12000");
+    // Nenhum controle grava faixa (ticket 126).
+    expect(busca.get("btuMin")).toBeNull();
+    expect(busca.get("btuMax")).toBeNull();
 
-    fireEvent.click(chip("9.001–12.000 BTU/h"));
+    fireEvent.click(chip("12.000 BTU/h"));
     await waitFor(() => expect(screen.getAllByRole("link")).toHaveLength(8));
-    expect(pressionado("9.001–12.000 BTU/h")).toBe("false");
-    const depois = new URLSearchParams(window.location.search);
-    expect(depois.get("btuMin")).toBeNull();
-    expect(depois.get("btuMax")).toBeNull();
+    expect(pressionado("12.000 BTU/h")).toBe("false");
+    expect(new URLSearchParams(window.location.search).get("btu")).toBeNull();
   });
 
-  it("faixa e capacidade exata são exclusivas nos dois sentidos", async () => {
+  it("chip e select de capacidade são exclusivos nos dois sentidos", async () => {
     await montar(curadoria);
 
-    fireEvent.click(chip("12.001–18.000 BTU/h"));
-    await waitFor(() => expect(screen.getAllByRole("link")).toHaveLength(2));
+    fireEvent.click(chip("12.000 BTU/h"));
+    await waitFor(() => expect(screen.getAllByRole("link")).toHaveLength(3));
+    expect(
+      (screen.getByLabelText("Capacidade exata") as HTMLSelectElement).value,
+    ).toBe("12000");
 
-    // Escolher a exata limpa as duas chaves da faixa.
+    // Escolher a exata no select troca o valor e mantém um chip só aceso.
     fireEvent.change(screen.getByLabelText("Capacidade exata"), {
       target: { value: "9000" },
     });
     await waitFor(() => expect(screen.getAllByRole("link")).toHaveLength(1));
-    const comExata = new URLSearchParams(window.location.search);
-    expect(comExata.get("btu")).toBe("9000");
-    expect(comExata.get("btuMin")).toBeNull();
-    expect(comExata.get("btuMax")).toBeNull();
-    expect(pressionado("12.001–18.000 BTU/h")).toBe("false");
+    expect(pressionado("9.000 BTU/h")).toBe("true");
+    expect(pressionado("12.000 BTU/h")).toBe("false");
+    expect(new URLSearchParams(window.location.search).get("btu")).toBe("9000");
 
-    // E escolher a faixa limpa a exata.
-    fireEvent.click(chip("9.001–12.000 BTU/h"));
+    // E clicar no chip acompanha o select.
+    fireEvent.click(chip("12.000 BTU/h"));
     await waitFor(() => expect(screen.getAllByRole("link")).toHaveLength(3));
-    const comFaixa = new URLSearchParams(window.location.search);
-    expect(comFaixa.get("btu")).toBeNull();
-    expect(comFaixa.get("btuMin")).toBe("9001");
-    expect(comFaixa.get("btuMax")).toBe("12000");
+    expect(pressionado("9.000 BTU/h")).toBe("false");
     expect(
       (screen.getByLabelText("Capacidade exata") as HTMLSelectElement).value,
-    ).toBe("");
+    ).toBe("12000");
   });
 
-  it("o contador de resultados é coerente ao trocar faixa por exata e vice-versa", async () => {
+  it("o contador de resultados é coerente ao trocar chip e select", async () => {
     await montar(curadoria);
 
     // Sem filtro: todos os 8 aparelhos da base.
     await waitFor(() => expect(screen.getAllByRole("link")).toHaveLength(8));
 
-    // Abre a faixa 9.001–12.000: 3 aparelhos entram (12.000 x3).
-    fireEvent.click(chip("9.001–12.000 BTU/h"));
+    // 12.000: 3 aparelhos entram.
+    fireEvent.click(chip("12.000 BTU/h"));
     await waitFor(() => expect(screen.getAllByRole("link")).toHaveLength(3));
-    expect(pressionado("9.001–12.000 BTU/h")).toBe("true");
+    expect(pressionado("12.000 BTU/h")).toBe("true");
 
-    // Escolhe a exata 9.000: o contador desce para 1 e a faixa se apaga.
+    // 9.000 pelo select: o contador desce para 1 e o chip de 12.000 se apaga.
     fireEvent.change(screen.getByLabelText("Capacidade exata"), {
       target: { value: "9000" },
     });
     await waitFor(() => expect(screen.getAllByRole("link")).toHaveLength(1));
-    expect(pressionado("9.001–12.000 BTU/h")).toBe("false");
-    expect(
-      (screen.getByLabelText("Capacidade exata") as HTMLSelectElement).value,
-    ).toBe("9000");
+    expect(pressionado("12.000 BTU/h")).toBe("false");
+    expect(pressionado("9.000 BTU/h")).toBe("true");
 
     // Volta a "Todas as capacidades": o contador volta para 8.
     fireEvent.change(screen.getByLabelText("Capacidade exata"), {
       target: { value: "" },
     });
     await waitFor(() => expect(screen.getAllByRole("link")).toHaveLength(8));
-    expect(pressionado("9.001–12.000 BTU/h")).toBe("false");
+    expect(pressionado("9.000 BTU/h")).toBe("false");
   });
 
-  it("o chip de faixa acende quando a URL traz btuMin/btuMax", async () => {
+  it("um link antigo com btuMin/btuMax continua filtrando, sem acender chip", async () => {
     window.history.replaceState(null, "", "/?btuMin=12001&btuMax=18000");
     render(<Consulta opcoes={opcoesDe(itens, curadoria)} />);
     await screen.findByText(/aparelho\(s\) com Dados declarados/);
     abrirPesquisaAvancada();
 
-    // O useEffect de leitura da URL roda no mount e define btuMin/btuMax;
-    // o chip deve refletir o recorte.
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    const chipFaixa = screen.getByRole("button", {
-      name: "12.001–18.000 BTU/h",
-    });
-    expect(chipFaixa.getAttribute("aria-pressed")).toBe("true");
-    // As outras faixas renderizadas na base não estão pressionadas.
-    for (const faixa of [
-      "Até 9.000 BTU/h",
-      "9.001–12.000 BTU/h",
-      "24.001–30.000 BTU/h",
-    ]) {
-      expect(pressionado(faixa)).toBe("false");
-    }
-    // Faixas sem aparelho na base não são renderizadas.
-    expect(
-      screen.queryByRole("button", { name: "18.001–24.000 BTU/h" }),
-    ).toBeNull();
-    expect(
-      screen.queryByRole("button", { name: "Acima de 30.000 BTU/h" }),
-    ).toBeNull();
+    // O recorte antigo vale: só os dois Aparelhos de 18.000 BTU/h.
+    await waitFor(() => expect(screen.getAllByRole("link")).toHaveLength(2));
     const busca = new URLSearchParams(window.location.search);
     expect(busca.get("btuMin")).toBe("12001");
     expect(busca.get("btuMax")).toBe("18000");
+
+    // Nenhum chip aceso e o select em "Todas as capacidades": o painel não tem
+    // controle que produza faixa, mas o link antigo não quebra.
+    for (const rotulo of ["9.000 BTU/h", "12.000 BTU/h"]) {
+      expect(pressionado(rotulo)).toBe("false");
+    }
+    expect(
+      (screen.getByLabelText("Capacidade exata") as HTMLSelectElement).value,
+    ).toBe("");
+  });
+
+  it("escolher um chip limpa a faixa que veio de um link antigo", async () => {
+    window.history.replaceState(null, "", "/?btuMin=12001&btuMax=18000");
+    render(<Consulta opcoes={opcoesDe(itens, curadoria)} />);
+    await screen.findByText(/aparelho\(s\) com Dados declarados/);
+    abrirPesquisaAvancada();
+    await waitFor(() => expect(screen.getAllByRole("link")).toHaveLength(2));
+
+    fireEvent.click(chip("9.000 BTU/h"));
+    await waitFor(() => expect(screen.getAllByRole("link")).toHaveLength(1));
+    const busca = new URLSearchParams(window.location.search);
+    expect(busca.get("btu")).toBe("9000");
+    expect(busca.get("btuMin")).toBeNull();
+    expect(busca.get("btuMax")).toBeNull();
   });
 
   it("um link antigo com o valor oficial não acende nem some do select", async () => {
@@ -1497,24 +1539,20 @@ describe("chips do recorte efetivo (ticket 50)", () => {
     ]);
   });
 
-  it("resume a faixa de capacidade e o × limpa as duas chaves", async () => {
+  it("um link antigo com faixa filtra, sem acender chip no resumo", async () => {
     await montar(curadoria, "/?btuMin=12001&btuMax=18000", { abrir: false });
 
-    expect(chips().map((chip) => chip.textContent)).toEqual([
-      "Capacidade: 12.001–18.000 BTU/h×",
-    ]);
+    // A faixa continua valendo (só o 18.000 entra), mas o resumo só conhece
+    // capacidade exata (ticket 126): a saída é "Limpar filtros".
     expect(screen.getAllByRole("link")).toHaveLength(2);
+    expect(chips()).toHaveLength(0);
+    expect(within(grupo()).getByText("Nenhum filtro ativo.")).toBeDefined();
 
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "Remover filtro Capacidade: 12.001–18.000 BTU/h",
-      }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
     await waitFor(() => expect(screen.getAllByRole("link")).toHaveLength(8));
     const busca = new URLSearchParams(window.location.search);
     expect(busca.get("btuMin")).toBeNull();
     expect(busca.get("btuMax")).toBeNull();
-    expect(chips()).toHaveLength(0);
   });
 
   it("o × remove só aquele filtro e mantém a ordenação", async () => {

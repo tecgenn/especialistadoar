@@ -198,7 +198,7 @@ nova exportação CSV
   filtro `marca` casa a
   Marca de catálogo **e** a Marca oficial, e a busca indexa as duas (ADR-0016). A
   capacidade aceita a forma exata (`btu`) ou a **Faixa de capacidade**
-  (`btuMin`/`btuMax`, ambos opcionais; teto ausente = sem teto), que casa qualquer
+  (`btuMin`/`btuMax`, ambos opcionais; teto ausente = sem teto — desde o ticket 126, só por link antigo, sem controle na interface), que casa qualquer
   Variante dentro do intervalo, limites incluídos. Quando `btu` está presente, a
   faixa é **ignorada**: um link antigo (`?btu=12000`) abre o recorte exato e a
   escolha de uma forma limpa a outra no módulo de estado do site. O
@@ -282,8 +282,9 @@ nova exportação CSV
   só resolve a imagem acima de 64 rem e o fallback no mobile é um GIF transparente
   embutido, então nenhuma imagem nova é baixada. A **régua de capacidade** do ticket 70 foi removida no
   ticket 94 (componente, módulo puro, teste e CSS): o simulador é a única
-  leitura de escala da primeira tela, e a navegação por faixa continua no
-  catálogo, nos chips de Faixa de capacidade. A faixa "Cobertura da base" (contagens
+  leitura de escala da primeira tela, e a navegação por capacidade continua no
+  catálogo, nos chips de Capacidade — desde o ticket 126 são as seis
+  capacidades exatas curadas, não faixas. A faixa "Cobertura da base" (contagens
   de Aparelhos, marcas e capacidades) saiu no ticket 105; abaixo do hero vem a
   seção única de **Aparelhos em destaque** (tickets 96, 107 e 114 — substitui
   "Capacidades populares" e "Marcas populares", e vive em

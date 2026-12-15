@@ -3427,12 +3427,25 @@ describe("build sem nenhuma Análise (estado zero)", () => {
 
     // As 10 marcas conhecidas são chips curados (ticket 22); desde o ticket 61,
     // o antigo `<select>` longo deu lugar ao campo de busca "Outras marcas". A
-    // Capacidade, desde o ticket 60, é chip de **faixa** e guarda todas as
-    // capacidades exatas no `<select>` do mesmo campo.
+    // Capacidade, desde o ticket 126, é chip de **capacidade exata** (as seis
+    // curadas de `filtros.json`) e o `<select>` do mesmo campo guarda todas as
+    // capacidades da base, com "Todas as capacidades" como opção vazia.
     expect(htmlTabela).toContain(">Midea</button>");
     expect(htmlTabela).toContain(">Samsung</button>");
-    expect(htmlTabela).toContain(">Até 9.000 BTU/h</button>");
-    expect(htmlTabela).toContain(">Acima de 30.000 BTU/h</button>");
+    for (const btu of [
+      "9.000 BTU/h",
+      "12.000 BTU/h",
+      "18.000 BTU/h",
+      "24.000 BTU/h",
+      "30.000 BTU/h",
+      "36.000 BTU/h",
+    ]) {
+      expect(htmlTabela).toContain(`>${btu}</button>`);
+    }
+    // As faixas de capacidade saíram: nenhum chip de intervalo no HTML.
+    expect(htmlTabela).not.toContain(">Até 9.000 BTU/h</button>");
+    expect(htmlTabela).not.toContain(">Acima de 30.000 BTU/h</button>");
+    expect(htmlTabela).toContain(">Todas as capacidades</option>");
     expect(htmlTabela).toContain('aria-label="Capacidade exata"');
     expect(htmlTabela).toContain('<option value="36000">36.000</option>');
     expect(htmlTabela).toContain(">Outras marcas</span>");
@@ -3442,7 +3455,7 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       '<option value="SPRINGER MIDEA">SPRINGER MIDEA</option>',
     );
     expect(htmlHome).not.toContain(">Midea</button>");
-    expect(htmlHome).not.toContain(">Até 9.000 BTU/h</button>");
+    expect(htmlHome).not.toContain(">9.000 BTU/h</button>");
 
     // Ticket 72: a tabela continua tabela em todas as larguras. Abaixo de
     // 900 px ela ganha largura mínima dentro do contêiner que rola; nenhuma

@@ -25,12 +25,6 @@ import {
   temFiltroAtivo,
   temFiltroAvancado,
 } from "../lib/estado";
-import {
-  estadoNaFaixa,
-  type FaixaCapacidade,
-  faixasDeCapacidade,
-  rotuloDaFaixa,
-} from "../lib/faixas-capacidade";
 import type { OfertaExibida } from "../lib/ofertas";
 import type { OpcoesConsulta } from "../lib/opcoes";
 import { etiquetaDaClasse } from "../lib/primitivos";
@@ -330,8 +324,6 @@ const FILTRO_DESLIGADO: Record<CampoResumoFiltro, FiltrosConsulta> = {
   q: { q: undefined },
   marca: { marca: undefined },
   btu: { btu: undefined },
-  // A faixa vive em duas chaves: o "×" limpa as duas de uma vez.
-  btuFaixa: { btuMin: undefined, btuMax: undefined },
   funcao: { funcao: undefined },
   tensao: { tensao: undefined },
   tipo: { tipo: undefined },
@@ -775,6 +767,15 @@ export default function Consulta({
     atualizar({ [campo]: estado[campo] === valor ? undefined : valor });
   };
 
+  /**
+   * A capacidade é **um valor só** (ticket 126): o chip e o `<select>` escrevem
+   * o mesmo `btu`, e qualquer escolha apaga as chaves de faixa que um link
+   * antigo tenha deixado. `undefined` limpa o filtro.
+   */
+  const escolherCapacidade = (btu: number | undefined) => {
+    atualizar({ btu, btuMin: undefined, btuMax: undefined });
+  };
+
   const limpar = useCallback(() => {
     // "Limpar filtros" volta ao recorte padrão (ticket 38) e mantém a ordenação
     // — a ordem escolhida não é um filtro (e o botão só aparece fora do padrão).
@@ -933,20 +934,18 @@ export default function Consulta({
     estado.marca !== undefined && !valoresChip.has(estado.marca)
       ? estado.marca
       : "";
-  // Capacidade exata e faixa dividem o mesmo campo (ticket 60): os chips são as
-  // seis faixas comerciais e o `<select>` guarda **todas** as capacidades
-  // exatas — inclusive as curadas, que antes eram chips.
+  // Capacidade (ticket 126): os chips são as **seis capacidades curadas** de
+  // `filtros.json` que existem na base, e gravam a capacidade exata. O `<select>`
+  // guarda **todas** as capacidades da base, com "Todas as capacidades" como
+  // opção vazia, para quem procura um valor fora das seis. Nenhum controle
+  // produz faixa: `btuMin`/`btuMax` só são lidos de um link antigo.
   const capacidades = [...new Set([...opcoes.btusChip, ...opcoes.btus])].sort(
     (a, b) => a - b,
   );
-  const faixas = faixasDeCapacidade(capacidades);
-  /** A faixa cujo rótulo corresponde ao `valor` do chip. */
-  function faixaPorRotulo(
-    faixas: FaixaCapacidade[],
-    valor: string,
-  ): FaixaCapacidade | undefined {
-    return faixas.find((candidata) => rotuloDaFaixa(candidata) === valor);
-  }
+  const capacidadesChip: OpcaoChip[] = opcoes.btusChip.map((btu) => ({
+    valor: String(btu),
+    rotulo: `${btu.toLocaleString("pt-BR")} BTU/h`,
+  }));
   const btuDoSelect =
     estado.btu !== undefined && capacidades.includes(estado.btu)
       ? String(estado.btu)
@@ -1224,26 +1223,13 @@ export default function Consulta({
           <fieldset className="campo-chips campo-capacidade">
             <legend>Capacidade</legend>
             <Chips
-              opcoes={faixas.map((faixa) => ({
-                valor: rotuloDaFaixa(faixa),
-                rotulo: rotuloDaFaixa(faixa),
-              }))}
-              estaAtivo={(valor) => {
-                const faixa = faixaPorRotulo(faixas, valor);
-                return faixa !== undefined && estadoNaFaixa(estado, faixa);
-              }}
+              opcoes={capacidadesChip}
+              estaAtivo={(valor) => estado.btu === Number(valor)}
               selecionar={(valor) => {
-                const faixa = faixaPorRotulo(faixas, valor);
-                if (faixa === undefined) {
-                  return;
-                }
-                // Faixa e capacidade exata são exclusivas: escolher a faixa
-                // (ou desligá-la) sempre limpa `btu`.
-                atualizar({
-                  btu: undefined,
-                  btuMin: estadoNaFaixa(estado, faixa) ? undefined : faixa.min,
-                  btuMax: estadoNaFaixa(estado, faixa) ? undefined : faixa.max,
-                });
+                // O chip grava a capacidade exata e desliga qualquer faixa que
+                // tenha vindo de um link antigo; clicar no aceso limpa.
+                const btu = Number(valor);
+                escolherCapacidade(estado.btu === btu ? undefined : btu);
               }}
             />
             <SelectOutras
@@ -1255,12 +1241,9 @@ export default function Consulta({
                 rotulo: btu.toLocaleString("pt-BR"),
               }))}
               onChange={(valor) =>
-                // Escolher a exata limpa as duas chaves da faixa.
-                atualizar({
-                  btu: valor === "" ? undefined : Number(valor),
-                  btuMin: undefined,
-                  btuMax: undefined,
-                })
+                // O select grava o mesmo valor do chip e apaga a faixa: o estado
+                // é uma capacidade só, nunca duas.
+                escolherCapacidade(valor === "" ? undefined : Number(valor))
               }
             />
           </fieldset>
@@ -1373,8 +1356,7 @@ export default function Consulta({
               </p>
               <p className="consulta-vazio-frase">
                 Nenhum Aparelho com Dados declarados combina com a busca e os
-                filtros atuais. Tente uma faixa de capacidade mais ampla ou
-                limpe os filtros.
+                filtros atuais. Tente uma capacidade maior ou limpe os filtros.
               </p>
               <div className="consulta-vazio-acao">
                 <button type="button" className="botao" onClick={limpar}>

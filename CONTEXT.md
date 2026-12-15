@@ -114,7 +114,7 @@ O recorte aplicado implicitamente quando `/aparelhos/` é aberto sem querystring
 _Avoid_: Filtros iniciais, recorte fixo (o padrão é implícito e compartilhável, não um parâmetro da URL)
 
 **Faixa de capacidade**:
-Intervalo de BTU/h usado como filtro na tabela — até 9.000, 9.001–12.000, 12.001–18.000, 18.001–24.000, 24.001–30.000 e acima de 30.000 —, com limites fixos e comerciais, mas **derivado dos dados**: uma faixa sem nenhum Aparelho na base não é renderizada. Vive nas chaves `btuMin`/`btuMax` do contrato de consulta (teto ausente = sem teto) e casa qualquer Variante no intervalo, limites incluídos. Não é uma capacidade exata e não substitui `btu`: quando `?btu=` está presente, as chaves da faixa são ignoradas, e escolher uma forma limpa a outra.
+Intervalo de BTU/h usado como filtro na tabela — até 9.000, 9.001–12.000, 12.001–18.000, 18.001–24.000, 24.001–30.000 e acima de 30.000 —, com limites fixos e comerciais, mas **derivado dos dados**: uma faixa sem nenhum Aparelho na base não é renderizada. Vive nas chaves `btuMin`/`btuMax` do contrato de consulta (teto ausente = sem teto) e casa qualquer Variante no intervalo, limites incluídos. Não é uma capacidade exata e não substitui `btu`: quando `?btu=` está presente, as chaves da faixa são ignoradas. **Desde o ticket 126 nenhum controle da interface produz faixa**: os chips são capacidades exatas curadas e o `<select>` guarda todas as capacidades da base; o contrato de URL continua vivo só para os links antigos, que filtram como antes sem acender chip.
 _Avoid_: Capacidade aproximada, categoria de BTU
 
 **IDRS**:
