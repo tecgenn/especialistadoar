@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { readFileSync, rmSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,6 +26,7 @@ const binAstro = join(
 );
 
 let html = "";
+let css = "";
 
 beforeAll(() => {
   rmSync(distDir, { recursive: true, force: true });
@@ -40,6 +41,11 @@ beforeAll(() => {
     );
   }
   html = readFileSync(join(distDir, "index.html"), "utf8");
+  const cssAsset = readdirSync(join(distDir, "_astro")).find((nome) =>
+    nome.endsWith(".css"),
+  );
+  if (!cssAsset) throw new Error("CSS ausente no build do fixture");
+  css = readFileSync(join(distDir, "_astro", cssAsset), "utf8");
 }, 120_000);
 
 afterAll(() => {
@@ -135,6 +141,23 @@ describe("renderização dos primitivos", () => {
     expect(html).toContain('aria-label="Remover filtro Marca: Samsung"');
     expect(html).toContain('<button class="chip-remover" type="button"');
     expect(html).toContain('aria-label="Remover filtro Tensão: 220 V"');
+  });
+
+  it("publica o esquema de cada Classe no CSS entregue ao visitante", () => {
+    for (const classe of ["A", "B", "C", "D", "E", "F"]) {
+      const c = classe.toLowerCase();
+      expect(css, `Classe ${classe}`).toMatch(
+        new RegExp(
+          `\\[data-classe=${classe}\\]\\s*\\{[^}]*--cor-classe-lavado:var\\(--classe-${c}-lavado\\)[^}]*--cor-classe-forte:var\\(--classe-${c}-forte\\)[^}]*--cor-texto-classe:var\\(--cor-classe-forte\\)`,
+        ),
+      );
+    }
+    expect(css).toMatch(
+      /\.etiqueta-classe\{[^}]*border:2px solid var\(--cor-classe-forte[^}]*background:var\(--cor-classe-lavado[^}]*color:var\(--cor-texto-classe/,
+    );
+    expect(css).toMatch(
+      /\.consulta \.classes-chips button\[aria-pressed[^\]]*\]\[data-classe\]\{[^}]*background:var\(--cor-classe-lavado[^}]*color:var\(--cor-texto-classe/,
+    );
   });
 
   it("mostra a Classe única, a faixa da pior Classe e nada sem Classe", () => {

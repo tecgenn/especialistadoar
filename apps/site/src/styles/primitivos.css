@@ -383,10 +383,10 @@
   justify-content: center;
   min-width: 2rem;
   padding: 2px 6px;
-  border: 1px solid var(--cor-classe, var(--linha));
+  border: 2px solid var(--cor-classe-forte, var(--linha));
   border-radius: var(--raio-xs);
-  background: var(--cor-classe, var(--linha));
-  color: var(--cor-texto-classe, var(--giz));
+  background: var(--cor-classe-lavado, var(--giz));
+  color: var(--cor-texto-classe, var(--tinta));
   font-family: var(--fonte-mono);
   font-size: var(--texto-rotulo);
   font-weight: var(--peso-semi);
@@ -395,34 +395,50 @@
   white-space: nowrap;
 }
 
-.etiqueta-classe[data-classe="A"] {
+/* Regra única da Classe (ticket 125): fundo lavado a 10%, borda e letra na
+   variante forte (65% da cor + 35% de tinta). Razões medidas: A 5,08 · B 6,92 ·
+   C 4,82 · D 5,64 · E/F 7,04, todas acima de 4,5:1. Etiqueta e chip aceso
+   consomem a mesma tabela — nenhum consumidor escolhe cor por conta própria. */
+[data-classe="A"] {
   --cor-classe: var(--classe-a);
-  --cor-texto-classe: var(--giz);
+  --cor-classe-lavado: var(--classe-a-lavado);
+  --cor-classe-forte: var(--classe-a-forte);
+  --cor-texto-classe: var(--cor-classe-forte);
 }
 
-.etiqueta-classe[data-classe="B"] {
+[data-classe="B"] {
   --cor-classe: var(--classe-b);
-  --cor-texto-classe: var(--giz);
+  --cor-classe-lavado: var(--classe-b-lavado);
+  --cor-classe-forte: var(--classe-b-forte);
+  --cor-texto-classe: var(--cor-classe-forte);
 }
 
-.etiqueta-classe[data-classe="C"] {
+[data-classe="C"] {
   --cor-classe: var(--classe-c);
-  --cor-texto-classe: var(--tinta);
+  --cor-classe-lavado: var(--classe-c-lavado);
+  --cor-classe-forte: var(--classe-c-forte);
+  --cor-texto-classe: var(--cor-classe-forte);
 }
 
-.etiqueta-classe[data-classe="D"] {
+[data-classe="D"] {
   --cor-classe: var(--classe-d);
-  --cor-texto-classe: var(--tinta);
+  --cor-classe-lavado: var(--classe-d-lavado);
+  --cor-classe-forte: var(--classe-d-forte);
+  --cor-texto-classe: var(--cor-classe-forte);
 }
 
-.etiqueta-classe[data-classe="E"] {
+[data-classe="E"] {
   --cor-classe: var(--classe-e);
-  --cor-texto-classe: var(--giz);
+  --cor-classe-lavado: var(--classe-e-lavado);
+  --cor-classe-forte: var(--classe-e-forte);
+  --cor-texto-classe: var(--cor-classe-forte);
 }
 
-.etiqueta-classe[data-classe="F"] {
+[data-classe="F"] {
   --cor-classe: var(--classe-f);
-  --cor-texto-classe: var(--giz);
+  --cor-classe-lavado: var(--classe-f-lavado);
+  --cor-classe-forte: var(--classe-f-forte);
+  --cor-texto-classe: var(--cor-classe-forte);
 }
 
 /* --- Leitura de dado ---------------------------------------------------

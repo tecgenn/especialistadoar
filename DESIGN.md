@@ -35,6 +35,12 @@ colors:
   classe-d: "#EA580C"
   classe-e: "#DC2626"
   classe-f: "#DC2626"
+  classe-a-forte: "#12753C"
+  classe-b-forte: "#1C4BA5"
+  classe-c-forte: "#87650E"
+  classe-d-forte: "#9C4414"
+  classe-e-forte: "#932425"
+  classe-f-forte: "#932425"
 typography:
   brand:
     fontFamily: "Schibsted Grotesk Variable, system-ui, sans-serif"
@@ -143,8 +149,9 @@ components:
     rounded: "{rounded.xs}"
     padding: "6px 10px"
   badge-classe:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
+    backgroundColor: "lavado da cor da Classe a 10%"
+    borderColor: "variante forte da cor da Classe, 2 px"
+    textColor: "variante forte da cor da Classe"
     rounded: "{rounded.xs}"
     padding: "2px 6px"
   panel:
@@ -220,12 +227,12 @@ A paleta é clara e fria: chão quase branco e neutro, azul-frio/gelo como cor d
 - **Mudo escuro** (`#A9C0C6`): texto secundário sobre superfície escura — tinta (9,0:1) e azul-frio escuro, o rodapé (4,9:1). O valor anterior (`#9FB0AE`) ficava em 7,6:1 sobre tinta mas caía para 4,1:1 sobre o rodapé, abaixo de AA; o tom foi clareado e puxado para a família azul-frio, para não ler como cinza lavado sobre o fundo colorido.
 
 ### Classe energética
-Paleta curada de `filtros.json`: **A** `#16A34A` · **B** `#2563EB` · **C** `#CA8A04` · **D** `#EA580C` · **E** `#DC2626` · **F** `#DC2626`. As cores são as únicas saturadas de dado. A etiqueta usa a cor da Classe como fundo e escolhe a cor do texto por contraste: branco em A, B, E e F; `--tinta` em C e D, porque o branco sobre `#CA8A04` e `#EA580C` fica abaixo de 4,5:1. A cor nunca é o único portador do significado: a letra A–F sempre aparece.
+Paleta curada de `filtros.json`: **A** `#16A34A` · **B** `#2563EB` · **C** `#CA8A04` · **D** `#EA580C` · **E** `#DC2626` · **F** `#DC2626`. As cores são as únicas saturadas de dado. A etiqueta usa uma regra única de `[data-classe]`: fundo com a cor da Classe a **10%** sobre giz, borda de **2 px** e letra na **variante forte** (65% da cor + 35% de `--tinta`) — A `#12753C`, B `#1C4BA5`, C `#87650E`, D `#9C4414`, E/F `#932425`. Razões medidas letra/fundo: A 5,08 · B 6,92 · C 4,82 · D 5,64 · E/F 7,04, todas acima de 4,5:1. A cor nunca é o único portador do significado: a letra A–F sempre aparece.
 
 ### Nomes dos tokens no CSS
 O frontmatter acima é a camada portátil (chaves descritivas em inglês). No CSS, os mesmos valores usam nomes em português, e essa é a única grafia aceita nos componentes:
 
-`--tinta`, `--petroleo`, `--petroleo-profundo`, `--giz`, `--papel`, `--mineral`, `--linha`, `--linha-escura`, `--grafite`, `--mudo`, `--mudo-escuro`, `--foco`, `--foco-texto`, `--foco-lavado`, `--foco-lavado-escuro`, `--profundo`, `--profundo-2`, `--brisa`, `--brisa-lavado`, `--veu-frio`, `--ar-linha`, `--ar-linha-forte`, `--marfim`, `--azul-frio`, `--azul-frio-hover`, `--azul-frio-ativo`, `--azul-frio-texto`, `--azul-frio-lavado`, `--azul-frio-escuro`, `--frio`, `--frio-texto`, `--frio-lavado`, `--classe-a`…`--classe-f`, `--shell`, `--leitura`, `--calha`, `--altura-cabecalho`, `--altura-cabecalho-total`, `--raio-xs`, `--raio-sm`, `--raio-md`, `--raio-lg`, `--sombra-console`, `--mov-atmosfera`, `--mov-respiro`.
+`--tinta`, `--petroleo`, `--petroleo-profundo`, `--giz`, `--papel`, `--mineral`, `--linha`, `--linha-escura`, `--grafite`, `--mudo`, `--mudo-escuro`, `--foco`, `--foco-texto`, `--foco-lavado`, `--foco-lavado-escuro`, `--profundo`, `--profundo-2`, `--brisa`, `--brisa-lavado`, `--veu-frio`, `--ar-linha`, `--ar-linha-forte`, `--marfim`, `--azul-frio`, `--azul-frio-hover`, `--azul-frio-ativo`, `--azul-frio-texto`, `--azul-frio-lavado`, `--azul-frio-escuro`, `--frio`, `--frio-texto`, `--frio-lavado`, `--classe-a`…`--classe-f`, `--classe-a-lavado`…`--classe-f-lavado`, `--classe-a-forte`…`--classe-f-forte`, `--shell`, `--leitura`, `--calha`, `--altura-cabecalho`, `--altura-cabecalho-total`, `--raio-xs`, `--raio-sm`, `--raio-md`, `--raio-lg`, `--sombra-console`, `--mov-atmosfera`, `--mov-respiro`.
 
 Nenhum componente inventa um nome alternativo para o mesmo valor.
 
@@ -418,7 +425,7 @@ Rótulo mono acima, campo giz com borda hairline, raio 2 px, altura 44 px, texto
 Fundo papel, texto grafite, borda transparente, raio 2 px, altura 32 px (44 px no celular). Ativo: fundo tinta, texto giz. Hover: borda grafite. O chip de resumo tem um "×" de 16 px com alvo de 44 px e `aria-label` "Remover filtro …".
 
 ### Etiqueta de Classe
-Letra A–F em mono 600, fundo na cor da Classe, texto branco em A, B, E e F e `--tinta` em C e D, borda de 1 px na cor da Classe, raio 2 px, padding 2×6. Quando as Variantes divergem, mostra a faixa `A – C` com o tom da pior Classe e um `title` com a explicação.
+Letra A–F em mono 600 na variante forte da Classe, fundo com a cor da Classe a 10% sobre giz, borda de 2 px na variante forte, raio 2 px, padding 2×6. Quando as Variantes divergem, mostra a faixa `A – C` com o tom da pior Classe e um `title` com a explicação.
 
 ### Leitura de dado (readout)
 Rótulo mono maiúsculo, valor em mono 1,75–2,5 rem, unidade em mono 0,75 rem, legenda em grotesca pequena. Sem caixa; a hierarquia vem do tamanho e da hairline acima. É o componente que substitui o "card de estatística" genérico.
@@ -487,7 +494,7 @@ Decisão do ticket 72 sobre a base do 27/50/63: a tabela deixa de ser uma grade 
 
 - **Identificação.** A Marca é o dado secundário: mono de 0,75 rem, maiúscula, em `--mudo`. O Modelo é o único link e o único peso 500 da linha; sob ele, em 0,75 rem e `--mudo`, vêm `Função · Tensão`.
 - **Medida.** Capacidade, Consumo e IDRS usam mono tabular, alinhamento à direita e uma unidade uma vez por célula (`12.000 BTU/h`, `416 kWh/ano`; IDRS não tem unidade), em 0,6875 rem e `--mudo`. O cabeçalho também alinha à direita.
-- **Qualificação.** A Classe é a mesma etiqueta do primitivo (`EtiquetaClasse`): a letra em mono, a cor da Classe e o fundo tonal a 10%, com a explicação no `title` e no texto para leitor de tela — a cor nunca é o único sinal. O Tipo lê em `--grafite`.
+- **Qualificação.** A Classe é a mesma etiqueta do primitivo (`EtiquetaClasse`): a letra em mono na variante forte, fundo lavado a 10% e borda de 2 px na variante forte, com a explicação no `title` e no texto para leitor de tela — a cor nunca é o único sinal. O Tipo lê em `--grafite`.
 - **Linha analisada.** Marcador ciano de 2 px (`--foco`) no fio esquerdo da linha, fundo lavado a 6% e o selo "Análise" na coluna própria; a linha não sobe para o topo.
 - **Densidade.** O respiro horizontal entre colunas é de 0,4 rem e a linha fecha em ~59 px (44 px de alvo + padding das células + hairline); o contêiner é centralizado na shell (`--largura-shell`) para não abrir folga lateral em telas muito largas.
 - **Ordenação.** Cabeçalho em mono maiúsculo sobre papel, botão de 44 px de alvo e `aria-sort` no `th`; as duas setas ficam sempre visíveis — chevrons desenhados de 8 px, nunca glifos —, a ativa em `--azul-frio` e a outra na hairline.

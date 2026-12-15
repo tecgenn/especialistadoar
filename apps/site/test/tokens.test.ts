@@ -65,6 +65,19 @@ function contraste(frente: string, fundo: string): number {
   return (claro + 0.05) / (escuro + 0.05);
 }
 
+/** `color-mix` em sRGB de duas cores, resolvido para hex para medir contraste. */
+function mistura(a: string, b: string, parteA: number): string {
+  const ca = rgb(a);
+  const cb = rgb(b);
+  const hex = (v: number) =>
+    Math.round(v * 255)
+      .toString(16)
+      .padStart(2, "0");
+  return `#${hex(ca[0] * parteA + cb[0] * (1 - parteA))}${hex(
+    ca[1] * parteA + cb[1] * (1 - parteA),
+  )}${hex(ca[2] * parteA + cb[2] * (1 - parteA))}`;
+}
+
 describe("tokens do sistema visual", () => {
   it("declara a paleta, as vozes, o espaço, os raios, a elevação, o movimento, as larguras e o z-index", () => {
     const cores = [
@@ -106,6 +119,12 @@ describe("tokens do sistema visual", () => {
       "classe-d",
       "classe-e",
       "classe-f",
+      "classe-a-forte",
+      "classe-b-forte",
+      "classe-c-forte",
+      "classe-d-forte",
+      "classe-e-forte",
+      "classe-f-forte",
     ];
     const tipografia = [
       "fonte-interface",
@@ -250,6 +269,45 @@ describe("contraste dos pares documentados", () => {
     expect(contraste(valor(frente), valor(fundo))).toBeGreaterThanOrEqual(
       minimo,
     );
+  });
+
+  it("as seis letras da Classe passam AA sobre o fundo lavado", () => {
+    for (const classe of ["a", "b", "c", "d", "e", "f"]) {
+      const cor = valor(`classe-${classe}`);
+      const frente = mistura(cor, valor("tinta"), 0.65);
+      const fundo = mistura(cor, valor("giz"), 0.1);
+      expect(
+        contraste(frente, fundo),
+        `Classe ${classe.toUpperCase()}: forte ${frente} sobre lavado ${fundo}`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+describe("paleta da Classe", () => {
+  const filtros = JSON.parse(
+    readFileSync(join(raiz, "apps/site/filtros.json"), "utf8"),
+  ) as { classes: Array<{ valor: string; cor: string }> };
+
+  it("os tokens --classe-a…f reproduzem as cores curadas de filtros.json", () => {
+    for (const { valor: classe, cor } of filtros.classes) {
+      expect(
+        valor(`classe-${classe.toLowerCase()}`).toLowerCase(),
+        `Classe ${classe}`,
+      ).toBe(cor.toLowerCase());
+    }
+  });
+
+  it("os lavados e as variantes fortes derivam da cor curada", () => {
+    for (const { valor: classe } of filtros.classes) {
+      const c = classe.toLowerCase();
+      expect(tokens.get(`classe-${c}-lavado`)).toBe(
+        `color-mix(in srgb, var(--classe-${c}) 10%, var(--giz))`,
+      );
+      expect(tokens.get(`classe-${c}-forte`)).toBe(
+        `color-mix(in srgb, var(--classe-${c}) 65%, var(--tinta))`,
+      );
+    }
   });
 });
 

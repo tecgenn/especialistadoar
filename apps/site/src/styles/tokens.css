@@ -71,7 +71,9 @@
   --frio-texto: #1d5b66;
   --frio-lavado: #e3eff0;
 
-  /* Classe energética: cada cor é AA sobre giz e papel. */
+  /* Classe energética: paleta curada de filtros.json. O lavado a 10% é o
+     fundo da etiqueta; a variante forte (65% da cor + 35% de tinta) é a borda
+     e a letra, AA sobre o lavado nas seis Classes. */
   --classe-a: #16a34a;
   --classe-b: #2563eb;
   --classe-c: #ca8a04;
@@ -85,6 +87,13 @@
   --classe-d-lavado: color-mix(in srgb, var(--classe-d) 10%, var(--giz));
   --classe-e-lavado: color-mix(in srgb, var(--classe-e) 10%, var(--giz));
   --classe-f-lavado: color-mix(in srgb, var(--classe-f) 10%, var(--giz));
+
+  --classe-a-forte: color-mix(in srgb, var(--classe-a) 65%, var(--tinta));
+  --classe-b-forte: color-mix(in srgb, var(--classe-b) 65%, var(--tinta));
+  --classe-c-forte: color-mix(in srgb, var(--classe-c) 65%, var(--tinta));
+  --classe-d-forte: color-mix(in srgb, var(--classe-d) 65%, var(--tinta));
+  --classe-e-forte: color-mix(in srgb, var(--classe-e) 65%, var(--tinta));
+  --classe-f-forte: color-mix(in srgb, var(--classe-f) 65%, var(--tinta));
 
   /* --- Tipografia ----------------------------------------------------- */
   --fonte-interface:

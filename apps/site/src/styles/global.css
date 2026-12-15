@@ -964,37 +964,13 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   font-weight: var(--peso-semi);
 }
 
-/* Chips de Classe (ticket 34/36): a cor curada (`--cor-classe`) pinta o chip
-   aceso; sem ela, o fallback por `data-classe` usa os tokens da Classe, que são
-   AA sobre giz — nenhum hex nasce no CSS (ticket 73). */
-.consulta .classes-chips button[aria-pressed="true"][data-classe="A"] {
-  --cor-classe: var(--classe-a);
-}
-
-.consulta .classes-chips button[aria-pressed="true"][data-classe="B"] {
-  --cor-classe: var(--classe-b);
-}
-
-.consulta .classes-chips button[aria-pressed="true"][data-classe="C"] {
-  --cor-classe: var(--classe-c);
-}
-
-.consulta .classes-chips button[aria-pressed="true"][data-classe="D"] {
-  --cor-classe: var(--classe-d);
-}
-
-.consulta .classes-chips button[aria-pressed="true"][data-classe="E"] {
-  --cor-classe: var(--classe-e);
-}
-
-.consulta .classes-chips button[aria-pressed="true"][data-classe="F"] {
-  --cor-classe: var(--classe-f);
-}
-
+/* Chips de Classe (ticket 34/36 + 125): o chip aceso só consome a regra única
+   de `[data-classe]` em primitivos.css — fundo lavado, borda e letra na
+   variante forte. Nenhum hex e nenhuma cor de texto nascem aqui (ticket 73). */
 .consulta .classes-chips button[aria-pressed="true"][data-classe] {
-  background: var(--cor-classe, var(--azul-frio));
-  border-color: var(--cor-classe, var(--azul-frio));
-  color: var(--giz);
+  background: var(--cor-classe-lavado, var(--giz));
+  border-color: var(--cor-classe-forte, var(--azul-frio));
+  color: var(--cor-texto-classe, var(--tinta));
 }
 
 /* Barra e painel no celular (ticket 73): a busca e o botão na primeira faixa, o
@@ -1895,9 +1871,9 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   line-height: 1.2;
 }
 
-/* Classe e Tipo qualificam: a Classe é a etiqueta do primitivo (letra em mono,
-   cor da classe, fundo tonal) e o Tipo lê em mudo. Nenhuma das duas usa cor
-   sozinha como sinal. */
+/* Classe e Tipo qualificam: a Classe é a etiqueta do primitivo (letra em mono
+   na variante forte, fundo lavado e borda na mesma variante) e o Tipo lê em
+   mudo. Nenhuma das duas usa cor sozinha como sinal. */
 .consulta .tabela-aparelhos td[data-campo="classe"],
 .consulta .tabela-aparelhos th[data-campo="classe"],
 .consulta .tabela-aparelhos td[data-campo="analise"],

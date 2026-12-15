@@ -57,7 +57,8 @@ As cinco escolhas de superfície vieram do usuário em 2026-12-14, depois de dua
 ### Cores da Classe
 
 - Sai o verde apagado de `tokens.css` (`--classe-b: #467536`) e entra a paleta curada de `filtros.json`: A `#16a34a`, B `#2563eb`, C `#ca8a04`, D `#ea580c`, E e F `#dc2626`.
-- O texto da etiqueta é branco em A, B, E e F; **`--tinta` em C e D**, porque o branco sobre `#ca8a04` e `#ea580c` fica abaixo de 4,5:1.
+- A etiqueta passa a ter **fundo com a cor da Classe a 10%** sobre giz, **borda de 2 px** e **letra na variante forte** da cor (65% da cor + 35% de `--tinta`): A `#12753C`, B `#1C4BA5`, C `#87650E`, D `#9C4414`, E/F `#932425`.
+- Razões medidas letra/fundo: A 5,08 · B 6,92 · C 4,82 · D 5,64 · E/F 7,04 — todas acima de 4,5:1. Com a hex cheia da Classe como letra, nenhum par passaria (A 2,90 · B 4,43 · C 2,63 · D 3,11 · E/F 4,08).
 
 ### Correção de dados
 
@@ -146,7 +147,7 @@ Uma fase de acabamento, sem mudar o que o site faz:
 ### 1. Um só vocabulário de Classe
 
 - Os tokens `--classe-a` … `--classe-f` passam a ser os valores curados de `filtros.json`. `filtros.json` continua a fonte dos chips, e o token é a fonte do desenho.
-- A etiqueta de Classe escolhe a cor do texto por contraste: branco em A, B, E, F; `--tinta` em C e D. A regra mora num só lugar, para a tabela, o cartão, a ficha e a comparação herdarem.
+- A etiqueta de Classe deriva de uma regra única de `[data-classe]`: `--classe-X-lavado` (10% da cor sobre giz) no fundo, `--classe-X-forte` (65% da cor + 35% de `--tinta`) na borda de 2 px e na letra. Tabela e ficha renderizam o primitivo; o chip aceso do catálogo consome a mesma regra.
 - Nenhum consumidor escolhe cor de Classe por conta própria.
 
 ### 2. Cartão de Aparelho compartilhado
