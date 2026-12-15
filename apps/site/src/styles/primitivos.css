@@ -397,7 +397,7 @@
 
 /* Regra única da Classe (ticket 125): fundo lavado a 10%, borda e letra na
    variante forte (65% da cor + 35% de tinta). Razões medidas: A 5,08 · B 6,92 ·
-   C 4,82 · D 5,64 · E/F 7,04, todas acima de 4,5:1. Etiqueta e chip aceso
+   C 4,64 · D 4,57 · E/F 7,04, todas acima de 4,5:1. Etiqueta e chip aceso
    consomem a mesma tabela — nenhum consumidor escolhe cor por conta própria. */
 [data-classe="A"] {
   --cor-classe: var(--classe-a);

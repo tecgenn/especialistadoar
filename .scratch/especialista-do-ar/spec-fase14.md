@@ -56,9 +56,9 @@ As cinco escolhas de superfície vieram do usuário em 2026-12-14, depois de dua
 
 ### Cores da Classe
 
-- Sai o verde apagado de `tokens.css` (`--classe-b: #467536`) e entra a paleta curada de `filtros.json`: A `#16a34a`, B `#2563eb`, C `#ca8a04`, D `#ea580c`, E e F `#dc2626`.
-- A etiqueta passa a ter **fundo com a cor da Classe a 10%** sobre giz, **borda de 2 px** e **letra na variante forte** da cor (65% da cor + 35% de `--tinta`): A `#12753C`, B `#1C4BA5`, C `#87650E`, D `#9C4414`, E/F `#932425`.
-- Razões medidas letra/fundo: A 5,08 · B 6,92 · C 4,82 · D 5,64 · E/F 7,04 — todas acima de 4,5:1. Com a hex cheia da Classe como letra, nenhum par passaria (A 2,90 · B 4,43 · C 2,63 · D 3,11 · E/F 4,08).
+- Sai o verde apagado de `tokens.css` (`--classe-b: #467536`) e entra a paleta curada de `filtros.json`: A `#16a34a`, B `#2563eb`, C `#bf9500`, D `#f97b00`, E e F `#dc2626`.
+- A etiqueta passa a ter **fundo com a cor da Classe a 10%** sobre giz, **borda de 2 px** e **letra na variante forte** da cor (65% da cor + 35% de `--tinta`): A `#12753C`, B `#1C4BA5`, C `#806C0C`, D `#A55B0C`, E/F `#932425`.
+- Razões medidas letra/fundo: A 5,08 · B 6,92 · C 4,64 · D 4,57 · E/F 7,04 — todas acima de 4,5:1. Com a hex cheia da Classe como letra, nenhum par passaria (A 2,90 · B 4,43 · C 2,51 · D 2,38 · E/F 4,08).
 
 ### Correção de dados
 

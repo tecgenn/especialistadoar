@@ -149,8 +149,8 @@ const curadoria: FiltrosCurados = {
   classes: [
     { valor: "A", rotulo: "Classe A", cor: "#16a34a" },
     { valor: "B", rotulo: "Classe B", cor: "#2563eb" },
-    { valor: "C", rotulo: "Classe C", cor: "#ca8a04" },
-    { valor: "D", rotulo: "Classe D", cor: "#ea580c" },
+    { valor: "C", rotulo: "Classe C", cor: "#bf9500" },
+    { valor: "D", rotulo: "Classe D", cor: "#f97b00" },
     { valor: "E", rotulo: "Classe E", cor: "#dc2626" },
     { valor: "F", rotulo: "Classe F", cor: "#dc2626" },
   ],

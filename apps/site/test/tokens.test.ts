@@ -332,8 +332,8 @@ describe("chão visual: branco quase puro e neutro", () => {
     "azul-frio-escuro": "#084d66",
     "classe-a": "#16a34a",
     "classe-b": "#2563eb",
-    "classe-c": "#ca8a04",
-    "classe-d": "#ea580c",
+    "classe-c": "#bf9500",
+    "classe-d": "#f97b00",
     "classe-e": "#dc2626",
     "classe-f": "#dc2626",
   } as const;
