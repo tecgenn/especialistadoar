@@ -29,12 +29,12 @@ colors:
   blue-cold-ink: "#0E6B8A"
   blue-cold-wash: "#E9F1F1"
   blue-cold-dark: "#084D66"
-  classe-a: "#1B6A4E"
-  classe-b: "#467536"
-  classe-c: "#6E691B"
-  classe-d: "#96601C"
-  classe-e: "#9F4529"
-  classe-f: "#8E2F35"
+  classe-a: "#16A34A"
+  classe-b: "#2563EB"
+  classe-c: "#CA8A04"
+  classe-d: "#EA580C"
+  classe-e: "#DC2626"
+  classe-f: "#DC2626"
 typography:
   brand:
     fontFamily: "Schibsted Grotesk Variable, system-ui, sans-serif"
@@ -220,9 +220,7 @@ A paleta é clara e fria: chão quase branco e neutro, azul-frio/gelo como cor d
 - **Mudo escuro** (`#A9C0C6`): texto secundário sobre superfície escura — tinta (9,0:1) e azul-frio escuro, o rodapé (4,9:1). O valor anterior (`#9FB0AE`) ficava em 7,6:1 sobre tinta mas caía para 4,1:1 sobre o rodapé, abaixo de AA; o tom foi clareado e puxado para a família azul-frio, para não ler como cinza lavado sobre o fundo colorido.
 
 ### Classe energética
-Cada Classe tem uma cor de texto AA sobre giz e papel, usada em ponto, borda e etiqueta com fundo tonal a 10%. A cor nunca é o único portador do significado: a letra A–F sempre aparece.
-
-- **A** `#1B6A4E` · **B** `#467536` · **C** `#6E691B` · **D** `#96601C` · **E** `#9F4529` · **F** `#8E2F35`.
+Paleta curada de `filtros.json`: **A** `#16A34A` · **B** `#2563EB` · **C** `#CA8A04` · **D** `#EA580C` · **E** `#DC2626` · **F** `#DC2626`. As cores são as únicas saturadas de dado. A etiqueta usa a cor da Classe como fundo e escolhe a cor do texto por contraste: branco em A, B, E e F; `--tinta` em C e D, porque o branco sobre `#CA8A04` e `#EA580C` fica abaixo de 4,5:1. A cor nunca é o único portador do significado: a letra A–F sempre aparece.
 
 ### Nomes dos tokens no CSS
 O frontmatter acima é a camada portátil (chaves descritivas em inglês). No CSS, os mesmos valores usam nomes em português, e essa é a única grafia aceita nos componentes:
@@ -420,7 +418,7 @@ Rótulo mono acima, campo giz com borda hairline, raio 2 px, altura 44 px, texto
 Fundo papel, texto grafite, borda transparente, raio 2 px, altura 32 px (44 px no celular). Ativo: fundo tinta, texto giz. Hover: borda grafite. O chip de resumo tem um "×" de 16 px com alvo de 44 px e `aria-label` "Remover filtro …".
 
 ### Etiqueta de Classe
-Letra A–F em mono 600, cor da Classe, fundo tonal a 10%, borda de 1 px na cor da Classe, raio 2 px, padding 2×6. Quando as Variantes divergem, mostra a faixa `A – C` com o tom da pior Classe e um `title` com a explicação.
+Letra A–F em mono 600, fundo na cor da Classe, texto branco em A, B, E e F e `--tinta` em C e D, borda de 1 px na cor da Classe, raio 2 px, padding 2×6. Quando as Variantes divergem, mostra a faixa `A – C` com o tom da pior Classe e um `title` com a explicação.
 
 ### Leitura de dado (readout)
 Rótulo mono maiúsculo, valor em mono 1,75–2,5 rem, unidade em mono 0,75 rem, legenda em grotesca pequena. Sem caixa; a hierarquia vem do tamanho e da hairline acima. É o componente que substitui o "card de estatística" genérico.

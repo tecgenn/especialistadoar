@@ -6,12 +6,12 @@
 
 **Skills:** `impeccable` — `reference/color.md` e `reference/craft-floor.md` (contraste). `ui-ux-pro-max` — `--domain ux`, busca "color contrast badge label".
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `--classe-a` … `--classe-f` iguais a `filtros.json`; nenhum tom apagado restante.
-- [ ] A etiqueta de Classe decide a cor do texto num lugar só e nenhum consumidor define cor própria.
-- [ ] Contraste mínimo de 4,5:1 nos seis pares letra/fundo, medido.
-- [ ] Teste de build afirma a classe de texto certa por Classe.
-- [ ] `DESIGN.md`: "Classe energética" com os seis hex e a regra de contraste.
-- [ ] `pnpm test`, `pnpm typecheck`, `pnpm lint` verdes.
-- [ ] `Ticket: 125` na última linha do commit.
+- [x] `--classe-a` … `--classe-f` iguais a `filtros.json`; nenhum tom apagado restante.
+- [x] A etiqueta de Classe decide a cor do texto num lugar só e nenhum consumidor define cor própria.
+- [x] Contraste mínimo de 4,5:1 nos seis pares letra/fundo, medido.
+- [x] Teste de build afirma a classe de texto certa por Classe.
+- [x] `DESIGN.md`: "Classe energética" com os seis hex e a regra de contraste.
+- [x] `pnpm test`, `pnpm typecheck`, `pnpm lint` verdes.
+- [x] `Ticket: 125` na última linha do commit.

@@ -385,12 +385,8 @@
   padding: 2px 6px;
   border: 1px solid var(--cor-classe, var(--linha));
   border-radius: var(--raio-xs);
-  background: color-mix(
-    in srgb,
-    var(--cor-classe, var(--linha)) 10%,
-    var(--giz)
-  );
-  color: var(--cor-classe, var(--tinta));
+  background: var(--cor-classe, var(--linha));
+  color: var(--cor-texto-classe, var(--giz));
   font-family: var(--fonte-mono);
   font-size: var(--texto-rotulo);
   font-weight: var(--peso-semi);
@@ -401,26 +397,32 @@
 
 .etiqueta-classe[data-classe="A"] {
   --cor-classe: var(--classe-a);
+  --cor-texto-classe: var(--giz);
 }
 
 .etiqueta-classe[data-classe="B"] {
   --cor-classe: var(--classe-b);
+  --cor-texto-classe: var(--giz);
 }
 
 .etiqueta-classe[data-classe="C"] {
   --cor-classe: var(--classe-c);
+  --cor-texto-classe: var(--tinta);
 }
 
 .etiqueta-classe[data-classe="D"] {
   --cor-classe: var(--classe-d);
+  --cor-texto-classe: var(--tinta);
 }
 
 .etiqueta-classe[data-classe="E"] {
   --cor-classe: var(--classe-e);
+  --cor-texto-classe: var(--giz);
 }
 
 .etiqueta-classe[data-classe="F"] {
   --cor-classe: var(--classe-f);
+  --cor-texto-classe: var(--giz);
 }
 
 /* --- Leitura de dado ---------------------------------------------------

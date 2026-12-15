@@ -18,8 +18,8 @@ and every other ticket is `done`. The Fase 13 addendum closed at #123/#124 on 20
 The **Fase 14** spec and tickets were written on 2026-12-14 from a closed grill with a
 discardable prototype: `.scratch/especialista-do-ar/spec-fase14.md` and tickets
 **#125–#133** (cards, catalog, table, advanced search, class palette, hero slider, two
-model fixes, QA). None started yet; the frontier is **#125**, **#126**, **#131** and
-**#132** — every one of them unblocked.
+model fixes, QA). **#125** is done; the frontier is **#126**, **#131** and **#132** —
+every one of them unblocked.
 
 Out of ticket (2026-12-11): review of the skills/test refactor. Done: Fraunces removed (three
 voices, 130 KB budget), `update-project-state` down to four steps, `/review-docs` added,
@@ -102,3 +102,4 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **122** (2026-12-09) — Comparação e Assistente: cartão compartilhado nas ilhas: Comparação: slots preenchidos são o Cartão de Aparelho compartilhado (formato `slot`) — sem foto, com placa completa (marca, modelo, capacidade, IDRS, Classe), "Ver análise" (quando há), "Ver ficha técnica", faixa da Oferta…
 - **123** (2026-12-10) — QA, documentação e fechamento do adendo: QA final do adendo em navegador real nas sete larguras (320/390/414/768/1024/1440/1920 px) na home, no catálogo, na comparação e no Assistente: `scrollWidth === innerWidth` em todas (0 px)
 - **124** (2026-12-09) — Nova Análise pelo script: dossiê, imagens e link: `pnpm selecao` → **Nova Análise** recebe uma pasta de dossiê (`dossie.json` com `aparelhoId`, `slug`, `titulo`, `descricao`, `data`, `imagem`, `imagemAlt` e `imagens` de `{ arquivo, alt, foco?, legenda?, abertura? }`; `corpo.md`…
+- **125** (2026-12-14) — Classe: paleta vibrante única e texto por contraste: os tokens `--classe-a` … `--classe-f` passam à paleta curada de `filtros.json` e a etiqueta de Classe decide a cor do texto (branco em A, B, E e F; `--tinta` em C e D) num único lugar.

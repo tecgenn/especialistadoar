@@ -178,15 +178,17 @@ describe("CSS dos primitivos", () => {
     );
   });
 
-  it("pinta a etiqueta de Classe com fundo tonal a 10%", () => {
+  it("decide a cor do texto da etiqueta por Classe", () => {
     const etiqueta = bloco(primitivosCss, ".etiqueta-classe");
-    expect(etiqueta).toContain("background: color-mix(");
-    expect(etiqueta).toContain("10%");
+    expect(etiqueta).toContain("background: var(--cor-classe");
+    expect(etiqueta).toContain("color: var(--cor-texto-classe");
     for (const classe of ["A", "B", "C", "D", "E", "F"]) {
       expect(primitivosCss).toContain(
         `.etiqueta-classe[data-classe="${classe}"]`,
       );
     }
+    expect(primitivosCss).toContain("--cor-texto-classe: var(--tinta)");
+    expect(primitivosCss).toContain("--cor-texto-classe: var(--giz)");
   });
 
   it("faz a leitura de dado sem caixa e a régua com hairline", () => {

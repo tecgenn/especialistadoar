@@ -72,12 +72,12 @@
   --frio-lavado: #e3eff0;
 
   /* Classe energética: cada cor é AA sobre giz e papel. */
-  --classe-a: #1b6a4e;
-  --classe-b: #467536;
-  --classe-c: #6e691b;
-  --classe-d: #96601c;
-  --classe-e: #9f4529;
-  --classe-f: #8e2f35;
+  --classe-a: #16a34a;
+  --classe-b: #2563eb;
+  --classe-c: #ca8a04;
+  --classe-d: #ea580c;
+  --classe-e: #dc2626;
+  --classe-f: #dc2626;
 
   --classe-a-lavado: color-mix(in srgb, var(--classe-a) 10%, var(--giz));
   --classe-b-lavado: color-mix(in srgb, var(--classe-b) 10%, var(--giz));
