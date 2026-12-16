@@ -771,6 +771,11 @@ function conferirHomeHub(html: string): void {
   expect(simulador).toContain('min="8"');
   expect(simulador).toContain('max="60"');
   expect(simulador).toContain('aria-valuetext="16 metros quadrados"');
+  expect(simulador).toContain('class="hero-area-valor-pilula"');
+  expect(simulador).toContain("16<!-- --> m²</span>");
+  expect(simulador).toContain(
+    '<label class="hero-area-rotulo" for="hero-area">Área</label>',
+  );
   expect(simulador).toContain('class="hero-area-marcas"');
   expect(simulador.match(/style="left:/g) ?? []).toHaveLength(14);
   expect(simulador).toContain("Descubra quantos BTUs o seu ambiente precisa");

@@ -125,7 +125,11 @@ export default function SimuladorHero({ resumos }: Props) {
             <label className="hero-area-rotulo" htmlFor="hero-area">
               Área
             </label>
-            <span className="hero-area-valor">{formatarNumero(area)} m²</span>
+            <span className="hero-area-valor">
+              <span className="hero-area-valor-pilula">
+                {formatarNumero(area)} m²
+              </span>
+            </span>
           </div>
           <div className="hero-area-trilho">
             <span

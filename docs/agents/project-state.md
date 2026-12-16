@@ -17,8 +17,8 @@ The Fase 13 addendum closed at #123/#124 on 2026-12-10.
 The **Fase 14** spec and tickets were written on 2026-12-14 from a closed grill with a
 discardable prototype: `.scratch/especialista-do-ar/spec-fase14.md` and tickets
 **#125–#133** (cards, catalog, table, advanced search, class palette, hero slider, two
-model fixes, QA). **#125–#130** are done; the frontier is **#131** and **#132** — both
-unblocked. **#133** (QA final) waits for all of them.
+model fixes, QA). **#125–#131** are done; the frontier is **#132** — unblocked.
+**#133** (QA final) waits for all of them.
 **#101** (Atualização da Análise Samsung WindFree AI Pro) remains `claimed` outside
 Fase 14.
 
@@ -108,3 +108,4 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **128** (2026-12-15) — Cartão de Aparelho: logo por área óptica, Tipo "Split" e faixa de oferta V1: o logo da marca passa a ter área constante (1320 px² com foto, 900 px² sem foto) em vez de altura fixa, o Tipo mostra "Split" para qualquer dado que comece com "Split", e a faixa da Oferta ganha dois links para o mesmo destino — badge da loja à esquerda e botão "Ver oferta" com seta à direita, azul-frio no hover e no foco —, sem link aninhado.
 - **129** (2026-12-15) — Home: Aparelhos em destaque com quatro cartões e seleção até quatro: a vitrine da home monta até quatro cartões no formato compacto cinza em grade 4/2/1 com teto de 20 rem e cartão centralizado, a seleção aceita quatro ids nos destaques e no catálogo, e o script barra o quinto com aviso que nomeia a tela, a posição e o limite.
 - **130** (2026-12-15) — Catálogo: cartões compactos, sem foto, quatro por linha: a vitrine de `/aparelhos/` usa o Cartão de Aparelho `retangular` no formato compacto sem foto — cabeçalho com marca e modelo, faixa de três dados (Capacidade, IDRS e Classe) com rótulo em mono e hairline, tipo no pé, ações e Oferta — em grade 4/2/1 com teto de 20 rem e cartão centralizado; o limite de 4 continua e o quinto id é barrado.
+- **131** (2026-12-16) — Hero: o slider da área como instrumento: o `#hero-area` troca o desenho nativo por trilho pontilhado de 3 px, preenchimento em gradiente brisa → azul-frio até a alça vertical de 16 × 34 px com borda de 2 px em azul-frio e raio de 6 px (WebKit e Firefox) e o valor numa pílula azul-frio com texto branco em mono tabular; teclado (setas, Home, End), foco ciano e reduced-motion preservados, sem texto nem cálculo novos.

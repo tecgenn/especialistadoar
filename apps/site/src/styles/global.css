@@ -4125,7 +4125,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   height: 11px;
   background: var(--grafite);
 }
-
 .hero-area-campo {
   position: relative;
   z-index: 2;
@@ -4135,6 +4134,14 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   appearance: none;
   background: transparent;
   cursor: pointer;
+  /* O trilho pontilhado, o gradiente de preenchimento e a alça vivem em
+     pseudo-elementos de navegador: as medidas da alça (16 × 34 px com 2 px
+     de borda) e o deslocamento nativo do retângulo (18 px de raio) são
+     repetidas aqui para a pontinha de cálculo cair na linha do valor. */
+  --hero-alca: 34px;
+  --hero-largura-alca: 16px;
+  --hero-inicio: calc(9px - (var(--hero-alca) - var(--hero-largura-alca)) / 2);
+  --hero-fim: calc(100% - var(--hero-inicio));
 }
 
 .hero-area-campo::-webkit-slider-runnable-track {
@@ -4142,16 +4149,40 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   background: transparent;
 }
 
-/* O marcador é o detalhe de brisa do console: preenchimento frio com o
-   contorno azul-frio, que sustenta o alvo sobre o giz. */
+/* Trilho pontilhado de 3 px: o trilho é transparente e a lista é um
+   pseudo-elemento, então o cor e o gap são os mesmos em WebKit e Firefox. */
+.hero-area-campo::-webkit-slider-runnable-track::before,
+.hero-area-campo::-moz-range-track::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 3px;
+  border-top: 3px dotted var(--grafite);
+  transform: translateY(-50%);
+}
+
+/* Preenchimento em gradiente brisa → azul-frio, terminando na alça. */
+.hero-area-campo::-webkit-slider-runnable-track::after,
+.hero-area-campo::-moz-range-track::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--hero-inicio) var(--hero-fim);
+  top: 50%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--brisa), var(--azul-frio));
+  transform: translateY(-50%);
+}
+
+/* Alça vertical de 16 × 34 px, borda de 2 px em azul-frio e raio de 6 px. */
 .hero-area-campo::-webkit-slider-thumb {
   appearance: none;
-  width: 18px;
-  height: 18px;
-  margin-top: 13px;
+  width: var(--hero-largura-alca);
+  height: var(--hero-alca);
+  margin-top: calc(var(--hero-alca) / 2 - 13px);
   border: 2px solid var(--azul-frio);
-  border-radius: 50%;
-  background: var(--brisa);
+  border-radius: 6px;
+  background: var(--giz);
 }
 
 .hero-area-campo::-moz-range-track {
@@ -4160,11 +4191,28 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .hero-area-campo::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+  width: var(--hero-largura-alca);
+  height: var(--hero-alca);
   border: 2px solid var(--azul-frio);
-  border-radius: 50%;
-  background: var(--brisa);
+  border-radius: 6px;
+  background: var(--giz);
+}
+
+/* Valor numa pílula azul-frio, texto branco em mono tabular. O texto é o
+   de hoje (o mesmo `formatarNumero` e a mesma unidade), só muda de forma. */
+.hero-area-valor-pilula {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--azul-frio);
+  color: var(--giz);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-unidade);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .hero-area-limites {
