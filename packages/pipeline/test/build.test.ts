@@ -14,7 +14,7 @@ import { CAPACIDADE_BTU } from "../src/anomalias.ts";
 import { runBuild } from "../src/build.ts";
 import { type Manifest, sha256Hex } from "../src/ingest.ts";
 import { escreverJsonl } from "../src/jsonl.ts";
-import { COLUNA_IDRS } from "../src/normalize.ts";
+import { COLUNA_IDRS, normalizarModelo } from "../src/normalize.ts";
 
 const fixturePath = fileURLToPath(
   new URL("./fixtures/amostra.csv", import.meta.url),
@@ -25,6 +25,9 @@ const anomaliasFixturePath = fileURLToPath(
 );
 const exportVersadaPath = fileURLToPath(
   new URL("../../../data/raw/inmetro-export-2026-10-12.csv", import.meta.url),
+);
+const exportacaoAtualPath = fileURLToPath(
+  new URL("../../../data/raw/inmetro-export-2026-11-25.csv", import.meta.url),
 );
 const excecoesReaisPath = fileURLToPath(
   new URL("../../../data/excecoes-manuais.jsonl", import.meta.url),
@@ -64,6 +67,17 @@ function buildExportacaoRealComCuradoria(): ReturnType<typeof runBuild> {
     source: exportVersadaPath,
     origem: "teste",
     obtidoEm: "2026-10-12",
+    reportsDir: join(dataDir, "reports"),
+  });
+}
+
+function buildExportacaoAtualComCuradoria(): ReturnType<typeof runBuild> {
+  copyFileSync(excecoesReaisPath, join(dataDir, "excecoes-manuais.jsonl"));
+  return runBuild({
+    dataDir,
+    source: exportacaoAtualPath,
+    origem: "teste",
+    obtidoEm: "2026-11-25",
     reportsDir: join(dataDir, "reports"),
   });
 }
@@ -252,6 +266,58 @@ describe("runBuild — Anomalias", () => {
   it("não sinaliza unidade no texto nem campo vazio", () => {
     const { anomalias } = buildCom(anomaliasFixturePath);
     expect(anomalias.some((anomalia) => anomalia.valor === "290G")).toBe(false);
+  });
+});
+
+describe("runBuild — modelos sem descrição da exportação", () => {
+  const MODELOS_CORRIGIDOS = [
+    {
+      linha: 2372,
+      marca: "DG IMPORTS",
+      original: "#02- DG ? AL-36/DR - Ar  Condicionado (Air Conditioner)",
+      corrigido: "#02- DG AL-36/DR",
+    },
+    {
+      linha: 4296,
+      marca: "BADAN",
+      original: "Window Air Conditioner - Ar  Condicionado (Air Conditioner)",
+      corrigido: "Janela 12.000 BTU/h",
+    },
+  ];
+
+  it("aplica as duas Exceções manuais da Versão atual", () => {
+    const { registros } = buildExportacaoAtualComCuradoria();
+    for (const esperado of MODELOS_CORRIGIDOS) {
+      const registro = registros.find((item) => item.linha === esperado.linha);
+      expect(registro?.oficial.Modelo).toBe(esperado.corrigido);
+    }
+  });
+
+  it("a regra de formato tira a descrição repetida do Modelo", () => {
+    const { registros } = buildCom(exportacaoAtualPath);
+    for (const esperado of MODELOS_CORRIGIDOS) {
+      const registro = registros.find((item) => item.linha === esperado.linha);
+      expect(registro?.oficial.Modelo).toBe(
+        normalizarModelo(esperado.original),
+      );
+      expect(registro?.oficial.Modelo).not.toContain(
+        "Ar Condicionado (Air Conditioner)",
+      );
+    }
+  });
+
+  it("não publica modelo com a descrição da exportação nem '?'", () => {
+    const { consulta } = buildExportacaoAtualComCuradoria();
+    for (const item of consulta) {
+      expect(item.modelo).not.toContain("Ar Condicionado (Air Conditioner)");
+      expect(item.modelo).not.toContain("?");
+    }
+    expect(consulta.find((item) => item.marca === "DG IMPORTS")?.modelo).toBe(
+      "#02- DG AL-36/DR",
+    );
+    expect(consulta.find((item) => item.marca === "BADAN")?.modelo).toBe(
+      "Janela 12.000 BTU/h",
+    );
   });
 });
 

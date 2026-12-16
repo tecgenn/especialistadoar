@@ -146,7 +146,11 @@ nova exportação CSV
   vem um inteiro sem separador (a exportação perdeu a vírgula), o ponto decimal é
   recolocado após o primeiro dígito (`55` → `5,5`, `62` → `6,2`, `33` → `3,3`);
   decimais legítimos passam intactos. É regra de formato aplicada a toda Versão,
-  não Exceção manual (ADR-0017).
+  não Exceção manual (ADR-0017). A coluna **Modelo** perde o sufixo repetido da
+  exportação `- Ar Condicionado (Air Conditioner)` por regra de formato
+  (`normalizarModelo`, ticket 132); a Exceção manual fica só onde o texto restante
+  é irrecuperável — o `?` ilegível da Linha 2372 e a Linha 4296, que não traz
+  modelo — e cita a fonte do texto publicado no `motivo` e na `fonte`.
 - **anomalias** — sinaliza valores fora do padrão (não-numérico em campo numérico,
   colunas desalinhadas) e valores numericamente válidos, mas implausíveis para a
   coluna, por uma tabela de regras de plausibilidade (`valor_implausivel`). A regra
