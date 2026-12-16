@@ -287,26 +287,28 @@ nova exportação CSV
   catálogo, nos chips de Capacidade — desde o ticket 126 são as seis
   capacidades exatas curadas, não faixas. A faixa "Cobertura da base" (contagens
   de Aparelhos, marcas e capacidades) saiu no ticket 105; abaixo do hero vem a
-  seção única de **Aparelhos em destaque** (tickets 96, 107 e 114 — substitui
-  "Capacidades populares" e "Marcas populares", e vive em
+  seção única de **Aparelhos em destaque** (tickets 96, 107, 114 e 129 —
+  substitui "Capacidades populares" e "Marcas populares", e vive em
   `components/HomeDestaques.astro`): **Aparelho em destaque** é o Aparelho com
   Análise publicada (com imagem de abertura) **e** ao menos uma Oferta; a seção
   tem capacidade no cabeçalho (chips com 2+ capacidades, rótulo estático com uma
   só), todos os painéis no HTML e um script inline que só esconde os inativos.
-  Os cartões são iguais dentro da capacidade (até 3, os três mais recentes em
-  Análise) e usam o **Cartão de Aparelho** compartilhado no formato `retrato`
-  (ticket 119 — `src/lib/cartao-aparelho.ts`, `components/cartao-aparelho/`),
-  com foto da Análise num quadro de altura fixa e imagem inteira (`object-fit: contain`, ponto focal pelo campo opcional `imagemFoco` da Análise, ticket 113), a placa de dados oficiais (`Marca:`
-  em logotipo normalizado por área óptica — `tamanhoOpticoDoLogo`, 1320 px² com
-  foto e 900 px² sem foto, ticket 128 —, `Modelo:` com o rótulo acima do valor,
-  `Capacidade:`, `IDRS:` e `Classe:` fechando a placa na mesma linha e `Tipo:`
-  mostrando "Split" quando o dado começa com "Split"), sem o título da Análise,
-  e dois botões lado a lado ("Ver análise" e "Ver ficha técnica"); a Oferta fecha
-  o cartão numa faixa de largura inteira com hairline no topo (V1, ticket 128):
-  badge da loja à esquerda e "Ver oferta" à direita como dois links para o mesmo
-  destino — o badge com nome acessível próprio e o botão neutro em repouso que
-  fica `--azul-frio` com texto branco no hover e no foco, com seta à direita.
-  O painel fecha com "Ver todos de N BTU/h". A grade estática de **Análises em
+  Os cartões são iguais dentro da capacidade (até 4; sem seleção curada, os mais
+  recentes em Análise) e usam o **Cartão de Aparelho** compartilhado no formato
+  `compacto` (ticket 129 — `src/lib/cartao-aparelho.ts`,
+  `components/cartao-aparelho/`), com o fundo cinza, a foto quadrada de 84 px ao
+  lado da marca (logotipo normalizado por área óptica — `tamanhoOpticoDoLogo`,
+  1320 px² com foto e 900 px² sem foto, ticket 128 — e modelo em texto), a placa
+  2×2 (`Capacidade:`, `IDRS:`, `Classe:` e `Tipo:` mostrando "Split" quando o dado
+  começa com "Split"), sem o título da Análise, e dois botões lado a lado ("Ver
+  análise" e "Ver ficha técnica"); a Oferta fecha o cartão numa faixa de largura
+  inteira com hairline no topo (V1, ticket 128): badge da loja à esquerda e "Ver
+  oferta" à direita como dois links para o mesmo destino — o badge com nome
+  acessível próprio e o botão neutro em repouso que fica `--azul-frio` com texto
+  branco no hover e no foco, com seta à direita. A grade tem 4/2/1 colunas em
+  ≥1024, 640–1023 e <640 px, com teto de 20 rem por cartão, centralizado na
+  célula; os cartões da mesma linha mantêm a mesma altura. O painel fecha com
+  "Ver todos de N BTU/h". A grade estática de **Análises em
   destaque** e `AnalisesDestaque` saem no #114: a leitura continua em
   `/analises/`, no menu e no cartão. A chamada do Assistente saiu da home no
   ticket 98: repetia a estimativa do hero sem acrescentar fatores, conta aberta
@@ -354,8 +356,8 @@ nova exportação CSV
   `nivelTitulo` para acompanhar a hierarquia da página que a recebe. `pnpm verificar-links` confere os links sob demanda e imprime
   URL/loja/motivo dos quebrados, sem falhar. Ver ADR-0010 e ADR-0014.
 - **Seleção de vitrines** — `apps/site/selecao.json`, site-only como os demais
-  insumos curados, escolhe 1 Aparelho por capacidade no hero, até 3 por
-  capacidade na home e no Assistente (mesma lista) e até 3 no catálogo. O módulo
+  insumos curados, escolhe 1 Aparelho por capacidade no hero, até 4 por
+  capacidade na home e no Assistente (mesma lista) e até 4 no catálogo. O módulo
   puro `src/lib/selecao.ts` valida o schema contra a base, as Análises e as
   Ofertas: id mal formado/inexistente, Aparelho sem Análise com imagem ou sem
   Oferta, id repetido, lista acima do limite e capacidade não comercial/fora de
@@ -366,8 +368,8 @@ nova exportação CSV
   seam de teste) e a home consome a seleção em `lib/home.ts`. O script
   `scripts/selecao.ts` (`pnpm selecao`) abre o menu por teclas (links
   quebrados, hero, destaques, catálogo, Ofertas, Nova Análise e Excluir Análise),
-  com o limite de cada tela no enunciado — 1 no hero, até 3 nos destaques e no
-  catálogo, barrado na hora — e aceita subcomandos não interativos (`listar`, `verificar-links`, `definir-hero`,
+  com o limite de cada tela no enunciado — 1 no hero, até 4 nos destaques e no
+  catálogo, barrado na hora com aviso que nomeia a tela, a posição e o limite — e aceita subcomandos não interativos (`listar`, `verificar-links`, `definir-hero`,
   `definir-destaques`, `definir-catalogo`, `editar-oferta`, `nova-analise`),
   sempre validando antes de gravar; não publica nem commita.
 - **Nova Análise (dossiê → MDX + assets + Oferta)** — o ticket 124 fecha o fluxo
@@ -429,11 +431,11 @@ nova exportação CSV
   mapa `aparelhoId → { titulo, url }`; as linhas analisadas ganham destaque
   (fundo e barra do Ticket 127, sem selo) e a tabela respeita a
   ordenação escolhida — sem promover analisados ao topo. Os analisados viram a
-  vitrine **"Aparelhos em destaque"** **fora** da `<table>`: até três **Cartões
+  vitrine **"Aparelhos em destaque"** **fora** da `<table>`: até quatro **Cartões
   de Aparelho** no formato `retangular`, sem foto, montados no build a partir da
   seleção site-only (`catalogo`) e já presentes no HTML antes de o
   `consulta.json` carregar. Sem seleção, a ilha usa `montarVitrine` como rede de
-  segurança no cliente — compatíveis, similares e recência, limitada a três
+  segurança no cliente — compatíveis, similares e recência, limitada a quatro
   cartões. A legenda num slot de altura reservada explica quando os cartões
   estão fora do recorte (nomeando a marca filtrada) ou que é uma seleção
   editorial; o bloco não entra na contagem, na ordenação nem no "Mostrar mais".
@@ -447,7 +449,7 @@ nova exportação CSV
 
 - **shell global** — `apps/site/src/layouts/Base.astro` (ticket 67) é a moldura de todas as rotas: `<html lang="pt-BR">`, skip link como primeiro focável, cabeçalho sticky de 64/72 px só com o nome em Schibsted Grotesk (o símbolo do #111 foi retirado em 2026-12-02, a pedido da direção) e o H1 da home na grotesca, a mesma voz do resto da página, navegação com ícone de 18 px + rótulo (`aria-current="page"`, barra ciano de 2 px e fundo lavado no item ativo; abaixo de 900 px, o menu sanduíche do ticket 112, com painel de giz, `aria-expanded`, `Esc` e devolução de foco) e a exceção da capa (ticket 111): só a home declara `data-capa="sim"` e, sem `backdrop-filter`, pinta a banda `--profundo` sob a barra marfim até 24 px de rolagem, quando vira giz sólida com tinta escura; sem JS nasce sólida. O rodapé é em azul-frio escuro com proveniência e Versão da tabela, institucionais e o bloco único de Transparência (ticket 100), com uma **imagem de fundo** `aria-hidden` em AVIF primário e WebP fallback (`src/assets/footer/`), `loading="lazy"` e `decoding="async"`, atrás do conteúdo (`position:absolute` + `z-index:-1`; o `.site-footer` isola o stack), além de `theme-color`/Open Graph/Twitter completos (ticket 86): `og:type` (`website`, e `article` na Análise), `og:title`, `og:description` obrigatória, `og:site_name`, `og:locale`, `twitter:card`/`twitter:title`/`twitter:description`. A prop `largura` (`shell`, `leitura`, `ampla`, `capa`) define a coluna do `main`: shell de 90 rem na ficha, comparação e Assistente; 68 ch nos artigos e institucionais; ampla no catálogo, que alinha cabeçalho, conteúdo e rodapé sem teto; e capa na home (ticket 113), que zera teto e padding do `main` para o campo do hero atravessar a viewport, com o conteúdo voltando à shell por dentro. Título, description, canonical e JSON-LD continuam vindo de cada página. `og:image` só é emitido pela Análise que tem imagem real de abertura (URL absoluta gerada com `getImage`, 1200 px, com `og:image:alt` e `twitter:image`); nenhuma rota inventa imagem. O `BreadcrumbList` vem do helper puro `src/lib/seo.ts` (`jsonLdDaTrilha`), alimentado pela mesma lista do primitivo `Trilha` na ficha e na Análise, em URL absoluta e com a URL canônica fechando a lista. A direção visual (instrumento de climatização, três vozes de matéria — grotesca (interface, H1, títulos e assinatura da marca), serifa (leitura) e mono (medida) —, paleta azul-frio, acento ciano de foco, sem tema escuro — só o campo da capa — e sem biblioteca de animação) fica registrada em **ADR-0025**, com `DESIGN.md` como contrato de tokens, componentes e medidas reais.
 
-- **cartão de Aparelho compartilhado** — `src/lib/cartao-aparelho.ts` (ticket 119) é o contrato puro do cartão que apresenta um Aparelho nas vitrines: `aparelhoId`, marca, modelo, capacidade exata, Classes, IDRS e, opcionalmente, a Análise (URL, título, `imagemAlt`, `imagemFoco`) e as Ofertas exibidas, mais o `formato` (`retrato` | `retangular` | `slot`). Uma folha de estilo só (o bloco `.cartao-aparelho*` de `global.css`) e duas implementações finas com o mesmo HTML: `components/cartao-aparelho/CartaoAparelho.astro` (build, com a foto resolvida por `astro:assets`) e `CartaoAparelhoIsla.tsx` (ilhas, com a foto já otimizada em `src`/`largura`/`altura` e `children` para o conteúdo do formato `slot`). A home usa a versão Astro e continua sem hidratação; o primitivo React é consumido dentro das ilhas existentes do catálogo, da Comparação e do Assistente, sem ilha nova. Os espelhos React `LogoMarcaIsla`/`LogoLojaIsla` leem `lib/marcas.ts`, `lib/lojas.ts` e os mesmos SVGs oficiais. Os testes são `test/cartao-aparelho-build.test.ts` (fixture `test/cartao-aparelho-fixture/`, os três formatos) e `test/cartao-aparelho-ilha.test.tsx`.
+- **cartão de Aparelho compartilhado** — `src/lib/cartao-aparelho.ts` (ticket 119) é o contrato puro do cartão que apresenta um Aparelho nas vitrines: `aparelhoId`, marca, modelo, capacidade exata, Classes, IDRS e, opcionalmente, a Análise (URL, título, `imagemAlt`, `imagemFoco`) e as Ofertas exibidas, mais o `formato` (`retrato` | `compacto` | `retangular` | `slot`). Uma folha de estilo só (o bloco `.cartao-aparelho*` de `global.css`) e duas implementações finas com o mesmo HTML: `components/cartao-aparelho/CartaoAparelho.astro` (build, com a foto resolvida por `astro:assets`) e `CartaoAparelhoIsla.tsx` (ilhas, com a foto já otimizada em `src`/`largura`/`altura` e `children` para o conteúdo do formato `slot`). A home usa a versão Astro e continua sem hidratação; o primitivo React é consumido dentro das ilhas existentes do catálogo, da Comparação e do Assistente, sem ilha nova. Os espelhos React `LogoMarcaIsla`/`LogoLojaIsla` leem `lib/marcas.ts`, `lib/lojas.ts` e os mesmos SVGs oficiais. Os testes são `test/cartao-aparelho-build.test.ts` (fixture `test/cartao-aparelho-fixture/`, os quatro formatos) e `test/cartao-aparelho-ilha.test.tsx`.
 
 - **primitivos de interface** — `apps/site/src/components/primitivos/` (ticket 68) é o vocabulário compartilhado das páginas, todo em Astro estático e sem hidratação: `Botao`, `Campo`, `Selecao`, `ChipFiltro`, `ChipResumo`, `EtiquetaClasse`, `Leitura`, `ReguaSecao`, `Trilha`, `Aviso`, `EstadoVazio`, `Icone`, `LogoLoja`, `OfertaCartao` e `CabecalhoDeSecao` (ticket 102 — ícone de linha num tile hairline ao lado do `h2`, lead opcional e slot de ações, usado pelas seções da home). O CSS vive numa camada só (`src/styles/primitivos.css`, importada por `global.css` depois de `base.css`), com os tokens de `tokens.css` e os mesmos 44 px, raio de 2 px e foco ciano do resto do site. O contrato puro fica em `src/lib/primitivos.ts` (a etiqueta de Classe a partir das Classes das Variantes — faixa com a pior — e os ids de ajuda/erro do campo) e `src/lib/icones.ts` (20 ícones de linha em `d` de `<path>`, traço de 1,5 px, `currentColor`, `aria-hidden`; nome desconhecido falha o build). Nenhum primitivo cria ilha, `client:` ou `<script>`; o seam de renderização `apps/site/test/primitivos-build.test.ts` constrói o fixture `apps/site/test/primitivos-fixture/` com o Astro real e confere o HTML — labels, `aria-describedby`, `aria-invalid`, `aria-pressed`, `aria-current` e estados de erro, seleção e desabilitado.
 

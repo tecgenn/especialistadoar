@@ -32,7 +32,7 @@ const idsDaBase = new Set((aparelhosJson as Aparelho[]).map((a) => a.id));
 const analisados = mapaAnalisados(analises, idsDaBase);
 
 // A vitrine do catálogo (ticket 121) é montada no build a partir da seleção
-// site-only: até três cartões fixos, no formato `retangular` sem foto. A validação
+// site-only: até quatro cartões fixos, no formato `retangular` sem foto. A validação
 // é a mesma da home — id inexistente, Análise sem imagem ou Aparelho sem Oferta
 // falham o build. A lista vazia devolve a posição à regra automática, que a ilha
 // resolve no cliente para continuar seguindo o recorte.
