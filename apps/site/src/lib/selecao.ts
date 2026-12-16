@@ -14,10 +14,10 @@ import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
 import type { Analise } from "./analises.ts";
 import { type Oferta, validarOfertas } from "./ofertas.ts";
 
-/** Limites de cada posição: 1 no hero, 3 na home/Assistente e 3 no catálogo. */
+/** Limites de cada posição: 1 no hero, 4 na home/Assistente e 4 no catálogo. */
 export const LIMITE_HERO = 1;
-export const LIMITE_DESTAQUES = 3;
-export const LIMITE_CATALOGO = 3;
+export const LIMITE_DESTAQUES = 4;
+export const LIMITE_CATALOGO = 4;
 
 /** A capacidade inicial do hero; sem escolha, o build avisa. */
 export const CAPACIDADE_INICIAL_HERO = 12000;
@@ -26,9 +26,9 @@ export const CAPACIDADE_INICIAL_HERO = 12000;
 export interface Selecao {
   /** Capacidade (BTU/h) → `id` do Aparelho ou `null` (monitorada, sem card). */
   hero: Record<string, string | null>;
-  /** Capacidade (BTU/h) → até 3 ids; lista vazia é "usa a regra automática". */
+  /** Capacidade (BTU/h) → até 4 ids; lista vazia é "usa a regra automática". */
   destaques: Record<string, string[]>;
-  /** Até 3 ids globais; lista vazia é "usa a regra automática". */
+  /** Até 4 ids globais; lista vazia é "usa a regra automática". */
   catalogo: string[];
 }
 

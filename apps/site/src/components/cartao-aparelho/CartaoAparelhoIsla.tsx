@@ -71,21 +71,38 @@ export default function CartaoAparelhoIsla({
         </span>
       ) : null}
 
+      {cartao.formato === "compacto" ? (
+        <div className="cartao-aparelho-ident">
+          {mostraLogoDaMarca(cartao) ? (
+            <LogoMarcaIsla marca={cartao.marca} area={areaLogo} />
+          ) : (
+            <span className="marca-logo-fallback">{cartao.marca.trim()}</span>
+          )}
+          <p className="cartao-aparelho-modelo">{cartao.modelo}</p>
+        </div>
+      ) : null}
+
       <dl className="cartao-aparelho-placa">
-        <div className="cartao-aparelho-dado cartao-aparelho-dado--marca">
-          <dt>Marca:</dt>
-          <dd>
-            {mostraLogoDaMarca(cartao) ? (
-              <LogoMarcaIsla marca={cartao.marca} area={areaLogo} />
-            ) : (
-              <span className="marca-logo-fallback">{cartao.marca.trim()}</span>
-            )}
-          </dd>
-        </div>
-        <div className="cartao-aparelho-dado cartao-aparelho-dado--modelo">
-          <dt>Modelo:</dt>
-          <dd>{cartao.modelo}</dd>
-        </div>
+        {cartao.formato === "compacto" ? null : (
+          <>
+            <div className="cartao-aparelho-dado cartao-aparelho-dado--marca">
+              <dt>Marca:</dt>
+              <dd>
+                {mostraLogoDaMarca(cartao) ? (
+                  <LogoMarcaIsla marca={cartao.marca} area={areaLogo} />
+                ) : (
+                  <span className="marca-logo-fallback">
+                    {cartao.marca.trim()}
+                  </span>
+                )}
+              </dd>
+            </div>
+            <div className="cartao-aparelho-dado cartao-aparelho-dado--modelo">
+              <dt>Modelo:</dt>
+              <dd>{cartao.modelo}</dd>
+            </div>
+          </>
+        )}
         <div className="cartao-aparelho-dado cartao-aparelho-dado--capacidade">
           <dt>Capacidade:</dt>
           <dd>{formatarCapacidade(cartao.capacidadeBtu)}</dd>

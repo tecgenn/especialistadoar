@@ -17,10 +17,10 @@ The Fase 13 addendum closed at #123/#124 on 2026-12-10.
 The **Fase 14** spec and tickets were written on 2026-12-14 from a closed grill with a
 discardable prototype: `.scratch/especialista-do-ar/spec-fase14.md` and tickets
 **#125–#133** (cards, catalog, table, advanced search, class palette, hero slider, two
-model fixes, QA). **#125–#128** are done; the frontier is **#129**, **#131** and
-**#132** — every one of them unblocked. **#130** waits for #129, and **#133** (QA
-final) waits for all of them. **#101** (Atualização da Análise Samsung WindFree AI
-Pro) remains `claimed` outside Fase 14.
+model fixes, QA). **#125–#129** are done; the frontier is **#130**, **#131** and
+**#132** — every one of them unblocked. **#133** (QA final) waits for all of them.
+**#101** (Atualização da Análise Samsung WindFree AI Pro) remains `claimed` outside
+Fase 14.
 
 Out of ticket (2026-12-11): review of the skills/test refactor. Done: Fraunces removed (three
 voices, 130 KB budget), `update-project-state` down to four steps, `/review-docs` added,
@@ -106,3 +106,4 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **125** (2026-12-14) — Classe: paleta vibrante única e texto por contraste: os tokens `--classe-a` … `--classe-f` passam à paleta curada de `filtros.json` e a etiqueta usa fundo lavado a 10%, borda de 2 px e letra na variante forte (65% da cor + 35% de tinta) numa regra única de `[data-classe]`, herdada também pelo chip aceso; as seis razões letra/fundo passam de 4,5:1 (A 5,08 · B 6,92 · C 4,64 · D 4,57 · E/F 7,04).
 - **126** (2026-12-15) — Pesquisa avançada: seis capacidades exatas e o botão alinhado: os chips de capacidade viram as seis capacidades curadas e gravam `btu`, o `<select>` guarda todas as capacidades da base com "Todas as capacidades" vazio, a faixa de capacidade sai da interface (o link antigo com `btuMin`/`btuMax` continua filtrando, sem acender chip) e o botão "Pesquisa avançada" divide a linha do campo de busca com os mesmos 44 px em 320/390/768/1024/1440 px, sem deslocar a grade ao abrir o painel.
 - **128** (2026-12-15) — Cartão de Aparelho: logo por área óptica, Tipo "Split" e faixa de oferta V1: o logo da marca passa a ter área constante (1320 px² com foto, 900 px² sem foto) em vez de altura fixa, o Tipo mostra "Split" para qualquer dado que comece com "Split", e a faixa da Oferta ganha dois links para o mesmo destino — badge da loja à esquerda e botão "Ver oferta" com seta à direita, azul-frio no hover e no foco —, sem link aninhado.
+- **129** (2026-12-15) — Home: Aparelhos em destaque com quatro cartões e seleção até quatro: a vitrine da home monta até quatro cartões no formato compacto cinza em grade 4/2/1 com teto de 20 rem e cartão centralizado, a seleção aceita quatro ids nos destaques e no catálogo, e o script barra o quinto com aviso que nomeia a tela, a posição e o limite.

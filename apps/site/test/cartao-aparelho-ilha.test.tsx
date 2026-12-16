@@ -99,6 +99,24 @@ describe("Cartão de Aparelho na ilha", () => {
     expect(link.querySelector(".cartao-aparelho-oferta-icone")).not.toBeNull();
   });
 
+  it("renderiza o formato compacto com a marca e o modelo fora da placa", () => {
+    const { container } = render(
+      <CartaoAparelhoIsla
+        cartao={{ ...base, formato: "compacto" }}
+        imagem={{ src: "/_astro/foto.webp", largura: 720, altura: 480 }}
+      />,
+    );
+    expect(
+      container.querySelector(".cartao-aparelho--compacto"),
+    ).not.toBeNull();
+    expect(container.querySelector(".cartao-aparelho-foto")).not.toBeNull();
+    expect(container.querySelector(".cartao-aparelho-ident")).not.toBeNull();
+    expect(screen.getByText("S3NQ09AA31F+S3UQ09AA31F")).toBeTruthy();
+    expect(screen.queryByText("Marca:")).toBeNull();
+    expect(screen.queryByText("Modelo:")).toBeNull();
+    expect(screen.getByText("Capacidade:")).toBeTruthy();
+  });
+
   it("não reserva quadro nos formatos sem foto", () => {
     for (const formato of ["retangular", "slot"] as const) {
       const { container, unmount } = render(

@@ -4803,13 +4803,12 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   margin-block-start: var(--esp-5);
 }
 
-/* Cartões iguais: 1 coluna no celular, até 2 a partir de 640 px e até 3 a
-   partir de 1024 px. Cada cartão ocupa no máximo 26rem e a fileira fica
-   alinhada à esquerda — com um cartão só, ele não estica para a linha inteira. */
+/* Cartões iguais (ticket 129): 1 coluna abaixo de 640 px, 2 de 640 a 1023 px e
+   4 a partir de 1024 px. Cada cartão tem teto de 20rem e fica centralizado na
+   célula da grade — em 1920 px ele não estica. */
 .home-destaques-cartoes {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  justify-content: start;
   align-items: stretch;
   gap: var(--esp-5);
   margin: 0;
@@ -4819,18 +4818,19 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
 @media (min-width: 40rem) {
   .home-destaques-cartoes {
-    grid-template-columns: repeat(2, minmax(0, 26rem));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 64rem) {
   .home-destaques-cartoes {
-    grid-template-columns: repeat(3, minmax(0, 26rem));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 .home-destaque-cartao {
   display: flex;
+  justify-content: center;
   min-width: 0;
   margin-block: 0;
 }
@@ -4871,6 +4871,89 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 .cartao-aparelho--slot {
   gap: var(--esp-3);
   padding: var(--esp-4);
+}
+
+/* O formato compacto da home (ticket 129, formato C): cartão cinza com teto de
+   20rem, foto quadrada de 84 px ao lado da marca e do modelo, placa 2×2 com os
+   quatro dados técnicos, as duas ações e a faixa da Oferta no pé. A grade do
+   cartão separa foto e identificação na primeira linha e empilha o resto. */
+.cartao-aparelho--compacto {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-areas:
+    "foto ident"
+    "placa placa"
+    "acoes acoes"
+    "ofertas ofertas";
+  gap: var(--esp-4);
+  max-width: 20rem;
+  padding: var(--esp-4);
+  background: color-mix(in srgb, var(--mineral) 55%, var(--giz));
+}
+
+.cartao-aparelho--compacto .cartao-aparelho-foto {
+  grid-area: foto;
+  align-self: center;
+  width: 84px;
+  height: 84px;
+  padding: var(--esp-2);
+  border-radius: var(--raio-sm);
+}
+
+.cartao-aparelho-ident {
+  grid-area: ident;
+  align-self: center;
+  display: grid;
+  gap: var(--esp-2);
+  min-width: 0;
+}
+
+.cartao-aparelho-modelo {
+  margin: 0;
+  color: var(--grafite);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-medio);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.cartao-aparelho--compacto .cartao-aparelho-placa {
+  grid-area: placa;
+  gap: 1px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--linha);
+}
+
+.cartao-aparelho--compacto .cartao-aparelho-dado {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  min-width: 0;
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--giz);
+}
+
+.cartao-aparelho--compacto .cartao-aparelho-dado--capacidade,
+.cartao-aparelho--compacto .cartao-aparelho-dado--idrs,
+.cartao-aparelho--compacto .cartao-aparelho-dado--classe,
+.cartao-aparelho--compacto .cartao-aparelho-dado--tipo {
+  grid-column: auto;
+  justify-self: stretch;
+}
+
+.cartao-aparelho--compacto .cartao-aparelho-acoes {
+  grid-area: acoes;
+  align-self: end;
+}
+
+.cartao-aparelho--compacto .cartao-aparelho-ofertas {
+  grid-area: ofertas;
+  margin-top: 0;
 }
 
 /* Com uma ação só (sem Análise), "Ver ficha técnica" ocupa a linha inteira em
@@ -4948,17 +5031,20 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
    contrato e chega ao `<img>` em `width` e `height` inline, o mesmo peso para
    o wordmark largo e para o estreito. Sem SVG, o nome em texto é a marca em
    caixa alta, peso 700 e tinta, mais forte que o modelo em peso 500 e grafite. */
-.cartao-aparelho-dado--marca .marca-logo {
+.cartao-aparelho-dado--marca .marca-logo,
+.cartao-aparelho-ident .marca-logo {
   max-width: 100%;
 }
 
-.cartao-aparelho-dado--marca .marca-logo-imagem {
+.cartao-aparelho-dado--marca .marca-logo-imagem,
+.cartao-aparelho-ident .marca-logo-imagem {
   max-width: 100%;
   object-fit: contain;
   object-position: left center;
 }
 
-.cartao-aparelho-dado--marca .marca-logo-fallback {
+.cartao-aparelho-dado--marca .marca-logo-fallback,
+.cartao-aparelho-ident .marca-logo-fallback {
   font-family: var(--fonte-interface);
   font-size: var(--texto-pequeno);
   font-weight: 700;

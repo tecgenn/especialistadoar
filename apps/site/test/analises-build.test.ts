@@ -1317,7 +1317,7 @@ function conferirAparelhosEmDestaque(
 
   const cartoes = [
     ...secao.matchAll(
-      /<article class="cartao-aparelho cartao-aparelho--retrato">[\s\S]*?<\/article>/g,
+      /<article class="cartao-aparelho cartao-aparelho--compacto">[\s\S]*?<\/article>/g,
     ),
   ].map((achado) => achado[0]);
   expect(cartoes).toHaveLength(esperado.cartoes.length);
@@ -1353,20 +1353,16 @@ function conferirAparelhosEmDestaque(
       new RegExp(`style="[^"]*object-position:${esperadoDoCartao.foco}"`),
     );
 
-    // A placa central traz os cinco dados oficiais, cada um com o rótulo
-    // escrito antes do valor (“IDRS:”, não só o número); IDRS e Classe fecham
-    // a placa na mesma linha.
+    // O cartão compacto põe marca e modelo ao lado da foto; a placa 2×2 traz
+    // os quatro dados técnicos, cada um com o rótulo escrito antes do valor.
     expect(htmlCartao).toContain('class="cartao-aparelho-placa"');
+    expect(htmlCartao).toContain('class="cartao-aparelho-ident"');
+    expect(htmlCartao).toContain('class="cartao-aparelho-modelo"');
     expect(texto).toContain(dados?.modelo as string);
     expect(texto).toContain(formatarCapacidade(esperadoDoCartao.capacidadeBtu));
-    for (const rotulo of [
-      "Marca:",
-      "Modelo:",
-      "Capacidade:",
-      "IDRS:",
-      "Classe:",
-      "Tipo:",
-    ]) {
+    expect(texto).not.toContain("Marca:");
+    expect(texto).not.toContain("Modelo:");
+    for (const rotulo of ["Capacidade:", "IDRS:", "Classe:", "Tipo:"]) {
       expect(texto).toContain(rotulo);
     }
     expect(texto).toContain(leituras?.idrs as string);
@@ -1422,18 +1418,33 @@ function conferirAparelhosEmDestaque(
   }
 
   const css = cssDaPagina(html);
-  // Grade 1/2/3 colunas com cartões de no máximo 26rem; o padding cresce com o
-  // breakpoint e o cartão é giz com hairline, sem sombra.
+  // Grade 1/2/4 colunas (ticket 129): um cartão abaixo de 640 px, dois entre
+  // 640 e 1023 px e quatro a partir de 1024 px; o cartão compacto tem teto de
+  // 20rem e fica centralizado na célula.
   conterDeclaracoes(css, ".home-destaques-cartoes", [
     "grid-template-columns:minmax(0,1fr)",
-    "justify-content:start",
   ]);
   expect(css).toMatch(
-    /@media \(width>=40rem\)\{\.home-destaques-cartoes\{grid-template-columns:repeat\(2,minmax\(0,26rem\)\)\}\}/,
+    /@media \(width>=40rem\)\{\.home-destaques-cartoes\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}\}/,
   );
   expect(css).toMatch(
-    /@media \(width>=64rem\)\{\.home-destaques-cartoes\{grid-template-columns:repeat\(3,minmax\(0,26rem\)\)\}\}/,
+    /@media \(width>=64rem\)\{\.home-destaques-cartoes\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)\}\}/,
   );
+  conterDeclaracoes(css, ".home-destaque-cartao", ["justify-content:center"]);
+  conterDeclaracoes(css, ".cartao-aparelho--compacto", [
+    "max-width:20rem",
+    "padding:var(--esp-4)",
+  ]);
+  const regraCompacto = regraCss(css, ".cartao-aparelho--compacto").join(";");
+  expect(regraCompacto).toContain(
+    "background:color-mix(in srgb, var(--mineral) 55%, var(--giz))",
+  );
+  expect(regraCompacto).toContain('"foto ident"');
+  expect(regraCompacto).toContain("84px minmax(0,1fr)");
+  conterDeclaracoes(css, ".cartao-aparelho--compacto .cartao-aparelho-foto", [
+    "width:84px",
+    "height:84px",
+  ]);
   // O cartão ficou compacto na revisão do #114: padding de 16 px na base e
   // 24 px no desktop, sem sombra, sem lift e sem hover de borda (o cartão não
   // é mais um alvo clicável).
@@ -1469,13 +1480,16 @@ function conferirAparelhosEmDestaque(
   ]);
   // O logotipo não tem altura fixa: a área óptica chega inline; o modelo
   // reserva duas linhas e os cartões ficam com a mesma altura.
-  conterDeclaracoes(css, ".cartao-aparelho-dado--marca .marca-logo", [
-    "max-width:100%",
-  ]);
-  conterDeclaracoes(css, ".cartao-aparelho-dado--marca .marca-logo-imagem", [
-    "object-fit:contain",
-    "object-position:left center",
-  ]);
+  conterDeclaracoes(
+    css,
+    ".cartao-aparelho-dado--marca .marca-logo,.cartao-aparelho-ident .marca-logo",
+    ["max-width:100%"],
+  );
+  conterDeclaracoes(
+    css,
+    ".cartao-aparelho-dado--marca .marca-logo-imagem,.cartao-aparelho-ident .marca-logo-imagem",
+    ["object-fit:contain", "object-position:left center"],
+  );
   conterDeclaracoes(css, ".cartao-aparelho-dado--modelo", [
     "flex-direction:column",
   ]);
@@ -1934,7 +1948,7 @@ function valoresDoAparelho(
  * São quatro de 12.000 BTU/h com Análise, imagem e Oferta (um com logotipo
  * GREE e os outros sem SVG), mais um de 12.000 sem Oferta, um de 12.000 só com
  * Oferta (sem imagem) e um fora da tabela. A concorrência de 12.000 exercita o
- * teto de três cartões por capacidade; os 9.000 dão o segundo painel; os 18.000
+ * teto de quatro cartões por capacidade; os 9.000 dão o segundo painel; os 18.000
  * provam que uma capacidade só com Oferta não vira bloco. Só entra Aparelho cuja
  * lista de Variantes é exatamente a capacidade pedida: um modelo que também
  * declare 9.000 apareceria nos dois painéis.
@@ -2502,8 +2516,8 @@ describe("build com uma Análise de fixture", () => {
     expect(htmlHome).not.toContain("analises-destaque");
     expect(htmlHome).toContain('href="/analises/"');
 
-    // Quatro Análises de 12.000 têm imagem e Oferta, mas o teto é três: a mais
-    // antiga (KIAN) fica fora. A de 9.000 abre o segundo painel.
+    // Quatro Análises de 12.000 têm imagem e Oferta e preenchem a linha
+    // completa (ticket 129). A de 9.000 abre o segundo painel.
     conferirAparelhosEmDestaque(htmlHome, {
       capacidades: [9000, 12000],
       capacidadesAusentes: [18000],
@@ -2549,14 +2563,23 @@ describe("build com uma Análise de fixture", () => {
           ofertas: [ofertaAufit.url],
           foco: FOCO_PADRAO,
         },
+        {
+          aparelhoId: kianAparelho.id,
+          slug: validaKian.slug,
+          titulo: validaKian.titulo,
+          descricao: validaKian.descricao,
+          marca: kianAparelho.marca,
+          capacidadeBtu: 12000,
+          ofertas: [ofertaKian.url],
+          foco: FOCO_PADRAO,
+        },
       ],
     });
-    // Quem está fora do teto, sem imagem, sem Oferta ou fora da tabela continua
-    // no índice de Análises, mas não vira cartão nem publica a Oferta na home.
-    for (const analise of [validaKian, semImagem, semOferta, ausente]) {
+    // Quem está sem imagem, sem Oferta ou fora da tabela continua no índice de
+    // Análises, mas não vira cartão nem publica a Oferta na home.
+    for (const analise of [semImagem, semOferta, ausente]) {
       expect(htmlHome).not.toContain(`href="/analises/${analise.slug}/"`);
     }
-    expect(htmlHome).not.toContain(ofertaKian.url);
     expect(htmlHome).not.toContain(ofertaSemImagem.url);
     // Capacidade só com Oferta não vira bloco nem publica o link comercial.
     expect(htmlHome).not.toContain(ofertaSemDestaque.url);
@@ -2590,14 +2613,20 @@ describe("build com uma Análise de fixture", () => {
     );
     expect(
       painel12000.match(/class="home-destaque-cartao"/g) ?? [],
-    ).toHaveLength(3);
+    ).toHaveLength(4);
 
     // Os cartões do Assistente (ticket 122) são montados no build a partir da
     // mesma lista de Aparelhos em destaque por capacidade da home: o mapa
     // capacidade → cartões viaja nas props da ilha com Análise, Oferta e a foto
     // já otimizada, então o cliente não baixa analises.json nem ofertas.json.
     const htmlAssistente = lerHtml("assistente");
-    for (const analise of [valida9000, valida, validaGree, validaAufit]) {
+    for (const analise of [
+      valida9000,
+      valida,
+      validaGree,
+      validaAufit,
+      validaKian,
+    ]) {
       expect(htmlAssistente).toContain(`/analises/${analise.slug}/`);
     }
     for (const ofertaDoCartao of [
@@ -2606,6 +2635,7 @@ describe("build com uma Análise de fixture", () => {
       ofertaAmazon,
       ofertaGree,
       ofertaAufit,
+      ofertaKian,
     ]) {
       expect(htmlAssistente).toContain(ofertaDoCartao.url);
     }
@@ -2613,14 +2643,14 @@ describe("build com uma Análise de fixture", () => {
     // não aparece.
     expect(htmlAssistente).not.toContain(ofertaSemDestaque.url);
     expect(htmlAssistente).not.toContain(`/analises/${ausente.slug}/`);
-    // Três cartões de 12.000 e um de 9.000, todos no formato `retrato` e com a
-    // foto resolvida no build.
+    // Quatro cartões de 12.000 e um de 9.000, todos no formato `retrato` e com
+    // a foto resolvida no build.
     expect(
       htmlAssistente.match(/&quot;formato&quot;:\[0,&quot;retrato&quot;\]/g) ??
         [],
-    ).toHaveLength(4);
+    ).toHaveLength(5);
     expect(htmlAssistente.match(/&quot;imagem&quot;:\[/g) ?? []).toHaveLength(
-      4,
+      5,
     );
     expect(htmlAssistente).not.toContain("analises.json");
     expect(htmlAssistente).not.toContain("ofertas.json");
@@ -2649,10 +2679,10 @@ describe("build com uma Análise de fixture", () => {
     // linha de loja no rodapé do cartão (ticket 114).
     expect(htmlHome).not.toContain("Onde comprar");
     // Duas Ofertas no cartão de 12.000 mais recente (o principal carrega todas
-    // as Ofertas do Aparelho, ticket 106), uma no da GREE, uma no da AUFIT e
-    // uma no de 9.000: cinco Ofertas, cada uma com badge e botão (ticket 128),
-    // dão dez links comerciais, sem os cartões cortados.
-    expect(htmlHome.match(/rel="sponsored/g) ?? []).toHaveLength(10);
+    // as Ofertas do Aparelho, ticket 106), uma no da GREE, uma no da AUFIT, uma
+    // no da KIAN e uma no de 9.000: seis Ofertas, cada uma com badge e botão
+    // (ticket 128), dão doze links comerciais, sem os cartões cortados.
+    expect(htmlHome.match(/rel="sponsored/g) ?? []).toHaveLength(12);
 
     // O bloco é gerado no build: o cliente não baixa `ofertas.json` nem
     // `analises.json` para renderizá-lo.

@@ -15,8 +15,8 @@ import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
 import { AREA_OPTICA_COM_FOTO, AREA_OPTICA_SEM_FOTO } from "./marcas.ts";
 import type { OfertaExibida } from "./ofertas.ts";
 
-/** Os três formatos do cartão. */
-export type FormatoDoCartao = "retrato" | "retangular" | "slot";
+/** Os quatro formatos do cartão. */
+export type FormatoDoCartao = "retrato" | "compacto" | "retangular" | "slot";
 
 /**
  * A Análise publicada que o cartão referencia: a URL de leitura e os dados da
@@ -71,9 +71,9 @@ export interface CartaoComImagem {
   imagem?: ImagemDoCartao;
 }
 
-/** O cartão usa a foto apenas no formato `retrato` e quando há imagem. */
+/** O cartão usa a foto nos formatos `retrato` e `compacto` quando há imagem. */
 export function mostraFoto(cartao: CartaoDeAparelho): boolean {
-  return cartao.formato === "retrato";
+  return cartao.formato === "retrato" || cartao.formato === "compacto";
 }
 
 /**

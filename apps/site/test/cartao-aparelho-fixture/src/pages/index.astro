@@ -35,6 +35,12 @@ const retrato: CartaoDeAparelho = {
   formato: "retrato",
 };
 
+const compacto: CartaoDeAparelho = {
+  ...retrato,
+  aparelhoId: "ap-555555555555",
+  formato: "compacto",
+};
+
 const retangular: CartaoDeAparelho = {
   ...retrato,
   aparelhoId: "ap-111111111111",
@@ -76,6 +82,7 @@ const midea: CartaoDeAparelho = {
   <body>
     <main>
       <CartaoAparelho cartao={retrato} imagem={abertura} />
+      <CartaoAparelho cartao={compacto} imagem={abertura} />
       <CartaoAparelho cartao={retangular} />
       <CartaoAparelho cartao={slot}>
         <dl class="custo-do-slot">

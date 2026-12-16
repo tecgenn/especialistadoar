@@ -54,7 +54,9 @@ function aberturaDoLink(htmlDoCartao: string, classe: string): string {
 }
 
 /** O HTML do cartão de um formato, pela classe da variante. */
-function cartaoDe(formato: "retrato" | "retangular" | "slot"): string {
+function cartaoDe(
+  formato: "retrato" | "compacto" | "retangular" | "slot",
+): string {
   const inicio = html.indexOf(
     `<article class="cartao-aparelho cartao-aparelho--${formato}">`,
   );
@@ -154,6 +156,24 @@ describe("Cartão de Aparelho no build", () => {
     expect(samsung.altura).not.toBe(midea.altura);
   });
 
+  it("renderiza o formato compacto com foto, marca e modelo ao lado e placa 2×2", () => {
+    const cartao = cartaoDe("compacto");
+    expect(cartao).toContain('class="cartao-aparelho-foto"');
+    expect(cartao).toContain("<img");
+    expect(cartao).toContain('class="cartao-aparelho-ident"');
+    expect(cartao).toContain('class="cartao-aparelho-modelo"');
+    expect(cartao).toContain("S3NQ09AA31F+S3UQ09AA31F");
+    // Marca e modelo saem da placa; os quatro dados técnicos ficam.
+    expect(cartao).not.toContain("Marca:");
+    expect(cartao).not.toContain("Modelo:");
+    for (const rotulo of ["Capacidade:", "IDRS:", "Classe:", "Tipo:"]) {
+      expect(cartao).toContain(rotulo);
+    }
+    expect(cartao).toContain("Ver análise");
+    expect(cartao).toContain("Ver ficha técnica");
+    expect(cartao).toContain('class="cartao-aparelho-oferta"');
+  });
+
   it("renderiza o formato retangular sem foto nem quadro reservado", () => {
     const cartao = cartaoDe("retangular");
     expect(cartao).not.toContain('class="cartao-aparelho-foto"');
@@ -192,6 +212,7 @@ describe("Cartão de Aparelho no build", () => {
       join(distDir, css[0]?.[1]?.replace(/^\//, "") ?? ""),
       "utf8",
     );
+    expect(folha).toContain(".cartao-aparelho--compacto");
     expect(folha).toContain(".cartao-aparelho--retangular");
     expect(folha).toContain(".cartao-aparelho--slot");
     expect(folha).toContain("min-height:44px");

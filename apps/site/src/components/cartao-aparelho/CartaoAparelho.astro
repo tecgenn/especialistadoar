@@ -118,23 +118,42 @@ const atributosDoGetImage =
     ) : null
   }
 
+  {
+    cartao.formato === "compacto" ? (
+      <div class="cartao-aparelho-ident">
+        {mostraLogoDaMarca(cartao) ? (
+          <LogoMarca marca={cartao.marca} area={areaLogo} />
+        ) : (
+          <span class="marca-logo-fallback">{cartao.marca.trim()}</span>
+        )}
+        <p class="cartao-aparelho-modelo">{cartao.modelo}</p>
+      </div>
+    ) : null
+  }
+
   <dl class="cartao-aparelho-placa">
-    <div class="cartao-aparelho-dado cartao-aparelho-dado--marca">
-      <dt>Marca:</dt>
-      <dd>
-        {
-          mostraLogoDaMarca(cartao) ? (
-            <LogoMarca marca={cartao.marca} area={areaLogo} />
-          ) : (
-            <span class="marca-logo-fallback">{cartao.marca.trim()}</span>
-          )
-        }
-      </dd>
-    </div>
-    <div class="cartao-aparelho-dado cartao-aparelho-dado--modelo">
-      <dt>Modelo:</dt>
-      <dd>{cartao.modelo}</dd>
-    </div>
+    {
+      cartao.formato === "compacto" ? null : (
+        <>
+          <div class="cartao-aparelho-dado cartao-aparelho-dado--marca">
+            <dt>Marca:</dt>
+            <dd>
+              {mostraLogoDaMarca(cartao) ? (
+                <LogoMarca marca={cartao.marca} area={areaLogo} />
+              ) : (
+                <span class="marca-logo-fallback">
+                  {cartao.marca.trim()}
+                </span>
+              )}
+            </dd>
+          </div>
+          <div class="cartao-aparelho-dado cartao-aparelho-dado--modelo">
+            <dt>Modelo:</dt>
+            <dd>{cartao.modelo}</dd>
+          </div>
+        </>
+      )
+    }
     <div class="cartao-aparelho-dado cartao-aparelho-dado--capacidade">
       <dt>Capacidade:</dt>
       <dd>{formatarCapacidade(cartao.capacidadeBtu)}</dd>

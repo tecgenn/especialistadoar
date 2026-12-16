@@ -172,11 +172,25 @@ describe("schema e validação", () => {
     );
   });
 
-  it("recusa id repetido na mesma lista e lista acima do limite", () => {
+  it("recusa id repetido na mesma lista e barra o quinto id com posição e limite", () => {
     expect(() => validar({ destaques: { "12000": [A, A] } })).toThrow(
       /id repetido/,
     );
-    expect(() => validar({ catalogo: [A, B, C, F] })).toThrow(/limite é 3/);
+    expect(() => validar({ catalogo: [A, B, C, F, A] })).toThrow(
+      /catálogo: a lista tem 5 ids; o limite é 4/,
+    );
+    expect(() => validar({ destaques: { "12000": [A, B, C, F, A] } })).toThrow(
+      /destaques em 12\.000 BTU\/h: a lista tem 5 ids; o limite é 4/,
+    );
+    expect(validar({ catalogo: [A, B, C, F] }).selecao.catalogo).toEqual([
+      A,
+      B,
+      C,
+      F,
+    ]);
+    expect(
+      validar({ destaques: { "12000": [A, B, C, F] } }).selecao.destaques,
+    ).toEqual({ "12000": [A, B, C, F] });
   });
 
   it("avisa, sem falhar, capacidade monitorada sem card, a inicial sem escolha e capacidade fora da base", () => {
@@ -252,6 +266,14 @@ describe("mutações do script", () => {
 
     const comDestaques = definirDestaques(comHero, 12000, [A, B], contexto);
     expect(comDestaques.destaques["12000"]).toEqual([A, B]);
+    expect(
+      definirDestaques(comHero, 12000, [A, B, C, F], contexto).destaques[
+        "12000"
+      ],
+    ).toEqual([A, B, C, F]);
+    expect(() =>
+      definirDestaques(comHero, 12000, [A, B, C, F, A], contexto),
+    ).toThrow(/limite é 4/);
 
     const semDestaques = definirDestaques(comDestaques, 12000, [], contexto);
     expect(semDestaques.destaques["12000"]).toBeUndefined();

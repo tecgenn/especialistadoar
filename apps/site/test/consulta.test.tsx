@@ -1884,7 +1884,7 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
     ).toBeDefined();
   });
 
-  it("limita a rede de segurança a 3 e abre com as capacidades mais compradas", async () => {
+  it("limita a rede de segurança a 4 e abre com as capacidades mais compradas", async () => {
     const mapaAmplo = new Map<string, { titulo: string; url: string }>([
       ["elgin-d", { titulo: "Análise Elgin", url: "/analises/elgin/" }],
       ["daikin-f", { titulo: "Análise Daikin", url: "/analises/daikin/" }],
@@ -1923,13 +1923,14 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
     const bloco = document.querySelector(".catalogo-destaques") as HTMLElement;
     expect(bloco).not.toBeNull();
     const cartoes = [...bloco.querySelectorAll(".cartao-aparelho--retangular")];
-    expect(cartoes).toHaveLength(3);
+    expect(cartoes).toHaveLength(4);
     // O primeiro analisado do mapa é o Elgin (30.000 BTU/h), mas as capacidades
     // mais compradas abrem a vitrine: o LG (9.000) vem primeiro.
     expect(cartoes[0]?.textContent).toContain("Dual Inverter");
-    // O terceiro slot é o Springer, a última capacidade de destaque na ordem.
+    // O terceiro slot é o Springer e o quarto fecha os 12.000 BTU/h com a GREE.
     expect(cartoes[2]?.textContent).toContain("Springer Inverter");
-    // O corte de 3 deixa o Daikin de fora.
+    expect(cartoes[3]?.textContent).toContain("G-Top Inverter");
+    // O corte de 4 deixa o Daikin de fora.
     expect(within(bloco).queryByText("Classe F")).toBeNull();
     // A tabela continua com os oito Aparelhos do dataset.
     expect(

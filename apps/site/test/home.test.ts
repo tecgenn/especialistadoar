@@ -214,7 +214,7 @@ describe("destaques por capacidade (ticket 114)", () => {
     expect(cartoes.map((cartao) => cartao.aparelhoId)).toEqual(["valido"]);
   });
 
-  it("ordena pela recência da Análise e limita a três cartões", () => {
+  it("ordena pela recência da Análise e limita a quatro cartões", () => {
     const dataset = ["a", "b", "c", "d", "e"].map((id) =>
       item({ id, capacidadesBtu: [12000] }),
     );
@@ -234,7 +234,12 @@ describe("destaques por capacidade (ticket 114)", () => {
       },
       12000,
     );
-    expect(cartoes.map((cartao) => cartao.aparelhoId)).toEqual(["b", "d", "c"]);
+    expect(cartoes.map((cartao) => cartao.aparelhoId)).toEqual([
+      "b",
+      "d",
+      "c",
+      "e",
+    ]);
   });
 
   it("não altera a ordem recebida no empate de datas", () => {
