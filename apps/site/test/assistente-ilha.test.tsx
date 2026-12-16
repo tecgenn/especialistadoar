@@ -304,13 +304,13 @@ describe("cartões de Aparelhos em destaque no resultado (tickets 42 e 122)", ()
                 rotulo: "Ver oferta",
               },
             ],
-        formato: "retrato",
+        formato: "compacto",
       },
       imagem: {
         src: `/_astro/${aparelhoId}.webp`,
-        srcSet: `/_astro/${aparelhoId}-360.webp 360w, /_astro/${aparelhoId}-540.webp 540w`,
-        sizes: "(min-width: 64rem) 20rem, (min-width: 40rem) 30vw, 100vw",
-        largura: 360,
+        srcSet: `/_astro/${aparelhoId}-168.webp 168w, /_astro/${aparelhoId}-252.webp 252w`,
+        sizes: "84px",
+        largura: 168,
         altura: 240,
       },
     };
@@ -383,10 +383,10 @@ describe("cartões de Aparelhos em destaque no resultado (tickets 42 e 122)", ()
 
     const foto = primeiro.querySelector("img");
     expect(foto?.getAttribute("src")).toBe("/_astro/ap-aaaaaaaaaaaa.webp");
-    expect(foto?.getAttribute("srcset")).toContain("360w");
-    expect(foto?.getAttribute("sizes")).toContain("20rem");
+    expect(foto?.getAttribute("srcset")).toContain("168w");
+    expect(foto?.getAttribute("sizes")).toBe("84px");
     expect(foto?.getAttribute("alt")).toBe("Foto do Modelo Um");
-    expect(foto?.getAttribute("width")).toBe("360");
+    expect(foto?.getAttribute("width")).toBe("168");
     expect(foto?.getAttribute("height")).toBe("240");
     expect(foto?.getAttribute("loading")).toBe("lazy");
     expect(foto?.getAttribute("decoding")).toBe("async");

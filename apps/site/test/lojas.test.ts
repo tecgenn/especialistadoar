@@ -38,6 +38,7 @@ describe("dados do logo da loja", () => {
     expect(dadosDoLogoDaLoja("mercadolivre")).toEqual({
       chave: "mercado-livre",
       nome: "Mercado Livre",
+      preposicao: "no",
       largura: 79,
       altura: 20,
     });
@@ -55,6 +56,7 @@ describe("dados do logo da loja", () => {
     expect(dadosDoLogoDaLoja("AMAZON")).toEqual({
       chave: "amazon",
       nome: "Amazon",
+      preposicao: "na",
       largura: 66,
       altura: 20,
     });

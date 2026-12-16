@@ -1762,13 +1762,13 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
 
     expect(within(bloco).getByText("Aparelhos em destaque")).toBeDefined();
 
-    // Dois cartões fixos no formato retangular compacto (ticket 130), sem
-    // quadro de foto e sem repetir a identidade da Análise (título ou selo): é
-    // o cartão do Aparelho.
+    // Dois cartões fixos no formato retangular denso (ticket 130), sem quadro de
+    // foto e sem repetir a identidade da Análise (título ou selo): é o cartão
+    // do Aparelho.
     const cartoes = [...bloco.querySelectorAll(".cartao-aparelho--retangular")];
     expect(cartoes).toHaveLength(2);
     expect(bloco.querySelector(".cartao-aparelho-foto")).toBeNull();
-    expect(bloco.querySelector(".cartao-aparelho--retrato")).toBeNull();
+    expect(bloco.querySelector(".cartao-aparelho--compacto")).toBeNull();
     expect(bloco.querySelector(".analisado-etiqueta")).toBeNull();
     expect(bloco.textContent).not.toContain("Análise do LG Dual Inverter");
     expect(bloco.textContent).not.toContain("Análise do Midea Xtreme Save");
@@ -1780,17 +1780,24 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
       ).toBe(true);
     }
 
-    // Cabeçalho com marca e modelo, faixa de três dados e tipo no pé.
+    // Cabeçalho com marca e modelo e a mesma placa 2×2 dos demais formatos.
     expect(bloco.querySelectorAll(".cartao-aparelho-cabeca")).toHaveLength(2);
-    expect(bloco.querySelectorAll(".cartao-aparelho-faixa")).toHaveLength(2);
-    expect(bloco.querySelectorAll(".cartao-aparelho-placa")).toHaveLength(0);
-    for (const rotulo of ["Capacidade:", "IDRS:", "Classe:"]) {
+    expect(bloco.querySelectorAll(".cartao-aparelho-placa")).toHaveLength(2);
+    expect(bloco.querySelector(".cartao-aparelho-faixa")).toBeNull();
+    expect(bloco.querySelector(".cartao-aparelho-tipo")).toBeNull();
+    for (const rotulo of ["Capacidade:", "IDRS:", "Classe:", "Tipo:"]) {
       expect(within(bloco).getAllByText(rotulo)).toHaveLength(2);
     }
     expect(within(bloco).queryByText("Marca:")).toBeNull();
     expect(within(bloco).queryByText("Modelo:")).toBeNull();
-    for (const tipo of bloco.querySelectorAll(".cartao-aparelho-tipo")) {
+    for (const tipo of bloco.querySelectorAll(
+      ".cartao-aparelho-dado--tipo dd",
+    )) {
       expect(tipo.textContent).toContain("Split");
+    }
+    // A Classe usa a etiqueta colorida da tabela, com data-classe.
+    for (const etiqueta of bloco.querySelectorAll(".etiqueta-classe")) {
+      expect(etiqueta.getAttribute("data-classe")).toBeTruthy();
     }
     expect(
       within(bloco).getAllByRole("link", { name: "Ver análise" }),
@@ -2366,7 +2373,7 @@ describe("seleção para comparar (ticket 51)", () => {
       /@media \(min-width: 40rem\) \{[^}]*\.catalogo-destaques-cartoes \{[^}]*repeat\(2/,
     );
     expect(css).toMatch(
-      /@media \(min-width: 64rem\) \{[\s\S]*?\.catalogo-destaques-cartoes \{[\s\S]*?repeat\(3/,
+      /@media \(min-width: 64rem\) \{[\s\S]*?\.catalogo-destaques-cartoes \{[\s\S]*?repeat\(4/,
     );
 
     // A legenda ocupa o slot reservado: 2 linhas no celular, 1 no desktop.

@@ -52,10 +52,8 @@ const indiceDestaques = {
 };
 const itensPorId = new Map(dataset.map((item) => [item.id, item]));
 
-// O cartão ocupa até um terço da largura de leitura no desktop, uma coluna no
-// celular e a largura do shell entre 640 px e 1024 px.
-const TAMANHOS_DA_FOTO_ASSISTENTE =
-  "(min-width: 64rem) 20rem, (min-width: 40rem) 30vw, 100vw";
+// O cartão da grade 1/2/4 usa o quadro de 84 px do formato compacto.
+const TAMANHOS_DA_FOTO_ASSISTENTE = "84px";
 
 const cartoes = new Map<number, CartaoComImagem[]>();
 for (const capacidadeBtu of CAPACIDADES_COMERCIAIS) {
@@ -69,7 +67,7 @@ for (const capacidadeBtu of CAPACIDADES_COMERCIAIS) {
         }
         const foto = await getImage({
           src: metadados,
-          widths: [360, 540, 720],
+          widths: [168, 252, 336],
           format: "webp",
         });
         return {
@@ -82,7 +80,7 @@ for (const capacidadeBtu of CAPACIDADES_COMERCIAIS) {
               imagemFoco: destaque.analise.imagemFoco,
             },
             ofertas: destaque.ofertas,
-            formato: "retrato",
+            formato: "compacto",
           }),
           imagem: {
             src: foto.src,

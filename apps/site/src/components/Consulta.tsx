@@ -74,7 +74,7 @@ import CartaoAparelhoIsla from "./cartao-aparelho/CartaoAparelhoIsla.tsx";
  * medida e publicada (`--altura-dock`), para a barra e o `<thead>` descerem por
  * baixo dele. A vitrine **"Aparelhos em destaque"** (ticket 121) fica fora da
  * tabela, acima dela: até quatro **Cartões de Aparelho** no formato `retangular`
- * (compacto, sem foto, ticket 130), de uma seleção fixa que não é recortada
+ * (denso, sem foto, ticket 130), de uma seleção fixa que não é recortada
  * pelos filtros. A legenda
  * ocupa um slot de altura reservada e explica os dois estados sem deslocar a
  * tabela.

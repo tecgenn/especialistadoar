@@ -13,11 +13,16 @@ export type ChaveLoja = "mercado-livre" | "amazon";
 
 /** Medidas reservadas dos SVGs oficiais (largura/altura do viewBox). */
 export const LOGOS_DAS_LOJAS = {
-  "mercado-livre": { nome: "Mercado Livre", largura: 79, altura: 20 },
-  amazon: { nome: "Amazon", largura: 66, altura: 20 },
+  "mercado-livre": {
+    nome: "Mercado Livre",
+    preposicao: "no",
+    largura: 79,
+    altura: 20,
+  },
+  amazon: { nome: "Amazon", preposicao: "na", largura: 66, altura: 20 },
 } as const satisfies Record<
   ChaveLoja,
-  { nome: string; largura: number; altura: number }
+  { nome: string; preposicao: string; largura: number; altura: number }
 >;
 
 const ALIASES = {
@@ -55,6 +60,15 @@ export function nomeDaLojaParaLeitura(nome: string | null | undefined): string {
     return LOGOS_DAS_LOJAS[chave].nome;
   }
   return typeof nome === "string" ? nome.trim() : "";
+}
+
+/**
+ * A preposição que acompanha o nome da loja no texto ("no Mercado Livre", "na
+ * Amazon"). Lojas desconhecidas usam "no".
+ */
+export function preposicaoDaLoja(nome: string | null | undefined): string {
+  const chave = chaveDaLoja(nome);
+  return chave === null ? "no" : LOGOS_DAS_LOJAS[chave].preposicao;
 }
 
 /** As medidas e o nome vêm do mesmo registro canônico, sem espelho de campos. */

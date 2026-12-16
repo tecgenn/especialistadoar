@@ -47,7 +47,7 @@ const MARCAS: Readonly<Record<string, LogoDaMarca>> = {
   TCL: { chave: "tcl", nome: "TCL", largura: 600, altura: 180 },
 };
 
-/** A área-alvo do logo no cartão com foto (`retrato`). */
+/** A área-alvo do logo no cartão com foto (`compacto`). */
 export const AREA_OPTICA_COM_FOTO = 1320;
 
 /** A área-alvo do logo no cartão sem foto (`retangular` e `slot`). */

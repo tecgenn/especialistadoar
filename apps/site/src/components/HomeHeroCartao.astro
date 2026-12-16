@@ -5,9 +5,11 @@ import CartaoAparelho from "./cartao-aparelho/CartaoAparelho.astro";
 
 /**
  * O cartão do **Aparelho em destaque** no espaço livre do hero (ticket 120).
- * Só existe no desktop: o container fica `display: none` abaixo de 64 rem e a
- * foto do cartão só é resolvida nesse breakpoint (GIF transparente no resto),
- * então o mobile não baixa uma imagem que nunca vê.
+ * Usa o mesmo formato `compacto` da vitrine da home ("Aparelhos em destaque"),
+ * com a superfície mineral e o quadro de foto de 84 px. Só existe no desktop: o
+ * container fica `display: none` abaixo de 64 rem e a foto do cartão só é
+ * resolvida nesse breakpoint (GIF transparente no resto), então o mobile não
+ * baixa uma imagem que nunca vê.
  *
  * Todos os cartões monitorados vão no HTML, empilhados na mesma célula da
  * grade. O da capacidade inicial (12.000, ou o primeiro do arquivo) nasce
@@ -51,7 +53,7 @@ const ativo = (capacidadeBtu: number) =>
         hidden={!ativo(cartao.capacidadeBtu)}
       >
         <CartaoAparelho
-          cartao={{ ...cartao, formato: "retrato" }}
+          cartao={{ ...cartao, formato: "compacto" }}
           imagem={imagemDaAnalise(cartao.analise.imagem)}
           fotoInicial={ativo(cartao.capacidadeBtu)}
           apenasDesktop

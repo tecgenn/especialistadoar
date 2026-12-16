@@ -11,23 +11,26 @@ import {
   tipoDoCartao,
 } from "../../lib/cartao-aparelho.ts";
 import { formatarFaixa } from "../../lib/ficha.ts";
-import { formatarCapacidade, formatarClasse } from "../../lib/home.ts";
+import { formatarCapacidade } from "../../lib/home.ts";
 import { nomeDaLojaParaLeitura } from "../../lib/lojas.ts";
 import {
   ATRIBUTOS_OFERTA,
   MARCADOR_OFERTA,
   nomeAcessivelDoBadgeDaLoja,
 } from "../../lib/ofertas.ts";
+import { etiquetaDaClasse } from "../../lib/primitivos.ts";
+import EtiquetaClasse from "../primitivos/EtiquetaClasse.astro";
 import LogoLoja from "../primitivos/LogoLoja.astro";
 import LogoMarca from "../primitivos/LogoMarca.astro";
 
 /**
  * O **Cartão de Aparelho** no build (ticket 119): a implementação fina em Astro
  * do contrato de `lib/cartao-aparelho.ts`. A folha de estilo é a mesma da ilha
- * React; este arquivo só monta o HTML — foto num quadro de altura fixa (só no
- * formato `retrato`), placa de dados oficiais, as duas ações de leitura e a
- * faixa da Oferta. O `slot` recebe o conteúdo próprio de cada formato (custo,
- * "Trocar" e "Remover" na Comparação). Nenhuma cor, medida ou rótulo vive aqui.
+ * React; este arquivo só monta o HTML — foto quadrada (só no formato
+ * `compacto`), identidade (marca e modelo), placa 2×2 de dados técnicos, as
+ * duas ações de leitura e a faixa da Oferta. O `slot` recebe o conteúdo próprio
+ * de cada formato (custo, "Trocar" e "Remover" na Comparação). Nenhuma cor,
+ * medida ou rótulo vive aqui.
  *
  * A foto aceita duas leituras (ticket 120): a padrão da vitrine, que carrega
  * conforme o `loading` pedido, e a do hero, `apenasDesktop`. Nesta, o `<picture>`
@@ -36,13 +39,13 @@ import LogoMarca from "../primitivos/LogoMarca.astro";
  */
 interface Props {
   cartao: CartaoDeAparelho;
-  /** A foto já resolvida no build; só o formato `retrato` a usa. */
+  /** A foto já resolvida no build; só o formato `compacto` a usa. */
   imagem?: ImageMetadata;
   /** A foto inicial do hero: `eager`, `fetchpriority="low"` e `async`. */
   fotoInicial?: boolean;
   /** Só carrega a foto real a partir de 64 rem (hero). */
   apenasDesktop?: boolean;
-  /** `sizes` da foto; o padrão é o cartão da vitrine. */
+  /** `sizes` da foto; o padrão é o quadro de 84 px do cartão. */
   tamanhos?: string;
 }
 
@@ -51,21 +54,23 @@ const {
   imagem,
   fotoInicial = false,
   apenasDesktop = false,
-  tamanhos = "(min-width: 64rem) 26rem, (min-width: 40rem) 45vw, 100vw",
+  tamanhos = "84px",
 } = Astro.props;
 const analise = cartao.analise;
 const ofertas = cartao.ofertas ?? [];
-const temFoto = mostraFoto(cartao) && imagem !== undefined;
+const temFoto =
+  mostraFoto(cartao) && imagem !== undefined && analise !== undefined;
 const mostrarAnalise = analise !== undefined;
 const areaLogo = areaOpticaDoLogo(cartao);
 const tipo = tipoDoCartao(cartao.tipo);
+const etiqueta = etiquetaDaClasse(cartao.classes);
 
 // O fallback do `<picture>` desktop-only: 1×1 transparente, sem requisição.
 const GIF_TRANSPARENTE =
   "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 const fotoDesktop =
   apenasDesktop && temFoto && imagem !== undefined
-    ? await getImage({ src: imagem, widths: [360, 540, 720], format: "webp" })
+    ? await getImage({ src: imagem, widths: [168, 252, 336], format: "webp" })
     : undefined;
 // `getImage` devolve `loading`/`decoding` padrão; o cartão os define depois.
 // Sem removê-los, o `<img>` sairia com atributos duplicados e o navegador
@@ -79,7 +84,6 @@ const atributosDoGetImage =
         ),
       );
 ---
-
 
 <article class={classesDoCartao(cartao)}>
   {
@@ -107,7 +111,7 @@ const atributosDoGetImage =
           <Image
             src={imagem}
             alt={analise.imagemAlt ?? ""}
-            widths={[360, 540, 720]}
+            widths={[168, 252, 336]}
             sizes={tamanhos}
             loading={fotoInicial ? "eager" : "lazy"}
             decoding="async"
@@ -128,11 +132,7 @@ const atributosDoGetImage =
         )}
         <p class="cartao-aparelho-modelo">{cartao.modelo}</p>
       </div>
-    ) : null
-  }
-
-  {
-    cartao.formato === "retangular" ? (
+    ) : (
       <header class="cartao-aparelho-cabeca">
         {mostraLogoDaMarca(cartao) ? (
           <LogoMarca marca={cartao.marca} area={areaLogo} />
@@ -141,79 +141,33 @@ const atributosDoGetImage =
         )}
         <p class="cartao-aparelho-modelo">{cartao.modelo}</p>
       </header>
-    ) : null
-  }
-
-  {
-    cartao.formato === "retangular" ? (
-      <>
-        <dl class="cartao-aparelho-faixa">
-          <div class="cartao-aparelho-dado cartao-aparelho-dado--capacidade">
-            <dt>Capacidade:</dt>
-            <dd>{formatarCapacidade(cartao.capacidadeBtu)}</dd>
-          </div>
-          <div class="cartao-aparelho-dado cartao-aparelho-dado--idrs">
-            <dt>IDRS:</dt>
-            <dd>{formatarFaixa(cartao.idrs)}</dd>
-          </div>
-          <div class="cartao-aparelho-dado cartao-aparelho-dado--classe">
-            <dt>Classe:</dt>
-            <dd>{formatarClasse(cartao.classes)}</dd>
-          </div>
-        </dl>
-        {tipo === "" ? null : (
-          <p class="cartao-aparelho-tipo">
-            <span class="cartao-aparelho-tipo-rotulo">Tipo:</span> {tipo}
-          </p>
-        )}
-      </>
-    ) : (
-      <dl class="cartao-aparelho-placa">
-        {
-          cartao.formato === "compacto" ? null : (
-            <>
-              <div class="cartao-aparelho-dado cartao-aparelho-dado--marca">
-                <dt>Marca:</dt>
-                <dd>
-                  {mostraLogoDaMarca(cartao) ? (
-                    <LogoMarca marca={cartao.marca} area={areaLogo} />
-                  ) : (
-                    <span class="marca-logo-fallback">
-                      {cartao.marca.trim()}
-                    </span>
-                  )}
-                </dd>
-              </div>
-              <div class="cartao-aparelho-dado cartao-aparelho-dado--modelo">
-                <dt>Modelo:</dt>
-                <dd>{cartao.modelo}</dd>
-              </div>
-            </>
-          )
-        }
-        <div class="cartao-aparelho-dado cartao-aparelho-dado--capacidade">
-          <dt>Capacidade:</dt>
-          <dd>{formatarCapacidade(cartao.capacidadeBtu)}</dd>
-        </div>
-        <div class="cartao-aparelho-dado cartao-aparelho-dado--idrs">
-          <dt>IDRS:</dt>
-          <dd>{formatarFaixa(cartao.idrs)}</dd>
-        </div>
-        <div class="cartao-aparelho-dado cartao-aparelho-dado--classe">
-          <dt>Classe:</dt>
-          <dd>{formatarClasse(cartao.classes)}</dd>
-        </div>
-        {
-          tipo === "" ? null : (
-            <div class="cartao-aparelho-dado cartao-aparelho-dado--tipo">
-              <dt>Tipo:</dt>
-              <dd>{tipo}</dd>
-            </div>
-          )
-        }
-      </dl>
     )
   }
+
+  <dl class="cartao-aparelho-placa">
+    <div class="cartao-aparelho-dado cartao-aparelho-dado--capacidade">
+      <dt>Capacidade:</dt>
+      <dd>{formatarCapacidade(cartao.capacidadeBtu)}</dd>
+    </div>
+    <div class="cartao-aparelho-dado cartao-aparelho-dado--idrs">
+      <dt>IDRS:</dt>
+      <dd>{formatarFaixa(cartao.idrs)}</dd>
+    </div>
+    <div class="cartao-aparelho-dado cartao-aparelho-dado--classe">
+      <dt>Classe:</dt>
+      <dd>
+        {etiqueta ? <EtiquetaClasse classes={cartao.classes} /> : "—"}
+      </dd>
+    </div>
+    {
+      tipo === "" ? null : (
+        <div class="cartao-aparelho-dado cartao-aparelho-dado--tipo">
+          <dt>Tipo:</dt>
+          <dd>{tipo}</dd>
+        </div>
+      )
+    }
+  </dl>
 
   <div
     class:list={[

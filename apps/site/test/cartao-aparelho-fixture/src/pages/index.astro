@@ -17,7 +17,7 @@ const ofertas = [
   },
 ];
 
-const retrato: CartaoDeAparelho = {
+const base: CartaoDeAparelho = {
   aparelhoId: "ap-03be1a749866",
   marca: "LG",
   modelo: "S3NQ09AA31F+S3UQ09AA31F",
@@ -32,17 +32,17 @@ const retrato: CartaoDeAparelho = {
     imagemFoco: "50% 40%",
   },
   ofertas,
-  formato: "retrato",
+  formato: "compacto",
 };
 
 const compacto: CartaoDeAparelho = {
-  ...retrato,
+  ...base,
   aparelhoId: "ap-555555555555",
   formato: "compacto",
 };
 
 const retangular: CartaoDeAparelho = {
-  ...retrato,
+  ...base,
   aparelhoId: "ap-111111111111",
   formato: "retangular",
 };
@@ -59,14 +59,14 @@ const slot: CartaoDeAparelho = {
 };
 
 const samsung: CartaoDeAparelho = {
-  ...retrato,
+  ...base,
   aparelhoId: "ap-333333333333",
   marca: "SAMSUNG",
   modelo: "AR12CYFAAWKN WindFree AI",
 };
 
 const midea: CartaoDeAparelho = {
-  ...retrato,
+  ...base,
   aparelhoId: "ap-444444444444",
   marca: "MIDEA",
   modelo: "XTR12FRI Xtreme Save",
@@ -81,7 +81,6 @@ const midea: CartaoDeAparelho = {
   </head>
   <body>
     <main>
-      <CartaoAparelho cartao={retrato} imagem={abertura} />
       <CartaoAparelho cartao={compacto} imagem={abertura} />
       <CartaoAparelho cartao={retangular} />
       <CartaoAparelho cartao={slot}>

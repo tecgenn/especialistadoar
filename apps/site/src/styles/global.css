@@ -3733,8 +3733,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 .assistente-analisados-lista {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  justify-content: start;
-  gap: var(--esp-3);
+  gap: var(--esp-5);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -3742,19 +3741,21 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
 @media (min-width: 40rem) {
   .assistente-analisados-lista {
-    grid-template-columns: repeat(2, minmax(0, 26rem));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 64rem) {
   .assistente-analisados-lista {
-    grid-template-columns: repeat(3, minmax(0, 26rem));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 .assistente-analisados-lista > li {
   display: flex;
+  justify-content: center;
   min-width: 0;
+  margin-block: 0;
 }
 
 .assistente-analisados-tabela {
@@ -4479,32 +4480,29 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   }
 
   /* O cartão é a única peça do hero que só existe no desktop: abaixo de 64 rem
-     ele não ocupa espaço nem baixa a foto. Largura máxima de 22 rem para não
-     competir com o console. O cartão estica para preencher a linha da sobra,
-     então a borda inferior dele fecha exatamente na borda inferior do console,
-     qualquer que seja a altura que o console pedir. A superfície fica no
-     contêiner, parada durante a troca: os itens empilhados só cruzam `opacity`
-     e o campo escuro não aparece no meio do crossfade. Os itens são absolutos
-     (e não mais empilhados na grade) para não contribuírem com a altura da
-     linha: quem manda na altura é o console, e o cartão se ajusta a ela. */
+     ele não ocupa espaço nem baixa a foto. Largura máxima de 20 rem para não
+     competir com o console; usa o mesmo Cartão de Aparelho `compacto` da
+     vitrine, com a superfície mineral e o quadro de 84 px. O cartão estica para
+     preencher a linha da sobra, então a borda inferior dele fecha exatamente na
+     borda inferior do console, qualquer que seja a altura que o console pedir.
+     Os itens são absolutos (e não mais empilhados na grade) para não
+     contribuírem com a altura da linha: quem manda na altura é o console, e o
+     cartão se ajusta a ela. */
   .home-hero-cartao {
     grid-area: cartao;
     position: relative;
     display: grid;
     align-self: stretch;
     width: 100%;
-    max-width: 22rem;
+    max-width: 20rem;
     min-height: 0;
-    overflow: hidden;
-    background: var(--giz);
-    border: 1px solid var(--linha);
-    border-radius: var(--raio-lg);
   }
 
   .home-hero-cartao-item {
     position: absolute;
     inset: 0;
     display: flex;
+    align-items: flex-end;
     min-width: 0;
     min-height: 0;
     opacity: 0;
@@ -4513,6 +4511,13 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     transition:
       opacity 180ms var(--curva),
       visibility 0s 180ms;
+  }
+
+  /* O cartão do hero tem a altura natural do cartão da home: o container
+     estica até a borda inferior do console e ancora o cartão pelo pé, sem
+     esticar a placa nem abrir vão entre os blocos. */
+  .home-hero-cartao-item > .cartao-aparelho {
+    height: auto;
   }
 
   /* O atributo `hidden` continua no HTML sem JS (e no primeiro render); a
@@ -4528,35 +4533,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     transition:
       opacity 180ms var(--curva),
       visibility 0s 0s;
-  }
-
-  .home-hero-cartao .cartao-aparelho {
-    padding: var(--esp-4);
-    gap: var(--esp-3);
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-    min-height: 0;
-  }
-
-  /* A foto é a única peça elástica do cartão do hero: cede altura quando o
-     console é mais baixo (o cartão fecha na mesma linha dele) e a devolve
-     quando sobra espaço, sem passar do quadro da vitrine. A placa, as ações e
-     a faixa da Oferta mantêm a altura da placa de dados. */
-  .home-hero-cartao .cartao-aparelho-foto {
-    flex: 1 1 auto;
-    height: auto;
-    min-height: 0;
-    max-height: clamp(9rem, 34vw, 11rem);
-    padding: var(--esp-2);
-  }
-
-  /* O `<picture>` do hero acompanha o quadro elástico; sem isto a imagem
-     manteria a altura natural e seria cortada quando o quadro encolhe. */
-  .home-hero-cartao .cartao-aparelho-foto picture {
-    display: flex;
-    width: 100%;
-    height: 100%;
   }
 
   /* O esmaecido é do material — foto, quadro e faixa —, nunca do texto: a
@@ -4885,37 +4861,30 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   margin-block: 0;
 }
 
-/* O cartão é uma caixa de giz com hairline e raio de painel (14 px), sem
-   sombra. A revisão do #114 o deixou compacto: o resumo da Análise saiu, o
-   título desceu um degrau e o padding é 16/16/24 px. O cartão não é mais
-   clicável — as ações são botões próprios —, então não há hover de borda nem
-   zoom na foto. */
+/* O cartão é a superfície mineral do sistema sobre o papel: caixa com
+   hairline e raio de painel (14 px), sem sombra. A revisão do #114 o deixou
+   compacto: o resumo da Análise saiu, o título desceu um degrau e o padding é
+   12 px em todos os formatos. O cartão não é mais clicável — as ações são
+   botões próprios —, então não há hover de borda nem zoom na foto. */
 .cartao-aparelho {
   display: flex;
   flex-direction: column;
   gap: var(--esp-4);
   width: 100%;
   height: 100%;
-  padding: var(--esp-5);
-  background: var(--giz);
+  padding: var(--esp-4);
+  background: var(--mineral);
   border: 1px solid var(--linha);
   border-radius: var(--raio-lg);
 }
 
-@media (min-width: 64rem) {
-  .cartao-aparelho {
-    padding: var(--esp-6);
-  }
-}
-
-/* Os formatos (ticket 119). `retrato` é o cartão da vitrine da home, com foto
-   no quadro. `retangular` e `slot` nunca têm foto: começam na identidade e não
-   reservam quadro. O `retangular` é o cartão compacto do catálogo (ticket
-   130): uma coluna com teto de 20rem, cabeçalho de marca e modelo, faixa de
-   três dados (Capacidade, IDRS e Classe) separada por hairline, tipo no pé, as
-   duas ações e a faixa da Oferta — sem repetir o título nem o selo da Análise.
-   O `slot` é compacto e recebe o conteúdo da página hospedeira (custo, "Trocar"
-   e "Remover" na Comparação) no fim do cartão. */
+/* Os formatos (ticket 119). `compacto` é o cartão da vitrine da home, do hero e
+   do Assistente, com foto quadrada de 84 px ao lado da marca e do modelo.
+   `retangular` é o cartão denso do catálogo (ticket 130), sem foto, com
+   cabeçalho de marca e modelo, a mesma placa 2×2, as ações em escala densa e a
+   faixa da Oferta, sem repetir o título nem o selo da Análise. O `slot` é o da
+   Comparação: sem foto, com a placa e as ações e, no fim do cartão, o conteúdo
+   da página hospedeira (custo, "Trocar" e "Remover"). */
 .cartao-aparelho--retangular {
   gap: var(--esp-3);
   max-width: 20rem;
@@ -4927,10 +4896,10 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   padding: var(--esp-4);
 }
 
-/* O formato compacto da home (ticket 129, formato C): cartão cinza com teto de
-   20rem, foto quadrada de 84 px ao lado da marca e do modelo, placa 2×2 com os
-   quatro dados técnicos, as duas ações e a faixa da Oferta no pé. A grade do
-   cartão separa foto e identificação na primeira linha e empilha o resto. */
+/* O formato compacto (ticket 129, formato C): foto quadrada de 84 px ao lado
+   da marca e do modelo, placa 2×2 com os quatro dados técnicos, as duas ações
+   e a faixa da Oferta no pé. A grade do cartão separa foto e identificação na
+   primeira linha e empilha o resto. */
 .cartao-aparelho--compacto {
   display: grid;
   grid-template-columns: 84px minmax(0, 1fr);
@@ -4943,16 +4912,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   gap: var(--esp-4);
   max-width: 20rem;
   padding: var(--esp-4);
-  background: color-mix(in srgb, var(--mineral) 55%, var(--giz));
-}
-
-.cartao-aparelho--compacto .cartao-aparelho-foto {
-  grid-area: foto;
-  align-self: center;
-  width: 84px;
-  height: 84px;
-  padding: var(--esp-2);
-  border-radius: var(--raio-sm);
 }
 
 .cartao-aparelho-ident {
@@ -4963,9 +4922,9 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   min-width: 0;
 }
 
-/* O cabeçalho do cartão do catálogo (ticket 130): a marca (logotipo ou texto)
-   acima do modelo, como a primeira linha da ficha. A altura mínima alinha a
-   faixa de dados entre cartões da mesma linha. */
+/* O cabeçalho dos formatos sem foto: a marca (logotipo ou texto) acima do
+   modelo, como a primeira linha da ficha. A altura mínima alinha a placa entre
+   cartões da mesma linha. */
 .cartao-aparelho-cabeca {
   display: grid;
   gap: var(--esp-2);
@@ -4974,71 +4933,93 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   min-width: 0;
 }
 
-/* A faixa de três dados do catálogo (ticket 130): Capacidade, IDRS e Classe
-   lado a lado, com hairline no topo e o rótulo mono acima do valor. */
-.cartao-aparelho-faixa {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--esp-2);
-  margin: 0;
-  padding: var(--esp-3) 0 0;
-  border-top: 1px solid var(--linha);
-  font-family: var(--fonte-mono);
-}
-
-.cartao-aparelho-faixa .cartao-aparelho-dado {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
-  grid-column: auto;
-  justify-self: stretch;
-}
-
-/* O Tipo fecha a leitura no pé do cartão, separado por hairline, como no
-   protótipo do formato B. */
-.cartao-aparelho-tipo {
-  margin: 0;
-  padding: var(--esp-2) 0 0;
-  border-top: 1px solid var(--linha);
-  color: var(--grafite);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-  line-height: var(--entrelinha-rotulo);
-}
-
-.cartao-aparelho-tipo-rotulo {
-  color: var(--mudo);
-  letter-spacing: var(--tracking-rotulo);
-  text-transform: uppercase;
-}
-
-/* As ações ficam no pé, acima da faixa da Oferta, para duas fichas da mesma
-   linha alinharem os botões mesmo quando o cabeçalho quebra em mais linhas. */
-.cartao-aparelho--retangular .cartao-aparelho-acoes {
-  margin-top: auto;
-}
-
 .cartao-aparelho-modelo {
   margin: 0;
   color: var(--grafite);
   font-family: var(--fonte-interface);
-  font-size: var(--texto-pequeno);
+  font-size: 0.8125rem;
   font-weight: var(--peso-medio);
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
-.cartao-aparelho--compacto .cartao-aparelho-placa {
-  grid-area: placa;
+/* A foto vive num quadro quadrado de 84 px, independente da proporção do
+   arquivo: o cartão não muda de altura quando chega uma imagem nova. As fotos
+   atuais têm recortes diferentes; `contain` mostra a foto inteira em vez de
+   cortar o aparelho, e o fundo giz apaga a emenda do fundo branco da foto. */
+.cartao-aparelho-foto {
+  grid-area: foto;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  padding: var(--esp-2);
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--giz);
+}
+
+.cartao-aparelho-foto picture {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.cartao-aparelho-foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* O logotipo da marca não tem altura fixa (ticket 128): a área óptica vem do
+   contrato e chega ao `<img>` em `width` e `height` inline, o mesmo peso para
+   o wordmark largo e para o estreito. Sem SVG, o nome em texto é a marca em
+   caixa alta, peso 700 e tinta, mais forte que o modelo em peso 500 e grafite. */
+.cartao-aparelho-ident .marca-logo,
+.cartao-aparelho-cabeca .marca-logo {
+  max-width: 100%;
+}
+
+.cartao-aparelho-ident .marca-logo-imagem,
+.cartao-aparelho-cabeca .marca-logo-imagem {
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.cartao-aparelho-ident .marca-logo-fallback,
+.cartao-aparelho-cabeca .marca-logo-fallback {
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  color: var(--tinta);
+  text-transform: uppercase;
+}
+
+/* A placa 2×2 de dados técnicos: células giz separadas por hairline de 1 px
+   sobre a superfície mineral do cartão, com o par rótulo/valor em mono, como
+   a ficha. Vale para os três formatos. */
+.cartao-aparelho-placa {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px;
+  margin: 0;
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--linha);
   border-radius: var(--raio-sm);
   background: var(--linha);
+  font-family: var(--fonte-mono);
 }
 
-.cartao-aparelho--compacto .cartao-aparelho-dado {
+.cartao-aparelho-dado {
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 0;
@@ -5047,12 +5028,36 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   background: var(--giz);
 }
 
-.cartao-aparelho--compacto .cartao-aparelho-dado--capacidade,
-.cartao-aparelho--compacto .cartao-aparelho-dado--idrs,
-.cartao-aparelho--compacto .cartao-aparelho-dado--classe,
-.cartao-aparelho--compacto .cartao-aparelho-dado--tipo {
-  grid-column: auto;
-  justify-self: stretch;
+.cartao-aparelho-dado dt {
+  flex: none;
+  color: var(--grafite);
+  font-size: 0.6875rem;
+  letter-spacing: var(--tracking-rotulo);
+  line-height: var(--entrelinha-rotulo);
+  text-transform: uppercase;
+}
+
+.cartao-aparelho-dado dd {
+  margin: var(--esp-1) 0 0;
+  min-width: 0;
+  color: var(--tinta);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--entrelinha-pequena);
+  overflow-wrap: anywhere;
+}
+
+/* A etiqueta de Classe no cartão usa a mesma cor da tabela, num tamanho
+   adequado à célula da placa. */
+.cartao-aparelho .etiqueta-classe {
+  min-width: 1.5rem;
+  padding: 1px 5px;
+  border-width: 1px;
+  font-size: 0.6875rem;
+}
+
+.cartao-aparelho--compacto .cartao-aparelho-placa {
+  grid-area: placa;
 }
 
 .cartao-aparelho--compacto .cartao-aparelho-acoes {
@@ -5065,164 +5070,41 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   margin-top: 0;
 }
 
-/* Com uma ação só (sem Análise), "Ver ficha técnica" ocupa a linha inteira em
-   vez de dividir o espaço com um vão reservado. */
-.cartao-aparelho-acoes--unica {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-/* A foto vive num quadro de tamanho fixo, independente da proporção do
-   arquivo: o cartão não muda de altura quando chega uma imagem nova. As fotos
-   atuais têm recortes diferentes (uma panorâmica, outra quase quadrada); até o
-   reexporte num padrão único, `contain` mostra a foto inteira em vez de cortar
-   o aparelho, e o fundo giz apaga a emenda do fundo branco da foto. */
-.cartao-aparelho-foto {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: clamp(9rem, 34vw, 11rem);
-  padding: var(--esp-3);
-  overflow: hidden;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-sm);
-  background: var(--giz);
-}
-
-.cartao-aparelho-foto img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-/* A placa de dados no centro do cartão: fundo mineral (a superfície de dado do
-   sistema), raio de 4 px e os pares rótulo/valor em mono, como a ficha. A
-   grade fixa as linhas — marca, modelo, capacidade e o par IDRS/Classe —, e o
-   modelo reserva duas linhas, de modo que os dois cartões tenham a mesma
-   altura em qualquer largura, mesmo com nomes de tamanhos diferentes. */
-.cartao-aparelho-placa {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: baseline;
-  gap: var(--esp-3) var(--esp-4);
-  margin: 0;
-  padding: var(--esp-4);
-  background: var(--mineral);
-  border-radius: var(--raio-sm);
-  font-family: var(--fonte-mono);
-}
-
-.cartao-aparelho-dado {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--esp-2);
-  min-width: 0;
-}
-
-/* Marca, modelo, capacidade e tipo ocupam a largura toda; IDRS e Classe fecham
-   a placa na mesma linha. */
-.cartao-aparelho-dado--marca,
-.cartao-aparelho-dado--modelo,
-.cartao-aparelho-dado--capacidade,
-.cartao-aparelho-dado--tipo {
-  grid-column: 1 / -1;
-}
-
-.cartao-aparelho-dado--marca {
-  align-items: center;
-}
-
-.cartao-aparelho-dado--classe {
-  justify-self: end;
-}
-
-/* O logotipo da marca não tem altura fixa (ticket 128): a área óptica vem do
-   contrato e chega ao `<img>` em `width` e `height` inline, o mesmo peso para
-   o wordmark largo e para o estreito. Sem SVG, o nome em texto é a marca em
-   caixa alta, peso 700 e tinta, mais forte que o modelo em peso 500 e grafite. */
-.cartao-aparelho-dado--marca .marca-logo,
-.cartao-aparelho-ident .marca-logo,
-.cartao-aparelho-cabeca .marca-logo {
-  max-width: 100%;
-}
-
-.cartao-aparelho-dado--marca .marca-logo-imagem,
-.cartao-aparelho-ident .marca-logo-imagem,
-.cartao-aparelho-cabeca .marca-logo-imagem {
-  max-width: 100%;
-  object-fit: contain;
-  object-position: left center;
-}
-
-.cartao-aparelho-dado--marca .marca-logo-fallback,
-.cartao-aparelho-ident .marca-logo-fallback,
-.cartao-aparelho-cabeca .marca-logo-fallback {
-  font-family: var(--fonte-interface);
-  font-size: var(--texto-pequeno);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  line-height: 1.2;
-  color: var(--tinta);
-  text-transform: uppercase;
-}
-
-/* O modelo fica com o rótulo acima do valor e ocupa a largura inteira da
-   placa: assim o serial de 23 a 31 caracteres cabe numa linha em todas as
-   larguras (224 px na placa de um cartão de 320 px) e não quebra no meio do
-   número. */
-.cartao-aparelho-dado--modelo {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
-}
-
-.cartao-aparelho-dado--modelo dd {
-  color: var(--grafite);
-  font-weight: 500;
-}
-
-.cartao-aparelho-dado dt {
-  flex: none;
-  color: var(--grafite);
-  font-size: var(--texto-rotulo);
-  letter-spacing: var(--tracking-rotulo);
-  line-height: var(--entrelinha-rotulo);
-  text-transform: uppercase;
-}
-
-.cartao-aparelho-dado dd {
-  margin: 0;
-  min-width: 0;
-  color: var(--tinta);
-  font-size: var(--texto-pequeno);
-  font-variant-numeric: tabular-nums;
-  line-height: var(--entrelinha-pequena);
-  overflow-wrap: anywhere;
-}
-
 /* As duas ações de leitura, lado a lado e do mesmo peso: botão secundário do
-   sistema (hairline, giz) com hover que tinge o fundo de mineral e escurece a
-   borda — nunca papel, que some sobre o giz. */
+   sistema (giz, borda tinta/linha, raio de 8 px e sombra de 1 px) com hover que
+   tinge o fundo de mineral e escurece a borda. */
 .cartao-aparelho-acoes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--esp-3);
 }
 
+.cartao-aparelho--retangular .cartao-aparelho-acoes {
+  margin-top: auto;
+}
+
+/* Com uma ação só (sem Análise), "Ver ficha técnica" ocupa a linha inteira em
+   vez de dividir o espaço com um vão reservado. */
+.cartao-aparelho-acoes--unica {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .cartao-aparelho-acao {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  min-height: 40px;
   /* 4 px de padding lateral no celular: com dois botões iguais de 44 px na
      largura de 320 px, é o que mantém "Ver ficha técnica" numa linha só. */
   padding: var(--esp-2);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-xs);
+  border: 1px solid color-mix(in srgb, var(--tinta) 28%, var(--linha));
+  border-radius: var(--raio-md);
+  background: var(--giz);
+  box-shadow: 0 1px 0 rgb(8 42 69 / 6%);
   color: var(--tinta);
   font-family: var(--fonte-interface);
-  font-size: var(--texto-pequeno);
-  font-weight: var(--peso-medio);
+  font-size: 0.8125rem;
+  font-weight: 600;
   line-height: var(--entrelinha-rotulo);
   text-align: center;
   text-decoration: none;
@@ -5270,14 +5152,15 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   justify-content: center;
   flex: none;
   max-width: 50%;
-  min-height: 44px;
-  border-radius: var(--raio-xs);
+  min-height: 36px;
+  border-radius: var(--raio-md);
   text-decoration: none;
 }
 
 .cartao-aparelho-oferta-loja .loja-marca {
-  min-height: 44px;
+  min-height: 36px;
   padding: 0 var(--esp-2);
+  border-radius: var(--raio-sm);
 }
 
 .cartao-aparelho-oferta-loja .loja-logo {
@@ -5300,15 +5183,17 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   display: inline-flex;
   align-items: center;
   gap: var(--esp-2);
-  min-height: 44px;
+  min-height: 36px;
   padding-inline: var(--esp-3);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-xs);
+  border: 1px solid color-mix(in srgb, var(--tinta) 28%, var(--linha));
+  border-radius: var(--raio-md);
   background: var(--giz);
+  box-shadow: 0 1px 0 rgb(8 42 69 / 6%);
   color: var(--tinta);
   font-family: var(--fonte-interface);
-  font-size: var(--texto-ui);
-  font-weight: var(--peso-semi);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.1;
   white-space: nowrap;
   text-decoration: none;
   transition:
@@ -5340,6 +5225,76 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 .cartao-aparelho-oferta-cta:hover .cartao-aparelho-oferta-icone,
 .cartao-aparelho-oferta-cta:focus-visible .cartao-aparelho-oferta-icone {
   color: #fff;
+}
+
+/* O cartão denso do catálogo (ticket 130) usa a mesma estrutura com alvos,
+   fontes e respiro menores: cabeçalho, placa 2×2 compacta, ações de 34 px,
+   badge de 15 px e CTA de 32 px. */
+.cartao-aparelho--retangular .cartao-aparelho-dado {
+  padding: var(--esp-2) var(--esp-3);
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-dado dt {
+  font-size: 0.625rem;
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-dado dd {
+  font-size: 0.75rem;
+}
+
+.cartao-aparelho--retangular .etiqueta-classe {
+  min-width: 1.25rem;
+  padding: 1px 4px;
+  font-size: 0.625rem;
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-acao {
+  min-height: 34px;
+  padding: var(--esp-1) var(--esp-2);
+  font-size: 0.75rem;
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-oferta {
+  padding-block-start: var(--esp-2);
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-oferta-loja {
+  min-height: 32px;
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-oferta-loja .loja-marca {
+  min-height: 32px;
+  padding: 0 6px;
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-oferta-loja .loja-logo {
+  height: 15px;
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-oferta-cta {
+  min-height: 32px;
+  padding-inline: var(--esp-3);
+  font-size: 0.75rem;
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-oferta-icone {
+  width: 16px;
+  height: 16px;
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-ofertas {
+  margin-top: 0;
+}
+
+/* No celular os alvos do cartão voltam ao mínimo de 44 px, inclusive no
+   formato denso do catálogo. */
+@media (max-width: 639px) {
+  .cartao-aparelho .cartao-aparelho-acao,
+  .cartao-aparelho .cartao-aparelho-oferta-loja,
+  .cartao-aparelho .cartao-aparelho-oferta-loja .loja-marca,
+  .cartao-aparelho .cartao-aparelho-oferta-cta {
+    min-height: 44px;
+  }
 }
 
 /* O painel fecha no caminho completo da tabela: a capacidade exata, não uma

@@ -1,8 +1,8 @@
 /**
  * O contrato do **Cartão de Aparelho** compartilhado (ticket 119). O cartão é a
- * mesma leitura editorial em três formatos — `retrato` (home, hero e
- * Assistente), `retangular` (catálogo, sem foto) e `slot` (Comparação, sem
- * foto) —, com uma folha de estilo única e duas implementações finas: Astro
+ * mesma leitura editorial em três formatos — `compacto` (home, hero e
+ * Assistente, com foto), `retangular` (catálogo, sem foto) e `slot` (Comparação,
+ * sem foto) —, com uma folha de estilo única e duas implementações finas: Astro
  * para o build e React para as ilhas.
  *
  * Recebe um Aparelho já resolvido. A Análise e as Ofertas são **opcionais**: as
@@ -15,8 +15,8 @@ import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
 import { AREA_OPTICA_COM_FOTO, AREA_OPTICA_SEM_FOTO } from "./marcas.ts";
 import type { OfertaExibida } from "./ofertas.ts";
 
-/** Os quatro formatos do cartão. */
-export type FormatoDoCartao = "retrato" | "compacto" | "retangular" | "slot";
+/** Os três formatos do cartão. */
+export type FormatoDoCartao = "compacto" | "retangular" | "slot";
 
 /**
  * A Análise publicada que o cartão referencia: a URL de leitura e os dados da
@@ -71,15 +71,15 @@ export interface CartaoComImagem {
   imagem?: ImagemDoCartao;
 }
 
-/** O cartão usa a foto nos formatos `retrato` e `compacto` quando há imagem. */
+/** O cartão usa a foto no formato `compacto` quando há imagem. */
 export function mostraFoto(cartao: CartaoDeAparelho): boolean {
-  return cartao.formato === "retrato" || cartao.formato === "compacto";
+  return cartao.formato === "compacto";
 }
 
 /**
- * A marca em logotipo só aparece nos formatos de vitrine. O `slot` da
- * Comparação não baixa imagem nenhuma: a placa escreve o nome da marca em
- * texto, como o campo de busca já fazia.
+ * A marca em logotipo só aparece nos formatos de vitrine (`compacto` e
+ * `retangular`). O `slot` da Comparação não baixa imagem nenhuma: o cabeçalho
+ * escreve o nome da marca em texto, como o campo de busca já fazia.
  */
 export function mostraLogoDaMarca(cartao: CartaoDeAparelho): boolean {
   return cartao.formato !== "slot";

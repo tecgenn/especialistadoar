@@ -395,21 +395,22 @@ describe("slots de instrumento (ticket 79)", () => {
     await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
 
     const primeiro = cartoes()[0] as HTMLElement;
-    // A placa traz os cinco dados declarados, como na ficha e nas vitrines.
-    for (const rotulo of [
-      "Marca:",
-      "Modelo:",
-      "Capacidade:",
-      "IDRS:",
-      "Classe:",
-    ]) {
+    // A placa 2×2 traz os quatro dados técnicos, como nas vitrines; marca e
+    // modelo ficam no cabeçalho do cartão.
+    for (const rotulo of ["Capacidade:", "IDRS:", "Classe:", "Tipo:"]) {
       expect(within(primeiro).getByText(rotulo)).toBeDefined();
     }
+    expect(within(primeiro).queryByText("Marca:")).toBeNull();
+    expect(within(primeiro).queryByText("Modelo:")).toBeNull();
     expect(primeiro.textContent).toContain("SAMSUNG");
     expect(primeiro.textContent).toContain("WindFree AI Pro");
     expect(primeiro.textContent).toContain("12.000 BTU/h");
     expect(primeiro.textContent).toContain("6,2");
-    expect(primeiro.textContent).toContain("Classe:A");
+    const etiquetaClasse = primeiro.querySelector(
+      ".cartao-aparelho-dado--classe .etiqueta-classe",
+    );
+    expect(etiquetaClasse?.getAttribute("data-classe")).toBe("A");
+    expect(etiquetaClasse?.textContent).toContain("A");
 
     const analise = within(primeiro).getByRole("link", {
       name: "Ver análise",

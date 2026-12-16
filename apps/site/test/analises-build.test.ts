@@ -1372,6 +1372,13 @@ function conferirAparelhosEmDestaque(
     }
     expect(texto).toContain(leituras?.idrs as string);
     expect(texto).toContain(leituras?.classe as string);
+    const etiquetaDaClasse = htmlCartao.match(
+      /<span class="etiqueta-classe" data-classe="([A-F])"/,
+    );
+    expect(
+      etiquetaDaClasse,
+      "Classe do cartão deve usar a etiqueta colorida",
+    ).not.toBeNull();
     expect(htmlCartao).not.toContain("Consumo anual");
 
     // Marca: logotipo oficial com o nome no `alt`, ou o nome em texto quando
@@ -1441,23 +1448,16 @@ function conferirAparelhosEmDestaque(
     "padding:var(--esp-4)",
   ]);
   const regraCompacto = regraCss(css, ".cartao-aparelho--compacto").join(";");
-  expect(regraCompacto).toContain(
-    "background:color-mix(in srgb, var(--mineral) 55%, var(--giz))",
-  );
   expect(regraCompacto).toContain('"foto ident"');
   expect(regraCompacto).toContain("84px minmax(0,1fr)");
-  conterDeclaracoes(css, ".cartao-aparelho--compacto .cartao-aparelho-foto", [
-    "width:84px",
-    "height:84px",
-  ]);
-  // O cartão ficou compacto na revisão do #114: padding de 16 px na base e
-  // 24 px no desktop, sem sombra, sem lift e sem hover de borda (o cartão não
+  // O cartão é a superfície mineral sobre o papel, com padding de 16 px em
+  // todos os formatos, sem sombra, sem lift e sem hover de borda (o cartão não
   // é mais um alvo clicável).
   conterDeclaracoes(css, ".cartao-aparelho", [
-    "background:var(--giz)",
+    "background:var(--mineral)",
     "border:1px solid var(--linha)",
     "border-radius:var(--raio-lg)",
-    "padding:var(--esp-5)",
+    "padding:var(--esp-4)",
   ]);
   const regraCartao = regraCss(css, ".cartao-aparelho").join(";");
   expect(regraCartao).not.toContain("box-shadow");
@@ -1466,43 +1466,63 @@ function conferirAparelhosEmDestaque(
   expect(css).not.toContain("cartao-aparelho-resumo");
   expect(css).not.toContain("cartao-aparelho-prancha");
   expect(css).not.toContain("cartao-aparelho-leituras");
-  // A foto ocupa um quadro de altura fixa e mostra o arquivo inteiro, qualquer
-  // que seja a proporção da imagem reexportada depois.
+  expect(css).not.toContain(".cartao-aparelho--retrato");
+  expect(css).not.toContain(".cartao-aparelho-faixa");
+  expect(css).not.toContain(".cartao-aparelho-tipo");
+  // A foto ocupa um quadro quadrado de 84 px e mostra o arquivo inteiro,
+  // qualquer que seja a proporção da imagem reexportada depois.
   conterDeclaracoes(css, ".cartao-aparelho-foto", [
-    "height:clamp(9rem,34vw,11rem)",
+    "width:84px",
+    "height:84px",
     "background:var(--giz)",
   ]);
   conterDeclaracoes(css, ".cartao-aparelho-foto img", ["object-fit:contain"]);
-  // A placa de dados tem fundo próprio (mineral) e o par rótulo/valor em mono.
+  // A placa 2×2 tem células giz separadas por hairline sobre o mineral, com o
+  // par rótulo/valor em mono.
   conterDeclaracoes(css, ".cartao-aparelho-placa", [
-    "background:var(--mineral)",
+    "background:var(--linha)",
     "border-radius:var(--raio-sm)",
     "font-family:var(--fonte-mono)",
     "grid-template-columns:repeat(2,minmax(0,1fr))",
   ]);
+  conterDeclaracoes(css, ".cartao-aparelho-dado", ["background:var(--giz)"]);
   conterDeclaracoes(css, ".cartao-aparelho-dado dt", [
     "text-transform:uppercase",
+    "font-size:.6875rem",
+  ]);
+  conterDeclaracoes(css, ".cartao-aparelho-dado dd", ["font-size:.8125rem"]);
+  // A Classe usa a etiqueta colorida da tabela, num tamanho próprio da placa.
+  conterDeclaracoes(css, ".cartao-aparelho .etiqueta-classe", [
+    "min-width:1.5rem",
+    "padding:1px 5px",
+    "border-width:1px",
+    "font-size:.6875rem",
   ]);
   // O logotipo não tem altura fixa: a área óptica chega inline; o modelo
   // reserva duas linhas e os cartões ficam com a mesma altura.
   conterDeclaracoes(
     css,
-    ".cartao-aparelho-dado--marca .marca-logo,.cartao-aparelho-ident .marca-logo,.cartao-aparelho-cabeca .marca-logo",
+    ".cartao-aparelho-ident .marca-logo,.cartao-aparelho-cabeca .marca-logo",
     ["max-width:100%"],
   );
   conterDeclaracoes(
     css,
-    ".cartao-aparelho-dado--marca .marca-logo-imagem,.cartao-aparelho-ident .marca-logo-imagem,.cartao-aparelho-cabeca .marca-logo-imagem",
+    ".cartao-aparelho-ident .marca-logo-imagem,.cartao-aparelho-cabeca .marca-logo-imagem",
     ["object-fit:contain", "object-position:left center"],
   );
-  conterDeclaracoes(css, ".cartao-aparelho-dado--modelo", [
-    "flex-direction:column",
-  ]);
-  // Os dois botões iguais com 44 px de alvo e hover mineral, nunca papel.
+  // Os dois botões iguais com 40 px de alvo, raio de 8 px, sombra de 1 px e
+  // hover mineral, nunca papel.
   conterDeclaracoes(css, ".cartao-aparelho-acoes", [
     "grid-template-columns:repeat(2,minmax(0,1fr))",
   ]);
-  conterDeclaracoes(css, ".cartao-aparelho-acao", ["min-height:44px"]);
+  conterDeclaracoes(css, ".cartao-aparelho-acao", [
+    "min-height:40px",
+    "border-radius:var(--raio-md)",
+    "background:var(--giz)",
+    "font-size:.8125rem",
+    "font-weight:600",
+    "box-shadow:0 1px #082a450f",
+  ]);
   conterDeclaracoes(css, ".cartao-aparelho-acao:hover", [
     "background:var(--mineral)",
   ]);
@@ -1514,17 +1534,23 @@ function conferirAparelhosEmDestaque(
     "justify-content:space-between",
     "border-top:1px solid var(--linha)",
   ]);
-  conterDeclaracoes(css, ".cartao-aparelho-oferta-loja", ["min-height:44px"]);
+  conterDeclaracoes(css, ".cartao-aparelho-oferta-loja", [
+    "min-height:36px",
+    "border-radius:var(--raio-md)",
+  ]);
   conterDeclaracoes(css, ".cartao-aparelho-oferta-loja .loja-marca", [
-    "min-height:44px",
+    "min-height:36px",
     "padding:0 var(--esp-2)",
+    "border-radius:var(--raio-sm)",
   ]);
   conterDeclaracoes(css, ".cartao-aparelho-oferta-cta", [
     "background:var(--giz)",
     "color:var(--tinta)",
-    "font-size:var(--texto-ui)",
-    "font-weight:var(--peso-semi)",
-    "min-height:44px",
+    "font-size:.8125rem",
+    "font-weight:600",
+    "min-height:36px",
+    "border-radius:var(--raio-md)",
+    "box-shadow:0 1px #082a450f",
   ]);
   conterDeclaracoes(
     css,
@@ -1542,6 +1568,44 @@ function conferirAparelhosEmDestaque(
   conterDeclaracoes(css, ".cartao-aparelho-oferta-loja .loja-logo", [
     "height:20px",
   ]);
+  // O catálogo usa o mesmo cartão em escala densa.
+  conterDeclaracoes(css, ".cartao-aparelho--retangular .cartao-aparelho-acao", [
+    "min-height:34px",
+    "font-size:.75rem",
+  ]);
+  conterDeclaracoes(
+    css,
+    ".cartao-aparelho--retangular .cartao-aparelho-oferta-cta",
+    ["min-height:32px", "font-size:.75rem"],
+  );
+  conterDeclaracoes(
+    css,
+    ".cartao-aparelho--retangular .cartao-aparelho-oferta-loja .loja-logo",
+    ["height:15px"],
+  );
+  conterDeclaracoes(css, ".cartao-aparelho--retangular .cartao-aparelho-dado", [
+    "padding:var(--esp-2) var(--esp-3)",
+  ]);
+  conterDeclaracoes(
+    css,
+    ".cartao-aparelho--retangular .cartao-aparelho-dado dt",
+    ["font-size:.625rem"],
+  );
+  conterDeclaracoes(
+    css,
+    ".cartao-aparelho--retangular .cartao-aparelho-dado dd",
+    ["font-size:.75rem"],
+  );
+  conterDeclaracoes(css, ".cartao-aparelho--retangular .etiqueta-classe", [
+    "min-width:1.25rem",
+    "padding:1px 4px",
+    "font-size:.625rem",
+  ]);
+  // No celular os alvos do cartão voltam ao mínimo de 44 px, inclusive no
+  // formato denso do catálogo.
+  expect(css).toMatch(
+    /@media \(width<=639px\)\{\.cartao-aparelho \.cartao-aparelho-acao[^}]*min-height:44px/,
+  );
   conterDeclaracoes(css, ".home-destaques-ver-todos", ["min-height:44px"]);
 }
 
@@ -2648,10 +2712,10 @@ describe("build com uma Análise de fixture", () => {
     // não aparece.
     expect(htmlAssistente).not.toContain(ofertaSemDestaque.url);
     expect(htmlAssistente).not.toContain(`/analises/${ausente.slug}/`);
-    // Quatro cartões de 12.000 e um de 9.000, todos no formato `retrato` e com
-    // a foto resolvida no build.
+    // Quatro cartões de 12.000 e um de 9.000, todos no formato `compacto` e
+    // com a foto resolvida no build.
     expect(
-      htmlAssistente.match(/&quot;formato&quot;:\[0,&quot;retrato&quot;\]/g) ??
+      htmlAssistente.match(/&quot;formato&quot;:\[0,&quot;compacto&quot;\]/g) ??
         [],
     ).toHaveLength(5);
     expect(htmlAssistente.match(/&quot;imagem&quot;:\[/g) ?? []).toHaveLength(
@@ -3050,7 +3114,7 @@ describe("build com o cartão do hero (ticket 120)", () => {
     expect(itens).not.toContain("60000");
     expect(
       cartaoHero.match(
-        /<article class="cartao-aparelho cartao-aparelho--retrato">/g,
+        /<article class="cartao-aparelho cartao-aparelho--compacto">/g,
       ) ?? [],
     ).toHaveLength(6);
 
@@ -3079,7 +3143,7 @@ describe("build com o cartão do hero (ticket 120)", () => {
       }
       const trecho = trechoDoItem(capacidadeBtu);
       expect(trecho).toContain(
-        '<article class="cartao-aparelho cartao-aparelho--retrato">',
+        '<article class="cartao-aparelho cartao-aparelho--compacto">',
       );
       expect(trecho).toContain("Ver análise");
       expect(trecho).toContain("Ver ficha técnica");
@@ -3140,16 +3204,20 @@ describe("build com o cartão do hero (ticket 120)", () => {
       ) ?? [],
     ).toHaveLength(3);
     expect(secaoCatalogo).not.toContain("cartao-aparelho-foto");
-    expect(secaoCatalogo).not.toContain('class="cartao-aparelho-placa"');
+    expect(
+      secaoCatalogo.match(/class="cartao-aparelho-placa"/g) ?? [],
+    ).toHaveLength(3);
     expect(
       secaoCatalogo.match(/class="cartao-aparelho-cabeca"/g) ?? [],
     ).toHaveLength(3);
-    expect(
-      secaoCatalogo.match(/class="cartao-aparelho-faixa"/g) ?? [],
-    ).toHaveLength(3);
-    expect(
-      secaoCatalogo.match(/class="cartao-aparelho-tipo"/g) ?? [],
-    ).toHaveLength(3);
+    expect(secaoCatalogo).not.toContain("cartao-aparelho-faixa");
+    expect(secaoCatalogo).not.toContain("cartao-aparelho-tipo");
+    for (const etiqueta of secaoCatalogo.matchAll(
+      /<span class="etiqueta-classe" data-classe="([A-F])"/g,
+    )) {
+      expect(etiqueta[1]).toMatch(/^[A-F]$/);
+    }
+    expect(secaoCatalogo).toContain('class="etiqueta-classe"');
     for (const [tag = ""] of secaoCatalogo.matchAll(/<img[^>]*>/g)) {
       expect(tag).toMatch(/class="(?:marca-logo-imagem|loja-logo)"/);
     }

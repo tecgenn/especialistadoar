@@ -9,13 +9,15 @@ import {
   tipoDoCartao,
 } from "../../lib/cartao-aparelho.ts";
 import { formatarFaixa } from "../../lib/ficha.ts";
-import { formatarCapacidade, formatarClasse } from "../../lib/home.ts";
+import { formatarCapacidade } from "../../lib/home.ts";
 import { nomeDaLojaParaLeitura } from "../../lib/lojas.ts";
 import {
   ATRIBUTOS_OFERTA,
   MARCADOR_OFERTA,
   nomeAcessivelDoBadgeDaLoja,
 } from "../../lib/ofertas.ts";
+import { etiquetaDaClasse } from "../../lib/primitivos.ts";
+import EtiquetaClasseIsla from "../primitivos/EtiquetaClasseIsla.tsx";
 import LogoLojaIsla from "./LogoLojaIsla.tsx";
 import LogoMarcaIsla from "./LogoMarcaIsla.tsx";
 
@@ -23,13 +25,13 @@ import LogoMarcaIsla from "./LogoMarcaIsla.tsx";
  * O **Cartão de Aparelho** nas ilhas (ticket 119): a implementação fina em
  * React do contrato de `lib/cartao-aparelho.ts`, com a mesma folha de estilo da
  * versão Astro. A foto chega já otimizada no build (src, largura e altura) e só
- * é usada no formato `retrato`; `children` recebe o conteúdo próprio do
+ * é usada no formato `compacto`; `children` recebe o conteúdo próprio do
  * formato `slot` (custo, "Trocar" e "Remover" na Comparação). Nenhuma cor,
  * medida ou rótulo vive aqui.
  */
 export interface Props {
   cartao: CartaoDeAparelho;
-  /** A foto otimizada no build; só o formato `retrato` a usa. */
+  /** A foto otimizada no build; só o formato `compacto` a usa. */
   imagem?: {
     src: string;
     srcSet?: string;
@@ -48,10 +50,12 @@ export default function CartaoAparelhoIsla({
 }: Props) {
   const analise = cartao.analise;
   const ofertas = cartao.ofertas ?? [];
-  const temFoto = mostraFoto(cartao) && imagem !== undefined && analise;
+  const temFoto =
+    mostraFoto(cartao) && imagem !== undefined && analise !== undefined;
   const mostrarAnalise = analise !== undefined;
   const areaLogo = areaOpticaDoLogo(cartao);
   const tipo = tipoDoCartao(cartao.tipo);
+  const etiqueta = etiquetaDaClasse(cartao.classes);
 
   return (
     <article className={classesDoCartao(cartao)}>
@@ -80,9 +84,7 @@ export default function CartaoAparelhoIsla({
           )}
           <p className="cartao-aparelho-modelo">{cartao.modelo}</p>
         </div>
-      ) : null}
-
-      {cartao.formato === "retangular" ? (
+      ) : (
         <header className="cartao-aparelho-cabeca">
           {mostraLogoDaMarca(cartao) ? (
             <LogoMarcaIsla marca={cartao.marca} area={areaLogo} />
@@ -91,72 +93,30 @@ export default function CartaoAparelhoIsla({
           )}
           <p className="cartao-aparelho-modelo">{cartao.modelo}</p>
         </header>
-      ) : null}
-
-      {cartao.formato === "retangular" ? (
-        <>
-          <dl className="cartao-aparelho-faixa">
-            <div className="cartao-aparelho-dado cartao-aparelho-dado--capacidade">
-              <dt>Capacidade:</dt>
-              <dd>{formatarCapacidade(cartao.capacidadeBtu)}</dd>
-            </div>
-            <div className="cartao-aparelho-dado cartao-aparelho-dado--idrs">
-              <dt>IDRS:</dt>
-              <dd>{formatarFaixa(cartao.idrs)}</dd>
-            </div>
-            <div className="cartao-aparelho-dado cartao-aparelho-dado--classe">
-              <dt>Classe:</dt>
-              <dd>{formatarClasse(cartao.classes)}</dd>
-            </div>
-          </dl>
-          {tipo === "" ? null : (
-            <p className="cartao-aparelho-tipo">
-              <span className="cartao-aparelho-tipo-rotulo">Tipo:</span> {tipo}
-            </p>
-          )}
-        </>
-      ) : (
-        <dl className="cartao-aparelho-placa">
-          {cartao.formato === "compacto" ? null : (
-            <>
-              <div className="cartao-aparelho-dado cartao-aparelho-dado--marca">
-                <dt>Marca:</dt>
-                <dd>
-                  {mostraLogoDaMarca(cartao) ? (
-                    <LogoMarcaIsla marca={cartao.marca} area={areaLogo} />
-                  ) : (
-                    <span className="marca-logo-fallback">
-                      {cartao.marca.trim()}
-                    </span>
-                  )}
-                </dd>
-              </div>
-              <div className="cartao-aparelho-dado cartao-aparelho-dado--modelo">
-                <dt>Modelo:</dt>
-                <dd>{cartao.modelo}</dd>
-              </div>
-            </>
-          )}
-          <div className="cartao-aparelho-dado cartao-aparelho-dado--capacidade">
-            <dt>Capacidade:</dt>
-            <dd>{formatarCapacidade(cartao.capacidadeBtu)}</dd>
-          </div>
-          <div className="cartao-aparelho-dado cartao-aparelho-dado--idrs">
-            <dt>IDRS:</dt>
-            <dd>{formatarFaixa(cartao.idrs)}</dd>
-          </div>
-          <div className="cartao-aparelho-dado cartao-aparelho-dado--classe">
-            <dt>Classe:</dt>
-            <dd>{formatarClasse(cartao.classes)}</dd>
-          </div>
-          {tipo === "" ? null : (
-            <div className="cartao-aparelho-dado cartao-aparelho-dado--tipo">
-              <dt>Tipo:</dt>
-              <dd>{tipo}</dd>
-            </div>
-          )}
-        </dl>
       )}
+
+      <dl className="cartao-aparelho-placa">
+        <div className="cartao-aparelho-dado cartao-aparelho-dado--capacidade">
+          <dt>Capacidade:</dt>
+          <dd>{formatarCapacidade(cartao.capacidadeBtu)}</dd>
+        </div>
+        <div className="cartao-aparelho-dado cartao-aparelho-dado--idrs">
+          <dt>IDRS:</dt>
+          <dd>{formatarFaixa(cartao.idrs)}</dd>
+        </div>
+        <div className="cartao-aparelho-dado cartao-aparelho-dado--classe">
+          <dt>Classe:</dt>
+          <dd>
+            {etiqueta ? <EtiquetaClasseIsla classes={cartao.classes} /> : "—"}
+          </dd>
+        </div>
+        {tipo === "" ? null : (
+          <div className="cartao-aparelho-dado cartao-aparelho-dado--tipo">
+            <dt>Tipo:</dt>
+            <dd>{tipo}</dd>
+          </div>
+        )}
+      </dl>
 
       <div
         className={`cartao-aparelho-acoes${
