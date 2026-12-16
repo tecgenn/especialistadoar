@@ -73,8 +73,9 @@ import CartaoAparelhoIsla from "./cartao-aparelho/CartaoAparelhoIsla.tsx";
  * Dock e barra formam o mesmo bloco colado no topo — a altura do dock também é
  * medida e publicada (`--altura-dock`), para a barra e o `<thead>` descerem por
  * baixo dele. A vitrine **"Aparelhos em destaque"** (ticket 121) fica fora da
- * tabela, acima dela: até três **Cartões de Aparelho** no formato `retangular`,
- * sem foto, de uma seleção fixa que não é recortada pelos filtros. A legenda
+ * tabela, acima dela: até quatro **Cartões de Aparelho** no formato `retangular`
+ * (compacto, sem foto, ticket 130), de uma seleção fixa que não é recortada
+ * pelos filtros. A legenda
  * ocupa um slot de altura reservada e explica os dois estados sem deslocar a
  * tabela.
  */
@@ -835,7 +836,7 @@ export default function Consulta({
   // cartões vêm fixos do build (`cartoesDestaque`), na ordem da seleção, e não
   // são filtrados pelo recorte. Sem seleção, `montarVitrine` monta a rede de
   // segurança no cliente, com a mesma regra de compatíveis, similares e
-  // recência, limitada a três cartões.
+  // recência, limitada a quatro cartões.
   const temFiltro = temFiltroAtivo(estado);
   const itensPorId = new Map((itens ?? []).map((item) => [item.id, item]));
   const analisadosComOferta = new Map(

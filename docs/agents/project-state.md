@@ -17,8 +17,8 @@ The Fase 13 addendum closed at #123/#124 on 2026-12-10.
 The **Fase 14** spec and tickets were written on 2026-12-14 from a closed grill with a
 discardable prototype: `.scratch/especialista-do-ar/spec-fase14.md` and tickets
 **#125–#133** (cards, catalog, table, advanced search, class palette, hero slider, two
-model fixes, QA). **#125–#129** are done; the frontier is **#130**, **#131** and
-**#132** — every one of them unblocked. **#133** (QA final) waits for all of them.
+model fixes, QA). **#125–#130** are done; the frontier is **#131** and **#132** — both
+unblocked. **#133** (QA final) waits for all of them.
 **#101** (Atualização da Análise Samsung WindFree AI Pro) remains `claimed` outside
 Fase 14.
 
@@ -107,3 +107,4 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **126** (2026-12-15) — Pesquisa avançada: seis capacidades exatas e o botão alinhado: os chips de capacidade viram as seis capacidades curadas e gravam `btu`, o `<select>` guarda todas as capacidades da base com "Todas as capacidades" vazio, a faixa de capacidade sai da interface (o link antigo com `btuMin`/`btuMax` continua filtrando, sem acender chip) e o botão "Pesquisa avançada" divide a linha do campo de busca com os mesmos 44 px em 320/390/768/1024/1440 px, sem deslocar a grade ao abrir o painel.
 - **128** (2026-12-15) — Cartão de Aparelho: logo por área óptica, Tipo "Split" e faixa de oferta V1: o logo da marca passa a ter área constante (1320 px² com foto, 900 px² sem foto) em vez de altura fixa, o Tipo mostra "Split" para qualquer dado que comece com "Split", e a faixa da Oferta ganha dois links para o mesmo destino — badge da loja à esquerda e botão "Ver oferta" com seta à direita, azul-frio no hover e no foco —, sem link aninhado.
 - **129** (2026-12-15) — Home: Aparelhos em destaque com quatro cartões e seleção até quatro: a vitrine da home monta até quatro cartões no formato compacto cinza em grade 4/2/1 com teto de 20 rem e cartão centralizado, a seleção aceita quatro ids nos destaques e no catálogo, e o script barra o quinto com aviso que nomeia a tela, a posição e o limite.
+- **130** (2026-12-15) — Catálogo: cartões compactos, sem foto, quatro por linha: a vitrine de `/aparelhos/` usa o Cartão de Aparelho `retangular` no formato compacto sem foto — cabeçalho com marca e modelo, faixa de três dados (Capacidade, IDRS e Classe) com rótulo em mono e hairline, tipo no pé, ações e Oferta — em grade 4/2/1 com teto de 20 rem e cartão centralizado; o limite de 4 continua e o quinto id é barrado.

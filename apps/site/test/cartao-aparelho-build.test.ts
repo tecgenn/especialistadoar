@@ -174,12 +174,31 @@ describe("Cartão de Aparelho no build", () => {
     expect(cartao).toContain('class="cartao-aparelho-oferta"');
   });
 
-  it("renderiza o formato retangular sem foto nem quadro reservado", () => {
+  it("renderiza o formato retangular compacto: cabeçalho, faixa de três dados e tipo no pé, sem foto", () => {
     const cartao = cartaoDe("retangular");
     expect(cartao).not.toContain('class="cartao-aparelho-foto"');
     expect(cartao).not.toContain("object-position");
-    // A placa, a ação e a Oferta continuam.
-    expect(cartao).toContain('class="cartao-aparelho-placa"');
+    // Nenhuma imagem de foto: as únicas imagens são logos de marca e de loja.
+    for (const [tag = ""] of cartao.matchAll(/<img[^>]*>/g)) {
+      expect(tag).toMatch(/class="(?:marca-logo-imagem|loja-logo)"/);
+    }
+    // Cabeçalho com marca e modelo, com a marca acima do modelo.
+    expect(cartao).toContain('class="cartao-aparelho-cabeca"');
+    expect(cartao).toContain('class="cartao-aparelho-modelo"');
+    expect(cartao).toContain("S3NQ09AA31F+S3UQ09AA31F");
+    expect(cartao).not.toContain("Marca:");
+    expect(cartao).not.toContain("Modelo:");
+    // Faixa de três dados com rótulo mono.
+    expect(cartao).toContain('class="cartao-aparelho-faixa"');
+    for (const rotulo of ["Capacidade:", "IDRS:", "Classe:"]) {
+      expect(cartao).toContain(rotulo);
+    }
+    expect(cartao).not.toContain("cartao-aparelho-placa");
+    // O Tipo mostra "Split" e fecha a leitura no pé.
+    expect(cartao).toContain('class="cartao-aparelho-tipo"');
+    expect(cartao).toContain("Split</p>");
+    expect(cartao).not.toContain("Split Hi-Wall");
+    // As duas ações e a Oferta continuam.
     expect(cartao).toContain("Ver análise");
     expect(cartao).toContain("Ver ficha técnica");
     expect(cartao).toContain('class="cartao-aparelho-oferta"');
@@ -217,5 +236,25 @@ describe("Cartão de Aparelho no build", () => {
     expect(folha).toContain(".cartao-aparelho--slot");
     expect(folha).toContain("min-height:44px");
     expect(folha).toContain("height:clamp(9rem,34vw,11rem)");
+  });
+
+  it("monta a grade do catálogo em 4/2/1 colunas com teto de 20 rem", () => {
+    const css = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)];
+    const folha = readFileSync(
+      join(distDir, css[0]?.[1]?.replace(/^\//, "") ?? ""),
+      "utf8",
+    );
+    expect(folha).toContain(
+      ".cartao-aparelho--retangular{gap:var(--esp-3);max-width:20rem",
+    );
+    expect(folha).toMatch(
+      /\.catalogo-destaques-cartoes\{[^}]*grid-template-columns:minmax\(0,1fr\)/,
+    );
+    expect(folha).toMatch(
+      /@media \((?:min-width:40rem|width>=40rem)\)\{\.catalogo-destaques-cartoes\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/,
+    );
+    expect(folha).toMatch(
+      /@media \((?:min-width:64rem|width>=64rem)\)\{[^@]*\.catalogo-destaques-cartoes\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/,
+    );
   });
 });

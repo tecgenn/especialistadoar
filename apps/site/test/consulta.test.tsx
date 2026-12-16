@@ -1762,8 +1762,9 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
 
     expect(within(bloco).getByText("Aparelhos em destaque")).toBeDefined();
 
-    // Dois cartões fixos no formato retangular, sem quadro de foto e sem repetir
-    // a identidade da Análise (título ou selo): é o cartão do Aparelho.
+    // Dois cartões fixos no formato retangular compacto (ticket 130), sem
+    // quadro de foto e sem repetir a identidade da Análise (título ou selo): é
+    // o cartão do Aparelho.
     const cartoes = [...bloco.querySelectorAll(".cartao-aparelho--retangular")];
     expect(cartoes).toHaveLength(2);
     expect(bloco.querySelector(".cartao-aparelho-foto")).toBeNull();
@@ -1779,15 +1780,17 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
       ).toBe(true);
     }
 
-    // A placa mostra os dados oficiais e as duas ações de leitura.
-    for (const rotulo of [
-      "Marca:",
-      "Modelo:",
-      "Capacidade:",
-      "IDRS:",
-      "Classe:",
-    ]) {
+    // Cabeçalho com marca e modelo, faixa de três dados e tipo no pé.
+    expect(bloco.querySelectorAll(".cartao-aparelho-cabeca")).toHaveLength(2);
+    expect(bloco.querySelectorAll(".cartao-aparelho-faixa")).toHaveLength(2);
+    expect(bloco.querySelectorAll(".cartao-aparelho-placa")).toHaveLength(0);
+    for (const rotulo of ["Capacidade:", "IDRS:", "Classe:"]) {
       expect(within(bloco).getAllByText(rotulo)).toHaveLength(2);
+    }
+    expect(within(bloco).queryByText("Marca:")).toBeNull();
+    expect(within(bloco).queryByText("Modelo:")).toBeNull();
+    for (const tipo of bloco.querySelectorAll(".cartao-aparelho-tipo")) {
+      expect(tipo.textContent).toContain("Split");
     }
     expect(
       within(bloco).getAllByRole("link", { name: "Ver análise" }),

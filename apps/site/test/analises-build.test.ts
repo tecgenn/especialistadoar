@@ -1482,12 +1482,12 @@ function conferirAparelhosEmDestaque(
   // reserva duas linhas e os cartões ficam com a mesma altura.
   conterDeclaracoes(
     css,
-    ".cartao-aparelho-dado--marca .marca-logo,.cartao-aparelho-ident .marca-logo",
+    ".cartao-aparelho-dado--marca .marca-logo,.cartao-aparelho-ident .marca-logo,.cartao-aparelho-cabeca .marca-logo",
     ["max-width:100%"],
   );
   conterDeclaracoes(
     css,
-    ".cartao-aparelho-dado--marca .marca-logo-imagem,.cartao-aparelho-ident .marca-logo-imagem",
+    ".cartao-aparelho-dado--marca .marca-logo-imagem,.cartao-aparelho-ident .marca-logo-imagem,.cartao-aparelho-cabeca .marca-logo-imagem",
     ["object-fit:contain", "object-position:left center"],
   );
   conterDeclaracoes(css, ".cartao-aparelho-dado--modelo", [
@@ -3021,7 +3021,7 @@ describe("build com o cartão do hero (ticket 120)", () => {
     // `data-capacidades`, mas não monta artigo.
     hero["60000"] = null;
     // A mesma seleção alimenta o catálogo: os três primeiros Aparelhos viram
-    // cartões fixos no formato retangular, sem foto.
+    // cartões fixos no formato retangular compacto, sem foto (ticket 130).
     const catalogo = aparelhos.slice(0, 3).map((item) => item.id);
     const selecaoJson = join(base, "selecao-hero.json");
     writeFileSync(
@@ -3117,9 +3117,10 @@ describe("build com o cartão do hero (ticket 120)", () => {
     expect(html).toContain("home-hero-cartao--esmaecido");
     expect(html).toContain("home-hero-cartao-item--ativo");
 
-    // Catálogo (ticket 121): a seleção curada entrega os três cartões fixos no
-    // HTML do build, antes do `consulta.json` carregar, no formato retangular
-    // sem foto. A legenda está presente para o slot reservado.
+    // Catálogo (tickets 121 e 130): a seleção curada entrega os três cartões
+    // fixos no HTML do build, antes do `consulta.json` carregar, no formato
+    // retangular compacto sem foto. A legenda está presente para o slot
+    // reservado.
     const catalogoHtml = lerHtml("aparelhos");
     const inicioCatalogo = catalogoHtml.indexOf('class="catalogo-destaques"');
     expect(inicioCatalogo).toBeGreaterThan(-1);
@@ -3134,6 +3135,19 @@ describe("build com o cartão do hero (ticket 120)", () => {
       ) ?? [],
     ).toHaveLength(3);
     expect(secaoCatalogo).not.toContain("cartao-aparelho-foto");
+    expect(secaoCatalogo).not.toContain('class="cartao-aparelho-placa"');
+    expect(
+      secaoCatalogo.match(/class="cartao-aparelho-cabeca"/g) ?? [],
+    ).toHaveLength(3);
+    expect(
+      secaoCatalogo.match(/class="cartao-aparelho-faixa"/g) ?? [],
+    ).toHaveLength(3);
+    expect(
+      secaoCatalogo.match(/class="cartao-aparelho-tipo"/g) ?? [],
+    ).toHaveLength(3);
+    for (const [tag = ""] of secaoCatalogo.matchAll(/<img[^>]*>/g)) {
+      expect(tag).toMatch(/class="(?:marca-logo-imagem|loja-logo)"/);
+    }
     expect(secaoCatalogo).toContain('class="catalogo-destaques-legenda"');
     expect(secaoCatalogo).toContain("Seleção editorial");
     expect(secaoCatalogo).toContain("Ver análise");

@@ -432,14 +432,16 @@ nova exportação CSV
   (fundo e barra do Ticket 127, sem selo) e a tabela respeita a
   ordenação escolhida — sem promover analisados ao topo. Os analisados viram a
   vitrine **"Aparelhos em destaque"** **fora** da `<table>`: até quatro **Cartões
-  de Aparelho** no formato `retangular`, sem foto, montados no build a partir da
-  seleção site-only (`catalogo`) e já presentes no HTML antes de o
-  `consulta.json` carregar. Sem seleção, a ilha usa `montarVitrine` como rede de
+  de Aparelho** no formato `retangular` compacto, sem foto (ticket 130),
+  montados no build a partir da seleção site-only (`catalogo`) e já presentes no
+  HTML antes de o `consulta.json` carregar. O cartão tem cabeçalho com marca e
+  modelo, faixa de três dados (Capacidade, IDRS e Classe) e Tipo no pé, em grade
+  4/2/1 com teto de 20 rem. Sem seleção, a ilha usa `montarVitrine` como rede de
   segurança no cliente — compatíveis, similares e recência, limitada a quatro
   cartões. A legenda num slot de altura reservada explica quando os cartões
   estão fora do recorte (nomeando a marca filtrada) ou que é uma seleção
   editorial; o bloco não entra na contagem, na ordenação nem no "Mostrar mais".
-  O catálogo não baixa imagem de abertura: o cartão começa na placa. O
+  O catálogo não baixa imagem de abertura: o cartão começa no cabeçalho. O
   `/assistente/`
   recebe no build o mapa capacidade → analisados e só consulta o valor
   recomendado, sem busca no cliente (ticket 42).

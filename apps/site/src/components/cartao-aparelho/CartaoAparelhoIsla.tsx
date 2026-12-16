@@ -82,46 +82,81 @@ export default function CartaoAparelhoIsla({
         </div>
       ) : null}
 
-      <dl className="cartao-aparelho-placa">
-        {cartao.formato === "compacto" ? null : (
-          <>
-            <div className="cartao-aparelho-dado cartao-aparelho-dado--marca">
-              <dt>Marca:</dt>
-              <dd>
-                {mostraLogoDaMarca(cartao) ? (
-                  <LogoMarcaIsla marca={cartao.marca} area={areaLogo} />
-                ) : (
-                  <span className="marca-logo-fallback">
-                    {cartao.marca.trim()}
-                  </span>
-                )}
-              </dd>
+      {cartao.formato === "retangular" ? (
+        <header className="cartao-aparelho-cabeca">
+          {mostraLogoDaMarca(cartao) ? (
+            <LogoMarcaIsla marca={cartao.marca} area={areaLogo} />
+          ) : (
+            <span className="marca-logo-fallback">{cartao.marca.trim()}</span>
+          )}
+          <p className="cartao-aparelho-modelo">{cartao.modelo}</p>
+        </header>
+      ) : null}
+
+      {cartao.formato === "retangular" ? (
+        <>
+          <dl className="cartao-aparelho-faixa">
+            <div className="cartao-aparelho-dado cartao-aparelho-dado--capacidade">
+              <dt>Capacidade:</dt>
+              <dd>{formatarCapacidade(cartao.capacidadeBtu)}</dd>
             </div>
-            <div className="cartao-aparelho-dado cartao-aparelho-dado--modelo">
-              <dt>Modelo:</dt>
-              <dd>{cartao.modelo}</dd>
+            <div className="cartao-aparelho-dado cartao-aparelho-dado--idrs">
+              <dt>IDRS:</dt>
+              <dd>{formatarFaixa(cartao.idrs)}</dd>
             </div>
-          </>
-        )}
-        <div className="cartao-aparelho-dado cartao-aparelho-dado--capacidade">
-          <dt>Capacidade:</dt>
-          <dd>{formatarCapacidade(cartao.capacidadeBtu)}</dd>
-        </div>
-        <div className="cartao-aparelho-dado cartao-aparelho-dado--idrs">
-          <dt>IDRS:</dt>
-          <dd>{formatarFaixa(cartao.idrs)}</dd>
-        </div>
-        <div className="cartao-aparelho-dado cartao-aparelho-dado--classe">
-          <dt>Classe:</dt>
-          <dd>{formatarClasse(cartao.classes)}</dd>
-        </div>
-        {tipo === "" ? null : (
-          <div className="cartao-aparelho-dado cartao-aparelho-dado--tipo">
-            <dt>Tipo:</dt>
-            <dd>{tipo}</dd>
+            <div className="cartao-aparelho-dado cartao-aparelho-dado--classe">
+              <dt>Classe:</dt>
+              <dd>{formatarClasse(cartao.classes)}</dd>
+            </div>
+          </dl>
+          {tipo === "" ? null : (
+            <p className="cartao-aparelho-tipo">
+              <span className="cartao-aparelho-tipo-rotulo">Tipo:</span> {tipo}
+            </p>
+          )}
+        </>
+      ) : (
+        <dl className="cartao-aparelho-placa">
+          {cartao.formato === "compacto" ? null : (
+            <>
+              <div className="cartao-aparelho-dado cartao-aparelho-dado--marca">
+                <dt>Marca:</dt>
+                <dd>
+                  {mostraLogoDaMarca(cartao) ? (
+                    <LogoMarcaIsla marca={cartao.marca} area={areaLogo} />
+                  ) : (
+                    <span className="marca-logo-fallback">
+                      {cartao.marca.trim()}
+                    </span>
+                  )}
+                </dd>
+              </div>
+              <div className="cartao-aparelho-dado cartao-aparelho-dado--modelo">
+                <dt>Modelo:</dt>
+                <dd>{cartao.modelo}</dd>
+              </div>
+            </>
+          )}
+          <div className="cartao-aparelho-dado cartao-aparelho-dado--capacidade">
+            <dt>Capacidade:</dt>
+            <dd>{formatarCapacidade(cartao.capacidadeBtu)}</dd>
           </div>
-        )}
-      </dl>
+          <div className="cartao-aparelho-dado cartao-aparelho-dado--idrs">
+            <dt>IDRS:</dt>
+            <dd>{formatarFaixa(cartao.idrs)}</dd>
+          </div>
+          <div className="cartao-aparelho-dado cartao-aparelho-dado--classe">
+            <dt>Classe:</dt>
+            <dd>{formatarClasse(cartao.classes)}</dd>
+          </div>
+          {tipo === "" ? null : (
+            <div className="cartao-aparelho-dado cartao-aparelho-dado--tipo">
+              <dt>Tipo:</dt>
+              <dd>{tipo}</dd>
+            </div>
+          )}
+        </dl>
+      )}
 
       <div
         className={`cartao-aparelho-acoes${

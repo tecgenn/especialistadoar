@@ -117,6 +117,28 @@ describe("Cartão de Aparelho na ilha", () => {
     expect(screen.getByText("Capacidade:")).toBeTruthy();
   });
 
+  it("renderiza o formato retangular compacto com cabeçalho, faixa de três dados e tipo", () => {
+    const { container } = render(
+      <CartaoAparelhoIsla
+        cartao={{ ...base, formato: "retangular" }}
+        imagem={{ src: "/_astro/foto.webp", largura: 720, altura: 480 }}
+      />,
+    );
+    expect(container.querySelector(".cartao-aparelho-foto")).toBeNull();
+    expect(container.querySelector(".cartao-aparelho-cabeca")).not.toBeNull();
+    expect(screen.getByText("S3NQ09AA31F+S3UQ09AA31F")).toBeTruthy();
+    expect(container.querySelector(".cartao-aparelho-faixa")).not.toBeNull();
+    expect(screen.getByText("Capacidade:")).toBeTruthy();
+    expect(screen.getByText("IDRS:")).toBeTruthy();
+    expect(screen.getByText("Classe:")).toBeTruthy();
+    expect(screen.queryByText("Marca:")).toBeNull();
+    expect(screen.queryByText("Modelo:")).toBeNull();
+    expect(container.querySelector(".cartao-aparelho-placa")).toBeNull();
+    expect(
+      container.querySelector(".cartao-aparelho-tipo")?.textContent,
+    ).toContain("Split");
+  });
+
   it("não reserva quadro nos formatos sem foto", () => {
     for (const formato of ["retangular", "slot"] as const) {
       const { container, unmount } = render(
@@ -129,7 +151,16 @@ describe("Cartão de Aparelho na ilha", () => {
         container.querySelector(".cartao-aparelho-foto"),
         formato,
       ).toBeNull();
-      expect(container.querySelector(".cartao-aparelho-placa")).not.toBeNull();
+      // O slot mantém a placa; o retangular usa a faixa de três dados.
+      if (formato === "slot") {
+        expect(
+          container.querySelector(".cartao-aparelho-placa"),
+        ).not.toBeNull();
+      } else {
+        expect(
+          container.querySelector(".cartao-aparelho-faixa"),
+        ).not.toBeNull();
+      }
       expect(
         screen.getByRole("link", { name: "Ver ficha técnica" }),
       ).toBeTruthy();

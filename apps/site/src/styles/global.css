@@ -2155,7 +2155,9 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
 .catalogo-destaques-cartoes > li {
   display: flex;
+  justify-content: center;
   min-width: 0;
+  margin-block: 0;
 }
 
 @media (min-width: 40rem) {
@@ -2170,7 +2172,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   }
 
   .catalogo-destaques-cartoes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -4859,15 +4861,19 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 /* Os formatos (ticket 119). `retrato` é o cartão da vitrine da home, com foto
-   no quadro. `retangular` e `slot` nunca têm foto: começam na placa e não
-   reservam quadro. O `retangular` é sempre uma coluna — placa, as duas ações e
-   a faixa da Oferta empilhadas, sem repetir o título nem o selo da Análise. A
-   divisão horizontal que existia a partir de 768 px saiu no ticket 123: na
-   grade de três colunas do catálogo o cartão cai para ~292 px e a coluna da
-   direita não cabia, o texto do modelo quebrava letra a letra e a faixa da
-   Oferta vazava do cartão. O `slot` é compacto e recebe o conteúdo da página
-   hospedeira (custo, "Trocar" e "Remover" na Comparação) no fim do cartão. */
-.cartao-aparelho--retangular,
+   no quadro. `retangular` e `slot` nunca têm foto: começam na identidade e não
+   reservam quadro. O `retangular` é o cartão compacto do catálogo (ticket
+   130): uma coluna com teto de 20rem, cabeçalho de marca e modelo, faixa de
+   três dados (Capacidade, IDRS e Classe) separada por hairline, tipo no pé, as
+   duas ações e a faixa da Oferta — sem repetir o título nem o selo da Análise.
+   O `slot` é compacto e recebe o conteúdo da página hospedeira (custo, "Trocar"
+   e "Remover" na Comparação) no fim do cartão. */
+.cartao-aparelho--retangular {
+  gap: var(--esp-3);
+  max-width: 20rem;
+  padding: var(--esp-4);
+}
+
 .cartao-aparelho--slot {
   gap: var(--esp-3);
   padding: var(--esp-4);
@@ -4907,6 +4913,61 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   display: grid;
   gap: var(--esp-2);
   min-width: 0;
+}
+
+/* O cabeçalho do cartão do catálogo (ticket 130): a marca (logotipo ou texto)
+   acima do modelo, como a primeira linha da ficha. A altura mínima alinha a
+   faixa de dados entre cartões da mesma linha. */
+.cartao-aparelho-cabeca {
+  display: grid;
+  gap: var(--esp-2);
+  align-content: start;
+  min-height: 46px;
+  min-width: 0;
+}
+
+/* A faixa de três dados do catálogo (ticket 130): Capacidade, IDRS e Classe
+   lado a lado, com hairline no topo e o rótulo mono acima do valor. */
+.cartao-aparelho-faixa {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--esp-2);
+  margin: 0;
+  padding: var(--esp-3) 0 0;
+  border-top: 1px solid var(--linha);
+  font-family: var(--fonte-mono);
+}
+
+.cartao-aparelho-faixa .cartao-aparelho-dado {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  grid-column: auto;
+  justify-self: stretch;
+}
+
+/* O Tipo fecha a leitura no pé do cartão, separado por hairline, como no
+   protótipo do formato B. */
+.cartao-aparelho-tipo {
+  margin: 0;
+  padding: var(--esp-2) 0 0;
+  border-top: 1px solid var(--linha);
+  color: var(--grafite);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  line-height: var(--entrelinha-rotulo);
+}
+
+.cartao-aparelho-tipo-rotulo {
+  color: var(--mudo);
+  letter-spacing: var(--tracking-rotulo);
+  text-transform: uppercase;
+}
+
+/* As ações ficam no pé, acima da faixa da Oferta, para duas fichas da mesma
+   linha alinharem os botões mesmo quando o cabeçalho quebra em mais linhas. */
+.cartao-aparelho--retangular .cartao-aparelho-acoes {
+  margin-top: auto;
 }
 
 .cartao-aparelho-modelo {
@@ -5032,19 +5093,22 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
    o wordmark largo e para o estreito. Sem SVG, o nome em texto é a marca em
    caixa alta, peso 700 e tinta, mais forte que o modelo em peso 500 e grafite. */
 .cartao-aparelho-dado--marca .marca-logo,
-.cartao-aparelho-ident .marca-logo {
+.cartao-aparelho-ident .marca-logo,
+.cartao-aparelho-cabeca .marca-logo {
   max-width: 100%;
 }
 
 .cartao-aparelho-dado--marca .marca-logo-imagem,
-.cartao-aparelho-ident .marca-logo-imagem {
+.cartao-aparelho-ident .marca-logo-imagem,
+.cartao-aparelho-cabeca .marca-logo-imagem {
   max-width: 100%;
   object-fit: contain;
   object-position: left center;
 }
 
 .cartao-aparelho-dado--marca .marca-logo-fallback,
-.cartao-aparelho-ident .marca-logo-fallback {
+.cartao-aparelho-ident .marca-logo-fallback,
+.cartao-aparelho-cabeca .marca-logo-fallback {
   font-family: var(--fonte-interface);
   font-size: var(--texto-pequeno);
   font-weight: 700;
