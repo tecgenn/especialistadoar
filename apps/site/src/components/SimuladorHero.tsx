@@ -35,11 +35,11 @@ const MARCAS_AREA = Array.from(
 );
 
 /**
- * O polegar nativo tem 18 px de diâmetro e o centro dele percorre o trilho
- * entre as duas metades, nunca até a borda. Régua e preenchimento usam a mesma
- * posição para os traços caírem sob o centro do polegar em qualquer área.
+ * A alça desenhada tem 16 px de largura e o centro dela percorre o trilho
+ * entre as duas metades, nunca até a borda. Régua e preenchimento usam a
+ * mesma posição para os traços caírem sob o centro da alça em qualquer área.
  */
-const POLEGAR = 18;
+const POLEGAR = 16;
 
 function posicaoNoTrilho(valor: number): string {
   const fracao = (valor - AREA_MINIMA) / (AREA_MAXIMA - AREA_MINIMA);

@@ -4075,9 +4075,10 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   letter-spacing: var(--tracking-unidade);
 }
 
-/* Trilho e preenchimento em camadas: o controle nativo fica transparente por
-   cima, então não há gradiente nem pseudo-trilho de navegador diferente. As
-   marcas da régua são a cada 4 m², com os extremos em traço mais alto. */
+/* Trilho e preenchimento em camadas: o trilho pontilhado fica no fundo, o
+   preenchimento em gradiente cobre o pontilhado só até a alça e o input
+   nativo fica transparente por cima, com só a alça desenhada. As marcas da
+   régua são a cada 4 m², com os extremos em traço mais alto. */
 .hero-area-trilho {
   position: relative;
   display: flex;
@@ -4090,17 +4091,19 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   position: absolute;
   inset-inline: 0;
   top: 50%;
-  height: 1px;
-  background: var(--linha);
+  z-index: 1;
+  height: 3px;
+  border-top: 3px dotted var(--grafite);
+  transform: translateY(-50%);
 }
 
 .hero-area-preenchimento {
   position: absolute;
   left: 0;
   top: 50%;
-  z-index: 0;
-  height: 2px;
-  background: var(--azul-frio);
+  z-index: 3;
+  height: 3px;
+  background: linear-gradient(90deg, var(--brisa), var(--azul-frio));
   transform: translateY(-50%);
   transition: width 120ms var(--curva);
 }
@@ -4108,7 +4111,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 .hero-area-marcas {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
 }
 
@@ -4128,21 +4131,17 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 .hero-area-campo {
   position: relative;
-  z-index: 2;
+  z-index: 4;
   width: 100%;
   height: 44px;
   margin: 0;
   appearance: none;
   background: transparent;
   cursor: pointer;
-  /* O trilho pontilhado, o gradiente de preenchimento e a alça vivem em
-     pseudo-elementos de navegador: as medidas da alça (16 × 34 px com 2 px
-     de borda) e o deslocamento nativo do retângulo (18 px de raio) são
-     repetidas aqui para a pontinha de cálculo cair na linha do valor. */
+  /* Só a alça é desenhada no input; o trilho e o gradiente ficam na camada
+     de baixo (veja `.hero-area-trilho`), iguais em WebKit e Firefox. */
   --hero-alca: 34px;
   --hero-largura-alca: 16px;
-  --hero-inicio: calc(9px - (var(--hero-alca) - var(--hero-largura-alca)) / 2);
-  --hero-fim: calc(100% - var(--hero-inicio));
 }
 
 .hero-area-campo::-webkit-slider-runnable-track {
@@ -4150,32 +4149,8 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   background: transparent;
 }
 
-/* Trilho pontilhado de 3 px: o trilho é transparente e a lista é um
-   pseudo-elemento, então o cor e o gap são os mesmos em WebKit e Firefox. */
-.hero-area-campo::-webkit-slider-runnable-track::before,
-.hero-area-campo::-moz-range-track::before {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  top: 50%;
-  height: 3px;
-  border-top: 3px dotted var(--grafite);
-  transform: translateY(-50%);
-}
-
-/* Preenchimento em gradiente brisa → azul-frio, terminando na alça. */
-.hero-area-campo::-webkit-slider-runnable-track::after,
-.hero-area-campo::-moz-range-track::after {
-  content: "";
-  position: absolute;
-  inset-inline: var(--hero-inicio) var(--hero-fim);
-  top: 50%;
-  height: 3px;
-  background: linear-gradient(90deg, var(--brisa), var(--azul-frio));
-  transform: translateY(-50%);
-}
-
-/* Alça vertical de 16 × 34 px, borda de 2 px em azul-frio e raio de 6 px. */
+/* Alça vertical de 16 × 34 px, borda de 2 px em azul-frio e interior em
+   brisa (combinando com os chips "Incidência de sol"), raio de 6 px. */
 .hero-area-campo::-webkit-slider-thumb {
   appearance: none;
   width: var(--hero-largura-alca);
@@ -4183,7 +4158,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   margin-top: calc(var(--hero-alca) / 2 - 13px);
   border: 2px solid var(--azul-frio);
   border-radius: 6px;
-  background: var(--giz);
+  background: var(--brisa);
 }
 
 .hero-area-campo::-moz-range-track {
@@ -4196,7 +4171,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   height: var(--hero-alca);
   border: 2px solid var(--azul-frio);
   border-radius: 6px;
-  background: var(--giz);
+  background: var(--brisa);
 }
 
 /* Valor numa pílula azul-frio, texto branco em mono tabular. O texto é o
@@ -4204,13 +4179,13 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 .hero-area-valor-pilula {
   display: inline-flex;
   align-items: center;
-  min-height: 24px;
-  padding: 0 8px;
+  min-height: 28px;
+  padding: 0 10px;
   border-radius: 6px;
   background: var(--azul-frio);
   color: var(--giz);
   font-family: var(--fonte-mono);
-  font-size: var(--texto-unidade);
+  font-size: var(--texto-pequeno);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   white-space: nowrap;

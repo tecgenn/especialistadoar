@@ -45,7 +45,7 @@ As cinco escolhas de superfície vieram do usuário em 2026-12-14, depois de dua
 
 ### Slider do hero
 
-- **Opção B:** régua **pontilhada** de 3 px, preenchimento em gradiente `--brisa` → `--azul-frio`, **alça vertical** de 16 × 34 px com borda de 2 px em `--azul-frio` e o **valor numa pílula** `--azul-frio` com texto branco em mono.
+- **Opção B:** régua **pontilhada** de 3 px, preenchimento em gradiente `--brisa` → `--azul-frio`, **alça vertical** de 16 × 34 px com borda de 2 px em `--azul-frio`, interior em `--brisa` (como os chips de sol) e o **valor numa pílula** `--azul-frio` com texto branco em mono (levemente maior: `--texto-pequeno`, altura mínima de 28 px).
 - Nenhum texto, rótulo ou figura novos. Os limites (8–60 m²) e o cálculo continuam iguais.
 
 ### Pesquisa avançada
@@ -184,8 +184,8 @@ Uma fase de acabamento, sem mudar o que o site faz:
 
 ### 6. Slider do hero
 
-- O `input[type="range"]` continua nativo e acessível (teclado, `aria-label`, toque). Só o desenho muda: trilho pontilhado em `::before`, preenchimento em elemento próprio e alça vertical nos pseudo-elementos do polegar em WebKit e Firefox.
-- O preenchimento acompanha o valor por `--progresso` calculado no componente, como hoje.
+- O `input[type="range"]` continua nativo e acessível (teclado, toque; nome acessível pelo `<label for>`, sem `aria-label` redundante). Só o desenho muda: trilho pontilhado em `::before`, preenchimento em elemento próprio e alça vertical nos pseudo-elementos do polegar em WebKit e Firefox.
+- O preenchimento acompanha o valor por `width` calculado no componente a partir do mesmo ponto central da alça (8 px + fração × (100% − 16 px)), como hoje; o pontilhado do trilho fica por baixo, visível só no trecho não preenchido.
 - O valor em pílula é o mesmo texto que já existe, só com moldura. Nenhum rótulo novo.
 - Em `prefers-reduced-motion` nada anima.
 
