@@ -1795,13 +1795,16 @@ describe("Aparelhos analisados na tabela (ticket 44)", () => {
     expect(
       within(bloco).getAllByRole("link", { name: "Ver ficha técnica" }),
     ).toHaveLength(2);
-    // E a faixa da Oferta leva ao link comercial com os atributos de afiliado.
+    // E a faixa da Oferta leva ao link comercial com os atributos de afiliado;
+    // cada um dos dois cartões tem badge e botão apontando para o mesmo destino.
     const ofertas = within(bloco).getAllByRole("link", {
       name: /link de afiliado/,
     });
-    expect(ofertas).toHaveLength(2);
-    expect(ofertas[0]?.getAttribute("rel")).toBe("sponsored nofollow noopener");
-    expect(ofertas[0]?.getAttribute("target")).toBe("_blank");
+    expect(ofertas).toHaveLength(4);
+    for (const oferta of ofertas) {
+      expect(oferta.getAttribute("rel")).toBe("sponsored nofollow noopener");
+      expect(oferta.getAttribute("target")).toBe("_blank");
+    }
 
     // A legenda é editorial: a seleção é fixa e a tabela reflete o filtro.
     const legenda = bloco.querySelector(".catalogo-destaques-legenda");

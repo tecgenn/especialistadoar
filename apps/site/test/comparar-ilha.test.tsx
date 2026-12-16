@@ -990,18 +990,26 @@ describe("CTA de Oferta no cartão", () => {
     await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
 
     const comOferta = cartoes()[0] as HTMLElement;
+    const badge = within(comOferta).getByRole("link", {
+      name: "Ver oferta no Loja do teste — link de afiliado",
+    });
     const cta = within(comOferta).getByRole("link", {
       name: "Ver oferta — Loja do teste — link de afiliado",
     });
-    expect(cta.getAttribute("href")).toBe("https://loja.example.com/windfree");
-    expect(cta.getAttribute("rel")).toBe("sponsored nofollow noopener");
-    expect(cta.getAttribute("target")).toBe("_blank");
-    expect(cta.className).toBe("cartao-aparelho-oferta");
+    for (const link of [badge, cta]) {
+      expect(link.getAttribute("href")).toBe(
+        "https://loja.example.com/windfree",
+      );
+      expect(link.getAttribute("rel")).toBe("sponsored nofollow noopener");
+      expect(link.getAttribute("target")).toBe("_blank");
+    }
+    expect(badge.className).toBe("cartao-aparelho-oferta-loja");
+    expect(cta.className).toBe("cartao-aparelho-oferta-cta");
     // Loja desconhecida: o nome continua legível como texto, sem SVG.
-    expect(cta.querySelector(".loja-logo-fallback")?.textContent).toBe(
+    expect(badge.querySelector(".loja-logo-fallback")?.textContent).toBe(
       "Loja do teste",
     );
-    expect(cta.querySelector("img.loja-logo")).toBeNull();
+    expect(badge.querySelector("img.loja-logo")).toBeNull();
   });
 
   it("substitui o nome da loja pelos logotipos oficiais em cartão de marca", async () => {
@@ -1020,6 +1028,12 @@ describe("CTA de Oferta no cartão", () => {
 
     const primeiro = cartoes()[0] as HTMLElement;
     const segundo = cartoes()[1] as HTMLElement;
+    const badgeUm = within(primeiro).getByRole("link", {
+      name: "Ver oferta no Mercado Livre — link de afiliado",
+    });
+    const badgeDois = within(segundo).getByRole("link", {
+      name: "Ver oferta na Amazon — link de afiliado",
+    });
     const ctaUm = within(primeiro).getByRole("link", {
       name: "Ver oferta — Mercado Livre — link de afiliado",
     });
@@ -1030,15 +1044,15 @@ describe("CTA de Oferta no cartão", () => {
     // As duas lojas usam o SVG oficial em cartão de marca: amarelo do Mercado
     // Livre e fundo escuro com wordmark branco da Amazon. O aviso de afiliado
     // vive no `title` do logo, não em texto.
-    const logoMercadoLivre = ctaUm.querySelector("img.loja-logo");
-    expect(ctaUm.querySelector(".loja-marca--mercado-livre")).not.toBeNull();
+    const logoMercadoLivre = badgeUm.querySelector("img.loja-logo");
+    expect(badgeUm.querySelector(".loja-marca--mercado-livre")).not.toBeNull();
     expect(logoMercadoLivre?.getAttribute("alt")).toBe("Mercado Livre");
     expect(logoMercadoLivre?.getAttribute("src")).toMatch(
       /mercado-livre.*\.svg/,
     );
     expect(logoMercadoLivre?.getAttribute("title")).toBe("link de afiliado");
-    const logoAmazon = ctaDois.querySelector("img.loja-logo");
-    expect(ctaDois.querySelector(".loja-marca--amazon")).not.toBeNull();
+    const logoAmazon = badgeDois.querySelector("img.loja-logo");
+    expect(badgeDois.querySelector(".loja-marca--amazon")).not.toBeNull();
     expect(logoAmazon?.getAttribute("alt")).toBe("Amazon");
     // O SVG da Amazon é inlinado como data URI; se o Vite parar de inlinar,
     // o caminho termina em `amazon....svg`. As duas formas são oficiais.
@@ -1051,12 +1065,8 @@ describe("CTA de Oferta no cartão", () => {
     expect(primeiro.textContent).not.toContain("Mercado Livre");
     expect(segundo.textContent).not.toContain("amazon");
     // O aviso não é texto do CTA: só o `title` do logo o carrega.
-    expect(
-      ctaUm.querySelector(".cartao-aparelho-oferta-cta")?.textContent,
-    ).not.toContain("link de afiliado");
-    expect(
-      ctaDois.querySelector(".cartao-aparelho-oferta-cta")?.textContent,
-    ).not.toContain("link de afiliado");
+    expect(ctaUm.textContent).not.toContain("link de afiliado");
+    expect(ctaDois.textContent).not.toContain("link de afiliado");
   });
 
   it("fica na faixa do cartão, antes de custo, Trocar e Remover", async () => {
@@ -1066,7 +1076,9 @@ describe("CTA de Oferta no cartão", () => {
     const faixa = cartao.querySelector(
       ".cartao-aparelho-ofertas",
     ) as HTMLElement;
-    const cta = within(faixa).getByRole("link", { name: /Ver oferta/ });
+    const cta = within(faixa).getByRole("link", {
+      name: "Ver oferta — Loja do teste — link de afiliado",
+    });
     const trocar = within(cartao).getByRole("button", {
       name: "Trocar SAMSUNG WindFree AI Pro",
     });
@@ -1105,8 +1117,9 @@ describe("CTA de Oferta no cartão", () => {
         .getAllByRole("button")
         .map((botao) => botao.textContent),
     ).toEqual(["Trocar", "Remover"]);
-    // Só o modelo com Oferta ganha um CTA — nada é reservado no outro cartão.
-    expect(screen.getAllByRole("link", { name: /Ver oferta/ })).toHaveLength(1);
+    // Só o modelo com Oferta ganha a faixa (dois links para o mesmo destino);
+    // nada é reservado no outro cartão.
+    expect(screen.getAllByRole("link", { name: /Ver oferta/ })).toHaveLength(2);
   });
 
   it("sem nenhuma Oferta publicada não há CTA em cartão nenhum", async () => {

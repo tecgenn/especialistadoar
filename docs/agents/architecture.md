@@ -297,12 +297,15 @@ nova exportação CSV
   Análise) e usam o **Cartão de Aparelho** compartilhado no formato `retrato`
   (ticket 119 — `src/lib/cartao-aparelho.ts`, `components/cartao-aparelho/`),
   com foto da Análise num quadro de altura fixa e imagem inteira (`object-fit: contain`, ponto focal pelo campo opcional `imagemFoco` da Análise, ticket 113), a placa de dados oficiais (`Marca:`
-  em logotipo de 60 × 20 px, `Modelo:` com o rótulo acima do valor, `Capacidade:`,
-  `IDRS:` e `Classe:` fechando a placa na mesma linha), sem o título da Análise, e
-  dois botões lado a lado ("Ver análise" e "Ver ficha técnica"); a Oferta fecha
-  o cartão numa faixa de largura inteira, com o badge da loja à esquerda (logo de
-  20 px, badge de 44 px) e "Ver oferta" (afiliado) à direita como botão de brisa
-  (`--brisa` com texto `--tinta`) e ícone de etiqueta desenhado no lugar da seta.
+  em logotipo normalizado por área óptica — `tamanhoOpticoDoLogo`, 1320 px² com
+  foto e 900 px² sem foto, ticket 128 —, `Modelo:` com o rótulo acima do valor,
+  `Capacidade:`, `IDRS:` e `Classe:` fechando a placa na mesma linha e `Tipo:`
+  mostrando "Split" quando o dado começa com "Split"), sem o título da Análise,
+  e dois botões lado a lado ("Ver análise" e "Ver ficha técnica"); a Oferta fecha
+  o cartão numa faixa de largura inteira com hairline no topo (V1, ticket 128):
+  badge da loja à esquerda e "Ver oferta" à direita como dois links para o mesmo
+  destino — o badge com nome acessível próprio e o botão neutro em repouso que
+  fica `--azul-frio` com texto branco no hover e no foco, com seta à direita.
   O painel fecha com "Ver todos de N BTU/h". A grade estática de **Análises em
   destaque** e `AnalisesDestaque` saem no #114: a leitura continua em
   `/analises/`, no menu e no cartão. A chamada do Assistente saiu da home no

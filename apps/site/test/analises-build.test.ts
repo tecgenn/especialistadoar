@@ -1365,6 +1365,7 @@ function conferirAparelhosEmDestaque(
       "Capacidade:",
       "IDRS:",
       "Classe:",
+      "Tipo:",
     ]) {
       expect(texto).toContain(rotulo);
     }
@@ -1404,7 +1405,8 @@ function conferirAparelhosEmDestaque(
     expect(htmlCartao).toContain("Ver ficha técnica");
 
     // A faixa da Oferta ocupa a largura do cartão: badge à esquerda e
-    // "Ver oferta" à direita, num link só, com os atributos do afiliado.
+    // "Ver oferta" à direita, cada um como link próprio para o mesmo destino,
+    // com os atributos do afiliado.
     expect(htmlCartao).toContain('class="cartao-aparelho-oferta"');
     expect(htmlCartao).toContain("Ver oferta");
     for (const url of esperadoDoCartao.ofertas) {
@@ -1412,10 +1414,10 @@ function conferirAparelhosEmDestaque(
     }
     expect(htmlCartao).toContain('rel="sponsored nofollow noopener"');
     expect(htmlCartao).toContain('target="_blank"');
+    expect(htmlCartao).toContain('class="cartao-aparelho-oferta-loja"');
     expect(htmlCartao).toContain('class="cartao-aparelho-oferta-cta"');
-    // A seta pequena deu lugar à etiqueta de preço desenhada no mesmo traço.
     expect(htmlCartao).toContain('class="cartao-aparelho-oferta-icone"');
-    expect(htmlCartao).toContain('d="M4 13L11 20L21 10V4H15L4 13Z"');
+    expect(htmlCartao).toContain('d="M5 12h14M13 6l6 6-6 6"');
     expect(htmlCartao).not.toContain("→");
   }
 
@@ -1465,11 +1467,10 @@ function conferirAparelhosEmDestaque(
   conterDeclaracoes(css, ".cartao-aparelho-dado dt", [
     "text-transform:uppercase",
   ]);
-  // A caixa fixa do logotipo iguala as marcas de proporções diferentes, e o
-  // modelo reserva duas linhas: os cartões ficam com a mesma altura.
+  // O logotipo não tem altura fixa: a área óptica chega inline; o modelo
+  // reserva duas linhas e os cartões ficam com a mesma altura.
   conterDeclaracoes(css, ".cartao-aparelho-dado--marca .marca-logo", [
-    "width:60px",
-    "height:20px",
+    "max-width:100%",
   ]);
   conterDeclaracoes(css, ".cartao-aparelho-dado--marca .marca-logo-imagem", [
     "object-fit:contain",
@@ -1488,29 +1489,40 @@ function conferirAparelhosEmDestaque(
   ]);
   const regraAcao = regraCss(css, ".cartao-aparelho-acao:hover").join(";");
   expect(regraAcao).not.toContain("var(--papel)");
-  // A faixa da Oferta ocupa a largura, com badge à esquerda e botão à direita.
+  // A faixa da Oferta V1 tem hairline no topo, badge à esquerda e botão à
+  // direita; o botão fica azul-frio com texto branco no hover e no foco.
   conterDeclaracoes(css, ".cartao-aparelho-oferta", [
     "justify-content:space-between",
-    "min-height:56px",
+    "border-top:1px solid var(--linha)",
   ]);
-  // O badge e o botão da Oferta têm a mesma altura; a brisa preenche o CTA e a
-  // tinta fica por cima.
-  conterDeclaracoes(css, ".cartao-aparelho-oferta .loja-marca", [
+  conterDeclaracoes(css, ".cartao-aparelho-oferta-loja", ["min-height:44px"]);
+  conterDeclaracoes(css, ".cartao-aparelho-oferta-loja .loja-marca", [
     "min-height:44px",
-    "padding:0 var(--esp-3)",
+    "padding:0 var(--esp-2)",
   ]);
   conterDeclaracoes(css, ".cartao-aparelho-oferta-cta", [
-    "background:var(--brisa)",
+    "background:var(--giz)",
     "color:var(--tinta)",
     "font-size:var(--texto-ui)",
     "font-weight:var(--peso-semi)",
     "min-height:44px",
   ]);
+  conterDeclaracoes(
+    css,
+    ".cartao-aparelho-oferta-cta:hover,.cartao-aparelho-oferta-cta:focus-visible",
+    [
+      "background:var(--azul-frio)",
+      "border-color:var(--azul-frio)",
+      "color:#fff",
+    ],
+  );
   conterDeclaracoes(css, ".cartao-aparelho-oferta-icone", [
     "width:18px",
     "height:18px",
   ]);
-  conterDeclaracoes(css, ".cartao-aparelho-oferta .loja-logo", ["height:20px"]);
+  conterDeclaracoes(css, ".cartao-aparelho-oferta-loja .loja-logo", [
+    "height:20px",
+  ]);
   conterDeclaracoes(css, ".home-destaques-ver-todos", ["min-height:44px"]);
 }
 
@@ -2638,8 +2650,9 @@ describe("build com uma Análise de fixture", () => {
     expect(htmlHome).not.toContain("Onde comprar");
     // Duas Ofertas no cartão de 12.000 mais recente (o principal carrega todas
     // as Ofertas do Aparelho, ticket 106), uma no da GREE, uma no da AUFIT e
-    // uma no de 9.000: cinco links comerciais, sem os cartões cortados.
-    expect(htmlHome.match(/rel="sponsored/g) ?? []).toHaveLength(5);
+    // uma no de 9.000: cinco Ofertas, cada uma com badge e botão (ticket 128),
+    // dão dez links comerciais, sem os cartões cortados.
+    expect(htmlHome.match(/rel="sponsored/g) ?? []).toHaveLength(10);
 
     // O bloco é gerado no build: o cliente não baixa `ofertas.json` nem
     // `analises.json` para renderizá-lo.
@@ -2894,9 +2907,13 @@ describe("build com uma Análise de fixture", () => {
     expect(home).toMatch(
       /<a class="cartao-aparelho-acao" href="\/aparelhos\/ap-[^"]+"[^>]*data-astro-prefetch/,
     );
-    // A Oferta é link comercial: prefetch desligado explicitamente.
+    // A Oferta é link comercial: prefetch desligado explicitamente nos dois
+    // links da faixa (badge da loja e botão "Ver oferta").
     expect(home).toMatch(
-      /<a class="cartao-aparelho-oferta" href="https:\/\/[^"]+"[^>]*data-astro-prefetch="false"/,
+      /<a class="cartao-aparelho-oferta-loja" href="https:\/\/[^"]+"[^>]*data-astro-prefetch="false"/,
+    );
+    expect(home).toMatch(
+      /<a class="cartao-aparelho-oferta-cta" href="https:\/\/[^"]+"[^>]*data-astro-prefetch="false"/,
     );
 
     // Cartões do índice: a foto também navega para a Análise.

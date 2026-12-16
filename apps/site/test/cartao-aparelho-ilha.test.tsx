@@ -21,6 +21,7 @@ const base: CartaoDeAparelho = {
   aparelhoId: "ap-03be1a749866",
   marca: "LG",
   modelo: "S3NQ09AA31F+S3UQ09AA31F",
+  tipo: "Split Hi-Wall",
   capacidadeBtu: 9000,
   classes: ["A"],
   idrs: [7],
@@ -66,10 +67,13 @@ describe("Cartão de Aparelho na ilha", () => {
       "Capacidade:",
       "IDRS:",
       "Classe:",
+      "Tipo:",
     ]) {
       expect(screen.getByText(rotulo)).toBeTruthy();
     }
     expect(screen.getByText("9.000 BTU/h")).toBeTruthy();
+    expect(screen.getByText("Split")).toBeTruthy();
+    expect(screen.queryByText("Split Hi-Wall")).toBeNull();
 
     const analise = screen.getByRole("link", { name: "Ver análise" });
     expect(analise.getAttribute("href")).toBe(
@@ -78,15 +82,21 @@ describe("Cartão de Aparelho na ilha", () => {
     const ficha = screen.getByRole("link", { name: "Ver ficha técnica" });
     expect(ficha.getAttribute("href")).toBe("/aparelhos/ap-03be1a749866/");
 
+    const badge = screen.getByRole("link", {
+      name: "Ver oferta na Amazon — link de afiliado",
+    });
     const link = screen.getByRole("link", {
       name: "Ver oferta — Amazon — link de afiliado",
     });
-    expect(link.getAttribute("href")).toBe(oferta.url);
-    expect(link.getAttribute("rel")).toBe("sponsored nofollow noopener");
-    expect(link.getAttribute("target")).toBe("_blank");
-    expect(link.querySelector("img")?.getAttribute("title")).toBe(
+    for (const alvo of [badge, link]) {
+      expect(alvo.getAttribute("href")).toBe(oferta.url);
+      expect(alvo.getAttribute("rel")).toBe("sponsored nofollow noopener");
+      expect(alvo.getAttribute("target")).toBe("_blank");
+    }
+    expect(badge.querySelector("img")?.getAttribute("title")).toBe(
       "link de afiliado",
     );
+    expect(link.querySelector(".cartao-aparelho-oferta-icone")).not.toBeNull();
   });
 
   it("não reserva quadro nos formatos sem foto", () => {

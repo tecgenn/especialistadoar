@@ -12,6 +12,7 @@
  * testes falarem o mesmo contrato.
  */
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
+import { AREA_OPTICA_COM_FOTO, AREA_OPTICA_SEM_FOTO } from "./marcas.ts";
 import type { OfertaExibida } from "./ofertas.ts";
 
 /** Os três formatos do cartão. */
@@ -39,6 +40,8 @@ export interface CartaoDeAparelho {
   aparelhoId: string;
   marca: string;
   modelo: string;
+  /** O Tipo oficial do dataset; a exibição aplica `tipoDoCartao`. */
+  tipo: string;
   capacidadeBtu: number;
   classes: readonly string[];
   idrs: readonly number[];
@@ -88,6 +91,28 @@ export function classesDoCartao(cartao: CartaoDeAparelho): string {
 }
 
 /**
+ * A área-alvo do logo da Marca no cartão (ticket 128): o cartão com foto usa
+ * 1320 px² e o cartão sem foto, 900 px². O componente não escolhe tamanho à
+ * mão: passa a área para `tamanhoOpticoDoLogo`.
+ */
+export function areaOpticaDoLogo(cartao: CartaoDeAparelho): number {
+  return mostraFoto(cartao) ? AREA_OPTICA_COM_FOTO : AREA_OPTICA_SEM_FOTO;
+}
+
+/**
+ * O Tipo como o cartão exibe (ticket 128): qualquer dado que comece com
+ * "Split" vira só "Split"; o restante mantém o texto oficial. É regra de
+ * exibição, não altera o dado bruto.
+ */
+export function tipoDoCartao(tipo: string | null | undefined): string {
+  const bruto = typeof tipo === "string" ? tipo.trim() : "";
+  if (bruto === "") {
+    return "";
+  }
+  return bruto.toLowerCase().startsWith("split") ? "Split" : bruto;
+}
+
+/**
  * Monta o cartão a partir do Aparelho da consulta (ticket 121). A capacidade
  * exata é a primeira declarada no Aparelho: a vitrine do catálogo não tem uma
  * capacidade de bloco como a da home. Os três Aparelhos de duas capacidades da
@@ -96,7 +121,7 @@ export function classesDoCartao(cartao: CartaoDeAparelho): string {
 export function cartaoDoItem(entrada: {
   item: Pick<
     ItemConsulta,
-    "id" | "marca" | "modelo" | "capacidadesBtu" | "classes" | "idrs"
+    "id" | "marca" | "modelo" | "tipo" | "capacidadesBtu" | "classes" | "idrs"
   >;
   /** Opcional: o slot da Comparação aceita Aparelho sem Análise publicada. */
   analise?: AnaliseDoCartao;
@@ -108,6 +133,7 @@ export function cartaoDoItem(entrada: {
     aparelhoId: entrada.item.id,
     marca: entrada.item.marca,
     modelo: entrada.item.modelo,
+    tipo: entrada.item.tipo ?? "",
     capacidadeBtu: entrada.item.capacidadesBtu[0] ?? 0,
     classes: entrada.item.classes,
     idrs: entrada.item.idrs,

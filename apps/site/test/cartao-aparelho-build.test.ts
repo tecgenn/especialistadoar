@@ -8,9 +8,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 /**
  * Seam de build do **Cartão de Aparelho** (ticket 119): um build real do Astro
  * sobre o fixture `test/cartao-aparelho-fixture`, que não é uma rota do site.
- * O teste olha o HTML gerado nos três formatos — os quatro blocos, os cinco
- * dados rotulados, as duas ações, a faixa da Oferta com os atributos do
- * afiliado, a foto com `imagemFoco` e a ausência de quadro sem foto.
+ * O teste olha o HTML gerado nos três formatos — os quatro blocos, os dados
+ * rotulados, as duas ações, a faixa da Oferta com dois links de afiliado, a
+ * foto com `imagemFoco` e a ausência de quadro sem foto.
  */
 
 const siteDir = fileURLToPath(new URL("../", import.meta.url));
@@ -46,6 +46,13 @@ afterAll(() => {
   rmSync(distDir, { recursive: true, force: true });
 });
 
+/** A tag de abertura de um link do cartão, pela classe. */
+function aberturaDoLink(htmlDoCartao: string, classe: string): string {
+  const tag = htmlDoCartao.match(new RegExp(`<a class="${classe}"[^>]*>`))?.[0];
+  expect(tag, `link ${classe} ausente`).toBeDefined();
+  return tag ?? "";
+}
+
 /** O HTML do cartão de um formato, pela classe da variante. */
 function cartaoDe(formato: "retrato" | "retangular" | "slot"): string {
   const inicio = html.indexOf(
@@ -71,8 +78,8 @@ describe("Cartão de Aparelho no build", () => {
     expect(cartao).toContain('alt="Unidade interna do LG Dual Inverter"');
     expect(cartao).toMatch(/style="[^"]*object-position:50% 40%/);
 
-    // Bloco 2: os cinco dados oficiais, cada um com o rótulo escrito antes do
-    // valor; IDRS e Classe fecham a placa na mesma linha.
+    // Bloco 2: os dados oficiais, cada um com o rótulo escrito antes do valor;
+    // IDRS e Classe fecham a placa na mesma linha e o Tipo mostra só "Split".
     expect(cartao).toContain('class="cartao-aparelho-placa"');
     for (const rotulo of [
       "Marca:",
@@ -80,12 +87,15 @@ describe("Cartão de Aparelho no build", () => {
       "Capacidade:",
       "IDRS:",
       "Classe:",
+      "Tipo:",
     ]) {
       expect(cartao).toContain(rotulo);
     }
     expect(cartao).toContain("9.000 BTU/h");
     expect(cartao).toContain("7");
     expect(cartao).toContain("S3NQ09AA31F+S3UQ09AA31F");
+    expect(cartao).toContain(">Split<");
+    expect(cartao).not.toContain("Split Hi-Wall");
 
     // Bloco 3: as duas ações de leitura, com 44 px no CSS.
     expect(cartao).toContain('class="cartao-aparelho-acoes"');
@@ -99,18 +109,49 @@ describe("Cartão de Aparelho no build", () => {
     expect(cartao).toContain("Ver ficha técnica");
     expect(cartao).not.toContain("cartao-aparelho-acoes--unica");
 
-    // Bloco 4: um link por Oferta, com os atributos do afiliado, o aviso no
-    // nome acessível e o badge da loja com o `title`.
+    // Bloco 4: a faixa da Oferta tem dois links para o mesmo destino, com os
+    // atributos do afiliado e nomes acessíveis distintos: o badge da loja e o
+    // botão "Ver oferta" com a seta.
     expect(cartao).toContain('class="cartao-aparelho-oferta"');
-    expect(cartao).toContain('href="https://www.mercadolivre.com.br/p/MLB123"');
-    expect(cartao).toContain('rel="sponsored nofollow noopener"');
-    expect(cartao).toContain('target="_blank"');
-    expect(cartao).toContain(
+    const badge = aberturaDoLink(cartao, "cartao-aparelho-oferta-loja");
+    const botao = aberturaDoLink(cartao, "cartao-aparelho-oferta-cta");
+    for (const abertura of [badge, botao]) {
+      expect(abertura).toContain(
+        'href="https://www.mercadolivre.com.br/p/MLB123"',
+      );
+      expect(abertura).toContain('rel="sponsored nofollow noopener"');
+      expect(abertura).toContain('target="_blank"');
+    }
+    expect(badge).toContain(
+      'aria-label="Ver oferta no Mercado Livre — link de afiliado"',
+    );
+    expect(botao).toContain(
       'aria-label="Ver oferta — Mercado Livre — link de afiliado"',
     );
     expect(cartao).toContain('title="link de afiliado"');
-    expect(cartao).toContain('class="cartao-aparelho-oferta-cta"');
     expect(cartao).toContain('class="cartao-aparelho-oferta-icone"');
+    expect(cartao).toContain('d="M5 12h14M13 6l6 6-6 6"');
+  });
+
+  it("normaliza dois logos de proporções opostas pela mesma área óptica", () => {
+    const logos = [
+      ...html.matchAll(/<img class="marca-logo-imagem"[^>]*>/g),
+    ].map(([tag = ""]) => tag);
+    const medida = (nome: string) => {
+      const tag = logos.find((logo) => logo.includes(`alt="${nome}"`));
+      expect(tag, `logo de ${nome} ausente`).toBeDefined();
+      const encontrado = tag?.match(/width:(\d+)px;height:(\d+)px/);
+      expect(encontrado, `dimensões de ${nome} ausentes`).not.toBeNull();
+      return {
+        largura: Number(encontrado?.[1]),
+        altura: Number(encontrado?.[2]),
+      };
+    };
+    const samsung = medida("Samsung");
+    const midea = medida("Midea");
+    expect(samsung.largura * samsung.altura).toBe(1320);
+    expect(midea.largura * midea.altura).toBe(1320);
+    expect(samsung.altura).not.toBe(midea.altura);
   });
 
   it("renderiza o formato retangular sem foto nem quadro reservado", () => {

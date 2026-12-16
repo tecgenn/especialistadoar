@@ -1,15 +1,21 @@
 import type { ReactNode } from "react";
 import { FOCO_PADRAO } from "../../lib/analises.ts";
 import {
+  areaOpticaDoLogo,
   type CartaoDeAparelho,
   classesDoCartao,
   mostraFoto,
   mostraLogoDaMarca,
+  tipoDoCartao,
 } from "../../lib/cartao-aparelho.ts";
 import { formatarFaixa } from "../../lib/ficha.ts";
 import { formatarCapacidade, formatarClasse } from "../../lib/home.ts";
 import { nomeDaLojaParaLeitura } from "../../lib/lojas.ts";
-import { ATRIBUTOS_OFERTA, MARCADOR_OFERTA } from "../../lib/ofertas.ts";
+import {
+  ATRIBUTOS_OFERTA,
+  MARCADOR_OFERTA,
+  nomeAcessivelDoBadgeDaLoja,
+} from "../../lib/ofertas.ts";
 import LogoLojaIsla from "./LogoLojaIsla.tsx";
 import LogoMarcaIsla from "./LogoMarcaIsla.tsx";
 
@@ -44,6 +50,8 @@ export default function CartaoAparelhoIsla({
   const ofertas = cartao.ofertas ?? [];
   const temFoto = mostraFoto(cartao) && imagem !== undefined && analise;
   const mostrarAnalise = analise !== undefined;
+  const areaLogo = areaOpticaDoLogo(cartao);
+  const tipo = tipoDoCartao(cartao.tipo);
 
   return (
     <article className={classesDoCartao(cartao)}>
@@ -68,7 +76,7 @@ export default function CartaoAparelhoIsla({
           <dt>Marca:</dt>
           <dd>
             {mostraLogoDaMarca(cartao) ? (
-              <LogoMarcaIsla marca={cartao.marca} />
+              <LogoMarcaIsla marca={cartao.marca} area={areaLogo} />
             ) : (
               <span className="marca-logo-fallback">{cartao.marca.trim()}</span>
             )}
@@ -90,6 +98,12 @@ export default function CartaoAparelhoIsla({
           <dt>Classe:</dt>
           <dd>{formatarClasse(cartao.classes)}</dd>
         </div>
+        {tipo === "" ? null : (
+          <div className="cartao-aparelho-dado cartao-aparelho-dado--tipo">
+            <dt>Tipo:</dt>
+            <dd>{tipo}</dd>
+          </div>
+        )}
       </dl>
 
       <div
@@ -118,37 +132,45 @@ export default function CartaoAparelhoIsla({
       {ofertas.length === 0 ? null : (
         <ul className="cartao-aparelho-ofertas">
           {ofertas.map((oferta) => (
-            <li key={`${oferta.loja}-${oferta.url}`}>
+            <li
+              className="cartao-aparelho-oferta"
+              key={`${oferta.loja}-${oferta.url}`}
+            >
               <a
-                className="cartao-aparelho-oferta"
+                className="cartao-aparelho-oferta-loja"
+                href={oferta.url}
+                {...ATRIBUTOS_OFERTA}
+                data-astro-prefetch="false"
+                aria-label={nomeAcessivelDoBadgeDaLoja(oferta.loja)}
+              >
+                <LogoLojaIsla loja={oferta.loja} />
+              </a>
+              <a
+                className="cartao-aparelho-oferta-cta"
                 href={oferta.url}
                 {...ATRIBUTOS_OFERTA}
                 data-astro-prefetch="false"
                 aria-label={`${oferta.rotulo} — ${nomeDaLojaParaLeitura(oferta.loja)} — ${MARCADOR_OFERTA}`}
               >
-                <LogoLojaIsla loja={oferta.loja} />
-                <span className="cartao-aparelho-oferta-cta">
-                  {oferta.rotulo}
-                  <svg
-                    className="cartao-aparelho-oferta-icone"
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <path
-                      d="M4 13L11 20L21 10V4H15L4 13Z"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <circle cx="16.5" cy="8.5" r="1.3" fill="currentColor" />
-                  </svg>
-                </span>
+                {oferta.rotulo}
+                <svg
+                  className="cartao-aparelho-oferta-icone"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M5 12h14M13 6l6 6-6 6"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </a>
             </li>
           ))}

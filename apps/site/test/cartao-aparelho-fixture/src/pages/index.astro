@@ -21,6 +21,7 @@ const retrato: CartaoDeAparelho = {
   aparelhoId: "ap-03be1a749866",
   marca: "LG",
   modelo: "S3NQ09AA31F+S3UQ09AA31F",
+  tipo: "Split Hi-Wall",
   capacidadeBtu: 9000,
   classes: ["A"],
   idrs: [7.0],
@@ -44,12 +45,28 @@ const slot: CartaoDeAparelho = {
   aparelhoId: "ap-222222222222",
   marca: "Midea",
   modelo: "Xtreme Save 12.000",
+  tipo: "Janela",
   capacidadeBtu: 12000,
   classes: ["B", "A"],
   idrs: [5.3, 5.9],
   formato: "slot",
 };
+
+const samsung: CartaoDeAparelho = {
+  ...retrato,
+  aparelhoId: "ap-333333333333",
+  marca: "SAMSUNG",
+  modelo: "AR12CYFAAWKN WindFree AI",
+};
+
+const midea: CartaoDeAparelho = {
+  ...retrato,
+  aparelhoId: "ap-444444444444",
+  marca: "MIDEA",
+  modelo: "XTR12FRI Xtreme Save",
+};
 ---
+
 
 <html lang="pt-BR">
   <head>
@@ -68,6 +85,10 @@ const slot: CartaoDeAparelho = {
         <button type="button" class="botao botao-secundario">Trocar</button>
         <button type="button" class="botao botao-texto">Remover</button>
       </CartaoAparelho>
+      <div class="fixture-logos-opticos">
+        <CartaoAparelho cartao={samsung} imagem={abertura} />
+        <CartaoAparelho cartao={midea} imagem={abertura} />
+      </div>
     </main>
   </body>
 </html>

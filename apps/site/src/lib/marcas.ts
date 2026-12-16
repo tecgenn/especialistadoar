@@ -33,7 +33,8 @@ export interface LogoDaMarca {
 /**
  * A Marca oficial do dataset (sempre em maiúsculas) e o arquivo oficial em
  * `src/assets/marcas/`. As medidas são as do `viewBox`, não uma caixa comum:
- * cada logotipo mantém a própria proporção e a altura óptica é aplicada pelo CSS.
+ * cada logotipo mantém a própria proporção e a área óptica é aplicada pelo
+ * cálculo de `tamanhoOpticoDoLogo`.
  */
 const MARCAS: Readonly<Record<string, LogoDaMarca>> = {
   DAIKIN: { chave: "daikin", nome: "Daikin", largura: 900, altura: 180 },
@@ -45,6 +46,33 @@ const MARCAS: Readonly<Record<string, LogoDaMarca>> = {
   SAMSUNG: { chave: "samsung", nome: "Samsung", largura: 880, altura: 150 },
   TCL: { chave: "tcl", nome: "TCL", largura: 600, altura: 180 },
 };
+
+/** A área-alvo do logo no cartão com foto (`retrato`). */
+export const AREA_OPTICA_COM_FOTO = 1320;
+
+/** A área-alvo do logo no cartão sem foto (`retangular` e `slot`). */
+export const AREA_OPTICA_SEM_FOTO = 900;
+
+export interface TamanhoOptico {
+  largura: number;
+  altura: number;
+}
+
+/**
+ * A área óptica do logo (ticket 128): o wordmark largo fica mais baixo e o
+ * estreito mais alto, com a mesma área `largura × altura`. `r` é a proporção
+ * do `viewBox` (`largura / altura`); os dois lados saem arredondados.
+ */
+export function tamanhoOpticoDoLogo(
+  logo: Pick<LogoDaMarca, "largura" | "altura">,
+  area: number,
+): TamanhoOptico {
+  const proporcao = logo.largura / logo.altura;
+  return {
+    largura: Math.round(Math.sqrt(area * proporcao)),
+    altura: Math.round(Math.sqrt(area / proporcao)),
+  };
+}
 
 /**
  * O logotipo da Marca, quando existe. O nome chega como o dataset o publica

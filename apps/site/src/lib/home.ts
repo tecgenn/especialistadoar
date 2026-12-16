@@ -149,6 +149,8 @@ export interface CartaoDestaquePorCapacidade {
   aparelhoId: string;
   marca: string;
   modelo: string;
+  /** O Tipo oficial do dataset; a exibição aplica `tipoDoCartao`. */
+  tipo: string;
   /** A capacidade exata do bloco, não a lista de Variantes do Aparelho. */
   capacidadeBtu: number;
   /** Todas as Classes declaradas: a placa mostra faixa quando as Variantes divergem. */
@@ -191,6 +193,7 @@ function cartaoDoAparelho(
     aparelhoId: item.id,
     marca: item.marca,
     modelo: item.modelo,
+    tipo: item.tipo ?? "",
     capacidadeBtu,
     classes: item.classes,
     idrs: item.idrs,

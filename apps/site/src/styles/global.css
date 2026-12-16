@@ -4519,11 +4519,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     opacity: 0.45;
   }
 
-  .home-hero-cartao--esmaecido .cartao-aparelho-oferta {
-    background: var(--mineral);
-  }
-
-  .home-hero-cartao--esmaecido .cartao-aparelho-oferta .loja-marca {
+  .home-hero-cartao--esmaecido .cartao-aparelho-oferta-loja .loja-marca {
     opacity: 0.45;
   }
 
@@ -4531,13 +4527,20 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     background: var(--mineral);
   }
 
-  .home-hero-cartao--esmaecido
-    .cartao-aparelho-oferta:hover
-    .cartao-aparelho-oferta-cta,
-  .home-hero-cartao--esmaecido
-    .cartao-aparelho-oferta:focus-visible
-    .cartao-aparelho-oferta-cta {
+  .home-hero-cartao--esmaecido .cartao-aparelho-oferta-cta:hover,
+  .home-hero-cartao--esmaecido .cartao-aparelho-oferta-cta:focus-visible {
+    border-color: var(--linha);
     background: var(--mineral);
+    color: var(--tinta);
+  }
+
+  .home-hero-cartao--esmaecido
+    .cartao-aparelho-oferta-cta:hover
+    .cartao-aparelho-oferta-icone,
+  .home-hero-cartao--esmaecido
+    .cartao-aparelho-oferta-cta:focus-visible
+    .cartao-aparelho-oferta-icone {
+    color: var(--azul-frio);
   }
 
   /* Duas linhas fixas, cada uma num mask próprio: o título sobe de baixo do
@@ -4924,11 +4927,12 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   min-width: 0;
 }
 
-/* Marca, modelo e capacidade ocupam a largura toda; IDRS e Classe fecham a
-   placa na mesma linha. */
+/* Marca, modelo, capacidade e tipo ocupam a largura toda; IDRS e Classe fecham
+   a placa na mesma linha. */
 .cartao-aparelho-dado--marca,
 .cartao-aparelho-dado--modelo,
-.cartao-aparelho-dado--capacidade {
+.cartao-aparelho-dado--capacidade,
+.cartao-aparelho-dado--tipo {
   grid-column: 1 / -1;
 }
 
@@ -4940,20 +4944,28 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   justify-self: end;
 }
 
-/* O logotipo da marca fica numa caixa fixa (60 × 20 px): os `viewBox` oficiais
-   vão de 2,4:1 (LG) a 5,9:1 (Samsung), e era essa proporção que fazia a
-   Samsung parecer maior. A caixa iguala a largura ocupada e alinha o modelo
-   seguinte na mesma coluna nos dois cartões. */
+/* O logotipo da marca não tem altura fixa (ticket 128): a área óptica vem do
+   contrato e chega ao `<img>` em `width` e `height` inline, o mesmo peso para
+   o wordmark largo e para o estreito. Sem SVG, o nome em texto é a marca em
+   caixa alta, peso 700 e tinta, mais forte que o modelo em peso 500 e grafite. */
 .cartao-aparelho-dado--marca .marca-logo {
-  width: 60px;
-  height: 20px;
+  max-width: 100%;
 }
 
 .cartao-aparelho-dado--marca .marca-logo-imagem {
-  width: 100%;
-  height: 100%;
+  max-width: 100%;
   object-fit: contain;
   object-position: left center;
+}
+
+.cartao-aparelho-dado--marca .marca-logo-fallback {
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  color: var(--tinta);
+  text-transform: uppercase;
 }
 
 /* O modelo fica com o rótulo acima do valor e ocupa a largura inteira da
@@ -4964,6 +4976,11 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   flex-direction: column;
   align-items: flex-start;
   gap: 0;
+}
+
+.cartao-aparelho-dado--modelo dd {
+  color: var(--grafite);
+  font-weight: 500;
 }
 
 .cartao-aparelho-dado dt {
@@ -5027,12 +5044,13 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   outline-offset: 2px;
 }
 
-/* A faixa da Oferta ocupa a largura do cartão e desce para a base, alinhando
-   os rodapés da fileira: badge da loja à esquerda e "Ver oferta" à direita,
-   justificados com `space-between` dentro de um único link. */
+/* A faixa da Oferta V1 (ticket 128) ocupa a largura do cartão e desce para a
+   base: hairline no topo, badge da loja à esquerda e "Ver oferta" à direita,
+   cada um como link próprio para o mesmo destino. O badge não é decorativo e
+   não fica aninhado no botão. */
 .cartao-aparelho-ofertas {
   display: grid;
-  gap: var(--esp-2);
+  gap: var(--esp-3);
   margin: auto 0 0;
   padding: 0;
   list-style: none;
@@ -5042,70 +5060,88 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: nowrap;
   gap: var(--esp-3);
-  min-height: 56px;
-  padding: var(--esp-2) var(--esp-3);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-sm);
-  background: var(--papel);
+  padding-block-start: var(--esp-3);
+  border-top: 1px solid var(--linha);
+}
+
+.cartao-aparelho-oferta-loja {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  max-width: 50%;
+  min-height: 44px;
+  border-radius: var(--raio-xs);
   text-decoration: none;
-  transition:
-    border-color var(--mov-hover) var(--curva),
-    background-color var(--mov-hover) var(--curva);
 }
 
-.cartao-aparelho-oferta:hover {
-  border-color: var(--tinta);
+.cartao-aparelho-oferta-loja .loja-marca {
+  min-height: 44px;
+  padding: 0 var(--esp-2);
 }
 
-.cartao-aparelho-oferta:focus-visible {
+.cartao-aparelho-oferta-loja .loja-logo {
+  height: 20px;
+}
+
+.cartao-aparelho-oferta-loja:hover .loja-logo {
+  opacity: 0.8;
+}
+
+.cartao-aparelho-oferta-loja:focus-visible {
   outline: 2px solid var(--foco);
   outline-offset: 2px;
 }
 
-/* O badge da loja cresce um degrau (logo de 20 px) e assume a mesma altura do
-   botão — 44 px, o alvo do sistema —, para o fundo colorido fechar rente ao
-   fundo de "Ver oferta" e a faixa ler como um par. */
-.cartao-aparelho-oferta .loja-marca {
-  min-height: 44px;
-  padding: 0 var(--esp-3);
-}
-
-.cartao-aparelho-oferta .loja-logo {
-  height: 20px;
-}
-
-/* "Ver oferta" é a única ação preenchida do cartão e usa a brisa da capa —
-   preenchimento de brisa com a tinta por cima, o mesmo par do chip ativo do
-   console —, em vez do azul-frio escuro do botão primário. A brisa dá o
-   destaque comercial sem sombra, pill nem cor de urgência, e o hover aprofunda
-   a mistura com o azul-frio. O ícone é a etiqueta de preço desenhada, no mesmo
-   traço de 1,8 px, substituindo a seta pequena. */
+/* O botão "Ver oferta" é neutro em repouso — claro, para o badge escuro da
+   Amazon não se perder ao lado — e assume o azul-frio com texto branco no
+   hover e no foco (6,02:1). A seta à direita é o único ícone. */
 .cartao-aparelho-oferta-cta {
   display: inline-flex;
   align-items: center;
   gap: var(--esp-2);
   min-height: 44px;
-  padding-inline: var(--esp-4);
+  padding-inline: var(--esp-3);
+  border: 1px solid var(--linha);
   border-radius: var(--raio-xs);
-  background: var(--brisa);
+  background: var(--giz);
   color: var(--tinta);
   font-family: var(--fonte-interface);
   font-size: var(--texto-ui);
   font-weight: var(--peso-semi);
   white-space: nowrap;
-  transition: background-color var(--mov-hover) var(--curva);
+  text-decoration: none;
+  transition:
+    border-color var(--mov-hover) var(--curva),
+    background-color var(--mov-hover) var(--curva),
+    color var(--mov-hover) var(--curva);
 }
 
-.cartao-aparelho-oferta:hover .cartao-aparelho-oferta-cta,
-.cartao-aparelho-oferta:focus-visible .cartao-aparelho-oferta-cta {
-  background: color-mix(in srgb, var(--brisa) 66%, var(--azul-frio));
+.cartao-aparelho-oferta-cta:hover,
+.cartao-aparelho-oferta-cta:focus-visible {
+  border-color: var(--azul-frio);
+  background: var(--azul-frio);
+  color: #fff;
+}
+
+.cartao-aparelho-oferta-cta:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
 }
 
 .cartao-aparelho-oferta-icone {
   flex: none;
   width: 18px;
   height: 18px;
+  color: var(--azul-frio);
+  transition: color var(--mov-hover) var(--curva);
+}
+
+.cartao-aparelho-oferta-cta:hover .cartao-aparelho-oferta-icone,
+.cartao-aparelho-oferta-cta:focus-visible .cartao-aparelho-oferta-icone {
+  color: #fff;
 }
 
 /* O painel fecha no caminho completo da tabela: a capacidade exata, não uma
