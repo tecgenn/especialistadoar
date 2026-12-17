@@ -22,3 +22,7 @@
 - [x] Alça com interior em `--brisa` e borda de 2 px em `--azul-frio` (paridade WebKit/Firefox).
 - [x] Pílula do valor um pouco maior: texto em `--texto-pequeno`, altura mínima de 28 px.
 - [x] `Ticket: 131` na última linha do commit.
+
+## Comments
+
+- **Correção pós-QA (2026-12-16):** o preenchimento passou a ser uma faixa giz opaca de 5 px com o gradiente de 3 px centrado (`.hero-area-preenchimento`). Antes, o gradiente de 3 px em camada separada tinha as bordas antialias semitransparentes e deixava o pontilhado do trilho aparecer por cima e por baixo no trecho preenchido; o desenho visível (trilho e gradiente de 3 px) não mudou. `DESIGN.md` e a asserção de build acompanham.

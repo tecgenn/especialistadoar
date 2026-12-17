@@ -839,6 +839,16 @@ function conferirHomeHub(html: string): void {
   // A entrada é opt-in (só com no-preference); a atmosfera anima só
   // transform/opacity e para em movimento reduzido e cores forçadas.
   const css = cssDaPagina(html);
+  // O preenchimento cobre o pontilhado: base giz de 5 px e gradiente de 3 px
+  // centrado, para o antialias das bordas não deixar os pontos vazarem.
+  conterDeclaracoes(css, ".hero-area-preenchimento", [
+    "height:5px",
+    "background-color:var(--giz)",
+    "background-image:linear-gradient(90deg, var(--brisa), var(--azul-frio))",
+    "background-size:100% 3px",
+    "background-position:50%",
+    "background-repeat:no-repeat",
+  ]);
   expect(css).toMatch(/@keyframes\s+hero-linha-sobe/);
   expect(css).toMatch(/@keyframes\s+hero-entra/);
   expect(css).toMatch(/@keyframes\s+hero-respira/);
