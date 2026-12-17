@@ -2901,9 +2901,11 @@ describe("build com uma Análise de fixture", () => {
     );
     expect(cssComparar).not.toMatch(/\.comparar-aviso\{[^}]*#fffbeb/);
 
-    // A matriz e o painel de custo (ticket 80) saem publicados no mesmo sistema
-    // de instrumento: papel/mono na coluna fixa, hairlines, seção em tinta e o
-    // aviso de rolagem dirigido pelo próprio contêiner.
+    // A matriz saiu (revisão de 2026-12-16): o painel de custo continua no
+    // sistema de instrumento e os três dados fora da placa vivem no bloco
+    // `.comparar-cartao-dados`, entre a placa e as ações do cartão.
+    expect(cssComparar).not.toContain(".comparar-matriz");
+    expect(cssComparar).not.toContain(".comparar-dica");
     conterDeclaracoes(cssComparar, ".comparar-painel-custo", [
       "border:1px solid var(--linha)",
       "border-radius:var(--raio-sm)",
@@ -2912,57 +2914,16 @@ describe("build com uma Análise de fixture", () => {
     conterDeclaracoes(cssComparar, ".comparar-painel-metodo", [
       "font-family:var(--fonte-mono)",
     ]);
-    conterDeclaracoes(cssComparar, ".comparar-matriz thead", [
-      "position:sticky",
-      "top:var(--altura-cabecalho-total)",
-    ]);
-    conterDeclaracoes(cssComparar, ".comparar-matriz thead th", [
-      "position:sticky",
-      "top:var(--altura-cabecalho-total)",
-      "background:var(--papel)",
-    ]);
-    conterDeclaracoes(cssComparar, ".comparar-matriz .comparar-atributo", [
-      "position:sticky",
-      "left:0",
-      "background:var(--papel)",
-      "font-family:var(--fonte-mono)",
-    ]);
-    conterDeclaracoes(cssComparar, ".comparar-matriz td", [
+    conterDeclaracoes(cssComparar, ".comparar-cartao-dados", ["display:grid"]);
+    conterDeclaracoes(cssComparar, ".comparar-cartao-dados dd", [
       "font-variant-numeric:tabular-nums",
     ]);
-    conterDeclaracoes(cssComparar, ".comparar-matriz td+td", [
-      "border-left:1px solid var(--linha)",
-    ]);
-    // A seção precisa de dois seletores de classe: `.comparar-matriz td` e
-    // `tbody td` viriam depois e, com menor especificidade, apagariam tinta/giz.
-    conterDeclaracoes(cssComparar, ".comparar-matriz .comparar-secao", [
-      "background:var(--tinta)",
-      "color:var(--giz)",
-    ]);
-    conterDeclaracoes(cssComparar, ".comparar-matriz-rolagem", [
-      "overflow-x:auto",
-      "overscroll-behavior-x:contain",
-    ]);
-    expect(cssComparar).toContain(
-      "@supports (overflow-y:clip){.comparar-matriz-rolagem{overflow-y:clip}}",
-    );
-    const inicioDica = cssComparar.indexOf(
-      "@supports (animation-timeline:scroll()){.comparar-dica{",
-    );
-    expect(inicioDica).toBeGreaterThan(-1);
-    const dicaComRolagem = cssComparar.slice(inicioDica);
-    expect(dicaComRolagem).toContain("animation-timeline:scroll(inline)");
-    expect(dicaComRolagem).toContain("animation-range:0 24px");
     for (const seletor of [
-      "comparar-matriz-rolagem",
-      "comparar-matriz",
-      "comparar-atributo",
-      "comparar-dica",
+      "comparar-cartao-dados",
       "comparar-painel-custo",
       "comparar-painel-intro",
       "comparar-painel-metodo",
       "comparar-nota",
-      "comparar-secao",
     ]) {
       expect(cssComparar).not.toMatch(
         new RegExp(

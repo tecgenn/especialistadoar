@@ -39,6 +39,12 @@ export interface Props {
     largura: number;
     altura: number;
   };
+  /**
+   * Bloco opcional entre a placa e as ações, usado só pelo formato `slot` da
+   * Comparação para os dados que não cabem na placa 2×2 (Função, Tensão e
+   * Consumo anual). Os formatos de vitrine não o passam.
+   */
+  dados?: ReactNode;
   /** Conteúdo do formato `slot`: custo e as ações da página hospedeira. */
   children?: ReactNode;
 }
@@ -46,6 +52,7 @@ export interface Props {
 export default function CartaoAparelhoIsla({
   cartao,
   imagem,
+  dados,
   children,
 }: Props) {
   const analise = cartao.analise;
@@ -117,6 +124,8 @@ export default function CartaoAparelhoIsla({
           </div>
         )}
       </dl>
+
+      {dados}
 
       <div
         className={`cartao-aparelho-acoes${

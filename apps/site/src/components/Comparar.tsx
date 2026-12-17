@@ -31,8 +31,9 @@ import CartaoAparelhoIsla from "./cartao-aparelho/CartaoAparelhoIsla.tsx";
 import { useCusto } from "./useCusto.ts";
 
 /**
- * A ilha da Comparação (ticket 49): três campos de busca que viram cartões e
- * uma matriz neutra de atributos para até três Aparelhos. A seleção vive na URL
+ * A ilha da Comparação (ticket 49): três campos de busca que viram cartões
+ * com os atributos técnicos e o custo estimado de até três Aparelhos. A
+ * seleção vive na URL
  * (`?ids=`) no mesmo contrato da tabela (ADR-0021), então recarregar e
  * compartilhar preservam a comparação. Os dados vêm do `consulta.json` já
  * publicado e as sugestões usam o mesmo motor de busca da tabela.
@@ -47,8 +48,7 @@ export interface PropsComparar {
   analisados?: Map<string, { titulo: string; url: string }>;
   /**
    * Ofertas publicadas, resolvidas e validadas no build (ticket 59). O cartão
-   * de cada modelo mostra o CTA só quando há Oferta para o Aparelho; a matriz
-   * nunca recebe nada comercial.
+   * de cada modelo mostra o CTA só quando há Oferta para o Aparelho.
    */
   ofertas?: Oferta[];
   /** Tarifas de referência da calculadora (curadoria do site, ADR-0022). */
@@ -60,8 +60,6 @@ const MAXIMO_SUGESTOES = 8;
 
 /** O rótulo visível de cada um dos três campos posicionais. */
 const ROTULOS_CAMPOS = ["Modelo 1", "Modelo 2", "Modelo 3"] as const;
-
-const ID_DICA = "comparar-dica";
 
 export default function Comparar({
   consultaUrl = "/consulta.json",
@@ -332,7 +330,19 @@ export default function Comparar({
                 <span className="comparar-slot-indice" aria-hidden="true">
                   0{slot + 1}
                 </span>
-                <CartaoAparelhoIsla cartao={cartao}>
+                <CartaoAparelhoIsla
+                  cartao={cartao}
+                  dados={
+                    <dl className="comparar-cartao-dados leitura">
+                      {linhas.map((linha) => (
+                        <div key={linha.campo}>
+                          <dt className="leitura-rotulo">{linha.rotulo}</dt>
+                          <dd>{linha.valores[slot] ?? "—"}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  }
+                >
                   {mostrarCusto ? (
                     <>
                       <dl className="comparar-cartao-custo leitura">
@@ -514,9 +524,9 @@ export default function Comparar({
             </h2>
             <p className="estado-vazio-frase">
               Escolha até três modelos nos campos acima — ou marque aparelhos na
-              tabela — para ver capacidade, consumo, IDRS e Classe lado a lado.
-              A seleção fica na URL, então o link abre a mesma comparação em
-              outro navegador.
+              tabela — para ver os dados técnicos e o custo estimado lado a
+              lado. A seleção fica na URL, então o link abre a mesma comparação
+              em outro navegador.
             </p>
             <p className="estado-vazio-acao">
               <a
@@ -536,110 +546,6 @@ export default function Comparar({
               Adicione um segundo modelo para comparar os valores lado a lado.
             </p>
           ) : null}
-
-          <div className="comparar-matriz-bloco">
-            {/* A região rolável só é operável pelo teclado se receber foco
-                (WCAG 2.1.1); o `tabIndex` vem por espalhamento porque o
-                `noNoninteractiveTabindex` do Biome não conhece o padrão de
-                scroll region e o marcaria como erro. */}
-            <section
-              {...{ tabIndex: 0 }}
-              className="comparar-matriz-rolagem"
-              aria-labelledby={ID_DICA}
-            >
-              <p className="comparar-dica" id={ID_DICA}>
-                Deslize a matriz para o lado para ver as outras colunas.
-              </p>
-              <table
-                className="comparar-matriz"
-                data-colunas={selecionados.length}
-              >
-                <caption className="sr-only">
-                  Comparação dos aparelhos selecionados, um por coluna
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col" className="comparar-atributo">
-                      <span className="sr-only">Atributo</span>
-                    </th>
-                    {selecionados.map((item) => {
-                      const analise = analisados.get(item.id);
-                      return (
-                        <th scope="col" key={item.id} data-aparelho={item.id}>
-                          <span className="comparar-coluna-marca">
-                            {item.marcaCatalogo}
-                          </span>
-                          <span className="comparar-coluna-modelo">
-                            {item.modelo}
-                          </span>
-                          <a
-                            className="comparar-ficha"
-                            href={`/aparelhos/${item.id}`}
-                            data-astro-prefetch=""
-                          >
-                            Ver ficha
-                          </a>
-                          {analise === undefined ? null : (
-                            <a
-                              className="comparar-selo"
-                              href={analise.url}
-                              title={analise.titulo}
-                              data-astro-prefetch=""
-                            >
-                              Análise
-                            </a>
-                          )}
-                        </th>
-                      );
-                    })}
-                  </tr>
-                </thead>
-                <tbody>
-                  {linhas.map((linha) => (
-                    <tr key={linha.campo}>
-                      <th scope="row" className="comparar-atributo">
-                        {linha.rotulo}
-                      </th>
-                      {selecionados.map((coluna, indice) => (
-                        <td key={coluna.id} data-campo={linha.campo}>
-                          {linha.valores[indice]}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-                {mostrarCusto ? (
-                  <tbody className="comparar-tbody-custo">
-                    <tr>
-                      <td
-                        className="comparar-secao"
-                        colSpan={selecionados.length + 1}
-                      >
-                        <span className="comparar-secao-rotulo">
-                          Custo estimado (seu uso)
-                        </span>
-                      </td>
-                    </tr>
-                    {linhasCusto.map((linha) => (
-                      <tr key={linha.campo}>
-                        <th scope="row" className="comparar-atributo">
-                          {linha.rotulo}
-                        </th>
-                        {linha.valores.map((valor, indice) => (
-                          <td
-                            key={selecionados[indice]?.id}
-                            data-campo={linha.campo}
-                          >
-                            {valor}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                ) : null}
-              </table>
-            </section>
-          </div>
 
           {fraseCusto === null ? null : (
             <p className="comparar-diferenca" role="status">

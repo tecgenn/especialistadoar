@@ -21,9 +21,9 @@ import {
 import { mesclarChaves } from "../src/lib/url.ts";
 
 /**
- * A ilha da Comparação (ticket 49): três campos de busca que viram cartões, a
- * matriz neutra e o contrato `?ids=` na URL. Os testes exercitam o que a pessoa
- * vê e o que a URL passa a conter — nunca o estado interno do componente.
+ * A ilha da Comparação (ticket 49): três campos de busca que viram cartões com
+ * os atributos técnicos e o contrato `?ids=` na URL. Os testes exercitam o que
+ * a pessoa vê e o que a URL passa a conter — nunca o estado interno.
  */
 const itens: ItemConsulta[] = [
   {
@@ -191,22 +191,9 @@ function cartoes(): HTMLElement[] {
   return screen.queryAllByRole("article");
 }
 
-function tabela(): HTMLElement {
-  return screen.getByRole("table");
-}
-
-/** Os cabeçalhos de coluna visíveis (o primeiro, "Atributo", é sr-only). */
+/** O texto de cada cartão, na ordem dos slots: a comparação é cartão a cartão. */
 function colunas(): string[] {
-  return within(tabela())
-    .getAllByRole("columnheader")
-    .slice(1)
-    .map((coluna) => coluna.textContent ?? "");
-}
-
-function linhas(): string[] {
-  return within(tabela())
-    .getAllByRole("rowheader")
-    .map((linha) => linha.textContent ?? "");
+  return cartoes().map((cartao) => cartao.textContent ?? "");
 }
 
 /** O CSS-fonte: o jsdom não calcula layout, então o contrato visual é lido aqui. */
@@ -326,7 +313,7 @@ describe("combobox de modelos", () => {
     expect(idsDaUrl()).toBeNull();
   });
 
-  it("escolher vira cartão com Trocar e Remover, e a matriz abre com um modelo", async () => {
+  it("escolher vira cartão com Trocar e Remover, com os dados técnicos", async () => {
     await montar();
 
     await escolherNoCampo(0, "midea", "Xtreme Save");
@@ -486,31 +473,37 @@ describe("slots de instrumento (ticket 79)", () => {
   });
 });
 
-describe("matriz e painel de instrumento (ticket 80)", () => {
-  it("mantém as sete linhas e as três de custo, sem marcação de melhor valor", async () => {
+describe("dados do cartão e painel de instrumento (ticket 80, revisado)", () => {
+  it("não há mais tabela/matriz: cada cartão traz Função, Tensão e Consumo anual abaixo da placa, antes das ações", async () => {
     await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
 
-    expect(linhas()).toEqual([
-      "Tipo",
-      "Função",
-      "Capacidade",
-      "Tensão",
-      "Consumo anual",
-      "IDRS",
-      "Classe",
-      "Consumo mensal",
-      "Custo mensal",
-      "Custo anual",
-    ]);
-    const matriz = tabela();
+    expect(screen.queryByRole("table")).toBeNull();
+    const cartao = cartoes()[0] as HTMLElement;
+    const dados = cartao.querySelector(".comparar-cartao-dados") as HTMLElement;
+    expect(dados).not.toBeNull();
+    expect(
+      Array.from(dados.querySelectorAll("dt")).map(
+        (rotulo) => rotulo.textContent,
+      ),
+    ).toEqual(["Função", "Tensão", "Consumo anual"]);
+    expect(dados.textContent).toContain("Frio");
+    expect(dados.textContent).toContain("220 V");
+    expect(dados.textContent).toContain("320 kWh");
+    const placa = cartao.querySelector(".cartao-aparelho-placa") as HTMLElement;
+    const acoes = cartao.querySelector(".cartao-aparelho-acoes") as HTMLElement;
+    expect(
+      placa.compareDocumentPosition(dados) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      dados.compareDocumentPosition(acoes) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     for (const seletor of [
       "[data-melhor]",
       "[data-vencedor]",
       '[class*="melhor"]',
       '[class*="vencedor"]',
-      "[style]",
     ]) {
-      expect(matriz.querySelectorAll(seletor)).toHaveLength(0);
+      expect(cartao.querySelectorAll(seletor)).toHaveLength(0);
     }
   });
 
@@ -519,83 +512,40 @@ describe("matriz e painel de instrumento (ticket 80)", () => {
       "/comparar/?ids=ap-cccccccccccc,ap-ffffffffffff,ap-aaaaaaaaaaaa",
     );
 
-    const matriz = tabela();
-    expect(matriz.textContent).toContain("9.000 – 12.000 BTU/h");
-    for (const campo of [
-      "consumo",
-      "consumoMensal",
-      "custoMensal",
-      "custoAnual",
-    ]) {
-      const celulas = Array.from(
-        matriz.querySelectorAll(`td[data-campo="${campo}"]`),
-      );
-      expect(celulas[1]?.textContent).toBe("—");
-    }
+    const midea = cartoes()[0] as HTMLElement;
+    // A placa do cartão mantém a capacidade da primeira Variante (contrato do
+    // Cartão de Aparelho); o bloco de dados usa faixa em Tensão e Consumo.
+    expect(midea.textContent).toContain("9.000 BTU/h");
+    expect(midea.textContent).toContain("127 – 220 V");
+    expect(midea.textContent).toContain("300 kWh");
+
+    const philco = cartoes()[1] as HTMLElement;
+    const dados = philco.querySelector(".comparar-cartao-dados") as HTMLElement;
+    const valores = Array.from(dados.querySelectorAll("dd"));
+    const consumo = valores[2];
+    expect(consumo?.textContent).toBe("—");
+    expect(philco.textContent?.match(/—/g)?.length).toBeGreaterThanOrEqual(4);
   });
 
-  it("lê a coluna de atributos em papel/mono e as colunas com hairline e números tabulares", async () => {
+  it("o bloco de dados usa o mesmo par rótulo/valor do custo e números tabulares", async () => {
+    const css = cssFonte();
+    const bloco = regraCss(css, ".comparar-cartao-dados");
+    expect(bloco).toContain("display: grid");
+    expect(regraCss(css, ".comparar-cartao-dados > div")).toContain(
+      "justify-content: space-between",
+    );
+    const dd = regraCss(css, ".comparar-cartao-dados dd");
+    expect(dd).toContain("font-family: var(--fonte-mono)");
+    expect(dd).toContain("font-variant-numeric: tabular-nums");
+    // A placa 2×2 continua igual em todos os formatos: o slot não ganha 3×3.
+    const placa = regraCss(css, ".cartao-aparelho-placa");
+    expect(placa).toContain("grid-template-columns: repeat(2, minmax(0, 1fr))");
+  });
+
+  it("mantém o painel de custo no sistema", async () => {
     await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
 
     const css = cssFonte();
-    const atributo = regraCss(css, ".comparar-matriz .comparar-atributo");
-    expect(atributo).toContain("position: sticky");
-    expect(atributo).toContain("left: 0");
-    expect(atributo).toContain("background: var(--papel)");
-    expect(atributo).toContain("font-family: var(--fonte-mono)");
-    const celulas = regraCss(css, ".comparar-matriz td");
-    expect(celulas).toContain("font-variant-numeric: tabular-nums");
-    expect(css).toMatch(
-      /\.comparar-matriz th,\s*\.comparar-matriz td\s*\{[^}]*border-bottom: 1px solid var\(--linha\)/,
-    );
-    expect(css).toMatch(
-      /\.comparar-matriz td \+ td\s*\{[^}]*border-left: 1px solid var\(--linha\)/,
-    );
-  });
-
-  it("gruda o cabeçalho e a primeira coluna, com o aviso de rolagem dentro do contêiner", async () => {
-    await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
-
-    const dica = screen.getByText(/Deslize a matriz para o lado/);
-    const rolagem = dica.closest(
-      ".comparar-matriz-rolagem",
-    ) as HTMLElement | null;
-    expect(rolagem).not.toBeNull();
-    expect(rolagem?.getAttribute("aria-labelledby")).toBe(dica.id);
-    // A região que rola precisa entrar na ordem de tabulação: sem `tabindex`
-    // o teclado não alcança as colunas fora da viewport (ticket 87).
-    expect(rolagem?.getAttribute("tabindex")).toBe("0");
-    expect(within(rolagem as HTMLElement).getByRole("table")).toBeDefined();
-
-    const css = cssFonte();
-    const grupo = regraCss(css, ".comparar-matriz thead");
-    expect(grupo).toContain("position: sticky");
-    expect(grupo).toContain("top: var(--altura-cabecalho-total)");
-    const cabecalho = regraCss(css, ".comparar-matriz thead th");
-    expect(cabecalho).toContain("position: sticky");
-    expect(cabecalho).toContain("top: var(--altura-cabecalho-total)");
-    expect(cabecalho).toContain("background: var(--papel)");
-    const container = regraCss(css, ".comparar-matriz-rolagem");
-    expect(container).toContain("overflow-x: auto");
-    expect(container).toContain("overscroll-behavior-x: contain");
-    expect(css).toMatch(
-      /@supports \(overflow-y: clip\)\s*\{[^@]*\.comparar-matriz-rolagem\s*\{[^}]*overflow-y: clip/,
-    );
-    expect(css).toMatch(
-      /@supports \(animation-timeline: scroll\(\)\)[\s\S]*?\.comparar-dica[\s\S]*?animation-timeline: scroll\(nearest inline\)/,
-    );
-  });
-
-  it("marca a seção de custo em tinta com texto giz e mantém o painel no sistema", async () => {
-    await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
-
-    expect(tabela().querySelector(".comparar-secao")?.textContent).toBe(
-      "Custo estimado (seu uso)",
-    );
-    const css = cssFonte();
-    const secao = regraCss(css, ".comparar-matriz .comparar-secao");
-    expect(secao).toContain("background: var(--tinta)");
-    expect(secao).toContain("color: var(--giz)");
     const painel = regraCss(css, ".comparar-painel-custo");
     expect(painel).toContain("border: 1px solid var(--linha)");
     expect(painel).toContain("background: var(--giz)");
@@ -607,7 +557,7 @@ describe("matriz e painel de instrumento (ticket 80)", () => {
 });
 
 describe("estados de 2 e 3 modelos", () => {
-  it("com 2 ou 3 ids abre a matriz lado a lado, na ordem da URL", async () => {
+  it("com 2 ids abre os cartões lado a lado, na ordem da URL", async () => {
     await montar("/comparar/?ids=ap-bbbbbbbbbbbb,ap-aaaaaaaaaaaa");
 
     expect(campos()).toHaveLength(1);
@@ -616,37 +566,31 @@ describe("estados de 2 e 3 modelos", () => {
     expect(colunas()[0]).toContain("Dual Inverter");
     expect(colunas()[1]).toContain("SAMSUNG");
     expect(colunas()[1]).toContain("WindFree AI Pro");
-    expect(colunas()[1]).toContain("Análise");
+    expect(
+      within(cartoes()[1] as HTMLElement).getByRole("link", {
+        name: "Ver análise",
+      }),
+    ).toBeDefined();
     expect(screen.queryByText(/Adicione um segundo modelo/)).toBeNull();
   });
 
-  it("compara as sete linhas de atributos, com faixas quando há Variantes", async () => {
+  it("compara os atributos nos cartões, com faixas quando há Variantes", async () => {
     await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-cccccccccccc");
 
-    expect(linhas()).toEqual([
-      "Tipo",
-      "Função",
-      "Capacidade",
-      "Tensão",
-      "Consumo anual",
-      "IDRS",
-      "Classe",
-      "Consumo mensal",
-      "Custo mensal",
-      "Custo anual",
-    ]);
-    const texto = tabela().textContent ?? "";
-    expect(texto).toContain("Split Hi-Wall");
+    const texto = cartoes()
+      .map((cartao) => cartao.textContent ?? "")
+      .join("\n");
+    expect(texto).toContain("Split");
     expect(texto).toContain("Quente/Frio");
-    expect(texto).toContain("9.000 – 12.000 BTU/h");
+    expect(texto).toContain("9.000 BTU/h");
     expect(texto).toContain("127 – 220 V");
     expect(texto).toContain("300 kWh");
     expect(texto).toContain("6,2");
     expect(texto).toContain("5,5");
-    expect(texto).toContain("Classe A");
+    expect(texto).toContain("IDRS:");
   });
 
-  it("com 3 modelos todos os campos viram cartões e a matriz tem três colunas", async () => {
+  it("com 3 modelos todos os campos viram cartões", async () => {
     await montar(
       "/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb,ap-dddddddddddd",
     );
@@ -658,39 +602,27 @@ describe("estados de 2 e 3 modelos", () => {
     expect(colunas()[2]).toContain("GREE");
   });
 
-  it("o cabeçalho traz o link da ficha e o selo da Análise", async () => {
+  it("cada cartão traz o link da ficha e, quando há, o da Análise", async () => {
     await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
 
-    const fichas = within(tabela()).getAllByRole("link", { name: "Ver ficha" });
+    const fichas = screen.getAllByRole("link", { name: "Ver ficha técnica" });
     expect(fichas.map((link) => link.getAttribute("href"))).toEqual([
-      "/aparelhos/ap-aaaaaaaaaaaa",
-      "/aparelhos/ap-bbbbbbbbbbbb",
+      "/aparelhos/ap-aaaaaaaaaaaa/",
+      "/aparelhos/ap-bbbbbbbbbbbb/",
     ]);
     for (const ficha of fichas) {
       expect(ficha.getAttribute("data-astro-prefetch")).toBe("");
     }
-    const selo = within(tabela()).getByRole("link", { name: "Análise" });
-    expect(selo.getAttribute("href")).toBe("/analises/windfree/");
-    expect(selo.getAttribute("data-astro-prefetch")).toBe("");
-  });
-
-  it("dá a dica de rolagem da matriz no celular", async () => {
-    await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
-
-    expect(screen.getByText(/Deslize a matriz para o lado/)).toBeDefined();
-    const css = readFileSync(
-      join(process.cwd(), "apps/site/src/styles/global.css"),
-      "utf8",
-    );
-    expect(css).toMatch(
-      /\.comparar-matriz-rolagem\s*\{[^}]*overflow-x:\s*auto/,
-    );
-    expect(css).toMatch(
-      /\.comparar-matriz \.comparar-atributo\s*\{[^}]*position:\s*sticky/,
-    );
-    expect(css).toMatch(
-      /@media \(max-width: 40rem\)[\s\S]*?\.comparar-dica\s*\{[^}]*display:\s*block/,
-    );
+    const analise = within(cartoes()[0] as HTMLElement).getByRole("link", {
+      name: "Ver análise",
+    });
+    expect(analise.getAttribute("href")).toBe("/analises/windfree/");
+    expect(analise.getAttribute("data-astro-prefetch")).toBe("");
+    expect(
+      within(cartoes()[1] as HTMLElement).queryByRole("link", {
+        name: "Ver análise",
+      }),
+    ).toBeNull();
   });
 });
 
@@ -855,20 +787,30 @@ describe("custo estimado na comparação", () => {
     expect(semConsumo.textContent).toContain("Custo mensal");
     expect(semConsumo.textContent).toContain("Custo anual");
     expect(semConsumo.textContent).toContain("Sem consumo declarado");
-    expect(semConsumo.textContent?.match(/—/g)).toHaveLength(3);
+    const custo = semConsumo.querySelector(
+      ".comparar-cartao-custo",
+    ) as HTMLElement;
+    expect(custo.querySelectorAll("dd")).toHaveLength(3);
+    for (const valor of custo.querySelectorAll("dd")) {
+      expect(valor.textContent).toBe("—");
+    }
+    // O Consumo anual ausente no bloco técnico também é travessão.
+    const dados = semConsumo.querySelector(
+      ".comparar-cartao-dados",
+    ) as HTMLElement;
+    expect(dados.querySelectorAll("dd")[2]?.textContent).toBe("—");
   });
 
-  it("a matriz ganha a seção 'Custo estimado (seu uso)' com as três linhas", async () => {
+  it("o custo aparece só nos cartões: não há tabela de custo", async () => {
     await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
 
-    expect(tabela().textContent).toContain("Custo estimado (seu uso)");
-    expect(linhas().slice(-3)).toEqual([
-      "Consumo mensal",
-      "Custo mensal",
-      "Custo anual",
-    ]);
-    expect(tabela().textContent).toContain("R$ 376,62");
-    expect(tabela().textContent).toContain("R$ 411,92");
+    expect(screen.queryByRole("table")).toBeNull();
+    const texto = colunas().join("\n");
+    expect(texto).toContain("Consumo mensal");
+    expect(texto).toContain("Custo mensal");
+    expect(texto).toContain("Custo anual");
+    expect(texto).toContain("R$ 376,62");
+    expect(texto).toContain("R$ 411,92");
   });
 
   it("mostra a frase factual com a diferença entre o maior e o menor custo anual", async () => {
@@ -907,7 +849,6 @@ describe("custo estimado na comparação", () => {
     );
 
     const texto =
-      tabela().textContent +
       cartoes()
         .map((cartao) => cartao.textContent)
         .join("") +
@@ -922,9 +863,8 @@ describe("custo estimado na comparação", () => {
       "[data-vencedor]",
       '[class*="melhor"]',
       '[class*="vencedor"]',
-      "[style]",
     ]) {
-      expect(tabela().querySelectorAll(seletor)).toHaveLength(0);
+      expect(document.body.querySelectorAll(seletor)).toHaveLength(0);
     }
   });
 
@@ -1130,18 +1070,19 @@ describe("CTA de Oferta no cartão", () => {
     expect(screen.queryByText(/link de afiliado/)).toBeNull();
   });
 
-  it("a matriz de atributos não ganha linha, coluna nem link comercial", async () => {
+  it("o bloco de dados técnicos não ganha link comercial", async () => {
     await montar(
       "/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb,ap-cccccccccccc",
     );
 
-    const matriz = within(tabela());
-    expect(matriz.queryByRole("link", { name: /Ver oferta/ })).toBeNull();
-    expect(tabela().textContent).not.toMatch(/oferta|afiliado/i);
-    expect(tabela().querySelector('[rel~="sponsored"]')).toBeNull();
-    // Os únicos links da matriz continuam sendo os internos de ficha e Análise.
-    for (const link of matriz.getAllByRole("link")) {
-      expect(link.getAttribute("href")).not.toContain("loja.example.com");
+    for (const cartao of cartoes()) {
+      const dados = cartao.querySelector(
+        ".comparar-cartao-dados",
+      ) as HTMLElement;
+      expect(dados).not.toBeNull();
+      expect(within(dados).queryByRole("link")).toBeNull();
+      expect(dados.textContent).not.toMatch(/oferta|afiliado/i);
+      expect(dados.querySelector('[rel~="sponsored"]')).toBeNull();
     }
   });
 });

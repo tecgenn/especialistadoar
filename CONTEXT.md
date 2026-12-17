@@ -65,7 +65,7 @@ Aparelho analisado que **não** passa no recorte ativo da tabela, mas é ofereci
 _Avoid_: Recomendado, melhor opção, substituto
 
 **Comparação**:
-A seleção de até **3** Aparelhos e a matriz neutra de atributos que os confronta — Tipo, Função, Capacidade, Tensão, Consumo anual, IDRS e Classe, como faixa quando o Aparelho tem mais de uma Variante. Vive em `/comparar/` e é endereçável por `?ids=id1,id2,id3`, com a ordem escolhida, no **mesmo contrato** da tabela; a chave é estado de interface, separada de `FiltrosConsulta`, e a página publica canonical sem ela. Nenhum valor é destacado como melhor: a leitura editorial fica nas Análises (ADR-0021).
+A seleção de até **3** Aparelhos lado a lado nos seus cartões, sem tabela/matriz: cada cartão traz Tipo, Capacidade, IDRS e Classe na placa e Função, Tensão e Consumo anual no bloco de dados, como faixa quando o Aparelho tem mais de uma Variante, mais o custo estimado do cenário. Vive em `/comparar/` e é endereçável por `?ids=id1,id2,id3`, com a ordem escolhida, no **mesmo contrato** da tabela; a chave é estado de interface, separada de `FiltrosConsulta`, e a página publica canonical sem ela. Nenhum valor é destacado como melhor: a leitura editorial fica nas Análises (ADR-0021).
 _Avoid_: Ranking, ranking de aparelhos, cesta (sugerem ordem ou recomendação)
 
 **Assistente**:

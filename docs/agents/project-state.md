@@ -28,6 +28,7 @@ eight unused skills pruned. Pending: split the build tests by scenario.
 
 ## Passos de alinhamento (fora de ticket)
 
+- **2026-12-16** — Comparação sem matriz: a tabela `.comparar-matriz` sai de `/comparar/` (CSS, dica de rolagem e testes removidos); os três atributos que só ela trazia — Função, Tensão e Consumo anual — passam para o bloco `.comparar-cartao-dados` de cada cartão `slot`, entre a placa 2×2 (inalterada em todos os formatos) e as ações; a frase de diferença e os avisos continuam abaixo dos cartões; `DESIGN.md`, `CONTEXT.md` e `architecture.md` atualizados.
 - **2026-12-09** (`9e3a010`, `7924ec8`) — Excluir Análise no `pnpm selecao` (remove MDX, pasta de imagens, Ofertas e posições; exige o slug digitado), imagem do rodapé em `loading="lazy"` e a referência `Ticket: 113` errada do commit do rodapé corrigida.
 - **2026-12-08** (`c085fc9`) — Cartão do hero estica até a linha do console (delta 0 em 1024–1920 px), prova de confiança na última linha e foto como única peça elástica; as tentativas descartadas foram refeitas do zero sobre `49ffa1f`.
 - **2026-12-07** (`1b15258`) — Menu do `pnpm selecao` por setas e Enter direto, 1 aparelho no hero e até 3 nos destaques e no catálogo, limite barrado com aviso e seleção atual marcada; `curadoria` renomeado para `selecao`.

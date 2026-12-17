@@ -1,8 +1,8 @@
 /**
- * A Comparação de Aparelhos (ticket 49): a seleção de até **3** modelos e a
- * matriz neutra que os confronta. Este módulo é a parte pura — sem DOM e sem
- * I/O. O contrato `ids` que ele lê e escreve é o **mesmo** na tabela e em
- * `/comparar/` (ADR-0021), e as linhas da matriz saem do `consulta.json`
+ * A Comparação de Aparelhos (ticket 49): a seleção de até **3** modelos e os
+ * atributos que os confrontam nos cartões. Este módulo é a parte pura — sem DOM
+ * e sem I/O. O contrato `ids` que ele lê e escreve é o **mesmo** na tabela e em
+ * `/comparar/` (ADR-0021), e os dados do cartão saem do `consulta.json`
  * reutilizando a formatação de faixa da ficha e da tabela.
  */
 
@@ -94,17 +94,14 @@ export function escreverIds(ids: readonly string[]): URLSearchParams {
   return busca;
 }
 
-/** As sete linhas técnicas, direto dos Dados declarados do INMETRO. */
-export type CampoComparacaoTecnico =
-  | "tipo"
-  | "funcao"
-  | "capacidade"
-  | "tensao"
-  | "consumo"
-  | "idrs"
-  | "classe";
+/**
+ * Os atributos técnicos que o cartão da Comparação mostra além da placa 2×2
+ * (Capacidade, IDRS, Classe e Tipo), direto dos Dados declarados do INMETRO.
+ * A tabela/matriz saiu em 2026-12-16: estes três dados passaram para o cartão.
+ */
+export type CampoComparacaoTecnico = "funcao" | "tensao" | "consumo";
 
-/** As linhas da matriz, na ordem em que aparecem na tela. */
+/** As linhas de dados da Comparação, na ordem em que aparecem na tela. */
 export type CampoComparacao =
   | CampoComparacaoTecnico
   | "consumoMensal"
@@ -122,13 +119,9 @@ export const LINHAS_COMPARACAO: readonly {
   campo: CampoComparacaoTecnico;
   rotulo: string;
 }[] = [
-  { campo: "tipo", rotulo: "Tipo" },
   { campo: "funcao", rotulo: "Função" },
-  { campo: "capacidade", rotulo: "Capacidade" },
   { campo: "tensao", rotulo: "Tensão" },
   { campo: "consumo", rotulo: "Consumo anual" },
-  { campo: "idrs", rotulo: "IDRS" },
-  { campo: "classe", rotulo: "Classe" },
 ];
 
 function textoOuTravessao(valor: string | null): string {
@@ -145,27 +138,19 @@ export function valorDaComparacao(
   campo: CampoComparacaoTecnico,
 ): string {
   switch (campo) {
-    case "tipo":
-      return textoOuTravessao(item.tipo);
     case "funcao":
       return textoOuTravessao(item.funcao);
-    case "capacidade":
-      return formatarFaixa(item.capacidadesBtu, " BTU/h");
     case "tensao":
       return formatarFaixa(item.tensoes, " V");
     case "consumo":
       return formatarFaixa(item.consumosKwh, " kWh");
-    case "idrs":
-      return formatarFaixa(item.idrs);
-    case "classe":
-      return item.classes.map((classe) => `Classe ${classe}`).join(", ") || "—";
   }
 }
 
 /**
- * Monta a matriz a partir dos Aparelhos já na ordem das colunas: uma linha por
- * atributo, com um valor por Aparelho. Lista vazia rende as sete linhas com
- * travessões — a matriz nunca muda de forma conforme a seleção.
+ * Monta as linhas de dados a partir dos Aparelhos já na ordem das colunas: uma
+ * linha por atributo, com um valor por Aparelho. Lista vazia rende as três
+ * linhas com travessões — o bloco nunca muda de forma conforme a seleção.
  */
 export function linhasDaComparacao(
   itens: readonly ItemConsulta[],
@@ -216,10 +201,10 @@ export function custosDaComparacao(
 }
 
 /**
- * As três linhas da seção "Custo estimado (seu uso)" da matriz, na ordem em que
- * a ficha mostra os números: consumo mensal, custo mensal e custo anual. Um
- * Aparelho sem consumo declarado aparece como travessão, sem mudar a forma da
- * matriz. Nenhum valor é comparado ou marcado como melhor.
+ * As três linhas de custo do cartão e do aviso de diferença, na ordem em que a
+ * ficha mostra os números: consumo mensal, custo mensal e custo anual. Um
+ * Aparelho sem consumo declarado aparece como travessão. Nenhum valor é
+ * comparado ou marcado como melhor.
  */
 export function linhasDeCustoComparacao(
   custos: readonly (ResultadoCusto | null)[],
@@ -252,8 +237,8 @@ export function linhasDeCustoComparacao(
 }
 
 /**
- * A frase factual abaixo da matriz: o menor e o maior custo anual estimado no
- * cenário informado e a diferença entre eles. Ela não diz qual modelo é qual,
+ * A frase factual abaixo dos cartões: o menor e o maior custo anual estimado
+ * no cenário informado e a diferença entre eles. Ela não diz qual modelo é qual,
  * não elege vencedor e não promete economia — só dimensiona a dispersão dos
  * números. Sem pelo menos dois custos, não há diferença a mostrar.
  */
