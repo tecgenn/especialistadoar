@@ -16,35 +16,12 @@ The **Fase 14** closed at **#133** on 2026-12-16. The spec and tickets were writ
 2026-12-14 from a closed grill with a discardable prototype:
 `.scratch/especialista-do-ar/spec-fase14.md` and tickets **#125–#133** (cards, catalog,
 table, advanced search, class palette, hero slider, two model fixes, QA), all `done`.
+**#134** is `done`; see Completed.
 
-**#134** (2026-12-17, `done`) — Comparação, polimento de aparência: o botão "Limpar
-comparação" passa a usar o `botao-secundario` do sistema (hairline, alvo de 44 px, ícone
-`x`, foco ciano herdado), os campos de horas e dias do painel de custo ganham 46 px de
-`padding-inline-end`, e a referência da UF sai do grid de campos para a largura inteira do
-painel, com a mesma hairline do método.
+**#101** (Atualização da Análise Samsung WindFree AI Pro) was already implemented in
+`78683d1` (2026-11-21); status corrected to `done` and logged in Completed.
 
-**#101** (Atualização da Análise Samsung WindFree AI Pro) remains `claimed` outside
-Fase 14.
-
-The Fase 13 addendum closed at #123/#124 on 2026-12-10.
-
-Out of ticket (2026-12-11): review of the skills/test refactor. Done: Fraunces removed (three
-voices, 130 KB budget), `update-project-state` down to four steps, `/review-docs` added,
-eight unused skills pruned. Pending: split the build tests by scenario.
-
-## Passos de alinhamento (fora de ticket)
-
-- **2026-12-16** — Comparação sem matriz: a tabela `.comparar-matriz` sai de `/comparar/` (CSS, dica de rolagem e testes removidos); os três atributos que só ela trazia — Função, Tensão e Consumo anual — passam para o bloco `.comparar-cartao-dados` de cada cartão `slot`, entre a placa 2×2 (inalterada em todos os formatos) e as ações; a frase de diferença e os avisos continuam abaixo dos cartões; `DESIGN.md`, `CONTEXT.md` e `architecture.md` atualizados.
-- **2026-12-09** (`9e3a010`, `7924ec8`) — Excluir Análise no `pnpm selecao` (remove MDX, pasta de imagens, Ofertas e posições; exige o slug digitado), imagem do rodapé em `loading="lazy"` e a referência `Ticket: 113` errada do commit do rodapé corrigida.
-- **2026-12-08** (`c085fc9`) — Cartão do hero estica até a linha do console (delta 0 em 1024–1920 px), prova de confiança na última linha e foto como única peça elástica; as tentativas descartadas foram refeitas do zero sobre `49ffa1f`.
-- **2026-12-07** (`1b15258`) — Menu do `pnpm selecao` por setas e Enter direto, 1 aparelho no hero e até 3 nos destaques e no catálogo, limite barrado com aviso e seleção atual marcada; `curadoria` renomeado para `selecao`.
-- **2026-12-05** (`3784954`) — Cartão de Aparelho em destaque com quadro de foto fixo, placa em grade de duas colunas, logo em caixa de 60 × 20 px e CTA em `--brisa`; dois cartões medem a mesma altura em cinco larguras.
-- **2026-12-05** (`c4d9998`) — Revisão do mesmo cartão: resumo e data saem, título em `--texto-ui`, placa com cinco dados rotulados, dois botões iguais e Oferta em faixa inteira; o cartão deixa de ser um alvo único.
-- **2026-12-02** (`36bc608`, `a7b58be`) — Grill da Fase 13: uma vitrine de Aparelhos, paleta "brisa fria" sem `--sol`, FAQ em abas e PageSpeed mobile 100/100 como piso; o H1 volta à grotesca.
-- **2026-11-28** (`f94fcbd`) — A data de publicação sai dos cartões de Análises em destaque; continua no frontmatter, em `analises.json` e na ordenação.
-- **2026-11-25** (`a8b033e`, `aa7a1a7`, `bab1e88`) — Base INMETRO de 25/11 e Análise do LG Dual Inverter AI Voice 9.000 reconectada a `ap-03be1a749866`, com Oferta na Amazon; a home passa a ter dois painéis de capacidade.
-- **2026-11-24** (`d27d637`, `a81b8b2`, `561f256`, `1876d07`) — Revisão em dois eixos: FAQ volta às oito perguntas, testes de build conferem grade, índice e proveniência, `dadosDoLogoDaLoja` deriva o tipo e os CTAs de Oferta usam badges oficiais.
-- **2026-11-21** (`e3ac73c`) — Auditoria do `DESIGN.md` contra `tokens.css`/`base.css`/`primitivos.css`/`global.css`: hex de `--mineral`, cores e padding dos botões, zebra, offsets de foco e o marcador da linha analisada em 2 px `--sinal`; a regra de doc↔código foi formalizada no `AGENTS.md`.
+No open Frontier ticket. Pending out-of-ticket: split the build tests by scenario.
 
 ## Completed
 ### Fases 1–11 (tickets 01–65, 2026-10-14 a 2026-11-18)
@@ -86,6 +63,7 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **98** (2026-11-21) — Assistente na home: reposicionar ou remover: a home deixa de ter um segundo CTA para a mesma estimativa de 20 m²
 - **99** (2026-11-21) — Metodologia e INMETRO como FAQ: a metodologia deixa de ser um paredão de oito parágrafos e passa a ser uma lista de tópicos que abre no clique, com a mesma interação nativa do FAQ (sem JavaScript): oito `<details>` fechados, `summary` com `+`/`−` em mono, alvo…
 - **100** (2026-11-21) — Footer com transparência do leitor única: o rodapé explica quem mantém o site num único lugar, com as palavras do projeto: independência editorial, ausência de vínculo com INMETRO e Procel, venda indireta, monitoramento de preços em lojas parceiras e comissão que não…
+- **101** (2026-11-21) — Atualização da Análise Samsung WindFree AI Pro 12.000 e guia normativo: o corpo da Análise é reescrito a partir do dossiê (lead direto, tabela INMETRO × Samsung ampliada, AI Energy Mode, WindFree inteligente, conta de consumo aberta, SmartThings com ressalvas, durabilidade, pontos de atenção, FAQ e veredito, mantendo as seis imagens), e `docs/agents/como-escrever-uma-analise.md` passa a ser o guia normativo de escrita de Análises; commit `78683d1` com `Ticket: 101`.
 - **102** (2026-11-22) — Acento ciano e cabeçalho de seção com ícone: o acento do sistema deixa de ser âmbar e passa a ser o ciano `#0F8FA8` — foco global, item ativo da navegação, marcador da linha analisada, borda da nota de transparência e `+`/`−` do acordeão
 - **103** (2026-11-22) — Hero: “Seu conforto começa pela escolha certa”: a primeira tela vende a decisão em vez do banco de dados: o H1 é "Seu conforto começa pela escolha certa", com as duas linhas fixas do mask preservadas no desktop e fluxo natural abaixo de 22 rem; o lead assume a promessa…
 - **104** (2026-11-22) — Simulador do hero: hierarquia, rótulos e resultado: o simulador deixa de parecer formulário técnico e vira o primeiro instrumento de decisão: o título fala em caixa de frase na fonte de interface, sob ele a linha "A área e o sol já bastam para uma primeira estimativa." e o rótulo…
@@ -118,5 +96,23 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **130** (2026-12-15) — Catálogo: cartões compactos, sem foto, quatro por linha: a vitrine de `/aparelhos/` usa o Cartão de Aparelho `retangular` no formato compacto sem foto — cabeçalho com marca e modelo, faixa de três dados (Capacidade, IDRS e Classe) com rótulo em mono e hairline, tipo no pé, ações e Oferta — em grade 4/2/1 com teto de 20 rem e cartão centralizado; o limite de 4 continua e o quinto id é barrado.
 - **131** (2026-12-16) — Hero: o slider da área como instrumento: o `#hero-area` troca o desenho nativo por trilho pontilhado de 3 px, preenchimento em gradiente brisa → azul-frio até a alça vertical de 16 × 34 px com borda de 2 px em azul-frio e raio de 6 px (WebKit e Firefox) e o valor numa pílula azul-frio com texto branco em mono tabular; teclado (setas, Home, End), foco ciano e reduced-motion preservados, sem texto nem cálculo novos.
 - **132** (2026-12-16) — Pipeline: dois modelos com descrição corrigidos por exceção manual: a normalização tira do Modelo o sufixo repetido `- Ar Condicionado (Air Conditioner)` e duas Exceções manuais na Versão atual publicam `#02- DG AL-36/DR` (linha 2372, sem o `?` ilegível) e `Janela 12.000 BTU/h` (linha 4296, sem modelo na Linha); nenhum modelo publicado contém a descrição nem `?`, e os artefatos são regerados.
-- **134** (2026-12-17) — Comparação: polimento de aparência — botão “Limpar comparação” vira `botao-secundario` do sistema com ícone `x` e foco ciano; `padding-inline-end` de 46 px nos inputs de horas/dias do painel de custo; a referência da UF passa a largura cheia do painel, com hairline de 1 px e `padding-top` idênticos aos do método; `DESIGN.md` atualizado.
 - **133** (2026-12-16) — QA visual, documentação e fechamento da Fase 14: QA em navegador real nas sete larguras (0 px de overflow na home, catálogo, ficha, comparação e Assistente), vitrines em 4/2/1, slider por mouse/toque/teclado/reduced-motion, dois links de oferta acessíveis por teclado, tabela sem Análise com cabeçalho cinza, seis chips e select completo, nenhuma rota de protótipo no build; `axe` sem violações depois de corrigir o contraste dos textos de Classe (badge Ativo da ficha e mensagens de erro/sucesso/confiança passam à variante `-forte`), documentação conferida e `project-state` atualizado com a fase fechada.
+- **134** (2026-12-17) — Comparação: polimento de aparência — botão “Limpar comparação” vira `botao-secundario` do sistema com ícone `x` e foco ciano; `padding-inline-end` de 46 px nos inputs de horas/dias do painel de custo; a referência da UF passa a largura cheia do painel, com hairline de 1 px e `padding-top` idênticos aos do método; `DESIGN.md` atualizado.
+
+## Out of ticket
+
+- **2026-12-11** — Review of the skills/test refactor. Done: Fraunces removed (three voices, 130 KB budget), `update-project-state` down to four steps, `/review-docs` added, eight unused skills pruned. Pending: split the build tests by scenario.
+
+### Passos de alinhamento
+
+- **2026-12-16** — Comparação sem matriz: a tabela `.comparar-matriz` sai de `/comparar/` (CSS, dica de rolagem e testes removidos); os três atributos que só ela trazia — Função, Tensão e Consumo anual — passam para o bloco `.comparar-cartao-dados` de cada cartão `slot`, entre a placa 2×2 (inalterada em todos os formatos) e as ações; a frase de diferença e os avisos continuam abaixo dos cartões; `DESIGN.md`, `CONTEXT.md` e `architecture.md` atualizados.
+- **2026-12-09** (`9e3a010`, `7924ec8`) — Excluir Análise no `pnpm selecao` (remove MDX, pasta de imagens, Ofertas e posições; exige o slug digitado), imagem do rodapé em `loading="lazy"` e a referência `Ticket: 113` errada do commit do rodapé corrigida.
+- **2026-12-08** (`c085fc9`) — Cartão do hero estica até a linha do console (delta 0 em 1024–1920 px), prova de confiança na última linha e foto como única peça elástica; as tentativas descartadas foram refeitas do zero sobre `49ffa1f`.
+- **2026-12-07** (`1b15258`) — Menu do `pnpm selecao` por setas e Enter direto, 1 aparelho no hero e até 3 nos destaques e no catálogo, limite barrado com aviso e seleção atual marcada; `curadoria` renomeado para `selecao`.
+- **2026-12-05** (`3784954`) — Cartão de Aparelho em destaque com quadro de foto fixo, placa em grade de duas colunas, logo em caixa de 60 × 20 px e CTA em `--brisa`; dois cartões medem a mesma altura em cinco larguras.
+- **2026-12-05** (`c4d9998`) — Revisão do mesmo cartão: resumo e data saem, título em `--texto-ui`, placa com cinco dados rotulados, dois botões iguais e Oferta em faixa inteira; o cartão deixa de ser um alvo único.
+- **2026-12-02** (`36bc608`, `a7b58be`) — Grill da Fase 13: uma vitrine de Aparelhos, paleta "brisa fria" sem `--sol`, FAQ em abas e PageSpeed mobile 100/100 como piso; o H1 volta à grotesca.
+- **2026-11-28** (`f94fcbd`) — A data de publicação sai dos cartões de Análises em destaque; continua no frontmatter, em `analises.json` e na ordenação.
+- **2026-11-25** (`a8b033e`, `aa7a1a7`, `bab1e88`) — Base INMETRO de 25/11 e Análise do LG Dual Inverter AI Voice 9.000 reconectada a `ap-03be1a749866`, com Oferta na Amazon; a home passa a ter dois painéis de capacidade.
+- **2026-11-24** (`d27d637`, `a81b8b2`, `561f256`, `1876d07`) — Revisão em dois eixos: FAQ volta às oito perguntas, testes de build conferem grade, índice e proveniência, `dadosDoLogoDaLoja` deriva o tipo e os CTAs de Oferta usam badges oficiais.
+- **2026-11-21** (`e3ac73c`) — Auditoria do `DESIGN.md` contra `tokens.css`/`base.css`/`primitivos.css`/`global.css`: hex de `--mineral`, cores e padding dos botões, zebra, offsets de foco e o marcador da linha analisada em 2 px `--sinal`; a regra de doc↔código foi formalizada no `AGENTS.md`.
