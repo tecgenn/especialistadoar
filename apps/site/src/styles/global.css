@@ -2308,9 +2308,9 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .ficha-status[data-situacao="Ativo"] {
-  border-color: var(--classe-a);
+  border-color: var(--classe-a-forte);
   background: var(--classe-a-lavado);
-  color: var(--classe-a);
+  color: var(--classe-a-forte);
 }
 
 /* Nota de método do datasheet: linhas da tabela, sempre em mono. */
@@ -3422,12 +3422,12 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .assistente-erro {
-  color: var(--classe-f);
+  color: var(--classe-f-forte);
 }
 
 .assistente-bloqueio {
   margin: 0;
-  color: var(--classe-f);
+  color: var(--classe-f-forte);
   font-family: var(--fonte-mono);
   font-size: var(--texto-pequeno);
   line-height: var(--entrelinha-pequena);
@@ -3601,15 +3601,15 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .assistente-confianca[data-confianca="alta"] {
-  --cor-confianca: var(--classe-a);
+  --cor-confianca: var(--classe-a-forte);
 }
 
 .assistente-confianca[data-confianca="media"] {
-  --cor-confianca: var(--classe-c);
+  --cor-confianca: var(--classe-c-forte);
 }
 
 .assistente-confianca[data-confianca="baixa"] {
-  --cor-confianca: var(--classe-f);
+  --cor-confianca: var(--classe-f-forte);
 }
 
 .assistente-explicacao {
@@ -5996,7 +5996,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   font-family: var(--fonte-interface);
   font-size: var(--texto-pequeno);
   line-height: 1.4;
-  color: var(--classe-f);
+  color: var(--classe-f-forte);
 }
 
 .erro-campo[aria-live="polite"] {
@@ -6043,7 +6043,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   font-family: var(--fonte-interface);
   font-size: var(--texto-ui);
   line-height: 1.55;
-  color: var(--classe-a);
+  color: var(--classe-a-forte);
 }
 
 /* Falha de envio: mesmo tom vermelho da validação inline, em parágrafo. */
@@ -6052,7 +6052,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   font-family: var(--fonte-interface);
   font-size: var(--texto-ui);
   line-height: 1.55;
-  color: var(--classe-f);
+  color: var(--classe-f-forte);
 }
 
 /* Nota de uso dos dados e de JavaScript desligado, em texto secundário. */

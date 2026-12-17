@@ -14,10 +14,11 @@ files it touched, the checks it ran and the discussion live in the ticket and in
 
 The Fase 13 addendum closed at #123/#124 on 2026-12-10.
 
-The **Fase 14** spec and tickets were written on 2026-12-14 from a closed grill with a
-discardable prototype: `.scratch/especialista-do-ar/spec-fase14.md` and tickets
-**#125–#133** (cards, catalog, table, advanced search, class palette, hero slider, two
-model fixes, QA). **#125–#132** are done; the frontier is **#133** (QA final) — unblocked.
+The **Fase 14** closed at **#133** on 2026-12-16. The spec and tickets were written on
+2026-12-14 from a closed grill with a discardable prototype:
+`.scratch/especialista-do-ar/spec-fase14.md` and tickets **#125–#133** (cards, catalog,
+table, advanced search, class palette, hero slider, two model fixes, QA), all `done`.
+No open frontier ticket.
 **#101** (Atualização da Análise Samsung WindFree AI Pro) remains `claimed` outside
 Fase 14.
 
@@ -104,8 +105,10 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **124** (2026-12-09) — Nova Análise pelo script: dossiê, imagens e link: `pnpm selecao` → **Nova Análise** recebe uma pasta de dossiê (`dossie.json` com `aparelhoId`, `slug`, `titulo`, `descricao`, `data`, `imagem`, `imagemAlt` e `imagens` de `{ arquivo, alt, foco?, legenda?, abertura? }`; `corpo.md`…
 - **125** (2026-12-14) — Classe: paleta vibrante única e texto por contraste: os tokens `--classe-a` … `--classe-f` passam à paleta curada de `filtros.json` e a etiqueta usa fundo lavado a 10%, borda de 2 px e letra na variante forte (65% da cor + 35% de tinta) numa regra única de `[data-classe]`, herdada também pelo chip aceso; as seis razões letra/fundo passam de 4,5:1 (A 5,08 · B 6,92 · C 4,64 · D 4,57 · E/F 7,04).
 - **126** (2026-12-15) — Pesquisa avançada: seis capacidades exatas e o botão alinhado: os chips de capacidade viram as seis capacidades curadas e gravam `btu`, o `<select>` guarda todas as capacidades da base com "Todas as capacidades" vazio, a faixa de capacidade sai da interface (o link antigo com `btuMin`/`btuMax` continua filtrando, sem acender chip) e o botão "Pesquisa avançada" divide a linha do campo de busca com os mesmos 44 px em 320/390/768/1024/1440 px, sem deslocar a grade ao abrir o painel.
+- **127** (2026-12-15) — Tabela sem a coluna Análise e com cabeçalho cinza: a tabela de `/aparelhos/` perde a coluna "Análise" e o selo que morava nela; o Aparelho analisado continua marcado só pela linha — fundo `--foco` a 7% e barra interna de 3 px à esquerda — e o cabeçalho ganha fundo cinza (`--mineral` a 60% sobre `--giz`) para separar título de linha.
 - **128** (2026-12-15) — Cartão de Aparelho: logo por área óptica, Tipo "Split" e faixa de oferta V1: o logo da marca passa a ter área constante (1320 px² com foto, 900 px² sem foto) em vez de altura fixa, o Tipo mostra "Split" para qualquer dado que comece com "Split", e a faixa da Oferta ganha dois links para o mesmo destino — badge da loja à esquerda e botão "Ver oferta" com seta à direita, azul-frio no hover e no foco —, sem link aninhado.
 - **129** (2026-12-15) — Home: Aparelhos em destaque com quatro cartões e seleção até quatro: a vitrine da home monta até quatro cartões no formato compacto cinza em grade 4/2/1 com teto de 20 rem e cartão centralizado, a seleção aceita quatro ids nos destaques e no catálogo, e o script barra o quinto com aviso que nomeia a tela, a posição e o limite.
 - **130** (2026-12-15) — Catálogo: cartões compactos, sem foto, quatro por linha: a vitrine de `/aparelhos/` usa o Cartão de Aparelho `retangular` no formato compacto sem foto — cabeçalho com marca e modelo, faixa de três dados (Capacidade, IDRS e Classe) com rótulo em mono e hairline, tipo no pé, ações e Oferta — em grade 4/2/1 com teto de 20 rem e cartão centralizado; o limite de 4 continua e o quinto id é barrado.
 - **131** (2026-12-16) — Hero: o slider da área como instrumento: o `#hero-area` troca o desenho nativo por trilho pontilhado de 3 px, preenchimento em gradiente brisa → azul-frio até a alça vertical de 16 × 34 px com borda de 2 px em azul-frio e raio de 6 px (WebKit e Firefox) e o valor numa pílula azul-frio com texto branco em mono tabular; teclado (setas, Home, End), foco ciano e reduced-motion preservados, sem texto nem cálculo novos.
 - **132** (2026-12-16) — Pipeline: dois modelos com descrição corrigidos por exceção manual: a normalização tira do Modelo o sufixo repetido `- Ar Condicionado (Air Conditioner)` e duas Exceções manuais na Versão atual publicam `#02- DG AL-36/DR` (linha 2372, sem o `?` ilegível) e `Janela 12.000 BTU/h` (linha 4296, sem modelo na Linha); nenhum modelo publicado contém a descrição nem `?`, e os artefatos são regerados.
+- **133** (2026-12-16) — QA visual, documentação e fechamento da Fase 14: QA em navegador real nas sete larguras (0 px de overflow na home, catálogo, ficha, comparação e Assistente), vitrines em 4/2/1, slider por mouse/toque/teclado/reduced-motion, dois links de oferta acessíveis por teclado, tabela sem Análise com cabeçalho cinza, seis chips e select completo, nenhuma rota de protótipo no build; `axe` sem violações depois de corrigir o contraste dos textos de Classe (badge Ativo da ficha e mensagens de erro/sucesso/confiança passam à variante `-forte`), documentação conferida e `project-state` atualizado com a fase fechada.

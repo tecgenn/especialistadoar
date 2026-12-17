@@ -162,7 +162,7 @@ describe("CSS dos primitivos", () => {
       bloco(primitivosCss, '.campo[data-estado="erro"] .campo-entrada'),
     ).toContain("border-color: var(--classe-f)");
     expect(bloco(primitivosCss, ".campo-erro")).toContain(
-      "color: var(--classe-f)",
+      "color: var(--classe-f-forte)",
     );
   });
 

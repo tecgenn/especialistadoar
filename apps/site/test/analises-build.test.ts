@@ -3422,6 +3422,15 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     conterDeclaracoes(cssAssistente, ".assistente-confianca", [
       "border-inline-start:1px solid var(--cor-confianca)",
     ]);
+    for (const [confianca, token] of [
+      ["alta", "--classe-a-forte"],
+      ["media", "--classe-c-forte"],
+      ["baixa", "--classe-f-forte"],
+    ]) {
+      expect(cssAssistente).toContain(
+        `.assistente-confianca[data-confianca=${confianca}]{--cor-confianca:var(${token})`,
+      );
+    }
     const avancarBloqueado = regraCss(
       cssAssistente,
       ".assistente-avancar[aria-disabled=true]",
@@ -3681,6 +3690,9 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     // Registros como datasheet: número em mono e situação como etiqueta.
     expect(htmlGree).toContain('<ul class="ficha-registros">');
     expect(htmlGree).toContain('class="ficha-status" data-situacao="Ativo"');
+    expect(cssDaFicha).toMatch(
+      /\.ficha-status\[data-situacao=Ativo\]\{[^}]*color:var\(--classe-a-forte\)/,
+    );
     expect(htmlGree).toContain('class="ficha-especificacoes"');
     expect(htmlGree).toContain('class="ficha-nota">Linhas da tabela:');
 

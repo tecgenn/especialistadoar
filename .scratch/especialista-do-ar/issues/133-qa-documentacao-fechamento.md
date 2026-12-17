@@ -6,16 +6,22 @@
 
 **Skills:** `impeccable` — `reference/craft-floor.md` e `reference/polish.md` (revisão final). `design-taste-frontend` — checker do próprio pacote.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Home, `/aparelhos/` e ficha em 320/390/414/768/1024/1440/1920 px: `scrollWidth === innerWidth` em todas.
-- [ ] 4/2/1 colunas nas duas vitrines, conforme a tabela de `DESIGN.md`.
-- [ ] Slider operando por mouse, toque, teclado e com movimento reduzido ativo.
-- [ ] Dois links de oferta alcançáveis por teclado, com foco visível e nomes acessíveis distintos.
-- [ ] Tabela sem a coluna Análise; linha destacada única; cabeçalho cinza.
-- [ ] Seis chips de capacidade e select com todas as capacidades.
-- [ ] Nenhuma rota de protótipo no build; nenhum texto, figura ou espaçamento novo fora do escopo.
-- [ ] `DESIGN.md`, `architecture.md` e `CONTEXT.md` sem afirmação contraditória (grep por "faixa", "coluna Análise", "22px" do logo).
-- [ ] `docs/agents/project-state.md` atualizado com a Fase 14 fechada e o registro de #125–#133.
-- [ ] `pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test` verdes, com `data/build/` e `reports/` iguais a um build novo.
-- [ ] `Ticket: 133` na última linha do commit.
+- [x] Home, `/aparelhos/` e ficha em 320/390/414/768/1024/1440/1920 px: `scrollWidth === innerWidth` em todas — 0 px também em `/comparar/` e `/assistente/` nas sete larguras; sem salto de layout nas cargas medidas (0 entradas de `layout-shift` e CLS 0 em 390/414/768/1024/1440/1920 px nas três rotas).
+- [x] 4/2/1 colunas nas duas vitrines, conforme a tabela de `DESIGN.md` — `.home-destaques-cartoes` e `.catalogo-destaques-cartoes` em 1/2/4 colunas (320/640/768/1024/1440/1920 px), cartão com teto de 20 rem centralizado na célula.
+- [x] Slider operando por mouse, toque, teclado e com movimento reduzido ativo — valor inicial 16, pílula `16 m²`, `aria-valuetext` "16 metros quadrados"; setas/Home/End em 17/60/8; arraste e clique por mouse; arraste e toque em 390×844; `prefers-reduced-motion` com transição/animação de 0,00001 s e teclado funcionando.
+- [x] Dois links de oferta alcançáveis por teclado, com foco visível e nomes acessíveis distintos — badge e botão no mesmo `href`, `rel="sponsored nofollow noopener"`, `target="_blank"`, nomes "Ver oferta na Amazon — link de afiliado" e "Ver oferta — Amazon — link de afiliado" (Mercado Livre equivalente); ambos no Tab com contorno ciano de 2 px e offset de 2 px.
+- [x] Tabela sem a coluna Análise; linha destacada única; cabeçalho cinza — `<th>` = Marca, Modelo, Capacidade, Consumo, IDRS, Classe, Tipo; sem `<col>`/`<th>` de Análise; cabeçalho `color-mix(mineral 60%, giz)`; filtro `?q=S3NQ09AA31F` devolve uma linha `.linha-analisado` com barra de 3 px e fundo `color-mix(foco 7%, giz)`.
+- [x] Seis chips de capacidade e select com todas as capacidades — chips 9.000/12.000/18.000/24.000/30.000/36.000 BTU/h; select com "Todas as capacidades" vazio e as 46 capacidades da base; link legado `?btuMin=9000&btuMax=12000` continua filtrando sem acender chip; campo de busca e botão "Pesquisa avançada" alinhados (`deltaTop` e `deltaHeight` 0, ambos 44 px) em 320/390/414/768/1024/1440/1920 px.
+- [x] Nenhuma rota de protótipo no build; nenhum texto, figura ou espaçamento novo fora do escopo — a rota não existe em `apps/site/dist`; o termo `prototipo-fase14` só aparece na spec e neste ticket; `.scratch/prototipo-fase14/rodada4.astro` fica fora do build.
+- [x] `DESIGN.md`, `architecture.md` e `CONTEXT.md` sem afirmação contraditória (grep por "faixa", "coluna Análise", "22px" do logo) — conferido; `architecture.md` e `CONTEXT.md` já foram sincronizados no commit `012d8f8` e os três descrevem o cartão unificado `compacto`/`retangular`/`slot`, a placa 2×2 com Classe colorida, a superfície mineral, a tabela sem Análise e o slider com alça brisa/pílula de 28 px.
+- [x] `docs/agents/project-state.md` atualizado com a Fase 14 fechada e o registro de #125–#133 — Frontier reescrita com o fechamento em #133 e Completed com #125–#133 (incluindo a entrada faltante do #127 e os resumos finais de #129/#130).
+- [x] `pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test` verdes, com `data/build/` e `reports/` iguais a um build novo — build 6.169 linhas e 2.434 páginas; lint 0 erros (78 warnings legados); typecheck OK; testes 950/950 em 63 arquivos; `git status` sem mudanças em `data/build/` ou `reports/` depois do build.
+- [x] `Ticket: 133` na última linha do commit.
+
+## Comments
+
+- **Contraste (correção do QA).** O `axe` acusou `color-contrast` sério no badge `.ficha-status[data-situacao="Ativo"]` (2,9:1): o ticket 125 deixou `--classe-a…f` vivos demais para texto e criou `--classe-*-forte` para letra/borda. Corrigidos para a variante forte todos os consumidores de cor de texto — `.ficha-status` (Ativo, em `global.css`), `.assistente-erro`, `.assistente-bloqueio`, `.assistente-confianca` (alta/média/baixa, cuja hairline herda a mesma variável `--cor-confianca`), `.erro-campo`, `.sucesso`, `.erro-envio` e `.campo-erro` em `primitivos.css` — mantendo em `--classe-f` as bordas não textuais (`[aria-invalid="true"]`, `.campo[data-estado="erro"] .campo-entrada` e `.consulta-alerta`). `DESIGN.md` ganhou a regra geral em "Classe energética" (texto de Classe usa a variante forte; cores cheias ficam para fundo e borda gráfica) e foi atualizado em Registro Ativo, campo em erro e contato; os testes de build fixam `.ficha-status` e `.assistente-confianca` em `analises-build.test.ts` e `.campo-erro` em `primitivos.test.ts`. Nenhum layout, tamanho ou comportamento mudou. Depois da correção: `axe` (WCAG 2A/2AA) com 0 violações a 1440 e 390 px em `/`, `/aparelhos/`, ficha, `/comparar/`, `/assistente/` e `/contato/`.
+- **`impeccable detect` (home):** 35 anti-patterns e 6 advisories, apenas categorias preexistentes/documentadas — `cramped-padding` (padrão de seções/cartões com hairline), `design-system-color` (tons de impressão/erro), `design-system-radius` (pílula de 6 px do slider, documentada), `radial-halo` (atmosfera do #113) e `tiny-text` (rótulos do cartão, escala documentada). Nenhum defeito novo da Fase 14.
+- **`design-taste-frontend` (`consistency.mjs --quick` em 1440/390):** os FAIL/WARN são regras da casa que conflitam com o `DESIGN.md` vigente ou são anteriores à fase (uma seção por tela, nesting na placa 2×2, heading único, empty-area, estilos de botão, copy, contraste do rodapé, alvos da tabela em mobile, contraste 7:1 vs. AA 4,5:1 do projeto). Nenhuma regressão da Fase 14.
