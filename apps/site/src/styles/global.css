@@ -1191,6 +1191,13 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   background: var(--giz);
 }
 
+.campos-com-referencia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
 .calculadora-campos {
   display: flex;
   flex-direction: column;
@@ -5576,14 +5583,26 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   line-height: var(--entrelinha-pequena);
 }
 
+.comparar-painel-custo .campos-com-referencia {
+  gap: 0;
+}
+
 .comparar-painel-custo .calculadora-campos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 16rem));
   gap: var(--esp-2) var(--esp-5);
 }
 
+/* A referência da UF e o método leem juntos: mesma largura do painel — a
+   referência salta para fora do grid de campos — e a mesma hairline acima. */
 .comparar-painel-custo .calculadora-referencia {
-  grid-column: 1 / -1;
+  margin: var(--esp-3) 0 0;
+  padding-top: var(--esp-3);
+  border-top: 1px solid var(--linha);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  line-height: var(--entrelinha-pequena);
 }
 
 .comparar-painel-metodo {
@@ -5594,6 +5613,12 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   font-family: var(--fonte-mono);
   font-size: var(--texto-rotulo);
   line-height: var(--entrelinha-pequena);
+}
+
+/* Sufixo decorativo (h, dias): pelo restante da calculadora o padding é 40 px,
+   mas no painel da comparação o sufixo de dias (mais largo) precisa de 46 px. */
+.comparar-painel-custo .campo-entrada:has(+ .campo-sufixo) {
+  padding-inline-end: 46px;
 }
 
 .comparar-cartao-custo {

@@ -23,6 +23,7 @@ import {
   resumoDaSugestao,
   textoDescartes,
 } from "../lib/comparacao";
+import { caminhosDoIcone } from "../lib/icones.ts";
 import { indexarOfertas, type Oferta, ofertaExibida } from "../lib/ofertas.ts";
 import type { TarifasCuradas } from "../lib/tarifas.ts";
 import { caminhoComBusca, mesclarChaves } from "../lib/url.ts";
@@ -60,6 +61,9 @@ const MAXIMO_SUGESTOES = 8;
 
 /** O rótulo visível de cada um dos três campos posicionais. */
 const ROTULOS_CAMPOS = ["Modelo 1", "Modelo 2", "Modelo 3"] as const;
+
+/** Ícone do botão "Limpar comparação": a mesma forma "remover filtro" do sistema. */
+const CAMINHOS_X = caminhosDoIcone("x");
 
 export default function Comparar({
   consultaUrl = "/consulta.json",
@@ -496,9 +500,26 @@ export default function Comparar({
         <p className="comparar-limpar">
           <button
             type="button"
-            className="comparar-acao botao botao-texto"
+            className="comparar-acao botao botao-secundario"
             onClick={limpar}
           >
+            <svg
+              className="icone"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              {CAMINHOS_X.map((caminho) => (
+                <path key={caminho} d={caminho} />
+              ))}
+            </svg>
             Limpar comparação
           </button>
         </p>

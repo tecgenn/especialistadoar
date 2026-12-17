@@ -12,15 +12,21 @@ files it touched, the checks it ran and the discussion live in the ticket and in
 
 ## Frontier
 
-The Fase 13 addendum closed at #123/#124 on 2026-12-10.
-
 The **Fase 14** closed at **#133** on 2026-12-16. The spec and tickets were written on
 2026-12-14 from a closed grill with a discardable prototype:
 `.scratch/especialista-do-ar/spec-fase14.md` and tickets **#125–#133** (cards, catalog,
 table, advanced search, class palette, hero slider, two model fixes, QA), all `done`.
-No open frontier ticket.
+
+**#134** (2026-12-17, `done`) — Comparação, polimento de aparência: o botão "Limpar
+comparação" passa a usar o `botao-secundario` do sistema (hairline, alvo de 44 px, ícone
+`x`, foco ciano herdado), os campos de horas e dias do painel de custo ganham 46 px de
+`padding-inline-end`, e a referência da UF sai do grid de campos para a largura inteira do
+painel, com a mesma hairline do método.
+
 **#101** (Atualização da Análise Samsung WindFree AI Pro) remains `claimed` outside
 Fase 14.
+
+The Fase 13 addendum closed at #123/#124 on 2026-12-10.
 
 Out of ticket (2026-12-11): review of the skills/test refactor. Done: Fraunces removed (three
 voices, 130 KB budget), `update-project-state` down to four steps, `/review-docs` added,
@@ -112,4 +118,5 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **130** (2026-12-15) — Catálogo: cartões compactos, sem foto, quatro por linha: a vitrine de `/aparelhos/` usa o Cartão de Aparelho `retangular` no formato compacto sem foto — cabeçalho com marca e modelo, faixa de três dados (Capacidade, IDRS e Classe) com rótulo em mono e hairline, tipo no pé, ações e Oferta — em grade 4/2/1 com teto de 20 rem e cartão centralizado; o limite de 4 continua e o quinto id é barrado.
 - **131** (2026-12-16) — Hero: o slider da área como instrumento: o `#hero-area` troca o desenho nativo por trilho pontilhado de 3 px, preenchimento em gradiente brisa → azul-frio até a alça vertical de 16 × 34 px com borda de 2 px em azul-frio e raio de 6 px (WebKit e Firefox) e o valor numa pílula azul-frio com texto branco em mono tabular; teclado (setas, Home, End), foco ciano e reduced-motion preservados, sem texto nem cálculo novos.
 - **132** (2026-12-16) — Pipeline: dois modelos com descrição corrigidos por exceção manual: a normalização tira do Modelo o sufixo repetido `- Ar Condicionado (Air Conditioner)` e duas Exceções manuais na Versão atual publicam `#02- DG AL-36/DR` (linha 2372, sem o `?` ilegível) e `Janela 12.000 BTU/h` (linha 4296, sem modelo na Linha); nenhum modelo publicado contém a descrição nem `?`, e os artefatos são regerados.
+- **134** (2026-12-17) — Comparação: polimento de aparência — botão “Limpar comparação” vira `botao-secundario` do sistema com ícone `x` e foco ciano; `padding-inline-end` de 46 px nos inputs de horas/dias do painel de custo; a referência da UF passa a largura cheia do painel, com hairline de 1 px e `padding-top` idênticos aos do método; `DESIGN.md` atualizado.
 - **133** (2026-12-16) — QA visual, documentação e fechamento da Fase 14: QA em navegador real nas sete larguras (0 px de overflow na home, catálogo, ficha, comparação e Assistente), vitrines em 4/2/1, slider por mouse/toque/teclado/reduced-motion, dois links de oferta acessíveis por teclado, tabela sem Análise com cabeçalho cinza, seis chips e select completo, nenhuma rota de protótipo no build; `axe` sem violações depois de corrigir o contraste dos textos de Classe (badge Ativo da ficha e mensagens de erro/sucesso/confiança passam à variante `-forte`), documentação conferida e `project-state` atualizado com a fase fechada.

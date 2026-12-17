@@ -554,6 +554,44 @@ describe("dados do cartão e painel de instrumento (ticket 80, revisado)", () =>
       "font-family: var(--fonte-mono)",
     );
   });
+
+  it("a referência do painel ocupa largura cheia com a hairline do método", async () => {
+    await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
+
+    const css = cssFonte();
+    const referencia = regraCss(
+      css,
+      ".comparar-painel-custo .calculadora-referencia",
+    );
+    expect(referencia).toContain("border-top: 1px solid var(--linha)");
+    expect(referencia).toContain("padding-top: var(--esp-3)");
+    expect(referencia).toContain("font-family: var(--fonte-mono)");
+    const metodo = regraCss(css, ".comparar-painel-metodo");
+    expect(referencia).toContain("line-height: var(--entrelinha-pequena)");
+    expect(metodo).toContain("line-height: var(--entrelinha-pequena)");
+    expect(
+      regraCss(css, ".comparar-painel-custo .calculadora-campos"),
+    ).not.toContain("width:");
+  });
+
+  it("os inputs de horas e dias do painel usam 46 px de padding-inline-end", async () => {
+    await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
+
+    const css = cssFonte();
+    const campos = regraCss(
+      css,
+      ".comparar-painel-custo .campo-entrada:has(+ .campo-sufixo)",
+    );
+    expect(campos).toContain("padding-inline-end: 46px");
+  });
+
+  it("'Limpar comparação' usa o botão secundário do sistema, com ícone", async () => {
+    await montar("/comparar/?ids=ap-aaaaaaaaaaaa,ap-bbbbbbbbbbbb");
+
+    const botao = screen.getByRole("button", { name: "Limpar comparação" });
+    expect(botao.className).toContain("botao-secundario");
+    expect(botao.querySelector("svg")).not.toBeNull();
+  });
 });
 
 describe("estados de 2 e 3 modelos", () => {
