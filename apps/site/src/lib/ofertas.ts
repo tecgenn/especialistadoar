@@ -4,6 +4,7 @@
  * Aparelho e nunca entram em `data/build/` (ver CONTEXT.md e ADR-0010). Este
  * módulo é a parte pura: validação e indexação por Aparelho, sem I/O.
  */
+import { nomeDaLojaParaLeitura, preposicaoDaLoja } from "./lojas.ts";
 
 /**
  * Rótulo padrão do link de uma Oferta. Não promete preço — o site não exibe
@@ -64,6 +65,16 @@ export function ofertaExibida(
     loja: oferta.loja,
     rotulo: rotuloDaOferta(oferta),
   };
+}
+
+/**
+ * O nome acessível do badge da loja na faixa do cartão (ticket 128): o badge é
+ * um link para o mesmo destino do botão, mas com nome próprio. A preposição
+ * vive no registro de lojas, ao lado do nome canônico.
+ */
+export function nomeAcessivelDoBadgeDaLoja(loja: string): string {
+  const nome = nomeDaLojaParaLeitura(loja);
+  return `${ROTULO_OFERTA_PADRAO} ${preposicaoDaLoja(loja)} ${nome} — ${MARCADOR_OFERTA}`;
 }
 
 function campoEmBranco(valor: unknown): boolean {

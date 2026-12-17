@@ -104,9 +104,9 @@ describe("menu do script", () => {
     expect(menu).toContain("Links quebrados");
     expect(menu).toContain("Hero");
     expect(menu).toContain(
-      "Aparelhos em destaque — até 3 Aparelhos por capacidade (home e Assistente)",
+      "Aparelhos em destaque — até 4 Aparelhos por capacidade (home e Assistente)",
     );
-    expect(menu).toContain("Catálogo");
+    expect(menu).toContain("Catálogo — até 4 Aparelhos");
     expect(menu).toContain("Ofertas");
     expect(menu).toContain("Sair");
     expect(menu).not.toContain("1. Links quebrados");
@@ -135,6 +135,10 @@ describe("menu do script", () => {
     });
     expect(alternarMarcado(["a", "b", "c"], "d", 3)).toEqual({
       marcados: ["a", "b", "c"],
+      limiteAtingido: true,
+    });
+    expect(alternarMarcado(["a", "b", "c", "d"], "e", 4)).toEqual({
+      marcados: ["a", "b", "c", "d"],
       limiteAtingido: true,
     });
     expect(alternarMarcado(marcados, "b", 3)).toEqual({

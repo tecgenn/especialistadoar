@@ -1,5 +1,4 @@
 import type { FiltrosConsulta } from "@especialista-do-ar/api/consulta";
-import { faixaDoEstado, rotuloDaFaixa } from "./faixas-capacidade.ts";
 import type { OpcoesConsulta } from "./opcoes.ts";
 
 /**
@@ -7,12 +6,15 @@ import type { OpcoesConsulta } from "./opcoes.ts";
  * mostra **todos** os filtros que estão valendo — inclusive o padrão implícito
  * de Tensão 220 V —, cada um com um "×" para desligá-lo sem abrir a Pesquisa
  * avançada. Módulo puro, sem DOM: a ilha só renderiza o que sai daqui.
+ *
+ * **Exceção do ticket 126:** a faixa de capacidade de um link antigo
+ * (`btuMin`/`btuMax`) filtra, mas não tem leitura aqui — o resumo só conhece a
+ * capacidade exata (`btu`), e a saída para esse recorte é "Limpar filtros".
  */
 export type CampoResumoFiltro =
   | "q"
   | "marca"
   | "btu"
-  | "btuFaixa"
   | "funcao"
   | "tensao"
   | "tipo"
@@ -31,7 +33,6 @@ const ORDEM_DOS_CHIPS: readonly CampoResumoFiltro[] = [
   "q",
   "marca",
   "btu",
-  "btuFaixa",
   "funcao",
   "tensao",
   "tipo",
@@ -41,9 +42,9 @@ const ORDEM_DOS_CHIPS: readonly CampoResumoFiltro[] = [
 /**
  * O rótulo de cada filtro já formatado para leitura. A Marca sai da curadoria
  * quando o valor está entre os chips (um link antigo com a Marca oficial usa o
- * próprio valor); a capacidade leva o separador de milhar pt-BR e a Tensão leva
- * a unidade, porque "220" sozinho não diz nada. A faixa de capacidade
- * (ticket 60) aparece com o intervalo legível do módulo das faixas.
+ * próprio valor); a capacidade (ticket 126) é sempre a exata, com o separador
+ * de milhar pt-BR — o filtro não tem mais intervalo — e a Tensão leva a unidade,
+ * porque "220" sozinho não diz nada.
  */
 function rotuloDoFiltro(
   estado: FiltrosConsulta,
@@ -67,12 +68,6 @@ function rotuloDoFiltro(
       return estado.btu === undefined
         ? undefined
         : `Capacidade: ${estado.btu.toLocaleString("pt-BR")} BTU/h`;
-    case "btuFaixa": {
-      const faixa = faixaDoEstado(estado);
-      return faixa === undefined
-        ? undefined
-        : `Capacidade: ${rotuloDaFaixa(faixa)}`;
-    }
     case "funcao": {
       const funcao = estado.funcao?.trim();
       return funcao === undefined || funcao === ""

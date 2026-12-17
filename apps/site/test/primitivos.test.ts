@@ -162,7 +162,7 @@ describe("CSS dos primitivos", () => {
       bloco(primitivosCss, '.campo[data-estado="erro"] .campo-entrada'),
     ).toContain("border-color: var(--classe-f)");
     expect(bloco(primitivosCss, ".campo-erro")).toContain(
-      "color: var(--classe-f)",
+      "color: var(--classe-f-forte)",
     );
   });
 
@@ -178,15 +178,40 @@ describe("CSS dos primitivos", () => {
     );
   });
 
-  it("pinta a etiqueta de Classe com fundo tonal a 10%", () => {
+  it("decide fundo, borda e letra da Classe num só lugar", () => {
     const etiqueta = bloco(primitivosCss, ".etiqueta-classe");
-    expect(etiqueta).toContain("background: color-mix(");
-    expect(etiqueta).toContain("10%");
+    expect(etiqueta).toContain("border: 2px solid var(--cor-classe-forte");
+    expect(etiqueta).toContain("background: var(--cor-classe-lavado");
+    expect(etiqueta).toContain("color: var(--cor-texto-classe");
+
     for (const classe of ["A", "B", "C", "D", "E", "F"]) {
-      expect(primitivosCss).toContain(
-        `.etiqueta-classe[data-classe="${classe}"]`,
+      const c = classe.toLowerCase();
+      const regra = bloco(primitivosCss, `[data-classe="${classe}"]`);
+      expect(regra, `Classe ${classe}`).toContain(
+        `--cor-classe: var(--classe-${c})`,
+      );
+      expect(regra, `Classe ${classe}`).toContain(
+        `--cor-classe-lavado: var(--classe-${c}-lavado)`,
+      );
+      expect(regra, `Classe ${classe}`).toContain(
+        `--cor-classe-forte: var(--classe-${c}-forte)`,
+      );
+      expect(regra, `Classe ${classe}`).toContain(
+        "--cor-texto-classe: var(--cor-classe-forte)",
       );
     }
+
+    const chip = bloco(
+      globalCss,
+      '.consulta .classes-chips button[aria-pressed="true"][data-classe]',
+    );
+    expect(chip).toContain("background: var(--cor-classe-lavado");
+    expect(chip).toContain("border-color: var(--cor-classe-forte");
+    expect(chip).toContain("color: var(--cor-texto-classe");
+    expect(chip).not.toContain("color: var(--giz)");
+    expect(globalCss).not.toMatch(
+      /\.classes-chips button\[aria-pressed="true"\]\[data-classe="[A-F]"\]/,
+    );
   });
 
   it("faz a leitura de dado sem caixa e a régua com hairline", () => {

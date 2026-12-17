@@ -149,6 +149,8 @@ export interface CartaoDestaquePorCapacidade {
   aparelhoId: string;
   marca: string;
   modelo: string;
+  /** O Tipo oficial do dataset; a exibição aplica `tipoDoCartao`. */
+  tipo: string;
   /** A capacidade exata do bloco, não a lista de Variantes do Aparelho. */
   capacidadeBtu: number;
   /** Todas as Classes declaradas: a placa mostra faixa quando as Variantes divergem. */
@@ -191,6 +193,7 @@ function cartaoDoAparelho(
     aparelhoId: item.id,
     marca: item.marca,
     modelo: item.modelo,
+    tipo: item.tipo ?? "",
     capacidadeBtu,
     classes: item.classes,
     idrs: item.idrs,
@@ -200,7 +203,7 @@ function cartaoDoAparelho(
 }
 
 /**
- * Seleciona até três **Aparelhos em destaque** de uma capacidade. Quando a
+ * Seleciona até quatro **Aparelhos em destaque** de uma capacidade. Quando a
  * seleção tem lista para a capacidade, ela é soberana e a ordem é a da lista;
  * sem lista (ou com lista vazia), a regra automática continua valendo: os que
  * têm Análise publicada com imagem de abertura **e** ao menos uma Oferta, da

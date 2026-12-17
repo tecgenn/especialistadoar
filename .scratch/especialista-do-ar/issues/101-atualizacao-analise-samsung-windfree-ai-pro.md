@@ -1,7 +1,7 @@
 # Atualização da Análise Samsung WindFree AI Pro 12.000 + guia normativo
 
 **Type:** task
-**Status:** claimed
+**Status:** done
 
 ## Contexto
 
@@ -43,3 +43,5 @@ A Análise existente `samsung-windfree-ai-pro-12000-analise` (207 linhas) estava
 Mensagem em inglês, última linha: `Ticket: 101`
 
 ## Comments
+
+- **Fechado em 2026-12-17:** trabalho entregue no commit `78683d1` (2026-11-21), com `Ticket: 101` na última linha; status corrigido de `claimed` para `done`.

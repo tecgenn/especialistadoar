@@ -35,11 +35,11 @@ const MARCAS_AREA = Array.from(
 );
 
 /**
- * O polegar nativo tem 18 px de diâmetro e o centro dele percorre o trilho
- * entre as duas metades, nunca até a borda. Régua e preenchimento usam a mesma
- * posição para os traços caírem sob o centro do polegar em qualquer área.
+ * A alça desenhada tem 16 px de largura e o centro dela percorre o trilho
+ * entre as duas metades, nunca até a borda. Régua e preenchimento usam a
+ * mesma posição para os traços caírem sob o centro da alça em qualquer área.
  */
-const POLEGAR = 18;
+const POLEGAR = 16;
 
 function posicaoNoTrilho(valor: number): string {
   const fracao = (valor - AREA_MINIMA) / (AREA_MAXIMA - AREA_MINIMA);
@@ -125,7 +125,11 @@ export default function SimuladorHero({ resumos }: Props) {
             <label className="hero-area-rotulo" htmlFor="hero-area">
               Área
             </label>
-            <span className="hero-area-valor">{formatarNumero(area)} m²</span>
+            <span className="hero-area-valor">
+              <span className="hero-area-valor-pilula">
+                {formatarNumero(area)} m²
+              </span>
+            </span>
           </div>
           <div className="hero-area-trilho">
             <span

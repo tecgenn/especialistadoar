@@ -6,6 +6,7 @@ import {
   ATRIBUTOS_OFERTA,
   indexarOfertas,
   MARCADOR_OFERTA,
+  nomeAcessivelDoBadgeDaLoja,
   type Oferta,
   ofertaExibida,
   ROTULO_OFERTA_PADRAO,
@@ -305,6 +306,23 @@ describe("a apresentação da Oferta segue o sistema visual", () => {
     expect(regra(".oferta-cta-conteudo")).toContain("gap: var(--esp-2)");
     expect(regra(".oferta-cartao:hover .oferta-cta-rotulo")).toContain(
       "text-decoration: underline",
+    );
+  });
+});
+
+describe("nomeAcessivelDoBadgeDaLoja", () => {
+  it("usa a preposição certa para as lojas conhecidas", () => {
+    expect(nomeAcessivelDoBadgeDaLoja("Mercado Livre")).toBe(
+      `Ver oferta no Mercado Livre — ${MARCADOR_OFERTA}`,
+    );
+    expect(nomeAcessivelDoBadgeDaLoja("amazon")).toBe(
+      `Ver oferta na Amazon — ${MARCADOR_OFERTA}`,
+    );
+  });
+
+  it("cai em 'no' para loja desconhecida", () => {
+    expect(nomeAcessivelDoBadgeDaLoja("Loja do teste")).toBe(
+      `Ver oferta no Loja do teste — ${MARCADOR_OFERTA}`,
     );
   });
 });

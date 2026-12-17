@@ -6,9 +6,17 @@ disable-model-invocation: true
 
 Implement the work described by the user in the spec or tickets.
 
+Stay inside the ticket's scope: touch only the files the behaviour needs. Dead code, stale
+docs, a better refactor or an unrelated bug you notice go in the final report — not in the
+diff. A change the ticket did not ask for is a separate ticket.
+
 Use /tdd where possible, at pre-agreed seams.
 
-Run typechecking regularly, single test files regularly, and the full test suite once at the end.
+Run typechecking regularly, single test files regularly, and the full test suite once at the
+end.
+
+Do not commit while typecheck, lint or the full suite is red. If a check was already red
+before you started, say so in the report instead of folding its fix into this ticket.
 
 Once done, use /code-review to review the work.
 

@@ -4,6 +4,7 @@ import {
   lerColunaNumerica,
   normalizarEspacos,
   normalizarGrau,
+  normalizarModelo,
   normalizarValores,
   parseIdrs,
   parseNumero,
@@ -35,6 +36,37 @@ describe("normalizarEspacos", () => {
 
   it("devolve string vazia para entrada só de espaços", () => {
     expect(normalizarEspacos("   ")).toBe("");
+  });
+});
+
+describe("normalizarModelo — sem a descrição repetida da exportação", () => {
+  it("remove o sufixo ' - Ar Condicionado (Air Conditioner)' do Modelo", () => {
+    expect(
+      normalizarModelo(
+        "#02- DG ? AL-36/DR - Ar  Condicionado (Air Conditioner)",
+      ),
+    ).toBe("#02- DG ? AL-36/DR");
+    expect(
+      normalizarModelo(
+        "Window Air Conditioner - Ar Condicionado (Air Conditioner)",
+      ),
+    ).toBe("Window Air Conditioner");
+  });
+
+  it("preserva um Modelo sem a descrição", () => {
+    expect(normalizarModelo("AR09MV / AR09MX - Ar Condicionado")).toBe(
+      "AR09MV / AR09MX - Ar Condicionado",
+    );
+  });
+
+  it("é aplicada por normalizarValores só na coluna Modelo", () => {
+    const { valores, oficial } = normalizarValores({
+      Modelo: "BADAN X - Ar Condicionado (Air Conditioner)",
+      Tipo: "Janela - Ar Condicionado (Air Conditioner)",
+    });
+    expect(valores.Modelo).toBe("BADAN X - Ar Condicionado (Air Conditioner)");
+    expect(oficial.Modelo).toBe("BADAN X");
+    expect(oficial.Tipo).toBe("Janela - Ar Condicionado (Air Conditioner)");
   });
 });
 
@@ -199,6 +231,7 @@ describe("normalizarValores — oficial só difere do original por formato", () 
 
     expect(valores).toStrictEqual(original);
     expect(oficial.Marca).toBe("SAMSUNG");
+    expect(oficial.Modelo).toBe("AR09MV");
     expect(oficial.Modelo).toBe("AR09MV");
     expect(oficial["Tensão (V)"]).toEqual({
       voltagens: [127, 220],

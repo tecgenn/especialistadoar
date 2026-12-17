@@ -127,60 +127,46 @@ describe("contrato `ids` da Comparação", () => {
   });
 });
 
-describe("linhas da matriz de Comparação", () => {
-  it("compara Tipo, Função, Capacidade, Tensão, Consumo anual, IDRS e Classe", () => {
+describe("dados do cartão da Comparação", () => {
+  it("traz Função, Tensão e Consumo anual — os atributos fora da placa 2×2", () => {
     const linhas = linhasDaComparacao([item()]);
     expect(linhas.map((linha) => linha.rotulo)).toEqual([
-      "Tipo",
       "Função",
-      "Capacidade",
       "Tensão",
       "Consumo anual",
-      "IDRS",
-      "Classe",
     ]);
   });
 
-  it("mostra marca, modelo e tipo como vieram, e faixa quando há mais de uma Variante", () => {
+  it("formata como vieram e usa faixa quando há mais de uma Variante", () => {
     const a = item({
-      capacidadesBtu: [9000, 12000],
       tensoes: [127, 220],
       consumosKwh: [200, 300],
-      idrs: [4.5, 5.5],
-      classes: ["A", "B"],
     });
-    expect(valorDaComparacao(a, "tipo")).toBe("Split Hi-Wall");
     expect(valorDaComparacao(a, "funcao")).toBe("Frio");
-    expect(valorDaComparacao(a, "capacidade")).toBe("9.000 – 12.000 BTU/h");
     expect(valorDaComparacao(a, "tensao")).toBe("127 – 220 V");
     expect(valorDaComparacao(a, "consumo")).toBe("200 – 300 kWh");
-    expect(valorDaComparacao(a, "idrs")).toBe("4,5 – 5,5");
-    expect(valorDaComparacao(a, "classe")).toBe("Classe A, Classe B");
   });
 
-  it("marca dado ausente com travessão e não muda a forma da matriz", () => {
+  it("marca dado ausente com travessão e não muda a forma do bloco", () => {
     const vazio = item({
-      tipo: null,
       funcao: null,
-      capacidadesBtu: [],
       tensoes: [],
       consumosKwh: [],
-      idrs: [],
-      classes: [],
     });
     expect(
       linhasDaComparacao([vazio]).map((linha) => linha.valores[0]),
-    ).toEqual(["—", "—", "—", "—", "—", "—", "—"]);
+    ).toEqual(["—", "—", "—"]);
   });
 
   it("alinha um valor por Aparelho, na ordem das colunas", () => {
     const linhas = linhasDaComparacao([
-      item({ id: "ap-bbbbbbbbbbbb", modelo: "Dual Inverter", idrs: [3.2] }),
+      item({ id: "ap-bbbbbbbbbbbb", funcao: "Quente/Frio" }),
       item({ id: "ap-aaaaaaaaaaaa" }),
     ]);
-    const [tipo, , , , , idrs] = linhas;
-    expect(tipo?.valores).toEqual(["Split Hi-Wall", "Split Hi-Wall"]);
-    expect(idrs?.valores).toEqual(["3,2", "5,5"]);
+    const [funcao, tensao, consumo] = linhas;
+    expect(funcao?.valores).toEqual(["Quente/Frio", "Frio"]);
+    expect(tensao?.valores).toEqual(["220 V", "220 V"]);
+    expect(consumo?.valores).toEqual(["300 kWh", "300 kWh"]);
     expect(linhas.every((linha) => linha.valores.length === 2)).toBe(true);
   });
 });
@@ -220,7 +206,7 @@ function custo(itemComparado: ItemConsulta): ResultadoCusto | null {
   });
 }
 
-describe("linhas de custo estimado da matriz de Comparação", () => {
+describe("linhas de custo estimado da Comparação", () => {
   it("são três — consumo mensal, custo mensal e custo anual — no formato da ficha", () => {
     const linhas = linhasDeCustoComparacao([custo(item())]);
 

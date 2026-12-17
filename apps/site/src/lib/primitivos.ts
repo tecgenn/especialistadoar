@@ -11,7 +11,7 @@ export type ClasseEnergetica = (typeof CLASSES_ENERGETICAS)[number];
 export interface EtiquetaDeClasse {
   /** Texto visível: `A` quando as Variantes concordam, `A – C` quando divergem. */
   texto: string;
-  /** A pior Classe do conjunto: a letra, a borda e o fundo tonal usam o tom dela. */
+  /** A pior Classe do conjunto: letra, borda, fundo lavado e texto usam o tom dela. */
   pior: ClasseEnergetica;
   /** Explicação para o `title` e para o leitor de tela. */
   explicacao: string;

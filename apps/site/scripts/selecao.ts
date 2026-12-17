@@ -253,12 +253,12 @@ export const OPCOES_PRINCIPAIS: readonly OpcaoMenu[] = [
   {
     id: "3",
     rotulo: "Aparelhos em destaque",
-    ajuda: "até 3 Aparelhos por capacidade (home e Assistente)",
+    ajuda: "até 4 Aparelhos por capacidade (home e Assistente)",
   },
   {
     id: "4",
     rotulo: "Catálogo",
-    ajuda: "até 3 Aparelhos",
+    ajuda: "até 4 Aparelhos",
   },
   {
     id: "5",
@@ -594,7 +594,7 @@ async function escolher(
       const resultado = alternarMarcado(marcados, item.id, limite);
       marcados = resultado.marcados;
       if (resultado.limiteAtingido) {
-        aviso = `Limite de ${limite} atingido: desmarque um item antes de marcar outro.`;
+        aviso = `Limite de ${limite} atingido em ${opcoes.titulo}: desmarque um item antes de marcar outro.`;
       }
       continue;
     }

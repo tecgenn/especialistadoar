@@ -71,13 +71,15 @@
   --frio-texto: #1d5b66;
   --frio-lavado: #e3eff0;
 
-  /* Classe energética: cada cor é AA sobre giz e papel. */
-  --classe-a: #1b6a4e;
-  --classe-b: #467536;
-  --classe-c: #6e691b;
-  --classe-d: #96601c;
-  --classe-e: #9f4529;
-  --classe-f: #8e2f35;
+  /* Classe energética: paleta curada de filtros.json. O lavado a 10% é o
+     fundo da etiqueta; a variante forte (65% da cor + 35% de tinta) é a borda
+     e a letra, AA sobre o lavado nas seis Classes. */
+  --classe-a: #16a34a;
+  --classe-b: #2563eb;
+  --classe-c: #bf9500;
+  --classe-d: #f97b00;
+  --classe-e: #dc2626;
+  --classe-f: #dc2626;
 
   --classe-a-lavado: color-mix(in srgb, var(--classe-a) 10%, var(--giz));
   --classe-b-lavado: color-mix(in srgb, var(--classe-b) 10%, var(--giz));
@@ -86,22 +88,22 @@
   --classe-e-lavado: color-mix(in srgb, var(--classe-e) 10%, var(--giz));
   --classe-f-lavado: color-mix(in srgb, var(--classe-f) 10%, var(--giz));
 
+  --classe-a-forte: color-mix(in srgb, var(--classe-a) 65%, var(--tinta));
+  --classe-b-forte: color-mix(in srgb, var(--classe-b) 65%, var(--tinta));
+  --classe-c-forte: color-mix(in srgb, var(--classe-c) 65%, var(--tinta));
+  --classe-d-forte: color-mix(in srgb, var(--classe-d) 65%, var(--tinta));
+  --classe-e-forte: color-mix(in srgb, var(--classe-e) 65%, var(--tinta));
+  --classe-f-forte: color-mix(in srgb, var(--classe-f) 65%, var(--tinta));
+
   /* --- Tipografia ----------------------------------------------------- */
   --fonte-interface:
     "Schibsted Grotesk Variable", "Grotesca Fallback", system-ui, sans-serif;
   --fonte-leitura: "Source Serif 4 Variable", "Serifa Fallback", Georgia, serif;
-  /* A assinatura da marca é o único lugar do Fraunces (ticket 111): H1 e
-     títulos falam a grotesca, como o resto da página. A fallback é calibrada
-     para o eixo óptico 16, o do nome assinado. */
-  --fonte-marca:
-    "Fraunces Variable", "Marca Fallback", Georgia, "Times New Roman", serif;
+  /* A assinatura da marca é a grotesca da interface (ticket 111): não há
+     família extra nem face de fallback dedicada para o nome. */
   --fonte-mono:
     "Azeret Mono Variable", "Mono Fallback", ui-monospace, SFMono-Regular,
     Menlo, monospace;
-
-  /* Eixo óptico do Fraunces: 16 no nome da marca, onde a letra alta e fina
-     seria frágil. */
-  --opsz-marca: 16;
 
   --texto-display: clamp(2.75rem, 5.2vw, 4.5rem);
   --texto-manchete: clamp(2rem, 3.2vw, 2.75rem);

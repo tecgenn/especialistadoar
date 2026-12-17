@@ -561,17 +561,31 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   background: var(--giz);
 }
 
+/* Busca na mesma linha do botão "Pesquisa avançada" (ticket 126): o rótulo
+   (só para leitor de tela) não ocupa espaço, a lupa fica dentro do campo e o
+   campo tem os mesmos 44 px do botão, então os dois dividem a linha de base. */
 .consulta .busca {
   grid-area: busca;
+  position: relative;
+  display: block;
   width: 100%;
 }
 
-/* Ícone de lupa ao lado do campo de busca (spec da Fase 12). */
+.consulta .busca input {
+  width: 100%;
+  padding-left: 40px;
+}
+
+/* Ícone de lupa dentro do campo de busca (spec da Fase 12). */
 .consulta .icone-busca {
+  position: absolute;
+  top: 50%;
+  left: 12px;
   width: 16px;
   height: 16px;
+  margin-top: -8px;
   color: var(--mudo);
-  flex-shrink: 0;
+  pointer-events: none;
 }
 
 .consulta .barra-ferramentas-acoes {
@@ -964,37 +978,13 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   font-weight: var(--peso-semi);
 }
 
-/* Chips de Classe (ticket 34/36): a cor curada (`--cor-classe`) pinta o chip
-   aceso; sem ela, o fallback por `data-classe` usa os tokens da Classe, que são
-   AA sobre giz — nenhum hex nasce no CSS (ticket 73). */
-.consulta .classes-chips button[aria-pressed="true"][data-classe="A"] {
-  --cor-classe: var(--classe-a);
-}
-
-.consulta .classes-chips button[aria-pressed="true"][data-classe="B"] {
-  --cor-classe: var(--classe-b);
-}
-
-.consulta .classes-chips button[aria-pressed="true"][data-classe="C"] {
-  --cor-classe: var(--classe-c);
-}
-
-.consulta .classes-chips button[aria-pressed="true"][data-classe="D"] {
-  --cor-classe: var(--classe-d);
-}
-
-.consulta .classes-chips button[aria-pressed="true"][data-classe="E"] {
-  --cor-classe: var(--classe-e);
-}
-
-.consulta .classes-chips button[aria-pressed="true"][data-classe="F"] {
-  --cor-classe: var(--classe-f);
-}
-
+/* Chips de Classe (ticket 34/36 + 125): o chip aceso só consome a regra única
+   de `[data-classe]` em primitivos.css — fundo lavado, borda e letra na
+   variante forte. Nenhum hex e nenhuma cor de texto nascem aqui (ticket 73). */
 .consulta .classes-chips button[aria-pressed="true"][data-classe] {
-  background: var(--cor-classe, var(--azul-frio));
-  border-color: var(--cor-classe, var(--azul-frio));
-  color: var(--giz);
+  background: var(--cor-classe-lavado, var(--giz));
+  border-color: var(--cor-classe-forte, var(--azul-frio));
+  color: var(--cor-texto-classe, var(--tinta));
 }
 
 /* Barra e painel no celular (ticket 73): a busca e o botão na primeira faixa, o
@@ -1199,6 +1189,13 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   border: 1px solid var(--linha);
   border-radius: var(--raio-sm);
   background: var(--giz);
+}
+
+.campos-com-referencia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  min-width: 0;
 }
 
 .calculadora-campos {
@@ -1421,7 +1418,8 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
 /* Tabela de Aparelhos (ticket 27; instrumento do 72): uma linha por Aparelho,
    hierarquia entre identificação (Marca, Modelo), medida (Capacidade, Consumo,
-   IDRS) e qualificação (Classe, Tipo), com o selo "Análise" na última coluna.
+   IDRS) e qualificação (Classe, Tipo). O Aparelho analisado é marcado só pela
+   linha — fundo `--foco` a 7% e barra de 3 px à esquerda (ticket 127).
 
    A tabela nunca vira cartão: abaixo de 900 px ela rola na horizontal dentro do
    `.tabela-rolagem`, com a seleção e o Modelo fixos à esquerda. `table-layout:
@@ -1531,10 +1529,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   width: 12%;
 }
 
-.consulta .tabela-aparelhos .col-analise {
-  width: 6rem;
-}
-
 /* Densidade: o respiro horizontal entre colunas é o mínimo que separa os dados
    sem encostar. O vertical mantém a linha em ~52 px no desktop. */
 .consulta .tabela-aparelhos th,
@@ -1559,9 +1553,9 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   background: color-mix(in srgb, var(--azul-frio) 4%, var(--giz));
 }
 
-/* Cabeçalho: mono maiúsculo sobre papel, hairline de 1 px embaixo. Grudado no
-   topo da página; as colunas fixas sobem uma camada para o canto não se
-   sobrepor. Alvo de ordenação de 44 px. */
+/* Cabeçalho: mono maiúsculo sobre cinza (`--mineral` a 60% sobre `--giz`),
+   hairline de 1 px embaixo. Grudado no topo da página; as colunas fixas sobem
+   uma camada para o canto não se sobrepor. Alvo de ordenação de 44 px. */
 .consulta .tabela-aparelhos thead th {
   position: sticky;
   /* Logo abaixo do cabeçalho global (ticket 111) e da barra de ferramentas
@@ -1574,7 +1568,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   );
   z-index: 2;
   padding: 0;
-  background: var(--papel);
+  background: color-mix(in srgb, var(--mineral) 60%, var(--giz));
   color: var(--mudo);
   font-family: var(--fonte-mono);
   font-size: var(--texto-rotulo);
@@ -1895,18 +1889,15 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   line-height: 1.2;
 }
 
-/* Classe e Tipo qualificam: a Classe é a etiqueta do primitivo (letra em mono,
-   cor da classe, fundo tonal) e o Tipo lê em mudo. Nenhuma das duas usa cor
-   sozinha como sinal. */
+/* Classe e Tipo qualificam: a Classe é a etiqueta do primitivo (letra em mono
+   na variante forte, fundo lavado e borda na mesma variante) e o Tipo lê em
+   mudo. Nenhuma das duas usa cor sozinha como sinal. */
 .consulta .tabela-aparelhos td[data-campo="classe"],
-.consulta .tabela-aparelhos th[data-campo="classe"],
-.consulta .tabela-aparelhos td[data-campo="analise"],
-.consulta .tabela-aparelhos th[data-campo="analise"] {
+.consulta .tabela-aparelhos th[data-campo="classe"] {
   text-align: center;
 }
 
-.consulta .tabela-aparelhos th[data-campo="classe"] button,
-.consulta .tabela-aparelhos th[data-campo="analise"] button {
+.consulta .tabela-aparelhos th[data-campo="classe"] button {
   justify-content: center;
 }
 
@@ -1969,7 +1960,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 .consulta .tabela-aparelhos thead [data-campo="selecao"],
 .consulta .tabela-aparelhos thead [data-campo="modelo"] {
   z-index: 3;
-  background: var(--papel);
+  background: color-mix(in srgb, var(--mineral) 60%, var(--giz));
 }
 
 /* O canto fixo do cabeçalho precisa cobrir tanto a zebra quanto o conteúdo que
@@ -1982,57 +1973,19 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 /* O fio transparente na primeira coluna mantém as colunas alinhadas quando uma
    linha analisada ganha o marcador. */
 .consulta .tabela-aparelhos tbody td:first-child {
-  border-inline-start: 2px solid transparent;
+  border-inline-start: 3px solid transparent;
 }
 
-/* Linha do analisado (ticket 44; instrumento do 72): marcador ciano de 2 px no
-   fio esquerdo da linha e um fundo levemente lavado — sem puxar a linha para o
-   topo e sem virar um grupo à parte. O marcador fica na célula fixa, então
-   acompanha a rolagem horizontal. */
+/* Linha do analisado (ticket 44; instrumento do 72; só a linha desde o 127):
+   marcador ciano de 3 px no fio esquerdo da linha e um fundo lavado a 7% — sem
+   puxar a linha para o topo, sem selo, ícone ou coluna. O marcador fica na
+   célula fixa, então acompanha a rolagem horizontal. */
 .consulta .tabela-aparelhos tbody tr.linha-analisado td {
-  background: color-mix(in srgb, var(--foco) 6%, var(--giz));
+  background: color-mix(in srgb, var(--foco) 7%, var(--giz));
 }
 
 .consulta .tabela-aparelhos tbody tr.linha-analisado td:first-child {
-  border-inline-start: 2px solid var(--foco);
-}
-
-/* Selo "Análise" (ticket 44, na coluna própria desde o 72): etiqueta de
-   contorno em ciano de texto, discreta na última coluna. O tooltip traz só o
-   título da Análise. */
-.consulta .analisado-selo {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-.consulta .analisado-etiqueta {
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.5rem;
-  padding: 0.05rem 0.4rem;
-  border: 1px solid color-mix(in srgb, var(--foco) 45%, var(--linha));
-  border-radius: var(--raio-xs);
-  background: transparent;
-  color: var(--foco-texto);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-  font-weight: var(--peso-medio);
-  letter-spacing: 0.04em;
-  text-decoration: none;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.consulta a.analisado-etiqueta:hover {
-  border-color: var(--foco);
-  background: var(--foco-lavado);
-  color: var(--foco-texto);
-}
-
-.consulta a.analisado-etiqueta:focus-visible {
-  outline: 2px solid var(--foco);
-  outline-offset: 2px;
+  border-inline-start: 3px solid var(--foco);
 }
 
 /* Dock de seleção para comparar (tickets 51 e 74): a barra escura de tinta
@@ -2209,7 +2162,9 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
 .catalogo-destaques-cartoes > li {
   display: flex;
+  justify-content: center;
   min-width: 0;
+  margin-block: 0;
 }
 
 @media (min-width: 40rem) {
@@ -2224,7 +2179,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   }
 
   .catalogo-destaques-cartoes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -2249,48 +2204,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   .consulta .tabela-aparelhos th,
   .consulta .tabela-aparelhos td {
     padding-block: 0.4rem;
-  }
-}
-
-/* O tooltip do selo abre para a esquerda, porque o selo vive na última coluna. */
-/* Tooltip do selo: aparece no hover, foco e toque. */
-.consulta .analisado-tooltip {
-  position: absolute;
-  bottom: 120%;
-  right: 0;
-  max-width: 20rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.375rem;
-  background: var(--texto);
-  color: #fff;
-  font-size: 0.8rem;
-  font-weight: 400;
-  white-space: normal;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
-  z-index: 10;
-}
-
-.consulta .analisado-tooltip::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  right: 1rem;
-  border: 0.4rem solid transparent;
-  border-top-color: var(--texto);
-}
-
-.consulta .analisado-selo:hover .analisado-tooltip,
-.consulta .analisado-link:focus + .analisado-tooltip,
-.consulta .analisado-selo:focus-within .analisado-tooltip {
-  opacity: 1;
-}
-
-/* No celular, o tooltip precisa de espaço — e nunca estica a página. */
-@media (max-width: 40rem) {
-  .consulta .analisado-tooltip {
-    max-width: min(16rem, 70vw);
   }
 }
 
@@ -2402,9 +2315,9 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .ficha-status[data-situacao="Ativo"] {
-  border-color: var(--classe-a);
+  border-color: var(--classe-a-forte);
   background: var(--classe-a-lavado);
-  color: var(--classe-a);
+  color: var(--classe-a-forte);
 }
 
 /* Nota de método do datasheet: linhas da tabela, sempre em mono. */
@@ -3516,12 +3429,12 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .assistente-erro {
-  color: var(--classe-f);
+  color: var(--classe-f-forte);
 }
 
 .assistente-bloqueio {
   margin: 0;
-  color: var(--classe-f);
+  color: var(--classe-f-forte);
   font-family: var(--fonte-mono);
   font-size: var(--texto-pequeno);
   line-height: var(--entrelinha-pequena);
@@ -3695,15 +3608,15 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .assistente-confianca[data-confianca="alta"] {
-  --cor-confianca: var(--classe-a);
+  --cor-confianca: var(--classe-a-forte);
 }
 
 .assistente-confianca[data-confianca="media"] {
-  --cor-confianca: var(--classe-c);
+  --cor-confianca: var(--classe-c-forte);
 }
 
 .assistente-confianca[data-confianca="baixa"] {
-  --cor-confianca: var(--classe-f);
+  --cor-confianca: var(--classe-f-forte);
 }
 
 .assistente-explicacao {
@@ -3827,8 +3740,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 .assistente-analisados-lista {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  justify-content: start;
-  gap: var(--esp-3);
+  gap: var(--esp-5);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -3836,19 +3748,21 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
 @media (min-width: 40rem) {
   .assistente-analisados-lista {
-    grid-template-columns: repeat(2, minmax(0, 26rem));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 64rem) {
   .assistente-analisados-lista {
-    grid-template-columns: repeat(3, minmax(0, 26rem));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 .assistente-analisados-lista > li {
   display: flex;
+  justify-content: center;
   min-width: 0;
+  margin-block: 0;
 }
 
 .assistente-analisados-tabela {
@@ -4168,9 +4082,10 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   letter-spacing: var(--tracking-unidade);
 }
 
-/* Trilho e preenchimento em camadas: o controle nativo fica transparente por
-   cima, então não há gradiente nem pseudo-trilho de navegador diferente. As
-   marcas da régua são a cada 4 m², com os extremos em traço mais alto. */
+/* Trilho e preenchimento em camadas: o trilho pontilhado fica no fundo, o
+   preenchimento em gradiente cobre o pontilhado só até a alça e o input
+   nativo fica transparente por cima, com só a alça desenhada. As marcas da
+   régua são a cada 4 m², com os extremos em traço mais alto. */
 .hero-area-trilho {
   position: relative;
   display: flex;
@@ -4183,17 +4098,26 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   position: absolute;
   inset-inline: 0;
   top: 50%;
-  height: 1px;
-  background: var(--linha);
+  z-index: 1;
+  height: 3px;
+  border-top: 3px dotted var(--grafite);
+  transform: translateY(-50%);
 }
 
+/* A faixa de 5 px tem fundo giz opaco e o gradiente de 3 px centrado: a base
+   tira o pontilhado do caminho das bordas antialias do gradiente, que antes
+   deixavam os pontos vazarem por cima e por baixo. */
 .hero-area-preenchimento {
   position: absolute;
   left: 0;
   top: 50%;
-  z-index: 0;
-  height: 2px;
-  background: var(--azul-frio);
+  z-index: 3;
+  height: 5px;
+  background-color: var(--giz);
+  background-image: linear-gradient(90deg, var(--brisa), var(--azul-frio));
+  background-size: 100% 3px;
+  background-position: center;
+  background-repeat: no-repeat;
   transform: translateY(-50%);
   transition: width 120ms var(--curva);
 }
@@ -4201,7 +4125,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 .hero-area-marcas {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
 }
 
@@ -4219,16 +4143,19 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   height: 11px;
   background: var(--grafite);
 }
-
 .hero-area-campo {
   position: relative;
-  z-index: 2;
+  z-index: 4;
   width: 100%;
   height: 44px;
   margin: 0;
   appearance: none;
   background: transparent;
   cursor: pointer;
+  /* Só a alça é desenhada no input; o trilho e o gradiente ficam na camada
+     de baixo (veja `.hero-area-trilho`), iguais em WebKit e Firefox. */
+  --hero-alca: 34px;
+  --hero-largura-alca: 16px;
 }
 
 .hero-area-campo::-webkit-slider-runnable-track {
@@ -4236,15 +4163,15 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   background: transparent;
 }
 
-/* O marcador é o detalhe de brisa do console: preenchimento frio com o
-   contorno azul-frio, que sustenta o alvo sobre o giz. */
+/* Alça vertical de 16 × 34 px, borda de 2 px em azul-frio e interior em
+   brisa (combinando com os chips "Incidência de sol"), raio de 6 px. */
 .hero-area-campo::-webkit-slider-thumb {
   appearance: none;
-  width: 18px;
-  height: 18px;
-  margin-top: 13px;
+  width: var(--hero-largura-alca);
+  height: var(--hero-alca);
+  margin-top: calc(var(--hero-alca) / 2 - 13px);
   border: 2px solid var(--azul-frio);
-  border-radius: 50%;
+  border-radius: 6px;
   background: var(--brisa);
 }
 
@@ -4254,11 +4181,28 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .hero-area-campo::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+  width: var(--hero-largura-alca);
+  height: var(--hero-alca);
   border: 2px solid var(--azul-frio);
-  border-radius: 50%;
+  border-radius: 6px;
   background: var(--brisa);
+}
+
+/* Valor numa pílula azul-frio, texto branco em mono tabular. O texto é o
+   de hoje (o mesmo `formatarNumero` e a mesma unidade), só muda de forma. */
+.hero-area-valor-pilula {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: var(--azul-frio);
+  color: var(--giz);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .hero-area-limites {
@@ -4525,32 +4469,29 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   }
 
   /* O cartão é a única peça do hero que só existe no desktop: abaixo de 64 rem
-     ele não ocupa espaço nem baixa a foto. Largura máxima de 22 rem para não
-     competir com o console. O cartão estica para preencher a linha da sobra,
-     então a borda inferior dele fecha exatamente na borda inferior do console,
-     qualquer que seja a altura que o console pedir. A superfície fica no
-     contêiner, parada durante a troca: os itens empilhados só cruzam `opacity`
-     e o campo escuro não aparece no meio do crossfade. Os itens são absolutos
-     (e não mais empilhados na grade) para não contribuírem com a altura da
-     linha: quem manda na altura é o console, e o cartão se ajusta a ela. */
+     ele não ocupa espaço nem baixa a foto. Largura máxima de 20 rem para não
+     competir com o console; usa o mesmo Cartão de Aparelho `compacto` da
+     vitrine, com a superfície mineral e o quadro de 84 px. O cartão estica para
+     preencher a linha da sobra, então a borda inferior dele fecha exatamente na
+     borda inferior do console, qualquer que seja a altura que o console pedir.
+     Os itens são absolutos (e não mais empilhados na grade) para não
+     contribuírem com a altura da linha: quem manda na altura é o console, e o
+     cartão se ajusta a ela. */
   .home-hero-cartao {
     grid-area: cartao;
     position: relative;
     display: grid;
     align-self: stretch;
     width: 100%;
-    max-width: 22rem;
+    max-width: 20rem;
     min-height: 0;
-    overflow: hidden;
-    background: var(--giz);
-    border: 1px solid var(--linha);
-    border-radius: var(--raio-lg);
   }
 
   .home-hero-cartao-item {
     position: absolute;
     inset: 0;
     display: flex;
+    align-items: flex-end;
     min-width: 0;
     min-height: 0;
     opacity: 0;
@@ -4559,6 +4500,13 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     transition:
       opacity 180ms var(--curva),
       visibility 0s 180ms;
+  }
+
+  /* O cartão do hero tem a altura natural do cartão da home: o container
+     estica até a borda inferior do console e ancora o cartão pelo pé, sem
+     esticar a placa nem abrir vão entre os blocos. */
+  .home-hero-cartao-item > .cartao-aparelho {
+    height: auto;
   }
 
   /* O atributo `hidden` continua no HTML sem JS (e no primeiro render); a
@@ -4576,35 +4524,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
       visibility 0s 0s;
   }
 
-  .home-hero-cartao .cartao-aparelho {
-    padding: var(--esp-4);
-    gap: var(--esp-3);
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-    min-height: 0;
-  }
-
-  /* A foto é a única peça elástica do cartão do hero: cede altura quando o
-     console é mais baixo (o cartão fecha na mesma linha dele) e a devolve
-     quando sobra espaço, sem passar do quadro da vitrine. A placa, as ações e
-     a faixa da Oferta mantêm a altura da placa de dados. */
-  .home-hero-cartao .cartao-aparelho-foto {
-    flex: 1 1 auto;
-    height: auto;
-    min-height: 0;
-    max-height: clamp(9rem, 34vw, 11rem);
-    padding: var(--esp-2);
-  }
-
-  /* O `<picture>` do hero acompanha o quadro elástico; sem isto a imagem
-     manteria a altura natural e seria cortada quando o quadro encolhe. */
-  .home-hero-cartao .cartao-aparelho-foto picture {
-    display: flex;
-    width: 100%;
-    height: 100%;
-  }
-
   /* O esmaecido é do material — foto, quadro e faixa —, nunca do texto: a
      placa e os botões continuam com o contraste e a operabilidade do cartão. */
   .home-hero-cartao--esmaecido .cartao-aparelho-foto {
@@ -4615,11 +4534,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     opacity: 0.45;
   }
 
-  .home-hero-cartao--esmaecido .cartao-aparelho-oferta {
-    background: var(--mineral);
-  }
-
-  .home-hero-cartao--esmaecido .cartao-aparelho-oferta .loja-marca {
+  .home-hero-cartao--esmaecido .cartao-aparelho-oferta-loja .loja-marca {
     opacity: 0.45;
   }
 
@@ -4627,13 +4542,20 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     background: var(--mineral);
   }
 
-  .home-hero-cartao--esmaecido
-    .cartao-aparelho-oferta:hover
-    .cartao-aparelho-oferta-cta,
-  .home-hero-cartao--esmaecido
-    .cartao-aparelho-oferta:focus-visible
-    .cartao-aparelho-oferta-cta {
+  .home-hero-cartao--esmaecido .cartao-aparelho-oferta-cta:hover,
+  .home-hero-cartao--esmaecido .cartao-aparelho-oferta-cta:focus-visible {
+    border-color: var(--linha);
     background: var(--mineral);
+    color: var(--tinta);
+  }
+
+  .home-hero-cartao--esmaecido
+    .cartao-aparelho-oferta-cta:hover
+    .cartao-aparelho-oferta-icone,
+  .home-hero-cartao--esmaecido
+    .cartao-aparelho-oferta-cta:focus-visible
+    .cartao-aparelho-oferta-icone {
+    color: var(--azul-frio);
   }
 
   /* Duas linhas fixas, cada uma num mask próprio: o título sobe de baixo do
@@ -4896,13 +4818,12 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   margin-block-start: var(--esp-5);
 }
 
-/* Cartões iguais: 1 coluna no celular, até 2 a partir de 640 px e até 3 a
-   partir de 1024 px. Cada cartão ocupa no máximo 26rem e a fileira fica
-   alinhada à esquerda — com um cartão só, ele não estica para a linha inteira. */
+/* Cartões iguais (ticket 129): 1 coluna abaixo de 640 px, 2 de 640 a 1023 px e
+   4 a partir de 1024 px. Cada cartão tem teto de 20rem e fica centralizado na
+   célula da grade — em 1920 px ele não estica. */
 .home-destaques-cartoes {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  justify-content: start;
   align-items: stretch;
   gap: var(--esp-5);
   margin: 0;
@@ -4912,81 +4833,128 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
 @media (min-width: 40rem) {
   .home-destaques-cartoes {
-    grid-template-columns: repeat(2, minmax(0, 26rem));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 64rem) {
   .home-destaques-cartoes {
-    grid-template-columns: repeat(3, minmax(0, 26rem));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 .home-destaque-cartao {
   display: flex;
+  justify-content: center;
   min-width: 0;
   margin-block: 0;
 }
 
-/* O cartão é uma caixa de giz com hairline e raio de painel (14 px), sem
-   sombra. A revisão do #114 o deixou compacto: o resumo da Análise saiu, o
-   título desceu um degrau e o padding é 16/16/24 px. O cartão não é mais
-   clicável — as ações são botões próprios —, então não há hover de borda nem
-   zoom na foto. */
+/* O cartão é a superfície mineral do sistema sobre o papel: caixa com
+   hairline e raio de painel (14 px), sem sombra. A revisão do #114 o deixou
+   compacto: o resumo da Análise saiu, o título desceu um degrau e o padding é
+   12 px em todos os formatos. O cartão não é mais clicável — as ações são
+   botões próprios —, então não há hover de borda nem zoom na foto. */
 .cartao-aparelho {
   display: flex;
   flex-direction: column;
   gap: var(--esp-4);
   width: 100%;
   height: 100%;
-  padding: var(--esp-5);
-  background: var(--giz);
+  padding: var(--esp-4);
+  background: var(--mineral);
   border: 1px solid var(--linha);
   border-radius: var(--raio-lg);
 }
 
-@media (min-width: 64rem) {
-  .cartao-aparelho {
-    padding: var(--esp-6);
-  }
+/* Os formatos (ticket 119). `compacto` é o cartão da vitrine da home, do hero e
+   do Assistente, com foto quadrada de 84 px ao lado da marca e do modelo.
+   `retangular` é o cartão denso do catálogo (ticket 130), sem foto, com
+   cabeçalho de marca e modelo, a mesma placa 2×2, as ações em escala densa e a
+   faixa da Oferta, sem repetir o título nem o selo da Análise. O `slot` é o da
+   Comparação: sem foto, com a placa e as ações e, no fim do cartão, o conteúdo
+   da página hospedeira (custo, "Trocar" e "Remover"). */
+.cartao-aparelho--retangular {
+  gap: var(--esp-3);
+  max-width: 20rem;
+  padding: var(--esp-4);
 }
 
-/* Os formatos (ticket 119). `retrato` é o cartão da vitrine da home, com foto
-   no quadro. `retangular` e `slot` nunca têm foto: começam na placa e não
-   reservam quadro. O `retangular` é sempre uma coluna — placa, as duas ações e
-   a faixa da Oferta empilhadas, sem repetir o título nem o selo da Análise. A
-   divisão horizontal que existia a partir de 768 px saiu no ticket 123: na
-   grade de três colunas do catálogo o cartão cai para ~292 px e a coluna da
-   direita não cabia, o texto do modelo quebrava letra a letra e a faixa da
-   Oferta vazava do cartão. O `slot` é compacto e recebe o conteúdo da página
-   hospedeira (custo, "Trocar" e "Remover" na Comparação) no fim do cartão. */
-.cartao-aparelho--retangular,
 .cartao-aparelho--slot {
   gap: var(--esp-3);
   padding: var(--esp-4);
 }
 
-/* Com uma ação só (sem Análise), "Ver ficha técnica" ocupa a linha inteira em
-   vez de dividir o espaço com um vão reservado. */
-.cartao-aparelho-acoes--unica {
-  grid-template-columns: minmax(0, 1fr);
+/* O formato compacto (ticket 129, formato C): foto quadrada de 84 px ao lado
+   da marca e do modelo, placa 2×2 com os quatro dados técnicos, as duas ações
+   e a faixa da Oferta no pé. A grade do cartão separa foto e identificação na
+   primeira linha e empilha o resto. */
+.cartao-aparelho--compacto {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-areas:
+    "foto ident"
+    "placa placa"
+    "acoes acoes"
+    "ofertas ofertas";
+  gap: var(--esp-4);
+  max-width: 20rem;
+  padding: var(--esp-4);
 }
 
-/* A foto vive num quadro de tamanho fixo, independente da proporção do
+.cartao-aparelho-ident {
+  grid-area: ident;
+  align-self: center;
+  display: grid;
+  gap: var(--esp-2);
+  min-width: 0;
+}
+
+/* O cabeçalho dos formatos sem foto: a marca (logotipo ou texto) acima do
+   modelo, como a primeira linha da ficha. A altura mínima alinha a placa entre
+   cartões da mesma linha. */
+.cartao-aparelho-cabeca {
+  display: grid;
+  gap: var(--esp-2);
+  align-content: start;
+  min-height: 46px;
+  min-width: 0;
+}
+
+.cartao-aparelho-modelo {
+  margin: 0;
+  color: var(--grafite);
+  font-family: var(--fonte-interface);
+  font-size: 0.8125rem;
+  font-weight: var(--peso-medio);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* A foto vive num quadro quadrado de 84 px, independente da proporção do
    arquivo: o cartão não muda de altura quando chega uma imagem nova. As fotos
-   atuais têm recortes diferentes (uma panorâmica, outra quase quadrada); até o
-   reexporte num padrão único, `contain` mostra a foto inteira em vez de cortar
-   o aparelho, e o fundo giz apaga a emenda do fundo branco da foto. */
+   atuais têm recortes diferentes; `contain` mostra a foto inteira em vez de
+   cortar o aparelho, e o fundo giz apaga a emenda do fundo branco da foto. */
 .cartao-aparelho-foto {
+  grid-area: foto;
+  align-self: center;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: clamp(9rem, 34vw, 11rem);
-  padding: var(--esp-3);
+  width: 84px;
+  height: 84px;
+  padding: var(--esp-2);
   overflow: hidden;
   border: 1px solid var(--linha);
   border-radius: var(--raio-sm);
   background: var(--giz);
+}
+
+.cartao-aparelho-foto picture {
+  display: flex;
+  width: 100%;
+  height: 100%;
 }
 
 .cartao-aparelho-foto img {
@@ -4996,114 +4964,136 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   object-fit: contain;
 }
 
-/* A placa de dados no centro do cartão: fundo mineral (a superfície de dado do
-   sistema), raio de 4 px e os pares rótulo/valor em mono, como a ficha. A
-   grade fixa as linhas — marca, modelo, capacidade e o par IDRS/Classe —, e o
-   modelo reserva duas linhas, de modo que os dois cartões tenham a mesma
-   altura em qualquer largura, mesmo com nomes de tamanhos diferentes. */
-.cartao-aparelho-placa {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: baseline;
-  gap: var(--esp-3) var(--esp-4);
-  margin: 0;
-  padding: var(--esp-4);
-  background: var(--mineral);
-  border-radius: var(--raio-sm);
-  font-family: var(--fonte-mono);
+/* O logotipo da marca não tem altura fixa (ticket 128): a área óptica vem do
+   contrato e chega ao `<img>` em `width` e `height` inline, o mesmo peso para
+   o wordmark largo e para o estreito. Sem SVG, o nome em texto é a marca em
+   caixa alta, peso 700 e tinta, mais forte que o modelo em peso 500 e grafite. */
+.cartao-aparelho-ident .marca-logo,
+.cartao-aparelho-cabeca .marca-logo {
+  max-width: 100%;
 }
 
-.cartao-aparelho-dado {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--esp-2);
-  min-width: 0;
-}
-
-/* Marca, modelo e capacidade ocupam a largura toda; IDRS e Classe fecham a
-   placa na mesma linha. */
-.cartao-aparelho-dado--marca,
-.cartao-aparelho-dado--modelo,
-.cartao-aparelho-dado--capacidade {
-  grid-column: 1 / -1;
-}
-
-.cartao-aparelho-dado--marca {
-  align-items: center;
-}
-
-.cartao-aparelho-dado--classe {
-  justify-self: end;
-}
-
-/* O logotipo da marca fica numa caixa fixa (60 × 20 px): os `viewBox` oficiais
-   vão de 2,4:1 (LG) a 5,9:1 (Samsung), e era essa proporção que fazia a
-   Samsung parecer maior. A caixa iguala a largura ocupada e alinha o modelo
-   seguinte na mesma coluna nos dois cartões. */
-.cartao-aparelho-dado--marca .marca-logo {
-  width: 60px;
-  height: 20px;
-}
-
-.cartao-aparelho-dado--marca .marca-logo-imagem {
-  width: 100%;
-  height: 100%;
+.cartao-aparelho-ident .marca-logo-imagem,
+.cartao-aparelho-cabeca .marca-logo-imagem {
+  max-width: 100%;
   object-fit: contain;
   object-position: left center;
 }
 
-/* O modelo fica com o rótulo acima do valor e ocupa a largura inteira da
-   placa: assim o serial de 23 a 31 caracteres cabe numa linha em todas as
-   larguras (224 px na placa de um cartão de 320 px) e não quebra no meio do
-   número. */
-.cartao-aparelho-dado--modelo {
+.cartao-aparelho-ident .marca-logo-fallback,
+.cartao-aparelho-cabeca .marca-logo-fallback {
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  color: var(--tinta);
+  text-transform: uppercase;
+}
+
+/* A placa 2×2 de dados técnicos: células giz separadas por hairline de 1 px
+   sobre a superfície mineral do cartão, com o par rótulo/valor em mono, como
+   a ficha. Vale para os três formatos. */
+.cartao-aparelho-placa {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--linha);
+  font-family: var(--fonte-mono);
+}
+
+.cartao-aparelho-dado {
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 0;
+  min-width: 0;
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--giz);
 }
 
 .cartao-aparelho-dado dt {
   flex: none;
   color: var(--grafite);
-  font-size: var(--texto-rotulo);
+  font-size: 0.6875rem;
   letter-spacing: var(--tracking-rotulo);
   line-height: var(--entrelinha-rotulo);
   text-transform: uppercase;
 }
 
 .cartao-aparelho-dado dd {
-  margin: 0;
+  margin: var(--esp-1) 0 0;
   min-width: 0;
   color: var(--tinta);
-  font-size: var(--texto-pequeno);
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   line-height: var(--entrelinha-pequena);
   overflow-wrap: anywhere;
 }
 
+/* A etiqueta de Classe no cartão usa a mesma cor da tabela, num tamanho
+   adequado à célula da placa. */
+.cartao-aparelho .etiqueta-classe {
+  min-width: 1.5rem;
+  padding: 1px 5px;
+  border-width: 1px;
+  font-size: 0.6875rem;
+}
+
+.cartao-aparelho--compacto .cartao-aparelho-placa {
+  grid-area: placa;
+}
+
+.cartao-aparelho--compacto .cartao-aparelho-acoes {
+  grid-area: acoes;
+  align-self: end;
+}
+
+.cartao-aparelho--compacto .cartao-aparelho-ofertas {
+  grid-area: ofertas;
+  margin-top: 0;
+}
+
 /* As duas ações de leitura, lado a lado e do mesmo peso: botão secundário do
-   sistema (hairline, giz) com hover que tinge o fundo de mineral e escurece a
-   borda — nunca papel, que some sobre o giz. */
+   sistema (giz, borda tinta/linha, raio de 8 px e sombra de 1 px) com hover que
+   tinge o fundo de mineral e escurece a borda. */
 .cartao-aparelho-acoes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--esp-3);
 }
 
+.cartao-aparelho--retangular .cartao-aparelho-acoes {
+  margin-top: auto;
+}
+
+/* Com uma ação só (sem Análise), "Ver ficha técnica" ocupa a linha inteira em
+   vez de dividir o espaço com um vão reservado. */
+.cartao-aparelho-acoes--unica {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .cartao-aparelho-acao {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  min-height: 40px;
   /* 4 px de padding lateral no celular: com dois botões iguais de 44 px na
      largura de 320 px, é o que mantém "Ver ficha técnica" numa linha só. */
   padding: var(--esp-2);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-xs);
+  border: 1px solid color-mix(in srgb, var(--tinta) 28%, var(--linha));
+  border-radius: var(--raio-md);
+  background: var(--giz);
+  box-shadow: 0 1px 0 rgb(8 42 69 / 6%);
   color: var(--tinta);
   font-family: var(--fonte-interface);
-  font-size: var(--texto-pequeno);
-  font-weight: var(--peso-medio);
+  font-size: 0.8125rem;
+  font-weight: 600;
   line-height: var(--entrelinha-rotulo);
   text-align: center;
   text-decoration: none;
@@ -5123,12 +5113,13 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   outline-offset: 2px;
 }
 
-/* A faixa da Oferta ocupa a largura do cartão e desce para a base, alinhando
-   os rodapés da fileira: badge da loja à esquerda e "Ver oferta" à direita,
-   justificados com `space-between` dentro de um único link. */
+/* A faixa da Oferta V1 (ticket 128) ocupa a largura do cartão e desce para a
+   base: hairline no topo, badge da loja à esquerda e "Ver oferta" à direita,
+   cada um como link próprio para o mesmo destino. O badge não é decorativo e
+   não fica aninhado no botão. */
 .cartao-aparelho-ofertas {
   display: grid;
-  gap: var(--esp-2);
+  gap: var(--esp-3);
   margin: auto 0 0;
   padding: 0;
   list-style: none;
@@ -5138,70 +5129,161 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: nowrap;
   gap: var(--esp-3);
-  min-height: 56px;
-  padding: var(--esp-2) var(--esp-3);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-sm);
-  background: var(--papel);
+  padding-block-start: var(--esp-3);
+  border-top: 1px solid var(--linha);
+}
+
+.cartao-aparelho-oferta-loja {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  max-width: 50%;
+  min-height: 36px;
+  border-radius: var(--raio-md);
   text-decoration: none;
-  transition:
-    border-color var(--mov-hover) var(--curva),
-    background-color var(--mov-hover) var(--curva);
 }
 
-.cartao-aparelho-oferta:hover {
-  border-color: var(--tinta);
+.cartao-aparelho-oferta-loja .loja-marca {
+  min-height: 36px;
+  padding: 0 var(--esp-2);
+  border-radius: var(--raio-sm);
 }
 
-.cartao-aparelho-oferta:focus-visible {
+.cartao-aparelho-oferta-loja .loja-logo {
+  height: 20px;
+}
+
+.cartao-aparelho-oferta-loja:hover .loja-logo {
+  opacity: 0.8;
+}
+
+.cartao-aparelho-oferta-loja:focus-visible {
   outline: 2px solid var(--foco);
   outline-offset: 2px;
 }
 
-/* O badge da loja cresce um degrau (logo de 20 px) e assume a mesma altura do
-   botão — 44 px, o alvo do sistema —, para o fundo colorido fechar rente ao
-   fundo de "Ver oferta" e a faixa ler como um par. */
-.cartao-aparelho-oferta .loja-marca {
-  min-height: 44px;
-  padding: 0 var(--esp-3);
-}
-
-.cartao-aparelho-oferta .loja-logo {
-  height: 20px;
-}
-
-/* "Ver oferta" é a única ação preenchida do cartão e usa a brisa da capa —
-   preenchimento de brisa com a tinta por cima, o mesmo par do chip ativo do
-   console —, em vez do azul-frio escuro do botão primário. A brisa dá o
-   destaque comercial sem sombra, pill nem cor de urgência, e o hover aprofunda
-   a mistura com o azul-frio. O ícone é a etiqueta de preço desenhada, no mesmo
-   traço de 1,8 px, substituindo a seta pequena. */
+/* O botão "Ver oferta" é neutro em repouso — claro, para o badge escuro da
+   Amazon não se perder ao lado — e assume o azul-frio com texto branco no
+   hover e no foco (6,02:1). A seta à direita é o único ícone. */
 .cartao-aparelho-oferta-cta {
   display: inline-flex;
   align-items: center;
   gap: var(--esp-2);
-  min-height: 44px;
-  padding-inline: var(--esp-4);
-  border-radius: var(--raio-xs);
-  background: var(--brisa);
+  min-height: 36px;
+  padding-inline: var(--esp-3);
+  border: 1px solid color-mix(in srgb, var(--tinta) 28%, var(--linha));
+  border-radius: var(--raio-md);
+  background: var(--giz);
+  box-shadow: 0 1px 0 rgb(8 42 69 / 6%);
   color: var(--tinta);
   font-family: var(--fonte-interface);
-  font-size: var(--texto-ui);
-  font-weight: var(--peso-semi);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.1;
   white-space: nowrap;
-  transition: background-color var(--mov-hover) var(--curva);
+  text-decoration: none;
+  transition:
+    border-color var(--mov-hover) var(--curva),
+    background-color var(--mov-hover) var(--curva),
+    color var(--mov-hover) var(--curva);
 }
 
-.cartao-aparelho-oferta:hover .cartao-aparelho-oferta-cta,
-.cartao-aparelho-oferta:focus-visible .cartao-aparelho-oferta-cta {
-  background: color-mix(in srgb, var(--brisa) 66%, var(--azul-frio));
+.cartao-aparelho-oferta-cta:hover,
+.cartao-aparelho-oferta-cta:focus-visible {
+  border-color: var(--azul-frio);
+  background: var(--azul-frio);
+  color: #fff;
+}
+
+.cartao-aparelho-oferta-cta:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
 }
 
 .cartao-aparelho-oferta-icone {
   flex: none;
   width: 18px;
   height: 18px;
+  color: var(--azul-frio);
+  transition: color var(--mov-hover) var(--curva);
+}
+
+.cartao-aparelho-oferta-cta:hover .cartao-aparelho-oferta-icone,
+.cartao-aparelho-oferta-cta:focus-visible .cartao-aparelho-oferta-icone {
+  color: #fff;
+}
+
+/* O cartão denso do catálogo (ticket 130) usa a mesma estrutura com alvos,
+   fontes e respiro menores: cabeçalho, placa 2×2 compacta, ações de 34 px,
+   badge de 15 px e CTA de 32 px. */
+.cartao-aparelho--retangular .cartao-aparelho-dado {
+  padding: var(--esp-2) var(--esp-3);
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-dado dt {
+  font-size: 0.625rem;
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-dado dd {
+  font-size: 0.75rem;
+}
+
+.cartao-aparelho--retangular .etiqueta-classe {
+  min-width: 1.25rem;
+  padding: 1px 4px;
+  font-size: 0.625rem;
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-acao {
+  min-height: 34px;
+  padding: var(--esp-1) var(--esp-2);
+  font-size: 0.75rem;
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-oferta {
+  padding-block-start: var(--esp-2);
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-oferta-loja {
+  min-height: 32px;
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-oferta-loja .loja-marca {
+  min-height: 32px;
+  padding: 0 6px;
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-oferta-loja .loja-logo {
+  height: 15px;
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-oferta-cta {
+  min-height: 32px;
+  padding-inline: var(--esp-3);
+  font-size: 0.75rem;
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-oferta-icone {
+  width: 16px;
+  height: 16px;
+}
+
+.cartao-aparelho--retangular .cartao-aparelho-ofertas {
+  margin-top: 0;
+}
+
+/* No celular os alvos do cartão voltam ao mínimo de 44 px, inclusive no
+   formato denso do catálogo. */
+@media (max-width: 639px) {
+  .cartao-aparelho .cartao-aparelho-acao,
+  .cartao-aparelho .cartao-aparelho-oferta-loja,
+  .cartao-aparelho .cartao-aparelho-oferta-loja .loja-marca,
+  .cartao-aparelho .cartao-aparelho-oferta-cta {
+    min-height: 44px;
+  }
 }
 
 /* O painel fecha no caminho completo da tabela: a capacidade exata, não uma
@@ -5445,202 +5527,24 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   margin-block: var(--esp-5);
 }
 
-.comparar-matriz-bloco {
-  margin-top: var(--esp-6);
-}
-
-/* O aviso de rolagem vive dentro do contêiner: assim `scroll()` mede a matriz,
-   não a página, e o texto some depois dos primeiros 24 px de deslocamento. No
-   desktop a comparação inteira cabe e ele não existe. */
-.comparar-dica {
-  display: none;
-  position: sticky;
-  left: 0;
-  width: max-content;
+.comparar-cartao-dados {
+  display: grid;
+  gap: var(--esp-1);
   margin: 0;
-  padding: var(--esp-3) var(--esp-4) var(--esp-3) 0;
-  color: var(--mudo);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-  letter-spacing: var(--tracking-unidade);
-  line-height: var(--entrelinha-rotulo);
 }
 
-/* Sem JavaScript: onde há animação dirigida por rolagem, a pista se retira
-   depois da primeira rolagem; onde não há, ela permanece. */
-@supports (animation-timeline: scroll()) {
-  .comparar-dica {
-    animation-name: comparar-dica-rolagem;
-    animation-timing-function: linear;
-    animation-fill-mode: both;
-    animation-timeline: scroll(nearest inline);
-    animation-range: 0 24px;
-  }
-
-  @keyframes comparar-dica-rolagem {
-    to {
-      opacity: 0;
-      visibility: hidden;
-    }
-  }
+.comparar-cartao-dados > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-3);
 }
 
-.comparar-matriz-rolagem {
-  --col-atributo: 9rem;
-
-  position: relative;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-color: var(--linha) transparent;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-sm);
-  background: var(--giz);
-}
-
-/* `overflow-y: clip` evita que o `overflow-x: auto` crie um scrollport
-   vertical, mantendo o `<thead>` grudado no topo da página. */
-@supports (overflow-y: clip) {
-  .comparar-matriz-rolagem {
-    overflow-y: clip;
-  }
-}
-
-.comparar-matriz {
-  width: 100%;
-  min-width: 34rem;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-family: var(--fonte-interface);
-  font-size: var(--texto-pequeno);
-  line-height: var(--entrelinha-pequena);
-}
-
-/* Com um modelo só não há o que rolar: a coluna ocupa a largura disponível. */
-.comparar-matriz[data-colunas="1"] {
-  min-width: 0;
-}
-
-.comparar-matriz th,
-.comparar-matriz td {
-  padding: var(--esp-3) var(--esp-4);
-  border-bottom: 1px solid var(--linha);
-  text-align: left;
-  vertical-align: top;
-}
-
-.comparar-matriz tbody tr:last-child th,
-.comparar-matriz tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-/* O grupo é que gruda de fato no Chrome; manter o sticky nas células cobre os
-   motores que só colam `th`. Papel opaco e a célula de atributo uma camada
-   acima para o canto não se sobrepor quando as duas direções rolam. */
-.comparar-matriz thead {
-  position: sticky;
-  top: var(--altura-cabecalho-total);
-  z-index: 2;
-}
-
-.comparar-matriz thead th {
-  position: sticky;
-  top: var(--altura-cabecalho-total);
-  z-index: 2;
-  background: var(--papel);
-  color: var(--mudo);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-  font-weight: var(--peso-medio);
-  letter-spacing: var(--tracking-rotulo);
-  line-height: var(--entrelinha-rotulo);
-  text-transform: uppercase;
-  box-shadow: inset 0 -1px 0 var(--linha);
-}
-
-.comparar-matriz thead .comparar-atributo {
-  z-index: 3;
-}
-
-/* Coluna de atributos fixa: no celular ela fica à vista enquanto as colunas
-   dos modelos rolam. Papel opaco e mono, sem cor de dado "melhor". */
-.comparar-matriz .comparar-atributo {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  width: var(--col-atributo);
-  min-width: var(--col-atributo);
-  border-right: 1px solid var(--linha);
-  background: var(--papel);
-  color: var(--mudo);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-  font-weight: var(--peso-medio);
-  letter-spacing: var(--tracking-unidade);
-  line-height: var(--entrelinha-rotulo);
-  text-transform: uppercase;
-}
-
-.comparar-matriz tbody td {
-  background: var(--giz);
-}
-
-/* Hairlines entre as colunas de modelos, sem zebra e sem tom de vitória. */
-.comparar-matriz thead th + th,
-.comparar-matriz td + td {
-  border-left: 1px solid var(--linha);
-}
-
-.comparar-matriz td {
-  color: var(--tinta);
+.comparar-cartao-dados dd {
+  margin: 0;
   font-family: var(--fonte-mono);
   font-size: var(--texto-pequeno);
+  font-weight: var(--peso-medio);
   font-variant-numeric: tabular-nums;
-}
-
-.comparar-coluna-marca {
-  display: block;
-  color: var(--mudo);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-  font-weight: var(--peso-medio);
-  letter-spacing: var(--tracking-rotulo);
-  text-transform: uppercase;
-}
-
-.comparar-coluna-modelo {
-  display: block;
-  margin-top: var(--esp-1);
-  font-family: var(--fonte-interface);
-  font-size: var(--texto-pequeno);
-  font-weight: var(--peso-semi);
-  letter-spacing: var(--tracking-apertado);
-  line-height: var(--entrelinha-apertada);
-  text-transform: none;
-  overflow-wrap: anywhere;
-}
-
-.comparar-ficha,
-.comparar-selo {
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-}
-
-.comparar-ficha {
-  display: inline-block;
-  margin-top: var(--esp-2);
-}
-
-.comparar-selo {
-  display: inline-block;
-  margin-left: var(--esp-2);
-  padding: var(--esp-1) var(--esp-3);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-xs);
-  color: var(--foco-texto);
-  font-weight: var(--peso-medio);
-  letter-spacing: var(--tracking-rotulo);
-  text-decoration: none;
-  text-transform: uppercase;
 }
 
 .comparar-nota {
@@ -5679,14 +5583,26 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   line-height: var(--entrelinha-pequena);
 }
 
+.comparar-painel-custo .campos-com-referencia {
+  gap: 0;
+}
+
 .comparar-painel-custo .calculadora-campos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 16rem));
   gap: var(--esp-2) var(--esp-5);
 }
 
+/* A referência da UF e o método leem juntos: mesma largura do painel — a
+   referência salta para fora do grid de campos — e a mesma hairline acima. */
 .comparar-painel-custo .calculadora-referencia {
-  grid-column: 1 / -1;
+  margin: var(--esp-3) 0 0;
+  padding-top: var(--esp-3);
+  border-top: 1px solid var(--linha);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  line-height: var(--entrelinha-pequena);
 }
 
 .comparar-painel-metodo {
@@ -5697,6 +5613,12 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   font-family: var(--fonte-mono);
   font-size: var(--texto-rotulo);
   line-height: var(--entrelinha-pequena);
+}
+
+/* Sufixo decorativo (h, dias): pelo restante da calculadora o padding é 40 px,
+   mas no painel da comparação o sufixo de dias (mais largo) precisa de 46 px. */
+.comparar-painel-custo .campo-entrada:has(+ .campo-sufixo) {
+  padding-inline-end: 46px;
 }
 
 .comparar-cartao-custo {
@@ -5728,34 +5650,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   font-size: var(--texto-rotulo);
 }
 
-/* Linha de seção: tinta com giz, sem qualquer tom de "melhor". O rótulo é
-   fixo à esquerda para continuar legível depois da rolagem horizontal. */
-.comparar-matriz .comparar-secao {
-  padding: 0;
-  border-bottom: 1px solid var(--linha-escura);
-  background: var(--tinta);
-  color: var(--giz);
-}
-
-.comparar-secao-rotulo {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  display: block;
-  width: max-content;
-  padding: var(--esp-3) var(--esp-4);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-  font-weight: var(--peso-medio);
-  letter-spacing: var(--tracking-rotulo);
-  line-height: var(--entrelinha-rotulo);
-  text-transform: uppercase;
-}
-
-.comparar-tbody-custo .comparar-atributo {
-  color: var(--mudo);
-}
-
 /* A frase é prosa corrida: interface, sem mono, com números tabulares. */
 .comparar-diferenca {
   margin: var(--esp-4) 0 0;
@@ -5780,10 +5674,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 @media (max-width: 40rem) {
   .comparar-painel-custo .calculadora-campos {
     grid-template-columns: 1fr;
-  }
-
-  .comparar-dica {
-    display: block;
   }
 }
 
@@ -5928,7 +5818,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   font-family: var(--fonte-interface);
   font-size: var(--texto-pequeno);
   line-height: 1.4;
-  color: var(--classe-f);
+  color: var(--classe-f-forte);
 }
 
 .erro-campo[aria-live="polite"] {
@@ -5975,7 +5865,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   font-family: var(--fonte-interface);
   font-size: var(--texto-ui);
   line-height: 1.55;
-  color: var(--classe-a);
+  color: var(--classe-a-forte);
 }
 
 /* Falha de envio: mesmo tom vermelho da validação inline, em parágrafo. */
@@ -5984,7 +5874,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   font-family: var(--fonte-interface);
   font-size: var(--texto-ui);
   line-height: 1.55;
-  color: var(--classe-f);
+  color: var(--classe-f-forte);
 }
 
 /* Nota de uso dos dados e de JavaScript desligado, em texto secundário. */

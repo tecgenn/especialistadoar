@@ -185,7 +185,7 @@ function Contador({
 
 /**
  * Os CTAs do resultado (tickets 42 e 122): os Aparelhos em destaque da mesma
- * lista da home — até três, no Cartão de Aparelho `retrato` com foto — e o
+ * lista da home — até quatro, no Cartão de Aparelho `compacto` com foto — e o
  * caminho para a tabela já filtrada por `?btu=X`, que desliga os filtros padrão
  * (ADR-0019). A lista é montada no build; sem Análise + Oferta na capacidade, o
  * bloco fica só com o botão da tabela, nunca vazio.

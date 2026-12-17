@@ -59,23 +59,33 @@ de gravar, mostra o diff, não publica e não commita.
 
 O contrato vive em `src/lib/cartao-aparelho.ts`, com uma folha de estilo e duas
 implementações finas — Astro no build e React nas ilhas. Nenhuma cor, medida ou
-rótulo é escrito duas vezes. Os blocos são sempre os mesmos: **foto** (só no
-formato `retrato`), **placa de dados** oficiais, **ações** e **faixa da Oferta**.
+rótulo é escrito duas vezes. Os blocos são sempre os mesmos: **identidade**
+(marca e modelo), **foto** (só no formato `compacto`), **placa 2×2** de dados
+oficiais (Capacidade, IDRS, Classe na etiqueta colorida da tabela e Tipo),
+**ações** e **faixa da Oferta**. A superfície é mineral sobre o papel, com raio
+`--raio-lg`; a placa e os botões ficam em giz.
 
-- **`retrato`** — home, hero e Assistente, com foto num quadro de altura fixa.
-- **`retangular`** — catálogo, sem foto e sem quadro reservado. É **uma coluna em
-  todas as larguras**: a divisão horizontal a partir de 768 px foi removida no
-  ticket 123 porque, na grade de três colunas do catálogo, o cartão cai para
-  ~292 px, o modelo quebrava letra a letra e a faixa da Oferta vazava do cartão.
-- **`slot`** — comparação, sem foto, com custo, "Trocar" e "Remover" da página.
+- **`compacto`** — home, hero e Assistente, com foto quadrada de 84 px ao lado
+  da marca e do modelo, teto de 20 rem.
+- **`retangular`** — catálogo, sem foto e sem quadro reservado, em escala densa
+  (ações de 34 px, CTA de 32 px, fonts e etiqueta menores; no celular os alvos
+  voltam a 44 px). É **uma coluna em todas as larguras**: a divisão horizontal a
+  partir de 768 px foi removida no ticket 123 porque, na grade de três colunas do
+  catálogo, o cartão cai para ~292 px, o modelo quebrava letra a letra e a faixa
+  da Oferta vazava do cartão. A antiga faixa de três dados + Tipo no pé saiu no
+  #130 em favor da placa única.
+- **`slot`** — comparação, sem foto, com cabeçalho de marca e modelo, a mesma
+  placa 2×2, custo, "Trocar" e "Remover" da página.
 
-A Oferta mantém `rel="sponsored nofollow noopener"`, `target="_blank"` e o aviso
-"link de afiliado" no nome acessível e no `title` do logo; nenhum preço aparece.
+O antigo formato `retrato` foi removido no #130; o cartão do hero e do Assistente
+passou a ser o mesmo `compacto` da home. A Oferta mantém `rel="sponsored
+nofollow noopener"`, `target="_blank"` e o aviso "link de afiliado" no nome
+acessível e no `title` do logo; nenhum preço aparece.
 
 ### 4. Cartão do hero: prateleira, não segundo CTA
 
 No desktop (≥ 1024 px), o espaço livre da coluna de texto mostra o Cartão de
-Aparelho da capacidade lida, com largura máxima de 22 rem. O card não muda a
+Aparelho da capacidade lida no formato `compacto`, com largura máxima de 20 rem. O card não muda a
 largura do console, fecha na mesma linha da borda inferior dele e a prova de
 confiança desce para abaixo do card.
 
@@ -149,8 +159,8 @@ do cartão tem altura fixa e o crossfade só anima `opacity`, sem CLS.
 - O catálogo perde as fotos de 160 px e o custo de baixar imagens; a comparação
   não baixa foto de produto. O Assistente ganha até 3 imagens lazy abaixo da
   dobra.
-- O cartão `retangular` fica mais alto que a versão horizontal anterior, mas
-  cabe em qualquer coluna da grade e não vaza. A legenda reserva altura para a
+- O cartão `retangular` no formato denso cabe em qualquer coluna da grade e não
+  vaza, com a mesa placa 2×2 e a Classe colorida dos demais formatos. A legenda reserva altura para a
   seção não saltar ao filtrar.
 - O fluxo de conteúdo fica mais rígido: criar uma Análise exige dossiê, imagens
   WebP e link de afiliado. É o custo de garantir que todo cartão curado tenha

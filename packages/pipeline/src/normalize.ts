@@ -25,7 +25,20 @@ const TOKEN_NUMERO = /\d+(?:[.,]\d+)?/g;
 
 export const COLUNA_TENSAO = "Tensão (V)";
 export const COLUNA_IDRS = "IDRS (Wh/Wh)";
+export const COLUNA_MODELO = "Modelo";
 export const COLUNAS_CASING: ReadonlySet<string> = new Set(["Marca"]);
+
+// A exportação do INMETRO às vezes repete a descrição do produto no fim do
+// campo Modelo (`... - Ar Condicionado (Air Conditioner)`). Não é parte do
+// modelo: é ruído de formato removido pela normalização.
+const DESCRICAO_EXPORTACAO_NO_MODELO =
+  /\s*-\s*Ar\s+Condicionado\s*\(Air Conditioner\)\s*$/i;
+
+export function normalizarModelo(texto: string): string {
+  return normalizarEspacos(texto)
+    .replace(DESCRICAO_EXPORTACAO_NO_MODELO, "")
+    .trim();
+}
 
 export function normalizarGrau(texto: string): string {
   return texto.replace(/\u00BA/g, "\u00B0");
@@ -131,6 +144,9 @@ function normalizarTexto(nome: string, valor: string): string {
   let resultado = normalizarEspacos(normalizarGrau(valor));
   if (COLUNAS_CASING.has(nome)) {
     resultado = normalizarCasing(resultado);
+  }
+  if (nome === COLUNA_MODELO) {
+    resultado = normalizarModelo(resultado);
   }
   return resultado;
 }

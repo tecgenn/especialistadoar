@@ -25,12 +25,6 @@ import {
   temFiltroAtivo,
   temFiltroAvancado,
 } from "../lib/estado";
-import {
-  estadoNaFaixa,
-  type FaixaCapacidade,
-  faixasDeCapacidade,
-  rotuloDaFaixa,
-} from "../lib/faixas-capacidade";
 import type { OfertaExibida } from "../lib/ofertas";
 import type { OpcoesConsulta } from "../lib/opcoes";
 import { etiquetaDaClasse } from "../lib/primitivos";
@@ -67,10 +61,11 @@ import CartaoAparelhoIsla from "./cartao-aparelho/CartaoAparelhoIsla.tsx";
  *
  * A tabela é um instrumento (ticket 72): identificação, medida e qualificação em
  * hierarquia, números em mono tabular alinhados à direita, Classe como etiqueta
- * com letra e cor e o selo "Análise" na última coluna. Abaixo de 900 px ela
- * **continua tabela**: rola na horizontal dentro do próprio contêiner (focável,
- * `role="region"`), com a seleção e o Modelo fixos à esquerda e o cabeçalho
- * acompanhando a rolagem vertical. Nenhum JS foi acrescentado para isso.
+ * com letra e cor. O Aparelho analisado é marcado só pela linha (ticket 127).
+ * Abaixo de 900 px ela **continua tabela**: rola na horizontal dentro do
+ * próprio contêiner (focável, `role="region"`), com a seleção e o Modelo fixos
+ * à esquerda e o cabeçalho acompanhando a rolagem vertical. Nenhum JS foi
+ * acrescentado para isso.
  *
  * A seleção para comparar (tickets 51 e 74) vira um **dock** escuro acima da
  * barra: só existe com ao menos um Aparelho marcado, mostra a contagem `N de 3`,
@@ -78,8 +73,9 @@ import CartaoAparelhoIsla from "./cartao-aparelho/CartaoAparelhoIsla.tsx";
  * Dock e barra formam o mesmo bloco colado no topo — a altura do dock também é
  * medida e publicada (`--altura-dock`), para a barra e o `<thead>` descerem por
  * baixo dele. A vitrine **"Aparelhos em destaque"** (ticket 121) fica fora da
- * tabela, acima dela: até três **Cartões de Aparelho** no formato `retangular`,
- * sem foto, de uma seleção fixa que não é recortada pelos filtros. A legenda
+ * tabela, acima dela: até quatro **Cartões de Aparelho** no formato `retangular`
+ * (denso, sem foto, ticket 130), de uma seleção fixa que não é recortada
+ * pelos filtros. A legenda
  * ocupa um slot de altura reservada e explica os dois estados sem deslocar a
  * tabela.
  */
@@ -89,8 +85,10 @@ export interface PropsConsulta {
   /** URL do dataset enxuto de consulta (servido ao lado das páginas). */
   consultaUrl?: string;
   /**
-   * Mapa de Aparelhos analisados: aparelhoId → `AnalisadoDaTabela` (título e
-   * URL da Análise). A vitrine não usa imagem de abertura (ticket 121).
+   * Mapa de Aparelhos analisados: aparelhoId → `AnalisadoDaTabela`. Marca a
+   * linha do analisado (fundo e barra do Ticket 127) e alimenta a vitrine
+   * "Aparelhos em destaque" junto das Ofertas. A vitrine não usa imagem de
+   * abertura (ticket 121).
    */
   analisados?: Map<string, AnalisadoDaTabela>;
   /**
@@ -330,44 +328,11 @@ const FILTRO_DESLIGADO: Record<CampoResumoFiltro, FiltrosConsulta> = {
   q: { q: undefined },
   marca: { marca: undefined },
   btu: { btu: undefined },
-  // A faixa vive em duas chaves: o "×" limpa as duas de uma vez.
-  btuFaixa: { btuMin: undefined, btuMax: undefined },
   funcao: { funcao: undefined },
   tensao: { tensao: undefined },
   tipo: { tipo: undefined },
   classe: { classe: undefined },
 };
-
-/**
- * O selo "Análise" (ticket 44, movido para a coluna própria no 50): etiqueta de
- * contorno — não a pílula azul dos chips — com link para a Análise e tooltip
- * contendo **apenas** o título. O `aria-describedby` leva o título a leitores de
- * tela.
- */
-function SeloAnalise({
-  itemId,
-  analise,
-}: {
-  itemId: string;
-  analise: { titulo: string; url: string };
-}) {
-  const tooltipId = `analise-tooltip-${itemId}`;
-  return (
-    <span className="analisado-selo">
-      <a
-        href={analise.url}
-        className="analisado-link analisado-etiqueta"
-        aria-describedby={tooltipId}
-        data-astro-prefetch="false"
-      >
-        Análise
-      </a>
-      <span className="analisado-tooltip" role="tooltip" id={tooltipId}>
-        {analise.titulo}
-      </span>
-    </span>
-  );
-}
 
 /**
  * O esqueleto de linhas do carregamento (ticket 72): a forma da tabela antes de
@@ -775,6 +740,15 @@ export default function Consulta({
     atualizar({ [campo]: estado[campo] === valor ? undefined : valor });
   };
 
+  /**
+   * A capacidade é **um valor só** (ticket 126): o chip e o `<select>` escrevem
+   * o mesmo `btu`, e qualquer escolha apaga as chaves de faixa que um link
+   * antigo tenha deixado. `undefined` limpa o filtro.
+   */
+  const escolherCapacidade = (btu: number | undefined) => {
+    atualizar({ btu, btuMin: undefined, btuMax: undefined });
+  };
+
   const limpar = useCallback(() => {
     // "Limpar filtros" volta ao recorte padrão (ticket 38) e mantém a ordenação
     // — a ordem escolhida não é um filtro (e o botão só aparece fora do padrão).
@@ -854,7 +828,7 @@ export default function Consulta({
     : filtrados;
 
   // A tabela respeita sempre a ordenação escolhida: os analisados não são mais
-  // puxados para o topo (ticket 52), só destacados e com o selo à direita.
+  // puxados para o topo (ticket 52), só destacados pela linha (ticket 127).
   const resultados = resultadosOrdenados;
 
   // A vitrine "Aparelhos em destaque" (ticket 121) fica **fora** da tabela,
@@ -862,7 +836,7 @@ export default function Consulta({
   // cartões vêm fixos do build (`cartoesDestaque`), na ordem da seleção, e não
   // são filtrados pelo recorte. Sem seleção, `montarVitrine` monta a rede de
   // segurança no cliente, com a mesma regra de compatíveis, similares e
-  // recência, limitada a três cartões.
+  // recência, limitada a quatro cartões.
   const temFiltro = temFiltroAtivo(estado);
   const itensPorId = new Map((itens ?? []).map((item) => [item.id, item]));
   const analisadosComOferta = new Map(
@@ -921,9 +895,6 @@ export default function Consulta({
   const exibidos = resultados.slice(0, mostrados);
   /** Quantos Aparelhos ainda cabem em "Mostrar mais" (ticket 72). */
   const restantes = Math.max(0, resultados.length - mostrados);
-  /** A coluna "Análise" só existe quando há ao menos uma Análise publicada. */
-  const temAnalises = analisados.size > 0;
-
   // O chip aceso **é** o valor do filtro: o campo de busca "Outras marcas" não
   // repete esse valor e fica vazio enquanto o chip estiver ativo (um valor por
   // vez). Um link antigo pode trazer a Marca oficial (`?marca=SPRINGER MIDEA`),
@@ -933,20 +904,18 @@ export default function Consulta({
     estado.marca !== undefined && !valoresChip.has(estado.marca)
       ? estado.marca
       : "";
-  // Capacidade exata e faixa dividem o mesmo campo (ticket 60): os chips são as
-  // seis faixas comerciais e o `<select>` guarda **todas** as capacidades
-  // exatas — inclusive as curadas, que antes eram chips.
+  // Capacidade (ticket 126): os chips são as **seis capacidades curadas** de
+  // `filtros.json` que existem na base, e gravam a capacidade exata. O `<select>`
+  // guarda **todas** as capacidades da base, com "Todas as capacidades" como
+  // opção vazia, para quem procura um valor fora das seis. Nenhum controle
+  // produz faixa: `btuMin`/`btuMax` só são lidos de um link antigo.
   const capacidades = [...new Set([...opcoes.btusChip, ...opcoes.btus])].sort(
     (a, b) => a - b,
   );
-  const faixas = faixasDeCapacidade(capacidades);
-  /** A faixa cujo rótulo corresponde ao `valor` do chip. */
-  function faixaPorRotulo(
-    faixas: FaixaCapacidade[],
-    valor: string,
-  ): FaixaCapacidade | undefined {
-    return faixas.find((candidata) => rotuloDaFaixa(candidata) === valor);
-  }
+  const capacidadesChip: OpcaoChip[] = opcoes.btusChip.map((btu) => ({
+    valor: String(btu),
+    rotulo: `${btu.toLocaleString("pt-BR")} BTU/h`,
+  }));
   const btuDoSelect =
     estado.btu !== undefined && capacidades.includes(estado.btu)
       ? String(estado.btu)
@@ -1224,26 +1193,13 @@ export default function Consulta({
           <fieldset className="campo-chips campo-capacidade">
             <legend>Capacidade</legend>
             <Chips
-              opcoes={faixas.map((faixa) => ({
-                valor: rotuloDaFaixa(faixa),
-                rotulo: rotuloDaFaixa(faixa),
-              }))}
-              estaAtivo={(valor) => {
-                const faixa = faixaPorRotulo(faixas, valor);
-                return faixa !== undefined && estadoNaFaixa(estado, faixa);
-              }}
+              opcoes={capacidadesChip}
+              estaAtivo={(valor) => estado.btu === Number(valor)}
               selecionar={(valor) => {
-                const faixa = faixaPorRotulo(faixas, valor);
-                if (faixa === undefined) {
-                  return;
-                }
-                // Faixa e capacidade exata são exclusivas: escolher a faixa
-                // (ou desligá-la) sempre limpa `btu`.
-                atualizar({
-                  btu: undefined,
-                  btuMin: estadoNaFaixa(estado, faixa) ? undefined : faixa.min,
-                  btuMax: estadoNaFaixa(estado, faixa) ? undefined : faixa.max,
-                });
+                // O chip grava a capacidade exata e desliga qualquer faixa que
+                // tenha vindo de um link antigo; clicar no aceso limpa.
+                const btu = Number(valor);
+                escolherCapacidade(estado.btu === btu ? undefined : btu);
               }}
             />
             <SelectOutras
@@ -1255,12 +1211,9 @@ export default function Consulta({
                 rotulo: btu.toLocaleString("pt-BR"),
               }))}
               onChange={(valor) =>
-                // Escolher a exata limpa as duas chaves da faixa.
-                atualizar({
-                  btu: valor === "" ? undefined : Number(valor),
-                  btuMin: undefined,
-                  btuMax: undefined,
-                })
+                // O select grava o mesmo valor do chip e apaga a faixa: o estado
+                // é uma capacidade só, nunca duas.
+                escolherCapacidade(valor === "" ? undefined : Number(valor))
               }
             />
           </fieldset>
@@ -1373,8 +1326,7 @@ export default function Consulta({
               </p>
               <p className="consulta-vazio-frase">
                 Nenhum Aparelho com Dados declarados combina com a busca e os
-                filtros atuais. Tente uma faixa de capacidade mais ampla ou
-                limpe os filtros.
+                filtros atuais. Tente uma capacidade maior ou limpe os filtros.
               </p>
               <div className="consulta-vazio-acao">
                 <button type="button" className="botao" onClick={limpar}>
@@ -1409,7 +1361,6 @@ export default function Consulta({
                         className={`col-${coluna.campo}`}
                       />
                     ))}
-                    {temAnalises ? <col className="col-analise" /> : null}
                   </colgroup>
                   <thead>
                     <tr>
@@ -1433,11 +1384,6 @@ export default function Consulta({
                           </th>
                         ),
                       )}
-                      {temAnalises ? (
-                        <th scope="col" data-campo="analise">
-                          Análise
-                        </th>
-                      ) : null}
                     </tr>
                   </thead>
                   <tbody>
@@ -1454,7 +1400,7 @@ export default function Consulta({
                           }
                         >
                           <td data-campo="selecao" data-label="Comparar">
-                            {/* O selo de 20 px vive dentro de um alvo de 44 px. */}
+                            {/* A caixa de 20 px vive dentro de um alvo de 44 px. */}
                             <label className="celula-selecao">
                               <input
                                 type="checkbox"
@@ -1525,16 +1471,6 @@ export default function Consulta({
                               </td>
                             );
                           })}
-                          {temAnalises ? (
-                            <td data-campo="analise" data-label="Análise">
-                              {analise === undefined ? null : (
-                                <SeloAnalise
-                                  itemId={item.id}
-                                  analise={analise}
-                                />
-                              )}
-                            </td>
-                          ) : null}
                         </tr>
                       );
                     })}

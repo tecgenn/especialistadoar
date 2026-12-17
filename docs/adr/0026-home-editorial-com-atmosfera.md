@@ -186,7 +186,8 @@ capacidades.
 
 - No desktop, ao lado do console e abaixo do lead, aparece **um Aparelho por
   capacidade monitorada** (hoje 9.000, 12.000, 18.000, 24.000, 30.000 e 36.000 BTU/h),
-  com largura máxima de 22 rem e foto num quadro próprio, menor que o da vitrine. A
+  com largura máxima de 22 rem e foto num quadro próprio, menor que o da vitrine
+  (largura de 20 rem e cartão `compacto` uniforme desde a revisão de 2026-12-16). A
   prova de confiança desce para **abaixo do card** e a borda inferior do card fecha na
   mesma linha da borda inferior do console em qualquer largura desktop (correção de
   2026-12-08: o card estica na linha da sobra e a foto é a única peça elástica). O
@@ -210,9 +211,41 @@ capacidades.
   decorativas que desenhavam linhas sobre a imagem de fundo; restam a **lavagem radial
   fria** e o **grão**, com a luz respirando em 18 s e animando só `opacity`.
 
+## Revisão dos cartões (2026-12-16): um só cartão, três formatos
+
+O produto apontou que os cartões das vitrines tinham divergido do protótipo da
+Fase 14; o #128, o #129 e o #130 unificaram o **Cartão de Aparelho**:
+
+- **Superfície mineral** (`--mineral`) sobre o papel, com borda hairline e raio
+  `--raio-lg`; placa e botões em giz. O fundo quase igual ao do papel na home
+  deixou de existir.
+- **Botões** com raio de 8 px (`--raio-md`), sombra de 1 px
+  (`0 1px 0 rgb(8 42 69 / 6%)`), peso 600 e 40 px (36 px no CTA da Oferta);
+  no catálogo denso, 34/32 px e fonts menores; no celular, 44 px.
+- **Placa única 2×2** em todos os formatos (Capacidade, IDRS, Classe e Tipo),
+  com a **Classe na etiqueta colorida da tabela** (`EtiquetaClasse` e o espelho
+  React `EtiquetaClasseIsla`), em tamanho próprio do cartão.
+- **Formatos**: só `compacto` (home, hero e Assistente, com a foto de 84 px),
+  `retangular` (catálogo denso, sem foto) e `slot` (Comparação, sem foto). O
+  `retrato` sai; o Assistente usa `compacto` em grade 1/2/4 com teto de 20 rem;
+  o cartão do hero vira o mesmo `compacto` com largura máxima de 20 rem, sem
+  foto elástica, e fecha na borda inferior do console.
+
+Ver DESIGN.md ("Cartão de Aparelho", "Aparelhos em destaque", "Hero" e
+"Catálogo") para as medidas normativas.
+
 ## Relações
 
 - ADR-0025 (direção visual da Fase 12, ainda válida fora da home), ADR-0023 (divulgação de
   oferta), ADR-0015 (Análises separadas da ficha), ADR-0020 (Assistente determinístico).
 - `DESIGN.md` (contrato visual), `CONTEXT.md` (verbetes "Atmosfera" e "Aparelho em destaque"),
   `.scratch/especialista-do-ar/spec-fase13.md`.
+
+## Revisão (2026-12-11)
+
+A decisão 3 é encerrada: o **Fraunces sai do projeto**. O nome da marca nunca chegou a usar
+`--fonte-marca` — o `.marca-nome` sempre falou a grotesca da interface —, então a família era
+código morto: nenhum elemento a consumia e o navegador não a baixava. A revisão de 2026-12-02
+já havia restringido o papel ao nome; esta remove a família, as tokens `--fonte-marca` e
+`--opsz-marca` e a face `Marca Fallback`. O site fica com **três vozes** (grotesca, serifa,
+mono) e o orçamento de fontes de 190 KB cai para 130 KB (~121 KB medidos em três arquivos).
