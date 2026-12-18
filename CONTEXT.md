@@ -69,7 +69,7 @@ A seleção de até **3** Aparelhos lado a lado nos seus cartões, sem tabela/ma
 _Avoid_: Ranking, ranking de aparelhos, cesta (sugerem ordem ou recomendação)
 
 **Assistente**:
-O configurador determinístico do site (`/assistente/`) que traduz cinco perguntas sobre o ambiente — tipo de ambiente, área, incidência de sol, pessoas e equipamentos/lâmpadas/janelas — numa capacidade comercial de ar-condicionado. Não usa IA em runtime, LLM nem Worker: a inteligência está na árvore de perguntas e nos coeficientes fixos e auditáveis. O estado inteiro vive na URL, então o resultado é compartilhável. O resultado fecha com até **4 Aparelhos em destaque** da capacidade no **Cartão de Aparelho** no formato `compacto` — a mesma lista e o mesmo cartão da home, com foto de 84 px, placa 2×2 com Classe colorida, ações e faixa da Oferta, em grade 1/2/4 — e o CTA para a tabela filtrada; sem Análise + Oferta, só o CTA aparece.
+O configurador determinístico do site (`/assistente/`) que traduz três etapas sobre o ambiente — ambiente e sol, tamanho e pessoas, equipamentos/lâmpadas/janelas — numa capacidade comercial de ar-condicionado. Não usa IA em runtime, LLM nem Worker: a inteligência está na árvore de perguntas e nos coeficientes fixos e auditáveis. O estado inteiro vive na URL, então o resultado é compartilhável. O resultado fecha com até **4 Aparelhos em destaque** da capacidade no **Cartão de Aparelho** no formato `compacto` — a mesma lista e o mesmo cartão da home, com foto de 84 px, placa 2×2 com Classe colorida, ações e faixa da Oferta, em grade 1/2/4 — e o CTA para a tabela filtrada; sem Análise + Oferta, só o CTA aparece.
 _Avoid_: Chat, robô, calculadora de carga térmica (não é cálculo de engenharia)
 
 **Recomendação do Assistente**:

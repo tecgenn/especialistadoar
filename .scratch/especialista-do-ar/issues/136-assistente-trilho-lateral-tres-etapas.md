@@ -6,17 +6,17 @@
 
 **Skills:** `impeccable` — `reference/layout.md` (trilho e coluna), `reference/adapt.md` (mobile), `reference/polish.md` e `reference/craft-floor.md`. `design-taste-frontend` — `references/layout-v4.md`. `ui-ux-pro-max` — `python3 .agents/skills/ui-ux-pro-max/scripts/search.py "compact vertical stepper progress" --domain ux`, `python3 .agents/skills/ui-ux-pro-max/scripts/search.py "sticky sidebar content column" --domain ux` e `--stack react`.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `TOTAL_ETAPAS = 3` e `SEGMENTOS = [0, 1, 2]`; `etapaInicial` devolve `0` sem `ambiente` ou `sol`, `1` sem área ou `pessoas`, `2` sem contador, `3` com tudo respondido.
-- [ ] `role="progressbar"` com `aria-valuemax=3` e texto acessível (`Etapa N de 3` / `Resultado`) — desktop: sidebar sticky; mobile (≤ 60 rem): barra compacta.
-- [ ] Etapa 1 — Ambiente e sol: sidebar `1`, dois `<fieldset>` ("Onde você vai usar o ar-condicionado?" / "Qual é a incidência de sol?"). `h2` da etapa.
-- [ ] Etapa 2 — Tamanho e pessoas: sidebar `2`, formas de área + campo de área + pessoas segmentado. `h2` da etapa.
-- [ ] Etapa 3 — Equipamentos: sidebar `3`, três contadores com ícones novos + `Ver resultado`.
-- [ ] Resultado (4º marco, tela índice 3): `✓` em azul-frio no trilho, `Voltar` → Etapa 3, `Recomeçar` mantido, trilho mostra `Resultado`.
-- [ ] Navegação explícita em todas as etapas; `Voltar`/`Continuar` com foco no `h2` e foco de retorno no avanço; `aria-disabled` + motivo em mono abaixo, e o botão continua clicável para revelar o erro.
-- [ ] Página, metadata, FAQ da home, CTA da Análise, README e CONTEXT com copy de **três etapas** ("Responda em três etapas …" / metadata).
-- [ ] Testes da ilha (3 etapas, foco, navegação, aria-disabled, aria-pressed, etapa inicial) e build (`role="progressbar"` com `aria-valuemax=3`, `Etapa 1 de 3`, seletor 3 etapas, copy de três etapas no lugar de "Responda cinco perguntas", nenhuma rota `prototipo-fase15`) passam.
-- [ ] Navegador real em 320/390/768/1024/1440/1920 px: trilho sidebar/mobile correto, sem overflow, foco visível.
-- [ ] `DESIGN.md` atualizado (trilho lateral, 3 etapas, segmentado) no mesmo commit.
-- [ ] `Ticket: 136` na última linha do commit.
+- [x] `TOTAL_ETAPAS = 3` e `SEGMENTOS = [0, 1, 2]`; `etapaInicial` devolve `0` sem `ambiente` ou `sol`, `1` sem área ou `pessoas`, `2` sem contador, `3` com tudo respondido.
+- [x] `role="progressbar"` com `aria-valuemax=3` e texto acessível (`Etapa N de 3` / `Resultado`) — desktop: sidebar sticky; mobile (≤ 60 rem): barra compacta.
+- [x] Etapa 1 — Ambiente e sol: sidebar `1`, dois `<fieldset>` ("Onde você vai usar o ar-condicionado?" / "Qual é a incidência de sol?"). `h2` da etapa.
+- [x] Etapa 2 — Tamanho e pessoas: sidebar `2`, formas de área + campo de área + pessoas segmentado. `h2` da etapa.
+- [x] Etapa 3 — Equipamentos: sidebar `3`, três contadores com ícones novos + `Ver resultado`.
+- [x] Resultado (4º marco, tela índice 3): `✓` em azul-frio no trilho, `Voltar` → Etapa 3, `Recomeçar` mantido, trilho mostra `Resultado`.
+- [x] Navegação explícita em todas as etapas; `Voltar`/`Continuar` com foco no `h2` e foco de retorno no avanço; `aria-disabled` + motivo em mono abaixo, e o botão continua clicável para revelar o erro.
+- [x] Página, metadata, FAQ da home, CTA da Análise, README e CONTEXT com copy de **três etapas** ("Responda em três etapas …" / metadata).
+- [x] Testes da ilha (3 etapas, foco, navegação, aria-disabled, aria-pressed, etapa inicial) e build (`role="progressbar"` com `aria-valuemax=3`, `Etapa 1 de 3`, seletor 3 etapas, copy de três etapas no lugar de "Responda cinco perguntas", nenhuma rota `prototipo-fase15`) passam.
+- [x] Navegador real em 320/390/768/1024/1440/1920 px: trilho sidebar/mobile correto, sem overflow, foco visível.
+- [x] `DESIGN.md` atualizado (trilho lateral, 3 etapas, segmentado) no mesmo commit.
+- [x] `Ticket: 136` na última linha do commit.

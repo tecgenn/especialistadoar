@@ -3230,23 +3230,43 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   }
 }
 
-/* Assistente de dimensionamento (ticket 81): trilha de cinco segmentos,
-   uma pergunta por tela e o resultado como leitura de instrumento. Tudo vem
-   dos tokens da Fase 12 — hairline, giz/papel, ciano de ação e mono tabular —,
-   sem pill, sem sombra e sem cor de superfície inventada. */
+/* Assistente de dimensionamento (tickets 81, 135 e 136): três etapas com
+   trilho lateral sticky no desktop e barra compacta no celular, cartões
+   compactos, pessoas em controle segmentado e o resultado como leitura de
+   instrumento. Tudo vem dos tokens da Fase 12 — hairline, giz/papel, ciano
+   de ação e mono tabular —, sem pill, sem sombra e sem cor de superfície
+   inventada. */
 .assistente {
   margin-block: var(--esp-6) var(--esp-8);
 }
 
+.assistente-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-5);
+  align-items: start;
+}
+
 .assistente-progresso {
   display: grid;
-  gap: var(--esp-2);
-  margin-bottom: var(--esp-6);
+  gap: var(--esp-3);
+}
+
+.assistente-progresso-texto {
+  margin: 0;
+  color: var(--tinta);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-medio);
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
 .assistente-progresso-trilha {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--esp-2);
 }
 
@@ -3265,20 +3285,126 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   background: var(--foco);
 }
 
-.assistente-progresso-texto {
+.assistente-trilho {
+  display: none;
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assistente-trilho-etapa {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  min-height: 44px;
+  padding-block: var(--esp-2);
+}
+
+.assistente-trilho-etapa:not(:last-child)::after {
+  position: absolute;
+  top: calc(50% + 14px);
+  left: 13px;
+  width: 1px;
+  height: calc(100% - 28px);
+  background: var(--linha);
+  content: "";
+}
+
+.assistente-trilho-etapa[data-estado="done"]::after {
+  background: var(--azul-frio);
+}
+
+.assistente-trilho-no {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-xs);
+  background: var(--giz);
   color: var(--mudo);
   font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
+  font-size: 0.75rem;
   font-weight: var(--peso-medio);
-  letter-spacing: var(--tracking-rotulo);
-  line-height: var(--entrelinha-rotulo);
-  text-transform: uppercase;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--mov-hover) var(--curva),
+    border-color var(--mov-hover) var(--curva),
+    color var(--mov-hover) var(--curva);
+}
+
+.assistente-trilho-no .icone {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.assistente-trilho-etapa[data-estado="done"] .assistente-trilho-no {
+  border-color: var(--azul-frio);
+  background: var(--azul-frio);
+  color: var(--giz);
+}
+
+.assistente-trilho-etapa[data-estado="atual"] .assistente-trilho-no {
+  border-color: var(--foco);
+  outline: 2px solid var(--foco);
+  outline-offset: 1px;
+  color: var(--foco-texto);
+}
+
+.assistente-trilho-etapa[data-resultado="true"][data-estado="atual"]
+  .assistente-trilho-no {
+  color: var(--azul-frio-texto);
+}
+
+.assistente-trilho-rotulo {
+  color: var(--mudo);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: 1.25;
+}
+
+.assistente-trilho-etapa[data-estado="done"] .assistente-trilho-rotulo {
+  color: var(--grafite);
+}
+
+.assistente-trilho-etapa[data-estado="atual"] .assistente-trilho-rotulo {
+  color: var(--tinta);
+  font-weight: var(--peso-medio);
+}
+
+@media (min-width: 60rem) {
+  .assistente-layout {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: var(--esp-8);
+  }
+
+  .assistente-progresso {
+    position: sticky;
+    top: calc(var(--altura-cabecalho-total) + var(--esp-5));
+  }
+
+  .assistente-progresso-texto {
+    font-size: var(--texto-pequeno);
+  }
+
+  .assistente-progresso-trilha {
+    display: none;
+  }
+
+  .assistente-trilho {
+    display: grid;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .assistente-progresso-segmento {
+  .assistente-progresso-segmento,
+  .assistente-trilho-no {
     transition: none;
   }
 
@@ -3293,6 +3419,26 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   margin-block: 0 var(--esp-6);
   font-size: var(--texto-secao);
   line-height: var(--entrelinha-apertada);
+}
+
+/* Etapas (ticket 136): cada pergunta é um grupo com legenda própria; os
+   controles adultos (formas, campos, pessoas) ficam dentro do grupo. */
+.assistente-grupo {
+  display: grid;
+  gap: var(--esp-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.assistente-legenda {
+  padding: 0;
+  color: var(--grafite);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-medio);
+  line-height: 1.3;
 }
 
 .assistente-titulo:focus-visible,

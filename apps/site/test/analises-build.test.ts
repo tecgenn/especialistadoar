@@ -969,6 +969,9 @@ function conferirHomeHub(html: string): void {
   ]) {
     expect(html).not.toContain(trecho);
   }
+  // O FAQ da home fala em três etapas (ticket 136).
+  expect(html).not.toContain("cinco perguntas");
+  expect(html).toContain("responder em três etapas");
   expect(css).not.toMatch(
     /\.home-assistente|\.home-passos|\.home-passo-numero/,
   );
@@ -2421,6 +2424,10 @@ describe("build com uma Análise de fixture", () => {
     );
     expect(htmlValida).toContain("Ver oferta");
     expect(htmlValida).toContain("Calcular os BTUs do meu ambiente");
+    expect(htmlValida).toContain(
+      "Responda em três etapas e veja a capacidade ideal, com a conta aberta.",
+    );
+    expect(htmlValida).not.toContain("cinco perguntas");
     expect(htmlValida).toContain('href="/assistente/"');
     expect(htmlValida).toContain("Onde comprar");
     // Ordem do template (ticket 83): Oferta no topo, Assistente, dados
@@ -3337,26 +3344,89 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       "<h1>Descubra a capacidade ideal para o seu ambiente</h1>",
     );
     expect(htmlAssistente).toContain("Onde você vai usar o ar-condicionado?");
-    expect(htmlAssistente).toContain("Etapa 1 de 5");
+    expect(htmlAssistente).toContain("Qual é a incidência de sol?");
+    expect(htmlAssistente).toContain("Etapa 1 de 3");
+    // Ticket 136: a copy da página e do metadata fala em três etapas.
+    expect(htmlAssistente).toContain("Responda em três etapas");
+    expect(htmlAssistente).not.toContain("cinco perguntas");
+    expect(htmlAssistente).toMatch(
+      /<meta name="description" content="[^"]*três etapas/,
+    );
+    // O protótipo da Fase 15 fica fora do build.
+    expect(existsSync(join(distDir, "prototipo-fase15"))).toBe(false);
+    expect(existsSync(join(distDir, "prototipo-fase15.html"))).toBe(false);
 
-    // Ticket 81: o trilho vem no HTML (sem JS) com cinco segmentos e valores
-    // acessíveis; o CSS publicado confirma o traço de cinco colunas, os alvos
-    // de toque e a coluna única no celular — sem pills/hex do visual antigo.
+    // Ticket 136: o trilho vem no HTML (sem JS) com três etapas nomeadas e o
+    // marco Resultado, `role="progressbar"` com valor máximo 3, três
+    // segmentos no celular e o CSS do trilho lateral sticky no desktop.
     const trilhaHtml =
       htmlAssistente.match(/role="progressbar"[^>]*>/)?.[0] ?? "";
     expect(trilhaHtml).toMatch(/aria-valuemin="1"/);
-    expect(trilhaHtml).toMatch(/aria-valuemax="5"/);
+    expect(trilhaHtml).toMatch(/aria-valuemax="3"/);
     expect(trilhaHtml).toMatch(/aria-valuenow="1"/);
-    expect(trilhaHtml).toMatch(/aria-valuetext="Etapa 1 de 5"/);
+    expect(trilhaHtml).toMatch(/aria-valuetext="Etapa 1 de 3"/);
     expect(
       htmlAssistente.match(/assistente-progresso-segmento/g) ?? [],
-    ).toHaveLength(5);
+    ).toHaveLength(3);
     expect(htmlAssistente).toContain('data-atual="true"');
+    expect(htmlAssistente.match(/assistente-trilho-etapa/g) ?? []).toHaveLength(
+      4,
+    );
+    for (const rotulo of [
+      "Ambiente e sol",
+      "Tamanho e pessoas",
+      "Equipamentos",
+      "Resultado",
+    ]) {
+      expect(htmlAssistente).toContain(rotulo);
+    }
+    expect(htmlAssistente).toContain('data-resultado="true"');
 
     const cssAssistente = cssDaPagina(htmlAssistente);
-    conterDeclaracoes(cssAssistente, ".assistente-progresso-trilha", [
-      "grid-template-columns:repeat(5,minmax(0,1fr))",
+    conterDeclaracoes(cssAssistente, ".assistente-layout", [
+      "grid-template-columns:minmax(0,1fr)",
     ]);
+    conterDeclaracoes(cssAssistente, ".assistente-progresso", ["display:grid"]);
+    conterDeclaracoes(cssAssistente, ".assistente-progresso-texto", [
+      "font-size:var(--texto-ui)",
+      "font-family:var(--fonte-mono)",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-progresso-trilha", [
+      "grid-template-columns:repeat(3,minmax(0,1fr))",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-trilho", ["display:none"]);
+    conterDeclaracoes(cssAssistente, ".assistente-trilho-etapa", [
+      "min-height:44px",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-trilho-no", [
+      "width:28px",
+      "height:28px",
+    ]);
+    conterDeclaracoes(
+      cssAssistente,
+      ".assistente-trilho-etapa[data-estado=done] .assistente-trilho-no",
+      ["background:var(--azul-frio)", "border-color:var(--azul-frio)"],
+    );
+    conterDeclaracoes(
+      cssAssistente,
+      ".assistente-trilho-etapa[data-estado=atual] .assistente-trilho-no",
+      ["outline:2px solid var(--foco)", "border-color:var(--foco)"],
+    );
+    expect(cssAssistente).toMatch(
+      /\.assistente-trilho-etapa\[data-resultado=true\]\[data-estado=atual\] \.assistente-trilho-no\{color:var\(--azul-frio-texto\)\}/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(width>=60rem\)\{[^@]*\.assistente-layout\{[^}]*grid-template-columns:13rem minmax\(0,1fr\)/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(width>=60rem\)\{[^@]*\.assistente-progresso\{[^}]*position:sticky/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(width>=60rem\)\{[^@]*\.assistente-progresso-texto\{font-size:var\(--texto-pequeno\)\}/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(width>=60rem\)\{[^@]*\.assistente-trilho\{display:grid\}/,
+    );
     conterDeclaracoes(
       cssAssistente,
       ".assistente-progresso-segmento[data-atual=true]",
@@ -3407,7 +3477,7 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       "height:44px",
     ]);
     expect(cssAssistente).toMatch(
-      /@media \(prefers-reduced-motion:reduce\)\{[^@]*\.assistente-progresso-segmento\{transition:none\}/,
+      /@media \(prefers-reduced-motion:reduce\)\{[^@]*\.assistente-progresso-segmento,\.assistente-trilho-no\{transition:none\}/,
     );
     for (const icone of [
       "quarto",
@@ -3416,15 +3486,22 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       "cozinha",
       "comercio",
       "integrado",
+      "sem-sol",
+      "manha",
+      "tarde",
+      "sol",
+      "ajuda",
     ] as const) {
       expect(htmlAssistente, icone).toContain(`d="${ICONES[icone][0]}"`);
     }
+    // A Etapa 1 renderiza os seis ambientes e as cinco opções de sol no SSR.
     expect(htmlAssistente.match(/assistente-cartao-icone/g) ?? []).toHaveLength(
-      6,
+      11,
     );
     expect(htmlAssistente).not.toContain("Onde você dorme");
     for (const seletor of [
       ".assistente-progresso-trilha",
+      ".assistente-trilho-no",
       ".assistente-cartao",
       ".assistente-segmento",
       ".assistente-contador-botao",

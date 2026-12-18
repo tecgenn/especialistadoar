@@ -687,28 +687,24 @@ export function respostasDe(
 }
 
 /**
- * A tela inicial: a primeira pergunta sem resposta. Quando todas foram
- * respondidas, a URL abre direto no resultado (compartilhável).
+ * A tela inicial em três etapas (ticket 136): o índice 0–3 da primeira etapa
+ * incompleta. A Etapa 1 (Ambiente e sol) pede `ambiente` e `sol`; a Etapa 2
+ * (Tamanho e pessoas) pede a área e `pessoas`; a Etapa 3 (Equipamentos) pede
+ * os três contadores; com tudo respondido, a URL abre no Resultado (3).
  */
 export function etapaInicial(estado: EstadoAssistente): number {
-  if (estado.ambiente === undefined) {
+  if (estado.ambiente === undefined || estado.sol === undefined) {
     return 0;
   }
-  if (areaDe(estado) === null) {
+  if (areaDe(estado) === null || estado.pessoas === undefined) {
     return 1;
-  }
-  if (estado.sol === undefined) {
-    return 2;
-  }
-  if (estado.pessoas === undefined) {
-    return 3;
   }
   if (
     estado.eletronicos === undefined ||
     estado.lampadas === undefined ||
     estado.janelas === undefined
   ) {
-    return 4;
+    return 2;
   }
-  return 5;
+  return 3;
 }
