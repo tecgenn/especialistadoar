@@ -12,17 +12,12 @@ files it touched, the checks it ran and the discussion live in the ticket and in
 
 ## Frontier
 
-The **Fase 14** closed at **#133** on 2026-12-16. The spec and tickets were written on
-2026-12-14 from a closed grill with a discardable prototype:
-`.scratch/especialista-do-ar/spec-fase14.md` and tickets **#125–#133** (cards, catalog,
-table, advanced search, class palette, hero slider, two model fixes, QA), all `done`.
-**#134** is `done`; see Completed.
-
-**Fase 15 (Assistente em 3 etapas)** — spec `.scratch/especialista-do-ar/spec-fase15.md`,
-tickets **#135–#137**, prototype kept outside the build at
-`.scratch/prototipo-fase15/rodada1.astro`. **#135** and **#136** (trilho lateral e três
-etapas) are `done`; **#137** (QA, documentação e fechamento da Fase 15) is
-`ready-for-agent` and has no open blocker.
+No open tickets in the tracker. The **Fase 15 (Assistente em 3 etapas)** closed at **#137**
+on 2026-12-17: spec `.scratch/especialista-do-ar/spec-fase15.md`, tickets **#135–#137**
+all `done`, prototype kept outside the build at
+`.scratch/prototipo-fase15/rodada1.astro`. The **Fase 14** closed at **#133** on
+2026-12-16 (`.scratch/especialista-do-ar/spec-fase14.md`, tickets #125–#133), with **#134**
+done after it.
 
 Pending out-of-ticket: split the build tests by scenario.
 
@@ -103,6 +98,7 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **134** (2026-12-17) — Comparação: polimento de aparência — botão “Limpar comparação” vira `botao-secundario` do sistema com ícone `x` e foco ciano; `padding-inline-end` de 46 px nos inputs de horas/dias do painel de custo; a referência da UF passa a largura cheia do painel, com hairline de 1 px e `padding-top` idênticos aos do método; `DESIGN.md` atualizado.
 - **135** (2026-12-17) — Assistente: ícones de linha próprios e cartões compactos: `/assistente/` ganha cartões compactos (ambiente em grade 3/2/1 com ícone próprio de 28 px, 92 px de altura e sem descrição; sol em 5/2 colunas com ícones distintos e a nota "Não sei" abaixo do grupo; pessoas em controle segmentado 1 · 2 · 3–4 · 5–6 · 7+ de 44 px), contadores com `eletronicos`, `lampada` e `janela` (moldura com caixilhos e peitoril), e os dez ícones novos entram em `lib/icones.ts`, com o wizard ainda em 5 etapas.
 - **136** (2026-12-17) — Assistente: trilho lateral e três etapas: `/assistente/` passa a 3 etapas (Ambiente e sol, Tamanho e pessoas, Equipamentos) com `etapaInicial` devolvendo 0–3, trilho lateral sticky no desktop (4 marcos com nós de 28 px, check azul-frio, contorno ciano e linhas de 1 px) e barra compacta de 3 segmentos no celular (`role="progressbar"`, `aria-valuemax=3`, `Etapa N de 3`/`Resultado`), navegação explícita (`Continuar`/`Ver resultado` com `aria-disabled` + motivo, `Voltar` ausente na Etapa 1 e do Resultado volta à Etapa 3, foco no `h2` e seleção que não avança sozinha) e copy de três etapas na página, metadata, FAQ da home, CTA da Análise, README e CONTEXT; `DESIGN.md` atualizado no mesmo commit.
+- **137** (2026-12-17) — Assistente: QA visual, documentação e fechamento da Fase 15: QA em navegador real nas seis larguras (320/390/768/1024/1440/1920 px) sem overflow nas três etapas e no resultado, trilho lateral sticky de 13 rem no desktop e faixa compacta com três segmentos no celular, foco ciano visível, contadores operando e marco `Resultado` acessível (`Etapa N de 3`/`Resultado`), sem rota de protótipo no build; `DESIGN.md`, `CONTEXT.md`, `architecture.md` e `project-state.md` sincronizados e a Fase 15 fechada.
 
 ## Out of ticket
 

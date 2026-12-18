@@ -6,10 +6,10 @@
 
 **Skills:** `impeccable` — `reference/polish.md` e `reference/audit.md`. `ui-ux-pro-max` — `python3 .agents/skills/ui-ux-pro-max/scripts/search.py "sticky sidebar content column mobile" --domain ux` e `--stack react`. `agent-browser` (CLI global) — revisar em navegador real nas seis larguras.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] QA em navegador real (`pnpm preview:site`, 1440×900 e 390×844 primeiro): trilho lateral e mobile, 3 etapas, sem overflow nas 6 larguras, foco visível, contadores operam, resultado mostra o marco `Resultado`.
-- [ ] `DESIGN.md` atualizado ("Assistente", trilho lateral, cartões compactos, pessoas segmentado, ícones novos); `CONTEXT.md` (termos novos: etapa, trilho, segmentado); `architecture.md` (contrato de agrupamento/etapa inicial); `project-state.md` (Frontier + Completed).
-- [ ] Nenhuma rota de protótipo no build; nenhum arquivo fora do escopo em `dist`.
-- [ ] `pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test` verdes.
-- [ ] `Ticket: 137` na última linha do commit.
+- [x] QA em navegador real (`pnpm preview:site`, 1440×900 e 390×844 primeiro): trilho lateral e mobile, 3 etapas, sem overflow nas 6 larguras, foco visível, contadores operam, resultado mostra o marco `Resultado`.
+- [x] `DESIGN.md` atualizado ("Assistente", trilho lateral, cartões compactos, pessoas segmentado, ícones novos); `CONTEXT.md` (termos novos: etapa, trilho, segmentado); `architecture.md` (contrato de agrupamento/etapa inicial); `project-state.md` (Frontier + Completed).
+- [x] Nenhuma rota de protótipo no build; nenhum arquivo fora do escopo em `dist`.
+- [x] `pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test` verdes.
+- [x] `Ticket: 137` na última linha do commit.

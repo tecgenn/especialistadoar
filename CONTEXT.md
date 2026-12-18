@@ -72,6 +72,18 @@ _Avoid_: Ranking, ranking de aparelhos, cesta (sugerem ordem ou recomendação)
 O configurador determinístico do site (`/assistente/`) que traduz três etapas sobre o ambiente — ambiente e sol, tamanho e pessoas, equipamentos/lâmpadas/janelas — numa capacidade comercial de ar-condicionado. Não usa IA em runtime, LLM nem Worker: a inteligência está na árvore de perguntas e nos coeficientes fixos e auditáveis. O estado inteiro vive na URL, então o resultado é compartilhável. O resultado fecha com até **4 Aparelhos em destaque** da capacidade no **Cartão de Aparelho** no formato `compacto` — a mesma lista e o mesmo cartão da home, com foto de 84 px, placa 2×2 com Classe colorida, ações e faixa da Oferta, em grade 1/2/4 — e o CTA para a tabela filtrada; sem Análise + Oferta, só o CTA aparece.
 _Avoid_: Chat, robô, calculadora de carga térmica (não é cálculo de engenharia)
 
+**Etapa**:
+Um dos três blocos nomeados do Assistente (`Ambiente e sol`, `Tamanho e pessoas`, `Equipamentos`), cada um com seu `h2` e navegação explícita (`Continuar`/`Ver resultado`); o `Resultado` é o quarto marco do trilho, não uma etapa. `etapaInicial` devolve o índice 0–3 da primeira etapa incompleta: 0 sem `ambiente`/`sol`, 1 sem área/`pessoas`, 2 sem contador, 3 com tudo respondido.
+_Avoid_: Pergunta, tela (uma etapa pode agrupar duas perguntas), passo
+
+**Trilho**:
+A navegação de progresso do Assistente: no desktop (acima de 60 rem) é lateral sticky de 13 rem, com `Etapa N de 3` em mono e quatro marcos (três etapas + `Resultado`) em nós de 28 px ligados por linhas de 1 px; até 60 rem vira faixa compacta no topo com `Etapa N de 3` e três segmentos, sem nomes longos. É um `role="progressbar"` com `aria-valuemin=1`, `aria-valuemax=3`, `aria-valuenow=min(etapa, 3)` e `aria-valuetext` (`Etapa N de 3` ou `Resultado`).
+_Avoid_: Barra de progresso (nome da faixa compacta), stepper, linha do tempo
+
+**Segmentado de pessoas**:
+O controle da faixa de pessoas na Etapa 2 do Assistente: cinco segmentos `1 · 2 · 3–4 · 5–6 · 7+` em linha, altura de 44 px, `aria-pressed` e fonte mono, no lugar de cartões.
+_Avoid_: Cartões de pessoas, select de pessoas, slider de pessoas
+
 **Recomendação do Assistente**:
 O resultado do Assistente: uma capacidade comercial (9.000 a 60.000 BTU/h), os fatores usados, o nível de confiança e orientações. É sempre um **Valor calculado** por uma heurística de mercado, nunca um Valor oficial do INMETRO nem promessa de economia; acima de 60.000 BTU/h indica mais de uma unidade e avaliação técnica.
 _Avoid_: Resultado oficial, dimensionamento definitivo, recomendação de compra
