@@ -30,3 +30,7 @@ QA em navegador real nas seis larguras.
   cartões na mesma linha com a mesma largura da home.
 - [x] `DESIGN.md`, `CONTEXT.md`, `architecture.md` e `project-state.md`
   sincronizados.
+
+## Comments
+
+- **2026-12-18 — superado pelo ticket 140:** a barra de progresso horizontal (`Etapa N de 3` e os quatro marcos) sai por completo na página única; a decisão de largura total do conteúdo e dos cartões de Aparelhos continua valendo no 140.

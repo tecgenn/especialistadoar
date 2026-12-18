@@ -13,10 +13,10 @@ import type { CartaoComImagem } from "../src/lib/cartao-aparelho.ts";
 import { caminhosDoIcone } from "../src/lib/icones.ts";
 
 /**
- * A ilha do Assistente (ticket 41) conduz três etapas (ticket 136) e guarda o
- * estado na URL. Os testes exercitam o comportamento externo — o que aparece,
- * para onde o wizard avança, o que fica na URL e o resultado renderizado — em
- * jsdom.
+ * A ilha do Assistente (ticket 41; página única do ticket 140) guarda o estado
+ * na URL e renderiza o resultado ao vivo. Os testes exercitam o comportamento
+ * externo — os grupos e títulos visíveis, o estado de espera, o resultado que
+ * aparece ao responder, o que fica na URL e os cartões — em jsdom.
  */
 function iniciar(url = "/assistente/") {
   window.history.replaceState(null, "", url);
@@ -27,8 +27,8 @@ function botao(nome: RegExp | string): HTMLElement {
   return screen.getByRole("button", { name: nome });
 }
 
-function progresso(): HTMLElement {
-  return screen.getByRole("progressbar");
+function leitura(): HTMLElement {
+  return screen.getByRole("status");
 }
 
 function caminhosDoBotao(elemento: HTMLElement): string[] {
@@ -37,29 +37,27 @@ function caminhosDoBotao(elemento: HTMLElement): string[] {
   );
 }
 
-/** Completa a Etapa 1 e avança até a Etapa 2 pelo botão Continuar. */
-async function irParaEtapa2() {
-  fireEvent.click(botao(/^Sala$/));
-  fireEvent.click(botao(/^Sol à tarde$/));
-  fireEvent.click(botao("Continuar"));
-  await screen.findByText("Qual é o tamanho e quantas pessoas usam?");
+interface Respostas {
+  ambiente?: RegExp | string;
+  sol?: RegExp | string;
+  area?: string;
+  pessoas?: string;
 }
 
-/** Completa a Etapa 2 (24 m² e 1 pessoa) e avança até a Etapa 3. */
-async function irParaEtapa3(area = "24") {
-  await irParaEtapa2();
+/** Responde o necessário (sala + sol à tarde + 24 m² + 1 pessoa) e espera o resultado. */
+async function responderTudo({
+  ambiente = /^Sala$/,
+  sol = /^Sol à tarde$/,
+  area = "24",
+  pessoas = "1 pessoa",
+}: Respostas = {}) {
+  fireEvent.click(botao(ambiente));
+  fireEvent.click(botao(sol));
   fireEvent.change(screen.getByLabelText("Área em metros quadrados"), {
     target: { value: area },
   });
-  fireEvent.click(screen.getByRole("button", { name: "1 pessoa" }));
-  fireEvent.click(botao("Continuar"));
-  await screen.findByText("O que mais gera calor no ambiente?");
-}
-
-async function verResultado() {
-  await irParaEtapa3();
-  fireEvent.click(botao("Ver resultado"));
-  await screen.findByRole("status");
+  fireEvent.click(screen.getByRole("button", { name: pessoas }));
+  await waitFor(() => expect(leitura().textContent).toContain("BTU/h"));
 }
 
 beforeEach(() => {
@@ -71,203 +69,131 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("wizard do Assistente", () => {
-  it("abre na Etapa 1 de 3, com progresso antes do conteúdo e quatro marcos", () => {
+describe("página única do Assistente (ticket 140)", () => {
+  it("mostra os três grupos numerados com os títulos, sem progresso nem botões de etapa", () => {
     iniciar();
 
-    expect(
-      screen.getByRole("heading", {
-        level: 2,
-        name: "Onde este aparelho vai ficar e como bate o sol?",
-      }),
-    ).toBeDefined();
-    expect(
-      screen.getByText("Onde você vai usar o ar-condicionado?"),
-    ).toBeDefined();
-    expect(screen.getByText("Qual é a incidência de sol?")).toBeDefined();
-    expect(progresso().getAttribute("aria-valuenow")).toBe("1");
-    expect(progresso().getAttribute("aria-valuemin")).toBe("1");
-    expect(progresso().getAttribute("aria-valuemax")).toBe("3");
-    expect(progresso().getAttribute("aria-valuetext")).toBe("Etapa 1 de 3");
+    for (const titulo of [
+      "Onde este aparelho vai ficar e como bate o sol?",
+      "Qual é o tamanho e quantas pessoas usam?",
+      "O que mais gera calor no ambiente?",
+      "Sua capacidade recomendada",
+    ]) {
+      expect(
+        screen.getByRole("heading", { level: 2, name: titulo }),
+      ).toBeDefined();
+    }
 
-    const conteudo = document.querySelector(".assistente-conteudo");
-    expect(conteudo).not.toBeNull();
-    expect(
-      progresso().compareDocumentPosition(conteudo as Node) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-
-    const marcos = Array.from(
-      document.querySelectorAll<HTMLElement>(".assistente-trilho-etapa"),
+    const grupos = Array.from(
+      document.querySelectorAll<HTMLElement>(".assistente-grupo-numero"),
     );
-    expect(marcos).toHaveLength(4);
-    expect(
-      marcos.map(
-        (marco) => marco.querySelector("span:last-child")?.textContent,
-      ),
-    ).toEqual([
-      "Ambiente e sol",
-      "Tamanho e pessoas",
-      "Equipamentos",
-      "Resultado",
+    expect(grupos.map((grupo) => grupo.textContent)).toEqual([
+      "01Ambiente e sol",
+      "02Tamanho e pessoas",
+      "03Equipamentos",
     ]);
-    expect(marcos.map((marco) => marco.getAttribute("data-estado"))).toEqual([
-      "atual",
-      "futuro",
-      "futuro",
-      "futuro",
-    ]);
+
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    for (const nome of ["Continuar", "Voltar", "Ver resultado"]) {
+      expect(screen.queryByRole("button", { name: nome })).toBeNull();
+    }
+    expect(screen.queryByText(/Etapa \d de 3/)).toBeNull();
+    expect(screen.queryByText("Resultado")).toBeNull();
   });
 
-  it("conduz as três etapas e a seleção de cartão/chip nunca avança sozinha", async () => {
+  it("mostra o estado de espera no painel até as respostas obrigatórias estarem completas", async () => {
     iniciar();
+
+    expect(leitura().getAttribute("aria-live")).toBe("polite");
+    expect(leitura().textContent).toContain("Capacidade comercial estimada");
+    expect(leitura().textContent).toContain(
+      "Complete as respostas para ver a recomendação.",
+    );
 
     fireEvent.click(botao(/^Sala$/));
-    expect(
-      screen.getByRole("heading", {
-        level: 2,
-        name: "Onde este aparelho vai ficar e como bate o sol?",
-      }),
-    ).toBeDefined();
-    expect(progresso().getAttribute("aria-valuetext")).toBe("Etapa 1 de 3");
-
     fireEvent.click(botao(/^Sol à tarde$/));
-    expect(
-      screen.getByRole("heading", {
-        level: 2,
-        name: "Onde este aparelho vai ficar e como bate o sol?",
-      }),
-    ).toBeDefined();
-
-    fireEvent.click(botao("Continuar"));
-    await screen.findByText("Qual é o tamanho e quantas pessoas usam?");
-    expect(progresso().getAttribute("aria-valuenow")).toBe("2");
-    expect(progresso().getAttribute("aria-valuetext")).toBe("Etapa 2 de 3");
-
     fireEvent.change(screen.getByLabelText("Área em metros quadrados"), {
       target: { value: "24" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "1 pessoa" }));
-    expect(
-      screen.getByRole("heading", {
-        level: 2,
-        name: "Qual é o tamanho e quantas pessoas usam?",
-      }),
-    ).toBeDefined();
-
-    fireEvent.click(botao("Continuar"));
-    await screen.findByText("O que mais gera calor no ambiente?");
-    expect(progresso().getAttribute("aria-valuenow")).toBe("3");
-    expect(progresso().getAttribute("aria-valuetext")).toBe("Etapa 3 de 3");
-
-    fireEvent.click(botao("Ver resultado"));
-    await screen.findByText("Sua capacidade recomendada");
-    expect(progresso().getAttribute("aria-valuenow")).toBe("3");
-    expect(progresso().getAttribute("aria-valuetext")).toBe("Resultado");
-  });
-
-  it("move o foco para o título ao avançar e ao voltar", async () => {
-    iniciar();
-    await irParaEtapa2();
-
-    await waitFor(() =>
-      expect(document.activeElement?.textContent).toContain(
-        "Qual é o tamanho e quantas pessoas usam?",
-      ),
+    expect(leitura().textContent).toContain(
+      "Complete as respostas para ver a recomendação.",
     );
+    expect(screen.queryByText("Fatores usados")).toBeNull();
 
-    fireEvent.change(screen.getByLabelText("Área em metros quadrados"), {
-      target: { value: "24" },
-    });
     fireEvent.click(screen.getByRole("button", { name: "1 pessoa" }));
-    fireEvent.click(botao("Continuar"));
-    await screen.findByText("O que mais gera calor no ambiente?");
     await waitFor(() =>
-      expect(document.activeElement?.textContent).toContain(
-        "O que mais gera calor no ambiente?",
-      ),
+      expect(leitura().textContent).toContain("18.000 BTU/h"),
     );
-
-    fireEvent.click(botao("Voltar"));
-    await screen.findByText("Qual é o tamanho e quantas pessoas usam?");
-    await waitFor(() =>
-      expect(document.activeElement?.textContent).toContain(
-        "Qual é o tamanho e quantas pessoas usam?",
-      ),
+    expect(leitura().textContent).not.toContain(
+      "Complete as respostas para ver a recomendação.",
     );
   });
 
-  it("explica o bloqueio da Etapa 1, mantém o botão clicável e foca a opção que falta", async () => {
+  it("atualiza o resultado ao vivo com a mesma leitura, orientações e aviso", async () => {
     iniciar();
+    await responderTudo();
 
-    const continuar = botao("Continuar");
-    expect(continuar.getAttribute("aria-disabled")).toBe("true");
-    const motivo = document.getElementById(
-      continuar.getAttribute("aria-describedby") ?? "",
-    );
-    expect(motivo?.textContent).toContain(
-      "Escolha o ambiente e a incidência de sol para continuar.",
-    );
+    expect(leitura().textContent).toContain("18.000 BTU/h");
+    expect(leitura().textContent).toContain("Confiança alta");
+    for (const rotulo of [
+      "Ambiente",
+      "Área",
+      "Incidência de sol",
+      "Pessoas",
+      "Eletrônicos",
+      "Lâmpadas",
+      "Janelas",
+      "Fatores usados",
+      "Soma dos fatores",
+    ]) {
+      expect(leitura().textContent).toContain(rotulo);
+    }
 
-    fireEvent.click(continuar);
+    const extras = document.querySelector(".assistente-resultado-extra");
+    expect(extras).not.toBeNull();
+    expect(extras?.textContent).toContain("Como escolher e instalar");
+    expect(extras?.textContent).toContain("Inverter");
+    expect(extras?.textContent).toContain("Limpe os filtros");
+    expect(extras?.textContent).toContain("estimativa");
+    expect(extras?.textContent).not.toContain("Valor oficial");
+  });
 
-    const alertas = screen.getAllByRole("alert");
-    expect(alertas.map((alerta) => alerta.textContent)).toEqual([
-      "Escolha onde o aparelho vai ficar.",
-      "Escolha a incidência de sol.",
-    ]);
-    expect(document.activeElement).toBe(botao(/^Quarto$/));
+  it("os contadores começam em zero e não bloqueiam o resultado", async () => {
+    iniciar();
+    await responderTudo();
 
+    expect(leitura().textContent).toContain("18.000 BTU/h");
+    for (const rotulo of ["Eletrônicos", "Lâmpadas", "Janelas"]) {
+      const contador = Array.from(
+        document.querySelectorAll<HTMLElement>(".assistente-contador"),
+      ).find((elemento) => elemento.textContent?.includes(rotulo));
+      expect(
+        contador?.querySelector(".assistente-contador-valor")?.textContent,
+      ).toBe("0");
+    }
+  });
+
+  it("soma eletrônicos, lâmpadas e janelas no resultado ao vivo", async () => {
+    iniciar();
+    await responderTudo();
+
+    fireEvent.click(botao("Mais eletrônicos"));
+    fireEvent.click(botao("Mais eletrônicos"));
+    fireEvent.click(botao("Mais lâmpadas"));
+    fireEvent.click(botao("Mais janelas"));
+    fireEvent.click(botao("Mais janelas"));
+    fireEvent.click(botao("Mais janelas"));
+
+    // 24 m² × 750 = 18.000; + 1.200 (2 eletrônicos) + 100 (1 lâmpada)
+    // + 200 (1 janela acima de 2) = 19.500 → 22.000.
+    expect(leitura().textContent).toContain("22.000 BTU/h");
+    expect(leitura().textContent).toContain("19.500 BTU/h");
+  });
+
+  it("aceita largura × comprimento e grava na URL", async () => {
+    iniciar();
     fireEvent.click(botao(/^Sala$/));
-    expect(botao(/^Sala$/).getAttribute("aria-pressed")).toBe("true");
-    expect(botao("Continuar").getAttribute("aria-disabled")).toBe("true");
-    expect(
-      document.getElementById(
-        botao("Continuar").getAttribute("aria-describedby") ?? "",
-      )?.textContent,
-    ).toContain("Escolha a incidência de sol para continuar.");
-
-    fireEvent.click(botao("Continuar"));
-    expect(
-      screen.getAllByRole("alert").map((alerta) => alerta.textContent),
-    ).toEqual(["Escolha a incidência de sol."]);
-    expect(document.activeElement).toBe(botao(/^Sem sol$/));
-
     fireEvent.click(botao(/^Sol à tarde$/));
-    expect(botao("Continuar").getAttribute("aria-disabled")).toBeNull();
-  });
-
-  it("volta e mantém as respostas anteriores", async () => {
-    iniciar();
-    await irParaEtapa2();
-    fireEvent.change(screen.getByLabelText("Área em metros quadrados"), {
-      target: { value: "24" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "1 pessoa" }));
-    fireEvent.click(botao("Continuar"));
-    await screen.findByText("O que mais gera calor no ambiente?");
-
-    fireEvent.click(botao("Voltar"));
-    await screen.findByText("Qual é o tamanho e quantas pessoas usam?");
-    expect(
-      (screen.getByLabelText("Área em metros quadrados") as HTMLInputElement)
-        .value,
-    ).toBe("24");
-    expect(
-      screen
-        .getByRole("button", { name: "1 pessoa" })
-        .getAttribute("aria-pressed"),
-    ).toBe("true");
-
-    fireEvent.click(botao("Voltar"));
-    await screen.findByText("Onde este aparelho vai ficar e como bate o sol?");
-    expect(botao(/^Sala$/).getAttribute("aria-pressed")).toBe("true");
-    expect(botao(/^Sol à tarde$/).getAttribute("aria-pressed")).toBe("true");
-  });
-
-  it("aceita largura × comprimento", async () => {
-    iniciar();
-    await irParaEtapa2();
     fireEvent.click(botao("Tenho largura × comprimento"));
     fireEvent.change(screen.getByLabelText("Largura (m)"), {
       target: { value: "5" },
@@ -276,9 +202,10 @@ describe("wizard do Assistente", () => {
       target: { value: "4" },
     });
     fireEvent.click(screen.getByRole("button", { name: "1 pessoa" }));
-    fireEvent.click(botao("Continuar"));
-    await screen.findByText("O que mais gera calor no ambiente?");
 
+    await waitFor(() =>
+      expect(leitura().textContent).toContain("15.000 BTU/h"),
+    );
     const busca = new URLSearchParams(window.location.search);
     expect(busca.get("forma")).toBe("dimensoes");
     expect(busca.get("largura")).toBe("5");
@@ -287,7 +214,8 @@ describe("wizard do Assistente", () => {
 
   it("oferece referências visuais para quem não sabe as medidas", async () => {
     iniciar();
-    await irParaEtapa2();
+    fireEvent.click(botao(/^Sala$/));
+    fireEvent.click(botao(/^Sol à tarde$/));
     fireEvent.click(botao("Não sei as medidas"));
 
     expect(screen.getByText("Pequeno (~9 m²)")).toBeDefined();
@@ -296,16 +224,11 @@ describe("wizard do Assistente", () => {
 
     fireEvent.click(botao(/^Médio/));
     expect(botao(/^Médio/).getAttribute("aria-pressed")).toBe("true");
-    expect(
-      screen.getByRole("heading", {
-        level: 2,
-        name: "Qual é o tamanho e quantas pessoas usam?",
-      }),
-    ).toBeDefined();
 
     fireEvent.click(screen.getByRole("button", { name: "2 pessoas" }));
-    fireEvent.click(botao("Continuar"));
-    await screen.findByText("O que mais gera calor no ambiente?");
+    await waitFor(() =>
+      expect(leitura().textContent).toContain("15.000 BTU/h"),
+    );
 
     const busca = new URLSearchParams(window.location.search);
     expect(busca.get("forma")).toBe("referencia");
@@ -319,117 +242,63 @@ describe("wizard do Assistente", () => {
     expect(new URLSearchParams(window.location.search).get("sol")).toBe(
       "nao-sei",
     );
-    expect(
-      screen.getByRole("heading", {
-        level: 2,
-        name: "Onde este aparelho vai ficar e como bate o sol?",
-      }),
-    ).toBeDefined();
 
-    fireEvent.click(botao(/^Sala$/));
-    fireEvent.click(botao("Continuar"));
-    await screen.findByText("Qual é o tamanho e quantas pessoas usam?");
-  });
-});
-
-describe("resultado do Assistente", () => {
-  it("mostra a capacidade comercial, os fatores, a confiança e as orientações", async () => {
-    iniciar();
-    await verResultado();
-
-    const resultado = screen.getByRole("status");
-    expect(resultado.textContent).toContain("18.000 BTU/h");
-    expect(resultado.textContent).toContain("Confiança alta");
-    expect(resultado.textContent).toContain("Ambiente");
-    expect(resultado.textContent).toContain("Incidência de sol");
-    expect(resultado.textContent).toContain("Pessoas");
-    expect(resultado.textContent).toContain("Eletrônicos");
-    expect(resultado.textContent).toContain("Lâmpadas");
-    expect(resultado.textContent).toContain("Janelas");
-    expect(resultado.textContent).toContain("Inverter");
-    expect(resultado.textContent).toContain("Limpe os filtros");
-    expect(resultado.textContent).toContain("estimativa");
-    expect(resultado.textContent).not.toContain("Valor oficial");
+    await responderTudo({
+      ambiente: /^Sala$/,
+      sol: /^Não sei$/,
+      pessoas: "1 pessoa",
+    });
+    const extras = document.querySelector(".assistente-resultado-extra");
+    expect(extras?.textContent).toContain("assumimos sol à tarde");
   });
 
-  it("marca o marco Resultado no trilho com check em azul-frio e contorno ciano", async () => {
+  it("recomeça, limpa a URL e volta ao estado de espera", async () => {
     iniciar();
-    await verResultado();
-
-    const marcoResultado = document.querySelector<HTMLElement>(
-      '.assistente-trilho-etapa[data-resultado="true"]',
-    );
-    expect(marcoResultado).not.toBeNull();
-    expect(marcoResultado?.getAttribute("data-estado")).toBe("atual");
-    expect(marcoResultado?.textContent).toContain("Resultado");
-    expect(
-      Array.from(
-        marcoResultado?.querySelectorAll(".assistente-trilho-no svg path") ??
-          [],
-      ).map((caminho) => caminho.getAttribute("d")),
-    ).toEqual([...caminhosDoIcone("check")]);
-    const marcos = Array.from(
-      document.querySelectorAll<HTMLElement>(".assistente-trilho-etapa"),
-    );
-    expect(
-      marcos.slice(0, 3).map((marco) => marco.getAttribute("data-estado")),
-    ).toEqual(["done", "done", "done"]);
-  });
-
-  it("declara a suposição de área estimada e a confiança média", async () => {
-    iniciar();
-    await irParaEtapa2();
-    fireEvent.click(botao("Não sei as medidas"));
-    fireEvent.click(botao(/^Grande/));
-    fireEvent.click(screen.getByRole("button", { name: "2 pessoas" }));
-    fireEvent.click(botao("Continuar"));
-    await screen.findByText("O que mais gera calor no ambiente?");
-    fireEvent.click(botao("Ver resultado"));
-
-    const resultado = await screen.findByRole("status");
-    expect(resultado.textContent).toContain("referência visual");
-    expect(resultado.textContent).toContain("Confiança média");
-  });
-
-  it("soma eletrônicos, lâmpadas e janelas no resultado", async () => {
-    iniciar();
-    await irParaEtapa3();
-
-    fireEvent.click(botao("Mais eletrônicos"));
-    fireEvent.click(botao("Mais eletrônicos"));
-    fireEvent.click(botao("Mais lâmpadas"));
-    fireEvent.click(botao("Mais janelas"));
-    fireEvent.click(botao("Mais janelas"));
-    fireEvent.click(botao("Mais janelas"));
-    fireEvent.click(botao("Ver resultado"));
-
-    // 24 m² × 750 = 18.000; + 1.200 (2 eletrônicos) + 100 (1 lâmpada)
-    // + 200 (1 janela acima de 2) = 19.500 → 22.000.
-    const resultado = await screen.findByRole("status");
-    expect(resultado.textContent).toContain("22.000 BTU/h");
-    expect(resultado.textContent).toContain("19.500 BTU/h");
-  });
-
-  it("volta do resultado para a Etapa 3 com o foco no título", async () => {
-    iniciar();
-    await verResultado();
-
-    fireEvent.click(botao("Voltar"));
-    const titulo = await screen.findByText(
-      "O que mais gera calor no ambiente?",
-    );
-    expect(titulo.tagName).toBe("H2");
-    expect(document.activeElement).toBe(titulo);
-  });
-
-  it("recomeça e limpa a URL", async () => {
-    iniciar();
-    await verResultado();
+    await responderTudo();
 
     fireEvent.click(botao("Recomeçar"));
-    await screen.findByText("Onde este aparelho vai ficar e como bate o sol?");
+
+    expect(leitura().textContent).toContain(
+      "Complete as respostas para ver a recomendação.",
+    );
     expect(window.location.search).toBe("");
-    expect(progresso().getAttribute("aria-valuetext")).toBe("Etapa 1 de 3");
+    expect(botao(/^Sala$/).getAttribute("aria-pressed")).toBe("false");
+    expect(
+      (screen.getByLabelText("Área em metros quadrados") as HTMLInputElement)
+        .value,
+    ).toBe("");
+  });
+
+  it("posiciona o resultado ao lado das perguntas e os extras abaixo, antes da vitrine", async () => {
+    iniciar();
+    await responderTudo({
+      ambiente: /^Sala$/,
+      sol: /^Não sei$/,
+      pessoas: "1 pessoa",
+    });
+
+    const layout = document.querySelector(".assistente-layout");
+    const perguntas = document.querySelector(".assistente-perguntas");
+    const lateral = document.querySelector(".assistente-resultado-lateral");
+    expect(layout?.contains(perguntas)).toBe(true);
+    expect(layout?.contains(lateral)).toBe(true);
+    expect(lateral?.contains(leitura())).toBe(true);
+
+    const extras = document.querySelector(".assistente-resultado-extra");
+    const duas = document.querySelector(".assistente-extra-duas");
+    expect(duas?.querySelector(".assistente-suposicoes")).not.toBeNull();
+    expect(duas?.querySelector(".assistente-orientacoes")).not.toBeNull();
+    expect(extras?.textContent).toContain("O que assumimos");
+
+    const vitrine = document.querySelector(".assistente-resultado-vitrine");
+    expect(vitrine).not.toBeNull();
+    expect(layout?.contains(vitrine)).toBe(false);
+    expect(
+      extras &&
+        vitrine &&
+        extras.compareDocumentPosition(vitrine) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 });
 
@@ -500,7 +369,7 @@ describe("cartões de Aparelhos em destaque no resultado (tickets 42 e 122)", ()
     return secao as HTMLElement;
   }
 
-  // O caminho de `verResultado`: sala + sol à tarde, 24 m², 1 pessoa e zero
+  // O caminho de `responderTudo`: sala + sol à tarde, 24 m², 1 pessoa e zero
   // equipamentos — 18.000 BTU/h, com alternativa de 2 × 9.000 BTU/h.
   it("mostra até quatro cartões com foto, placa, os dois links e a Oferta", async () => {
     const buscar = vi.fn();
@@ -536,7 +405,7 @@ describe("cartões de Aparelhos em destaque no resultado (tickets 42 e 122)", ()
         ])}
       />,
     );
-    await verResultado();
+    await responderTudo();
 
     expect(
       screen.getByRole("heading", {
@@ -551,10 +420,10 @@ describe("cartões de Aparelhos em destaque no resultado (tickets 42 e 122)", ()
     const vitrine = document.querySelector(".assistente-resultado-vitrine");
     expect(vitrine).not.toBeNull();
     expect(vitrine?.contains(secao)).toBe(true);
-    const conteudo = document.querySelector(".assistente-conteudo");
-    expect(conteudo).not.toBeNull();
-    expect(conteudo?.contains(vitrine)).toBe(false);
-    expect(vitrine?.contains(conteudo)).toBe(false);
+    const layout = document.querySelector(".assistente-layout");
+    expect(layout).not.toBeNull();
+    expect(layout?.contains(vitrine)).toBe(false);
+    expect(layout?.contains(leitura())).toBe(true);
 
     const primeiro = cartoes[0] as HTMLElement;
     expect(
@@ -606,7 +475,7 @@ describe("cartões de Aparelhos em destaque no resultado (tickets 42 e 122)", ()
   it("sem cartão na capacidade exata, mantém o botão da tabela e não deixa bloco vazio", async () => {
     window.history.replaceState(null, "", "/assistente/");
     render(<Assistente cartoes={mapa([[12000, [cartao(12000)]]])} />);
-    await verResultado();
+    await responderTudo();
 
     expect(
       screen.queryByRole("heading", {
@@ -643,7 +512,7 @@ describe("cartões de Aparelhos em destaque no resultado (tickets 42 e 122)", ()
         ])}
       />,
     );
-    await verResultado();
+    await responderTudo();
 
     expect(
       screen.getByRole("heading", { name: "Duas unidades de 9.000 BTU/h" }),
@@ -665,7 +534,7 @@ describe("cartões de Aparelhos em destaque no resultado (tickets 42 e 122)", ()
   it("sem nenhum cartão, mantém o caminho para a tabela e não cria cartões órfãos", async () => {
     window.history.replaceState(null, "", "/assistente/");
     render(<Assistente />);
-    await verResultado();
+    await responderTudo();
 
     expect(screen.queryAllByRole("article")).toHaveLength(0);
     expect(
@@ -686,148 +555,7 @@ describe("cartões de Aparelhos em destaque no resultado (tickets 42 e 122)", ()
   });
 });
 
-describe("trilho, foco e erro de campo (tickets 81 e 136)", () => {
-  function segmentos(): HTMLElement[] {
-    return Array.from(
-      progresso().querySelectorAll<HTMLElement>(
-        ".assistente-progresso-segmento",
-      ),
-    );
-  }
-
-  function indiceAtual(): number {
-    return segmentos().findIndex(
-      (segmento) => segmento.getAttribute("data-atual") === "true",
-    );
-  }
-
-  it("mostra três segmentos e marca o atual em cada etapa", async () => {
-    iniciar();
-
-    expect(segmentos()).toHaveLength(3);
-    expect(indiceAtual()).toBe(0);
-    expect(screen.getByText("Etapa 1 de 3")).toBeDefined();
-
-    fireEvent.click(botao(/^Sala$/));
-    fireEvent.click(botao(/^Sol à tarde$/));
-    fireEvent.click(botao("Continuar"));
-    await screen.findByText("Qual é o tamanho e quantas pessoas usam?");
-    expect(indiceAtual()).toBe(1);
-
-    fireEvent.change(screen.getByLabelText("Área em metros quadrados"), {
-      target: { value: "24" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "1 pessoa" }));
-    fireEvent.click(botao("Continuar"));
-    await screen.findByText("O que mais gera calor no ambiente?");
-    expect(indiceAtual()).toBe(2);
-
-    fireEvent.click(botao("Ver resultado"));
-    await screen.findByRole("status");
-    expect(
-      segmentos().map((segmento) => segmento.getAttribute("data-preenchido")),
-    ).toEqual(["true", "true", "true"]);
-    expect(progresso().getAttribute("aria-valuetext")).toBe("Resultado");
-  });
-
-  it("explica o bloqueio da área e liga o erro ao campo, com foco nele", async () => {
-    iniciar();
-    await irParaEtapa2();
-
-    const continuar = botao("Continuar");
-    expect(continuar.getAttribute("aria-disabled")).toBe("true");
-    const motivo = document.getElementById(
-      continuar.getAttribute("aria-describedby") ?? "",
-    );
-    expect(motivo?.textContent).toContain("Preencha a área");
-
-    fireEvent.click(continuar);
-
-    const campo = screen.getByLabelText("Área em metros quadrados");
-    expect(campo.getAttribute("aria-describedby")).toBe("assistente-area-erro");
-    expect(screen.getByRole("alert").textContent).toContain(
-      "Informe uma área maior que zero.",
-    );
-    expect(document.activeElement).toBe(campo);
-  });
-
-  it("explica o bloqueio de pessoas na Etapa 2 e foca o segmentado", async () => {
-    iniciar();
-    await irParaEtapa2();
-    fireEvent.change(screen.getByLabelText("Área em metros quadrados"), {
-      target: { value: "24" },
-    });
-
-    const continuar = botao("Continuar");
-    expect(continuar.getAttribute("aria-disabled")).toBe("true");
-    expect(
-      document.getElementById(continuar.getAttribute("aria-describedby") ?? "")
-        ?.textContent,
-    ).toContain("Escolha quantas pessoas usam o ambiente para continuar.");
-
-    fireEvent.click(continuar);
-
-    expect(screen.getByRole("alert").textContent).toBe(
-      "Escolha quantas pessoas usam o ambiente.",
-    );
-    expect(document.activeElement).toBe(
-      screen.getByRole("button", { name: "1 pessoa" }),
-    );
-  });
-
-  it("mostra um erro por dimensão e foca o primeiro campo inválido", async () => {
-    iniciar();
-    await irParaEtapa2();
-    fireEvent.click(botao("Tenho largura × comprimento"));
-    fireEvent.click(botao("Continuar"));
-
-    const largura = screen.getByLabelText("Largura (m)");
-    const comprimento = screen.getByLabelText("Comprimento (m)");
-    expect(largura.getAttribute("aria-describedby")).toBe(
-      "assistente-largura-erro",
-    );
-    expect(comprimento.getAttribute("aria-describedby")).toBe(
-      "assistente-comprimento-erro",
-    );
-    expect(document.activeElement).toBe(largura);
-    expect(screen.getAllByRole("alert")).toHaveLength(2);
-  });
-
-  it("usa o teclado numérico nos campos de medida", async () => {
-    iniciar();
-    await irParaEtapa2();
-
-    expect(
-      screen
-        .getByLabelText("Área em metros quadrados")
-        .getAttribute("inputmode"),
-    ).toBe("decimal");
-
-    fireEvent.click(botao("Tenho largura × comprimento"));
-    for (const rotulo of ["Largura (m)", "Comprimento (m)"]) {
-      expect(screen.getByLabelText(rotulo).getAttribute("inputmode")).toBe(
-        "decimal",
-      );
-    }
-  });
-
-  it("deixa a leitura completa antes dos cartões de Aparelhos analisados", async () => {
-    iniciar();
-    await verResultado();
-
-    const status = screen.getByRole("status");
-    const vitrine = document.querySelector(".assistente-resultado-vitrine");
-    expect(vitrine).not.toBeNull();
-    expect(status.textContent).toContain("Fatores usados");
-    expect(status.textContent).toContain("Como escolher e instalar");
-    expect(
-      status.compareDocumentPosition(vitrine as Node) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-  });
-});
-
-describe("cartões compactos, ícones e segmentado (tickets 135 e 136)", () => {
+describe("cartões compactos, ícones e segmentado (tickets 135 e 140)", () => {
   it("renderiza os seis ambientes com ícone próprio, sem descrição e aria-pressed", () => {
     iniciar();
     const esperados = [
@@ -894,9 +622,8 @@ describe("cartões compactos, ícones e segmentado (tickets 135 e 136)", () => {
     ).toBeDefined();
   });
 
-  it("apresenta pessoas em controle segmentado com aria-pressed, sem avançar sozinho", async () => {
+  it("apresenta pessoas em controle segmentado com aria-pressed", () => {
     iniciar();
-    await irParaEtapa2();
     const grupo = screen.getByRole("group", {
       name: "Quantas pessoas usam o ambiente?",
     });
@@ -941,9 +668,8 @@ describe("cartões compactos, ícones e segmentado (tickets 135 e 136)", () => {
     ).toBeDefined();
   });
 
-  it("usa ícones próprios nos contadores: eletronicos, lampada e janela", async () => {
+  it("usa ícones próprios nos contadores: eletronicos, lampada e janela", () => {
     iniciar();
-    await irParaEtapa3();
     const contadores = Array.from(
       document.querySelectorAll<HTMLElement>(".assistente-contador"),
     );
@@ -976,9 +702,9 @@ describe("cartões compactos, ícones e segmentado (tickets 135 e 136)", () => {
 });
 
 describe("estado do Assistente na URL", () => {
-  it("grava as respostas na URL enquanto o wizard avança", async () => {
+  it("grava as respostas na URL enquanto a pessoa responde", async () => {
     iniciar();
-    await verResultado();
+    await responderTudo();
 
     const busca = new URLSearchParams(window.location.search);
     expect(busca.get("ambiente")).toBe("sala");
@@ -986,40 +712,30 @@ describe("estado do Assistente na URL", () => {
     expect(busca.get("area")).toBe("24");
     expect(busca.get("sol")).toBe("tarde");
     expect(busca.get("pessoas")).toBe("1");
-    expect(busca.get("eletronicos")).toBe("0");
-    expect(busca.get("lampadas")).toBe("0");
-    expect(busca.get("janelas")).toBe("0");
   });
 
-  it("abre direto no resultado ao recarregar um link completo", async () => {
+  it("abre direto no resultado ao recarregar um link completo", () => {
     iniciar(
       "/assistente/?ambiente=sala&forma=metros&area=24&sol=tarde&pessoas=1&eletronicos=0&lampadas=0&janelas=0",
     );
 
-    const resultado = await screen.findByRole("status");
+    const resultado = leitura();
     expect(resultado.textContent).toContain("18.000 BTU/h");
-    expect(progresso().getAttribute("aria-valuetext")).toBe("Resultado");
-    expect(progresso().getAttribute("aria-valuenow")).toBe("3");
+    expect(resultado.textContent).not.toContain(
+      "Complete as respostas para ver a recomendação.",
+    );
   });
 
-  it("restaura a etapa em que o link parou", async () => {
+  it("abre com o link parcial preenchido e o estado de espera", () => {
     iniciar("/assistente/?ambiente=quarto&forma=metros&area=20");
-    await screen.findByText("Onde este aparelho vai ficar e como bate o sol?");
-    expect(progresso().getAttribute("aria-valuenow")).toBe("1");
-    expect(progresso().getAttribute("aria-valuetext")).toBe("Etapa 1 de 3");
 
-    cleanup();
-    iniciar("/assistente/?ambiente=quarto&forma=metros&area=20&sol=tarde");
-    await screen.findByText("Qual é o tamanho e quantas pessoas usam?");
-    expect(progresso().getAttribute("aria-valuenow")).toBe("2");
-    expect(progresso().getAttribute("aria-valuetext")).toBe("Etapa 2 de 3");
-
-    cleanup();
-    iniciar(
-      "/assistente/?ambiente=quarto&forma=metros&area=20&sol=tarde&pessoas=2",
+    expect(botao(/^Quarto$/).getAttribute("aria-pressed")).toBe("true");
+    expect(
+      (screen.getByLabelText("Área em metros quadrados") as HTMLInputElement)
+        .value,
+    ).toBe("20");
+    expect(leitura().textContent).toContain(
+      "Complete as respostas para ver a recomendação.",
     );
-    await screen.findByText("O que mais gera calor no ambiente?");
-    expect(progresso().getAttribute("aria-valuenow")).toBe("3");
-    expect(progresso().getAttribute("aria-valuetext")).toBe("Etapa 3 de 3");
   });
 });

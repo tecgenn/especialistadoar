@@ -20,3 +20,7 @@
 - [x] Navegador real em 320/390/768/1024/1440/1920 px: trilho sidebar/mobile correto, sem overflow, foco visível.
 - [x] `DESIGN.md` atualizado (trilho lateral, 3 etapas, segmentado) no mesmo commit.
 - [x] `Ticket: 136` na última linha do commit.
+
+## Comments
+
+- **2026-12-18 — superado pelo ticket 140:** a página única (variante A aprovada) remove o trilho, o progresso, `Continuar`/`Voltar` e o estado de etapa; os três grupos numerados (`01 Ambiente e sol`, `02 Tamanho e pessoas`, `03 Equipamentos`) e o resultado ao vivo no painel lateral ficam no 140, e `etapaInicial` sai do motor. A copy de três etapas e os cartões compactos do 135 continuam valendo.

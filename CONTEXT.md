@@ -69,19 +69,19 @@ A seleção de até **3** Aparelhos lado a lado nos seus cartões, sem tabela/ma
 _Avoid_: Ranking, ranking de aparelhos, cesta (sugerem ordem ou recomendação)
 
 **Assistente**:
-O configurador determinístico do site (`/assistente/`) que traduz três etapas sobre o ambiente — ambiente e sol, tamanho e pessoas, equipamentos/lâmpadas/janelas — numa capacidade comercial de ar-condicionado. Não usa IA em runtime, LLM nem Worker: a inteligência está na árvore de perguntas e nos coeficientes fixos e auditáveis. O estado inteiro vive na URL, então o resultado é compartilhável. O resultado fecha com até **4 Aparelhos em destaque** da capacidade no **Cartão de Aparelho** no formato `compacto` — a mesma lista e o mesmo cartão da home, com foto de 84 px, placa 2×2 com Classe colorida, ações e faixa da Oferta, em grade 1/2/4 — e o CTA para a tabela filtrada; sem Análise + Oferta, só o CTA aparece. No desktop, o progresso ocupa uma faixa horizontal no fluxo acima da leitura, sem coluna lateral ou elemento fixo; a vitrine abre abaixo da leitura na largura total do shell, e todos os até 4 permanecem na mesma linha horizontal com a mesma largura da home.
+O configurador determinístico do site (`/assistente/`) que traduz três etapas sobre o ambiente — ambiente e sol, tamanho e pessoas, equipamentos/lâmpadas/janelas — numa capacidade comercial de ar-condicionado. Não usa IA em runtime, LLM nem Worker: a inteligência está na árvore de perguntas e nos coeficientes fixos e auditáveis. O estado inteiro vive na URL, então o resultado é compartilhável. A página é única: os três grupos numerados ficam sempre visíveis e cada resposta atualiza o resultado na hora, sem barra de progresso nem navegação por telas. No desktop (≥ 72 rem), duas colunas iguais — perguntas à esquerda e o painel `Sua capacidade recomendada` sticky à direita, com a leitura ou o estado de espera; abaixo, em largura total, suposições e orientações lado a lado, aviso, a vitrine de **Aparelhos em destaque** e `Recomeçar`. O resultado fecha com até **4 Aparelhos em destaque** da capacidade no **Cartão de Aparelho** no formato `compacto` — a mesma lista e o mesmo cartão da home, com foto de 84 px, placa 2×2 com Classe colorida, ações e faixa da Oferta, em grade 1/2/4 — e o CTA para a tabela filtrada; sem Análise + Oferta, só o CTA aparece. No celular, uma coluna e o painel de resultado abaixo das perguntas.
 _Avoid_: Chat, robô, calculadora de carga térmica (não é cálculo de engenharia)
 
 **Etapa**:
-Um dos três blocos nomeados do Assistente (`Ambiente e sol`, `Tamanho e pessoas`, `Equipamentos`), cada um com seu `h2` e navegação explícita (`Continuar`/`Ver resultado`); o `Resultado` é o quarto marco do trilho, não uma etapa. `etapaInicial` devolve o índice 0–3 da primeira etapa incompleta: 0 sem `ambiente`/`sol`, 1 sem área/`pessoas`, 2 sem contador, 3 com tudo respondido.
-_Avoid_: Pergunta, tela (uma etapa pode agrupar duas perguntas), passo
+Um dos três grupos numerados da página única do Assistente (`01 Ambiente e sol`, `02 Tamanho e pessoas`, `03 Equipamentos`), sempre visível, cada um com seu `h2` e sem navegação por telas; o resultado aparece ao vivo no painel lateral (desktop) ou abaixo das perguntas (telas menores).
+_Avoid_: Pergunta, tela, passo, wizard
 
-**Trilho**:
-A navegação de progresso do Assistente: no desktop (acima de 60 rem) é uma faixa horizontal estática no fluxo, acima do conteúdo, com `Etapa N de 3` em mono e quatro marcos (três etapas + `Resultado`) em nós de 28 px ligados por linhas horizontais de 1 px; até 60 rem vira faixa compacta no topo com `Etapa N de 3` e três segmentos, sem nomes longos. É um `role="progressbar"` com `aria-valuemin=1`, `aria-valuemax=3`, `aria-valuenow=min(etapa, 3)` e `aria-valuetext` (`Etapa N de 3` ou `Resultado`).
-_Avoid_: Barra de progresso (nome da faixa compacta), stepper, linha do tempo
+**Painel de resultado**:
+O painel `Sua capacidade recomendada` do Assistente: no desktop (≥ 72 rem) fica sticky à direita das perguntas e mostra a leitura ao vivo (`role="status"`, `aria-live="polite"`) ou o estado de espera (`—`, `Capacidade comercial estimada`, `Complete as respostas para ver a recomendação.`); em telas menores vem abaixo das perguntas, sem sticky.
+_Avoid_: Trilho, barra de progresso, stepper
 
 **Segmentado de pessoas**:
-O controle da faixa de pessoas na Etapa 2 do Assistente: cinco segmentos `1 · 2 · 3–4 · 5–6 · 7+` em linha, altura de 44 px, `aria-pressed` e fonte mono, no lugar de cartões.
+O controle da faixa de pessoas no grupo Tamanho e pessoas do Assistente: cinco segmentos `1 · 2 · 3–4 · 5–6 · 7+` em linha, altura de 44 px, `aria-pressed` e fonte mono, no lugar de cartões.
 _Avoid_: Cartões de pessoas, select de pessoas, slider de pessoas
 
 **Recomendação do Assistente**:

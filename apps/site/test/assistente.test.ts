@@ -4,7 +4,6 @@ import {
   calcularAssistente,
   capacidadeComercialAcima,
   escreverEstadoAssistente,
-  etapaInicial,
   type Fator,
   lerEstadoAssistente,
   type RecomendacaoAssistente,
@@ -465,60 +464,5 @@ describe("estado do Assistente — área e respostas completas", () => {
     expect(respostasDe(completo)).not.toBeNull();
     expect(respostasDe({ ...completo, janelas: undefined })).toBeNull();
     expect(respostasDe({ ...completo, area: undefined })).toBeNull();
-  });
-
-  it("aponta a etapa inicial em três etapas: 0 sem ambiente ou sol, 1 sem área ou pessoas, 2 sem contador, 3 no resultado", () => {
-    expect(etapaInicial({})).toBe(0);
-    expect(etapaInicial({ ambiente: "sala" })).toBe(0);
-    expect(etapaInicial({ sol: "tarde" })).toBe(0);
-    expect(etapaInicial({ ambiente: "sala", sol: "tarde" })).toBe(1);
-    expect(
-      etapaInicial({
-        ambiente: "sala",
-        sol: "tarde",
-        forma: "metros",
-        area: 20,
-      }),
-    ).toBe(1);
-    expect(
-      etapaInicial({
-        ambiente: "sala",
-        forma: "metros",
-        area: 20,
-        sol: "tarde",
-      }),
-    ).toBe(1);
-    expect(
-      etapaInicial({
-        ambiente: "sala",
-        forma: "metros",
-        area: 20,
-        sol: "tarde",
-        pessoas: "1",
-      }),
-    ).toBe(2);
-    expect(
-      etapaInicial({
-        ambiente: "sala",
-        forma: "metros",
-        area: 20,
-        sol: "tarde",
-        pessoas: "1",
-        eletronicos: 0,
-        lampadas: 0,
-      }),
-    ).toBe(2);
-    expect(
-      etapaInicial({
-        ambiente: "sala",
-        forma: "metros",
-        area: 20,
-        sol: "tarde",
-        pessoas: "1",
-        eletronicos: 0,
-        lampadas: 0,
-        janelas: 0,
-      }),
-    ).toBe(3);
   });
 });

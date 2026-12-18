@@ -3230,11 +3230,12 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   }
 }
 
-/* Assistente de dimensionamento (tickets 81, 135, 136 e 139): três etapas com
-   trilho horizontal no desktop e barra compacta no celular, cartões compactos,
-   pessoas em controle segmentado e o resultado como leitura de instrumento.
-   Tudo vem dos tokens da Fase 12 — hairline, giz/papel, ciano de ação e mono
-   tabular —, sem pill, sem sombra e sem cor de superfície inventada. */
+/* Assistente de dimensionamento (tickets 81, 135 e 140): página única com
+   três grupos numerados, resultado ao vivo no painel lateral (desktop) ou
+   abaixo das perguntas (telas menores), cartões compactos, pessoas em controle
+   segmentado e o resultado como leitura de instrumento. Tudo vem dos tokens
+   da Fase 12 — hairline, giz/papel, ciano de ação e mono tabular —, sem pill,
+   sem sombra e sem cor de superfície inventada. */
 .assistente {
   margin-block: var(--esp-6) var(--esp-8);
 }
@@ -3242,213 +3243,46 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 .assistente-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--esp-5);
+  gap: var(--esp-6);
   align-items: start;
 }
 
-.assistente-progresso {
-  position: static;
+.assistente-perguntas {
   display: grid;
-  gap: var(--esp-3);
+  gap: 0;
+  min-width: 0;
 }
 
-.assistente-progresso-texto {
+.assistente-secao {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+  padding-block: var(--esp-5);
+  border-top: 1px solid var(--linha);
+}
+
+.assistente-secao:first-child {
+  padding-block-start: 0;
+  border-top: 0;
+}
+
+.assistente-grupo-numero {
+  display: flex;
+  align-items: baseline;
+  gap: var(--esp-2);
   margin: 0;
-  color: var(--tinta);
+  color: var(--mudo);
   font-family: var(--fonte-mono);
-  font-size: var(--texto-ui);
+  font-size: var(--texto-rotulo);
   font-weight: var(--peso-medio);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-rotulo);
   line-height: 1.2;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 
-.assistente-progresso-trilha {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--esp-2);
-}
-
-.assistente-progresso-segmento {
-  height: 4px;
-  border-radius: var(--raio-xs);
-  background: var(--mineral);
-  transition: background-color var(--mov-hover) var(--curva);
-}
-
-.assistente-progresso-segmento[data-preenchido="true"] {
-  background: var(--azul-frio);
-}
-
-.assistente-progresso-segmento[data-atual="true"] {
-  background: var(--foco);
-}
-
-.assistente-trilho {
-  display: none;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.assistente-trilho-etapa {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--esp-3);
-  min-height: 44px;
-  margin-block: 0;
-  padding-block: var(--esp-2);
-}
-
-.assistente-trilho-etapa:not(:last-child)::after {
-  position: absolute;
-  top: calc(50% + 14px);
-  left: 13px;
-  width: 1px;
-  height: calc(100% - 28px);
-  background: var(--linha);
-  content: "";
-}
-
-.assistente-trilho-etapa[data-estado="done"]::after {
-  background: var(--azul-frio);
-}
-
-.assistente-trilho-no {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-xs);
-  background: var(--giz);
-  color: var(--mudo);
-  font-family: var(--fonte-mono);
-  font-size: 0.75rem;
-  font-weight: var(--peso-medio);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  transition:
-    background-color var(--mov-hover) var(--curva),
-    border-color var(--mov-hover) var(--curva),
-    color var(--mov-hover) var(--curva);
-}
-
-.assistente-trilho-no .icone {
-  display: block;
-  width: 14px;
-  height: 14px;
-}
-
-.assistente-trilho-etapa[data-estado="done"] .assistente-trilho-no {
-  border-color: var(--azul-frio);
-  background: var(--azul-frio);
-  color: var(--giz);
-}
-
-.assistente-trilho-etapa[data-estado="atual"] .assistente-trilho-no {
-  border-color: var(--foco);
-  outline: 2px solid var(--foco);
-  outline-offset: 1px;
+.assistente-grupo-indice {
   color: var(--foco-texto);
-}
-
-.assistente-trilho-etapa[data-resultado="true"][data-estado="atual"]
-  .assistente-trilho-no {
-  color: var(--azul-frio-texto);
-}
-
-.assistente-trilho-rotulo {
-  color: var(--mudo);
-  font-family: var(--fonte-interface);
-  font-size: var(--texto-pequeno);
-  line-height: 1.25;
-}
-
-.assistente-trilho-etapa[data-estado="done"] .assistente-trilho-rotulo {
-  color: var(--grafite);
-}
-
-.assistente-trilho-etapa[data-estado="atual"] .assistente-trilho-rotulo {
-  color: var(--tinta);
-  font-weight: var(--peso-medio);
-}
-
-@media (min-width: 60rem) {
-  .assistente-layout {
-    gap: var(--esp-8);
-  }
-
-  /* O progresso fica acima do conteúdo e rola com a página: nenhuma coluna
-     lateral ou elemento fixo disputa largura com a leitura e os cartões. */
-  .assistente-progresso {
-    grid-column: 1;
-    grid-row: 1;
-    grid-template-columns: max-content minmax(0, 1fr);
-    align-items: center;
-    column-gap: var(--esp-6);
-    padding-block-end: var(--esp-4);
-    border-bottom: 1px solid var(--linha);
-  }
-
-  .assistente-progresso-texto {
-    font-size: var(--texto-pequeno);
-  }
-
-  .assistente-progresso-trilha {
-    display: none;
-  }
-
-  .assistente-trilho {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--esp-4);
-  }
-
-  .assistente-trilho-etapa {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--esp-2);
-    min-height: 0;
-    padding-block: 0;
-  }
-
-  .assistente-trilho-etapa:not(:last-child)::after {
-    top: 14px;
-    right: calc(-1 * var(--esp-4) - 14px);
-    left: 14px;
-    width: auto;
-    height: 1px;
-  }
-
-  .assistente-conteudo {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .assistente-resultado-vitrine {
-    grid-column: 1;
-    grid-row: 3;
-    min-width: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .assistente-progresso-segmento,
-  .assistente-trilho-no {
-    transition: none;
-  }
-
-  .assistente-cartao,
-  .assistente-contador-botao,
-  .assistente-segmento {
-    transition-property: background-color, border-color;
-  }
 }
 
 .assistente-titulo {
@@ -3457,7 +3291,19 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   line-height: var(--entrelinha-apertada);
 }
 
-/* Etapas (ticket 136): cada pergunta é um grupo com legenda própria; os
+.assistente-titulo.assistente-secao-titulo {
+  margin: 0;
+  font-size: var(--texto-bloco);
+  line-height: 1.3;
+}
+
+.assistente-titulo.assistente-resultado-titulo {
+  margin-block: 0 var(--esp-3);
+  font-size: var(--texto-bloco);
+  line-height: 1.3;
+}
+
+/* Grupos numerados: cada pergunta é um grupo com legenda própria; os
    controles adultos (formas, campos, pessoas) ficam dentro do grupo. */
 .assistente-grupo {
   display: grid;
@@ -3478,12 +3324,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   line-height: 1.6;
 }
 
-.assistente-titulo:focus-visible,
-.assistente-titulo:focus {
-  outline: 2px solid var(--foco);
-  outline-offset: 4px;
-}
-
 /* Cartões compactos do Assistente (ticket 135): ambiente em 3/2/1 colunas,
    sol em 5/2 colunas, ícone 28 px centralizado sobre o título e sem descrição
    longa; abaixo de 40 rem o cartão vira linha horizontal. */
@@ -3495,22 +3335,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
 .assistente-cartoes-sol {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-@media (min-width: 40rem) {
-  .assistente-cartoes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 60rem) {
-  .assistente-cartoes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .assistente-cartoes-sol {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
 }
 
 .assistente-cartao {
@@ -3539,6 +3363,32 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
 .assistente-cartoes-sol .assistente-cartao {
   min-height: 84px;
+}
+
+@media (min-width: 40rem) {
+  .assistente-cartoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--esp-2);
+  }
+
+  .assistente-cartao {
+    min-height: 84px;
+    padding: var(--esp-3) var(--esp-2);
+  }
+
+  .assistente-cartoes-sol .assistente-cartao {
+    min-height: 76px;
+  }
+}
+
+@media (min-width: 60rem) {
+  .assistente-cartoes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .assistente-cartoes-sol {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -3647,7 +3497,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .assistente-segmento {
-  min-width: 64px;
+  min-width: 56px;
   min-height: 44px;
   padding: 6px 14px;
   border: 1px solid var(--linha);
@@ -3679,13 +3529,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   color: var(--tinta);
 }
 
-.assistente-area,
-.assistente-opcoes,
-.assistente-equipamentos {
-  display: grid;
-  gap: var(--esp-5);
-}
-
 .assistente-formas {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3697,7 +3540,9 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .assistente-forma {
-  min-height: 56px;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: var(--texto-pequeno);
   white-space: normal;
 }
 
@@ -3709,8 +3554,9 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
 .assistente-campos {
   display: grid;
-  gap: var(--esp-5);
-  max-width: 32rem;
+  gap: var(--esp-4);
+  max-width: 24rem;
+  margin-top: var(--esp-2);
 }
 
 .assistente-dimensoes {
@@ -3720,25 +3566,13 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .assistente .campo-entrada {
-  min-height: 56px;
+  min-height: 48px;
   font-family: var(--fonte-mono);
   font-variant-numeric: tabular-nums;
 }
 
 .assistente .campo-sufixo {
   inset-inline-end: var(--esp-4);
-}
-
-.assistente-erro {
-  color: var(--classe-f-forte);
-}
-
-.assistente-bloqueio {
-  margin: 0;
-  color: var(--classe-f-forte);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-pequeno);
-  line-height: var(--entrelinha-pequena);
 }
 
 .assistente-ajuda {
@@ -3755,24 +3589,10 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   margin-top: var(--esp-5);
 }
 
-/* Bloqueio explicado: continua clicável para revelar o erro, então não usa
-   opacidade — o texto do botão mantém contraste AA e a cor secundária avisa. */
-.assistente-avancar[aria-disabled="true"] {
-  border-color: var(--linha-escura);
-  background: var(--giz);
-  color: var(--tinta);
-  cursor: not-allowed;
-}
-
-.assistente-avancar[aria-disabled="true"]:hover {
-  border-color: var(--grafite);
-  background: var(--papel);
-  color: var(--tinta);
-}
-
-.assistente-avancar[aria-disabled="true"]:active {
-  background: var(--mineral);
-  color: var(--tinta);
+.assistente-contadores {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-3);
 }
 
 .assistente-contador {
@@ -3858,18 +3678,53 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   text-align: center;
 }
 
+@media (min-width: 60rem) {
+  .assistente-contadores {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .assistente-contador {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--esp-2);
+    padding: var(--esp-3);
+  }
+}
+
 .assistente button:focus-visible {
   outline: 2px solid var(--foco);
   outline-offset: 2px;
 }
 
-.assistente-resultado {
+/* Painel de resultado ao vivo: no desktop fica sticky à direita das
+   perguntas; em telas menores vem abaixo, na mesma coluna. */
+.assistente-resultado-lateral {
+  min-width: 0;
+}
+
+.assistente-resultado-quadro {
   display: grid;
+  gap: var(--esp-4);
+  padding: var(--esp-5);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  background: var(--giz);
+}
+
+.assistente-resultado-leitura {
+  display: grid;
+  gap: var(--esp-4);
   align-content: start;
-  gap: var(--esp-5);
-  margin-top: var(--esp-6);
-  padding-block-start: var(--esp-6);
-  border-top: 1px solid var(--linha);
+}
+
+.assistente-resultado-espera {
+  display: grid;
+  gap: var(--esp-3);
+}
+
+.assistente-travessao {
+  margin: 0;
+  color: var(--mudo);
 }
 
 .assistente-capacidade {
@@ -3892,6 +3747,18 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   letter-spacing: var(--tracking-rotulo);
   line-height: var(--entrelinha-rotulo);
   text-transform: uppercase;
+}
+
+.assistente-capacidade-rotulo.assistente-rotulo-sem-topo {
+  margin: 0;
+}
+
+.assistente-espera-texto {
+  margin: 0;
+  color: var(--grafite);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: 1.5;
 }
 
 .assistente-confianca {
@@ -3984,6 +3851,22 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   line-height: var(--entrelinha-pequena);
 }
 
+/* Bloco estendido do resultado, em largura total abaixo das duas colunas:
+   suposições e orientações lado a lado; a nota de tipo e o aviso depois. */
+.assistente-resultado-extra {
+  display: grid;
+  gap: var(--esp-5);
+  margin-top: var(--esp-6);
+  padding-block-start: var(--esp-6);
+  border-top: 1px solid var(--linha);
+}
+
+.assistente-extra-duas {
+  display: grid;
+  gap: var(--esp-5);
+  min-width: 0;
+}
+
 .assistente-suposicoes ul {
   display: grid;
   gap: var(--esp-2);
@@ -4070,6 +3953,65 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   justify-self: start;
 }
 
+/* Vitrine de Aparelhos: MESMAS classes, regras e grade 1/2/4 do Assistente
+   anterior; só a posição muda (abaixo do bloco estendido, largura total). */
+.assistente-resultado-vitrine {
+  display: grid;
+  gap: var(--esp-6);
+  margin-top: var(--esp-8);
+}
+
+/* Desktop (≥ 72 rem): duas colunas iguais — perguntas à esquerda, painel de
+   resultado sticky à direita. Abaixo da grade, suposições e orientações lado
+   a lado e o aviso na largura total. */
+@media (min-width: 72rem) {
+  .assistente-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--esp-7);
+  }
+
+  .assistente-resultado-lateral {
+    position: sticky;
+    top: calc(var(--altura-cabecalho-total) + var(--esp-4));
+  }
+
+  .assistente-cartoes,
+  .assistente-cartoes-sol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .assistente-fatores li {
+    grid-template-columns: minmax(8rem, 10rem) minmax(0, 1fr) auto;
+  }
+
+  .assistente-fator-detalhe {
+    font-size: var(--texto-rotulo);
+    line-height: var(--entrelinha-rotulo);
+  }
+
+  .assistente-extra-duas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--esp-7);
+    align-items: start;
+  }
+
+  .assistente-aviso .aviso-texto {
+    max-width: none;
+  }
+}
+
+/* Acima de 80 rem, na coluna esquerda mais larga, ambiente em 6 colunas e
+   sol em 5 — como no protótipo aprovado. */
+@media (min-width: 80rem) {
+  .assistente-cartoes {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .assistente-cartoes-sol {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 40rem) {
   .assistente-formas,
   .assistente-dimensoes,
@@ -4114,6 +4056,14 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
   .assistente-acoes .botao {
     flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistente-cartao,
+  .assistente-contador-botao,
+  .assistente-segmento {
+    transition-property: background-color, border-color;
   }
 }
 

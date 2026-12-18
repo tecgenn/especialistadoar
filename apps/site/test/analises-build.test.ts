@@ -3333,8 +3333,8 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     ).toBe("https://especialista-do-ar.pages.dev/comparar/");
 
     // O Assistente (ticket 41) tem página própria, entra no menu e publica o
-    // JSON-LD de aplicação. A ilha renderiza no servidor antes de hidratar: a
-    // primeira pergunta e o progresso já vêm no HTML, sem depender de JS.
+    // JSON-LD de aplicação. A ilha renderiza no servidor antes de hidratar: os
+    // três grupos numerados e o estado de espera já vêm no HTML, sem JS.
     const htmlAssistente = lerHtml("assistente");
     conferirShell(htmlAssistente, { ativo: "Assistente", largura: "shell" });
     expect(htmlAssistente).toContain(
@@ -3345,8 +3345,7 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     );
     expect(htmlAssistente).toContain("Onde você vai usar o ar-condicionado?");
     expect(htmlAssistente).toContain("Qual é a incidência de sol?");
-    expect(htmlAssistente).toContain("Etapa 1 de 3");
-    // Ticket 136: a copy da página e do metadata fala em três etapas.
+    // Ticket 140: a copy da página e do metadata continua falando em três etapas.
     expect(htmlAssistente).toContain("Responda em três etapas");
     expect(htmlAssistente).not.toContain("cinco perguntas");
     expect(htmlAssistente).toMatch(
@@ -3356,113 +3355,86 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     expect(existsSync(join(distDir, "prototipo-fase15"))).toBe(false);
     expect(existsSync(join(distDir, "prototipo-fase15.html"))).toBe(false);
 
-    // Ticket 136: o trilho vem no HTML (sem JS) com três etapas nomeadas e o
-    // marco Resultado, `role="progressbar"` com valor máximo 3, três
-    // segmentos no celular e o CSS do progresso horizontal no desktop.
-    const trilhaHtml =
-      htmlAssistente.match(/role="progressbar"[^>]*>/)?.[0] ?? "";
-    expect(trilhaHtml).toMatch(/aria-valuemin="1"/);
-    expect(trilhaHtml).toMatch(/aria-valuemax="3"/);
-    expect(trilhaHtml).toMatch(/aria-valuenow="1"/);
-    expect(trilhaHtml).toMatch(/aria-valuetext="Etapa 1 de 3"/);
-    expect(
-      htmlAssistente.match(/assistente-progresso-segmento/g) ?? [],
-    ).toHaveLength(3);
-    expect(htmlAssistente).toContain('data-atual="true"');
-    expect(htmlAssistente.match(/assistente-trilho-etapa/g) ?? []).toHaveLength(
-      4,
-    );
-    for (const rotulo of [
-      "Ambiente e sol",
-      "Tamanho e pessoas",
-      "Equipamentos",
-      "Resultado",
-    ]) {
-      expect(htmlAssistente).toContain(rotulo);
+    // Ticket 140: página única com três grupos numerados, resultado ao vivo no
+    // painel lateral e estado de espera no HTML — sem progresso nem botões de
+    // etapa.
+    for (const [indice, nome] of [
+      ["01", "Ambiente e sol"],
+      ["02", "Tamanho e pessoas"],
+      ["03", "Equipamentos"],
+    ] as const) {
+      expect(htmlAssistente).toContain(nome);
+      expect(htmlAssistente).toMatch(
+        new RegExp(
+          `<p class="assistente-grupo-numero"><span class="assistente-grupo-indice" aria-hidden="true">${indice}</span>${nome}</p>`,
+        ),
+      );
     }
-    expect(htmlAssistente).toContain('data-resultado="true"');
+    for (const titulo of [
+      "Onde este aparelho vai ficar e como bate o sol?",
+      "Qual é o tamanho e quantas pessoas usam?",
+      "O que mais gera calor no ambiente?",
+      "Sua capacidade recomendada",
+    ]) {
+      expect(htmlAssistente).toContain(titulo);
+    }
+    expect(htmlAssistente).not.toContain('role="progressbar"');
+    expect(htmlAssistente).not.toContain("assistente-progresso");
+    expect(htmlAssistente).not.toContain("assistente-trilho");
+    expect(htmlAssistente).not.toContain("Etapa 1 de 3");
+    for (const botao of ["Continuar", "Ver resultado", "Voltar"]) {
+      expect(htmlAssistente).not.toContain(`>${botao}`);
+    }
+    expect(htmlAssistente).toContain("assistente-resultado-lateral");
+    expect(htmlAssistente).toContain("assistente-resultado-quadro");
+    expect(htmlAssistente).toContain('role="status"');
+    expect(htmlAssistente).toContain(
+      "Complete as respostas para ver a recomendação.",
+    );
 
     const cssAssistente = cssDaPagina(htmlAssistente);
+    // Página única: duas colunas iguais com painel sticky a partir de 72 rem.
     conterDeclaracoes(cssAssistente, ".assistente-layout", [
       "grid-template-columns:minmax(0,1fr)",
+      "align-items:start",
     ]);
-    conterDeclaracoes(cssAssistente, ".assistente-progresso", ["display:grid"]);
-    conterDeclaracoes(cssAssistente, ".assistente-progresso-texto", [
-      "font-size:var(--texto-ui)",
+    expect(cssAssistente).toMatch(
+      /@media \(width>=72rem\)\{[^@]*\.assistente-layout\{gap:var\(--esp-7\);grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)\}/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(width>=72rem\)\{[^@]*\.assistente-resultado-lateral\{top:calc\(var\(--altura-cabecalho-total\) \+ var\(--esp-4\)\);position:sticky\}/,
+    );
+    conterDeclaracoes(cssAssistente, ".assistente-secao", [
+      "padding-block:var(--esp-5)",
+      "border-top:1px solid var(--linha)",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-grupo-numero", [
       "font-family:var(--fonte-mono)",
+      "text-transform:uppercase",
     ]);
-    conterDeclaracoes(cssAssistente, ".assistente-progresso-trilha", [
-      "grid-template-columns:repeat(3,minmax(0,1fr))",
+    conterDeclaracoes(cssAssistente, ".assistente-resultado-quadro", [
+      "padding:var(--esp-5)",
+      "border:1px solid var(--linha)",
+      "background:var(--giz)",
     ]);
-    conterDeclaracoes(cssAssistente, ".assistente-trilho", ["display:none"]);
-    conterDeclaracoes(cssAssistente, ".assistente-trilho-etapa", [
-      "min-height:44px",
-      "margin-block:0",
-    ]);
-    conterDeclaracoes(cssAssistente, ".assistente-trilho-no", [
-      "width:28px",
-      "height:28px",
-    ]);
-    conterDeclaracoes(
-      cssAssistente,
-      ".assistente-trilho-etapa[data-estado=done] .assistente-trilho-no",
-      ["background:var(--azul-frio)", "border-color:var(--azul-frio)"],
-    );
-    conterDeclaracoes(
-      cssAssistente,
-      ".assistente-trilho-etapa[data-estado=atual] .assistente-trilho-no",
-      ["outline:2px solid var(--foco)", "border-color:var(--foco)"],
+    // Detalhe do fator em 12 px e coluna do rótulo em 10 rem no painel lateral.
+    expect(cssAssistente).toMatch(
+      /@media \(width>=72rem\)\{[^@]*\.assistente-fatores li\{grid-template-columns:minmax\(8rem,10rem\) minmax\(0,1fr\) auto\}/,
     );
     expect(cssAssistente).toMatch(
-      /\.assistente-trilho-etapa\[data-resultado=true\]\[data-estado=atual\] \.assistente-trilho-no\{color:var\(--azul-frio-texto\)\}/,
+      /@media \(width>=72rem\)\{[^@]*\.assistente-fator-detalhe\{font-size:var\(--texto-rotulo\);line-height:var\(--entrelinha-rotulo\)\}/,
     );
-    // O progresso ocupa uma faixa horizontal acima do conteúdo e rola com a
-    // página. Não há coluna lateral fixa: leitura e vitrine usam toda a
-    // largura do shell, e os até quatro cartões permanecem na mesma linha.
-    expect(cssAssistente).not.toMatch(
-      /@media \(width>=60rem\)\{[^@]*\.assistente-progresso\{[^}]*position:sticky/,
-    );
-    expect(regraCss(cssAssistente, ".assistente-progresso")).not.toContain(
-      "position:sticky",
-    );
-    conterDeclaracoes(cssAssistente, ".assistente-layout", [
-      "grid-template-columns:minmax(0,1fr)",
-      "gap:var(--esp-8)",
-    ]);
-    conterDeclaracoes(cssAssistente, ".assistente-progresso", [
-      "position:static",
-      "grid-area:1/1",
-      "grid-template-columns:max-content minmax(0,1fr)",
-      "border-bottom:1px solid var(--linha)",
-    ]);
-    conterDeclaracoes(cssAssistente, ".assistente-conteudo", ["grid-area:2/1"]);
-    conterDeclaracoes(cssAssistente, ".assistente-resultado-vitrine", [
-      "grid-area:3/1",
-    ]);
-    conterDeclaracoes(cssAssistente, ".assistente-trilho", [
+    conterDeclaracoes(cssAssistente, ".assistente-extra-duas", [
       "display:grid",
-      "grid-template-columns:repeat(4,minmax(0,1fr))",
-    ]);
-    // A <legend> do fieldset não recebe o gap da grade; a margem própria
-    // garante 8 px livres entre o texto e o contorno do primeiro cartão.
-    conterDeclaracoes(cssAssistente, ".assistente-legenda", [
-      "margin:0 0 var(--esp-3)",
-      "line-height:1.6",
+      "gap:var(--esp-5)",
+      "min-width:0",
     ]);
     expect(cssAssistente).toMatch(
-      /@media \(width>=60rem\)\{[^@]*\.assistente-progresso-texto\{font-size:var\(--texto-pequeno\)\}/,
+      /@media \(width>=72rem\)\{[^@]*\.assistente-extra-duas\{gap:var\(--esp-7\);grid-template-columns:repeat\(2,minmax\(0,1fr\)\);align-items:start\}/,
     );
     expect(cssAssistente).toMatch(
-      /@media \(width>=60rem\)\{[^@]*\.assistente-trilho\{[^}]*display:grid/,
+      /@media \(width>=72rem\)\{[^@]*\.assistente-aviso \.aviso-texto\{max-width:none\}/,
     );
-    conterDeclaracoes(
-      cssAssistente,
-      ".assistente-progresso-segmento[data-atual=true]",
-      ["background:var(--foco)"],
-    );
-    for (const seletor of [".assistente-forma", ".assistente .campo-entrada"]) {
-      conterDeclaracoes(cssAssistente, seletor, ["min-height:56px"]);
-    }
     // Ticket 135: cartões compactos (ambiente 92 px, sol 84 px, ícone 28 px),
     // grade 3/2/1 de ambiente, 5/2 de sol e pessoas em controle segmentado.
     conterDeclaracoes(cssAssistente, ".assistente-cartao", [
@@ -3485,7 +3457,7 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       "grid-template-columns:repeat(2,minmax(0,1fr))",
     ]);
     expect(cssAssistente).toMatch(
-      /@media \(width>=40rem\)\{[^@]*\.assistente-cartoes\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/,
+      /@media \(width>=40rem\)\{[^@]*\.assistente-cartoes\{gap:var\(--esp-2\);grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/,
     );
     expect(cssAssistente).toMatch(
       /@media \(width>=60rem\)\{[^@]*\.assistente-cartoes\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}/,
@@ -3494,18 +3466,35 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       /@media \(width>=60rem\)\{[^@]*\.assistente-cartoes-sol\{grid-template-columns:repeat\(5,minmax\(0,1fr\)\)\}/,
     );
     expect(cssAssistente).toMatch(
+      /@media \(width>=80rem\)\{[^@]*\.assistente-cartoes\{grid-template-columns:repeat\(6,minmax\(0,1fr\)\)\}/,
+    );
+    expect(cssAssistente).toMatch(
       /@media \(width<=40rem\)\{[^@]*\.assistente-cartao\{[^@]*flex-direction:row/,
     );
     conterDeclaracoes(cssAssistente, ".assistente-segmento", [
       "min-height:44px",
-      "min-width:64px",
+      "min-width:56px",
     ]);
     conterDeclaracoes(cssAssistente, ".assistente-contador-botao", [
       "width:44px",
       "height:44px",
     ]);
+    conterDeclaracoes(cssAssistente, ".assistente-forma", ["min-height:44px"]);
+    conterDeclaracoes(cssAssistente, ".assistente .campo-entrada", [
+      "min-height:48px",
+    ]);
+    // A vitrine de Aparelhos fica fora do painel de resultado e mantém a grade
+    // 1/2/4 com os mesmos cartões.
+    conterDeclaracoes(cssAssistente, ".assistente-resultado-vitrine", [
+      "display:grid",
+      "gap:var(--esp-6)",
+      "margin-top:var(--esp-8)",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-analisados-lista", [
+      "grid-template-columns:minmax(0,1fr)",
+    ]);
     expect(cssAssistente).toMatch(
-      /@media \(prefers-reduced-motion:reduce\)\{[^@]*\.assistente-progresso-segmento,\.assistente-trilho-no\{transition:none\}/,
+      /@media \(width>=64rem\)\{[^@]*\.assistente-analisados-lista\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)\}/,
     );
     for (const icone of [
       "quarto",
@@ -3522,14 +3511,13 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     ] as const) {
       expect(htmlAssistente, icone).toContain(`d="${ICONES[icone][0]}"`);
     }
-    // A Etapa 1 renderiza os seis ambientes e as cinco opções de sol no SSR.
+    // A página única renderiza os seis ambientes e as cinco opções de sol no SSR.
     expect(htmlAssistente.match(/assistente-cartao-icone/g) ?? []).toHaveLength(
       11,
     );
     expect(htmlAssistente).not.toContain("Onde você dorme");
     for (const seletor of [
-      ".assistente-progresso-trilha",
-      ".assistente-trilho-no",
+      ".assistente-resultado-quadro",
       ".assistente-cartao",
       ".assistente-segmento",
       ".assistente-contador-botao",
@@ -3539,8 +3527,8 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       );
     }
 
-    // Pós-revisão: a confiança é hairline; o botão bloqueado preserva o
-    // contraste do texto (sem opacidade) e o clique continua abrindo o erro.
+    // Pós-revisão: a confiança é hairline; o hover e o press só com ponteiro
+    // fino, e os passos de 1 px ficam sob prefers-reduced-motion: no-preference.
     conterDeclaracoes(cssAssistente, ".assistente-confianca", [
       "border-inline-start:1px solid var(--cor-confianca)",
     ]);
@@ -3553,21 +3541,6 @@ describe("build sem nenhuma Análise (estado zero)", () => {
         `.assistente-confianca[data-confianca=${confianca}]{--cor-confianca:var(${token})`,
       );
     }
-    const avancarBloqueado = regraCss(
-      cssAssistente,
-      ".assistente-avancar[aria-disabled=true]",
-    );
-    for (const declaracao of [
-      "border-color:var(--linha-escura)",
-      "background:var(--giz)",
-      "color:var(--tinta)",
-      "cursor:not-allowed",
-    ]) {
-      expect(avancarBloqueado).toContain(declaracao);
-    }
-    expect(avancarBloqueado.join(";")).not.toMatch(/opacity:/);
-    // Hover e press só com ponteiro fino; o passo de 1 px e o press ficam
-    // além disso sob prefers-reduced-motion: no-preference.
     expect(cssAssistente).toMatch(
       /@media \(hover:hover\) and \(pointer:fine\)\{[^@]*\.assistente-cartao:hover/,
     );
@@ -3580,7 +3553,6 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     expect(cssAssistente).toMatch(
       /@media \(prefers-reduced-motion:reduce\)\{[^@]*\.assistente-cartao,.assistente-contador-botao,.assistente-segmento\{transition-property:background-color,border-color\}/,
     );
-
     const jsonLdAssistente = jsonLdDaPagina(htmlAssistente);
     expect(jsonLdAssistente["@type"]).toBe("WebApplication");
     expect(jsonLdAssistente.name).toBe("Calculadora de BTUs");
