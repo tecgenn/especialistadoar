@@ -69,7 +69,7 @@ A seleção de até **3** Aparelhos lado a lado nos seus cartões, sem tabela/ma
 _Avoid_: Ranking, ranking de aparelhos, cesta (sugerem ordem ou recomendação)
 
 **Assistente**:
-O configurador determinístico do site (`/assistente/`) que traduz três etapas sobre o ambiente — ambiente e sol, tamanho e pessoas, equipamentos/lâmpadas/janelas — numa capacidade comercial de ar-condicionado. Não usa IA em runtime, LLM nem Worker: a inteligência está na árvore de perguntas e nos coeficientes fixos e auditáveis. O estado inteiro vive na URL, então o resultado é compartilhável. O resultado fecha com até **4 Aparelhos em destaque** da capacidade no **Cartão de Aparelho** no formato `compacto` — a mesma lista e o mesmo cartão da home, com foto de 84 px, placa 2×2 com Classe colorida, ações e faixa da Oferta, em grade 1/2/4 — e o CTA para a tabela filtrada; sem Análise + Oferta, só o CTA aparece.
+O configurador determinístico do site (`/assistente/`) que traduz três etapas sobre o ambiente — ambiente e sol, tamanho e pessoas, equipamentos/lâmpadas/janelas — numa capacidade comercial de ar-condicionado. Não usa IA em runtime, LLM nem Worker: a inteligência está na árvore de perguntas e nos coeficientes fixos e auditáveis. O estado inteiro vive na URL, então o resultado é compartilhável. O resultado fecha com até **4 Aparelhos em destaque** da capacidade no **Cartão de Aparelho** no formato `compacto` — a mesma lista e o mesmo cartão da home, com foto de 84 px, placa 2×2 com Classe colorida, ações e faixa da Oferta, em grade 1/2/4 — e o CTA para a tabela filtrada; sem Análise + Oferta, só o CTA aparece. No desktop, o progresso ocupa uma faixa horizontal no fluxo acima da leitura, sem coluna lateral ou elemento fixo; a vitrine abre abaixo da leitura na largura total do shell, e todos os até 4 permanecem na mesma linha horizontal com a mesma largura da home.
 _Avoid_: Chat, robô, calculadora de carga térmica (não é cálculo de engenharia)
 
 **Etapa**:
@@ -77,7 +77,7 @@ Um dos três blocos nomeados do Assistente (`Ambiente e sol`, `Tamanho e pessoas
 _Avoid_: Pergunta, tela (uma etapa pode agrupar duas perguntas), passo
 
 **Trilho**:
-A navegação de progresso do Assistente: no desktop (acima de 60 rem) é lateral sticky de 13 rem, com `Etapa N de 3` em mono e quatro marcos (três etapas + `Resultado`) em nós de 28 px ligados por linhas de 1 px; até 60 rem vira faixa compacta no topo com `Etapa N de 3` e três segmentos, sem nomes longos. É um `role="progressbar"` com `aria-valuemin=1`, `aria-valuemax=3`, `aria-valuenow=min(etapa, 3)` e `aria-valuetext` (`Etapa N de 3` ou `Resultado`).
+A navegação de progresso do Assistente: no desktop (acima de 60 rem) é uma faixa horizontal estática no fluxo, acima do conteúdo, com `Etapa N de 3` em mono e quatro marcos (três etapas + `Resultado`) em nós de 28 px ligados por linhas horizontais de 1 px; até 60 rem vira faixa compacta no topo com `Etapa N de 3` e três segmentos, sem nomes longos. É um `role="progressbar"` com `aria-valuemin=1`, `aria-valuemax=3`, `aria-valuenow=min(etapa, 3)` e `aria-valuetext` (`Etapa N de 3` ou `Resultado`).
 _Avoid_: Barra de progresso (nome da faixa compacta), stepper, linha do tempo
 
 **Segmentado de pessoas**:

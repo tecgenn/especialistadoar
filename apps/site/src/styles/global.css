@@ -3230,12 +3230,11 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   }
 }
 
-/* Assistente de dimensionamento (tickets 81, 135 e 136): três etapas com
-   trilho lateral sticky no desktop e barra compacta no celular, cartões
-   compactos, pessoas em controle segmentado e o resultado como leitura de
-   instrumento. Tudo vem dos tokens da Fase 12 — hairline, giz/papel, ciano
-   de ação e mono tabular —, sem pill, sem sombra e sem cor de superfície
-   inventada. */
+/* Assistente de dimensionamento (tickets 81, 135, 136 e 139): três etapas com
+   trilho horizontal no desktop e barra compacta no celular, cartões compactos,
+   pessoas em controle segmentado e o resultado como leitura de instrumento.
+   Tudo vem dos tokens da Fase 12 — hairline, giz/papel, ciano de ação e mono
+   tabular —, sem pill, sem sombra e sem cor de superfície inventada. */
 .assistente {
   margin-block: var(--esp-6) var(--esp-8);
 }
@@ -3248,6 +3247,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .assistente-progresso {
+  position: static;
   display: grid;
   gap: var(--esp-3);
 }
@@ -3298,6 +3298,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   align-items: center;
   gap: var(--esp-3);
   min-height: 44px;
+  margin-block: 0;
   padding-block: var(--esp-2);
 }
 
@@ -3380,13 +3381,19 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
 @media (min-width: 60rem) {
   .assistente-layout {
-    grid-template-columns: 13rem minmax(0, 1fr);
     gap: var(--esp-8);
   }
 
+  /* O progresso fica acima do conteúdo e rola com a página: nenhuma coluna
+     lateral ou elemento fixo disputa largura com a leitura e os cartões. */
   .assistente-progresso {
-    position: sticky;
-    top: calc(var(--altura-cabecalho-total) + var(--esp-5));
+    grid-column: 1;
+    grid-row: 1;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--esp-6);
+    padding-block-end: var(--esp-4);
+    border-bottom: 1px solid var(--linha);
   }
 
   .assistente-progresso-texto {
@@ -3399,6 +3406,35 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
   .assistente-trilho {
     display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--esp-4);
+  }
+
+  .assistente-trilho-etapa {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--esp-2);
+    min-height: 0;
+    padding-block: 0;
+  }
+
+  .assistente-trilho-etapa:not(:last-child)::after {
+    top: 14px;
+    right: calc(-1 * var(--esp-4) - 14px);
+    left: 14px;
+    width: auto;
+    height: 1px;
+  }
+
+  .assistente-conteudo {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .assistente-resultado-vitrine {
+    grid-column: 1;
+    grid-row: 3;
+    min-width: 0;
   }
 }
 
@@ -3433,12 +3469,13 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .assistente-legenda {
+  margin: 0 0 var(--esp-3);
   padding: 0;
   color: var(--grafite);
   font-family: var(--fonte-interface);
   font-size: var(--texto-ui);
   font-weight: var(--peso-medio);
-  line-height: 1.3;
+  line-height: 1.6;
 }
 
 .assistente-titulo:focus-visible,

@@ -72,7 +72,7 @@ afterEach(() => {
 });
 
 describe("wizard do Assistente", () => {
-  it("abre na Etapa 1 de 3, com trilho lateral de três etapas e resultado", () => {
+  it("abre na Etapa 1 de 3, com progresso antes do conteúdo e quatro marcos", () => {
     iniciar();
 
     expect(
@@ -89,6 +89,13 @@ describe("wizard do Assistente", () => {
     expect(progresso().getAttribute("aria-valuemin")).toBe("1");
     expect(progresso().getAttribute("aria-valuemax")).toBe("3");
     expect(progresso().getAttribute("aria-valuetext")).toBe("Etapa 1 de 3");
+
+    const conteudo = document.querySelector(".assistente-conteudo");
+    expect(conteudo).not.toBeNull();
+    expect(
+      progresso().compareDocumentPosition(conteudo as Node) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
 
     const marcos = Array.from(
       document.querySelectorAll<HTMLElement>(".assistente-trilho-etapa"),
@@ -495,7 +502,7 @@ describe("cartões de Aparelhos em destaque no resultado (tickets 42 e 122)", ()
 
   // O caminho de `verResultado`: sala + sol à tarde, 24 m², 1 pessoa e zero
   // equipamentos — 18.000 BTU/h, com alternativa de 2 × 9.000 BTU/h.
-  it("mostra até três cartões com foto, placa, os dois links e a Oferta", async () => {
+  it("mostra até quatro cartões com foto, placa, os dois links e a Oferta", async () => {
     const buscar = vi.fn();
     vi.stubGlobal("fetch", buscar);
     window.history.replaceState(null, "", "/assistente/");
@@ -519,6 +526,11 @@ describe("cartões de Aparelhos em destaque no resultado (tickets 42 e 122)", ()
                 marca: "MIDEA",
                 modelo: "Modelo Três",
               }),
+              cartao(18000, {
+                aparelhoId: "ap-dddddddddddd",
+                marca: "FUJITSU",
+                modelo: "Modelo Quatro",
+              }),
             ],
           ],
         ])}
@@ -534,7 +546,15 @@ describe("cartões de Aparelhos em destaque no resultado (tickets 42 e 122)", ()
 
     const secao = secaoDoResultado(/Aparelhos em destaque de 18\.000/);
     const cartoes = within(secao).getAllByRole("article");
-    expect(cartoes).toHaveLength(3);
+    expect(cartoes).toHaveLength(4);
+
+    const vitrine = document.querySelector(".assistente-resultado-vitrine");
+    expect(vitrine).not.toBeNull();
+    expect(vitrine?.contains(secao)).toBe(true);
+    const conteudo = document.querySelector(".assistente-conteudo");
+    expect(conteudo).not.toBeNull();
+    expect(conteudo?.contains(vitrine)).toBe(false);
+    expect(vitrine?.contains(conteudo)).toBe(false);
 
     const primeiro = cartoes[0] as HTMLElement;
     expect(
@@ -791,20 +811,19 @@ describe("trilho, foco e erro de campo (tickets 81 e 136)", () => {
     }
   });
 
-  it("deixa o resultado completo antes dos cartões de Aparelhos analisados", async () => {
+  it("deixa a leitura completa antes dos cartões de Aparelhos analisados", async () => {
     iniciar();
     await verResultado();
 
-    const html = screen.getByRole("status").innerHTML;
-    expect(html.indexOf("assistente-fatores-bloco")).toBeLessThan(
-      html.indexOf("assistente-analisados"),
-    );
-    expect(html.indexOf("assistente-suposicoes")).toBeLessThan(
-      html.indexOf("assistente-analisados"),
-    );
-    expect(html.indexOf("assistente-orientacoes")).toBeLessThan(
-      html.indexOf("assistente-analisados"),
-    );
+    const status = screen.getByRole("status");
+    const vitrine = document.querySelector(".assistente-resultado-vitrine");
+    expect(vitrine).not.toBeNull();
+    expect(status.textContent).toContain("Fatores usados");
+    expect(status.textContent).toContain("Como escolher e instalar");
+    expect(
+      status.compareDocumentPosition(vitrine as Node) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 });
 

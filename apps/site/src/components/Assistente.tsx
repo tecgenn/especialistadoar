@@ -1120,54 +1120,57 @@ export default function Assistente({
                         : ""}
                     </p>
                   </div>
-
-                  {recomendacao.capacidadeRecomendadaBtu === null ? null : (
-                    <>
-                      <CartoesDestaques
-                        capacidadeBtu={recomendacao.capacidadeRecomendadaBtu}
-                        cartoes={
-                          cartoes.get(recomendacao.capacidadeRecomendadaBtu) ??
-                          []
-                        }
-                      />
-                      {recomendacao.alternativaDividida === null ? null : (
-                        <CartoesDestaques
-                          capacidadeBtu={
-                            recomendacao.alternativaDividida.capacidadeBtu
-                          }
-                          cartoes={
-                            cartoes.get(
-                              recomendacao.alternativaDividida.capacidadeBtu,
-                            ) ?? []
-                          }
-                          alternativa
-                        />
-                      )}
-                    </>
-                  )}
-
-                  <div className="assistente-acoes">
-                    <button
-                      type="button"
-                      className="botao botao-texto"
-                      onClick={voltar}
-                    >
-                      <Seta caminhos={VOLTAR} nome="voltar" />
-                      Voltar
-                    </button>
-                    <button
-                      type="button"
-                      className="botao botao-secundario"
-                      onClick={recomecar}
-                    >
-                      Recomeçar
-                    </button>
-                  </div>
                 </>
               )}
             </div>
           ) : null}
         </div>
+
+        {tela === TOTAL_ETAPAS && recomendacao !== null ? (
+          <div className="assistente-resultado-vitrine">
+            {recomendacao.capacidadeRecomendadaBtu === null ? null : (
+              <>
+                <CartoesDestaques
+                  capacidadeBtu={recomendacao.capacidadeRecomendadaBtu}
+                  cartoes={
+                    cartoes.get(recomendacao.capacidadeRecomendadaBtu) ?? []
+                  }
+                />
+                {recomendacao.alternativaDividida === null ? null : (
+                  <CartoesDestaques
+                    capacidadeBtu={
+                      recomendacao.alternativaDividida.capacidadeBtu
+                    }
+                    cartoes={
+                      cartoes.get(
+                        recomendacao.alternativaDividida.capacidadeBtu,
+                      ) ?? []
+                    }
+                    alternativa
+                  />
+                )}
+              </>
+            )}
+
+            <div className="assistente-acoes">
+              <button
+                type="button"
+                className="botao botao-texto"
+                onClick={voltar}
+              >
+                <Seta caminhos={VOLTAR} nome="voltar" />
+                Voltar
+              </button>
+              <button
+                type="button"
+                className="botao botao-secundario"
+                onClick={recomecar}
+              >
+                Recomeçar
+              </button>
+            </div>
+          </div>
+        ) : null}
       </div>
     </section>
   );

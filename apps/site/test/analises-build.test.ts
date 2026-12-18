@@ -3358,7 +3358,7 @@ describe("build sem nenhuma Análise (estado zero)", () => {
 
     // Ticket 136: o trilho vem no HTML (sem JS) com três etapas nomeadas e o
     // marco Resultado, `role="progressbar"` com valor máximo 3, três
-    // segmentos no celular e o CSS do trilho lateral sticky no desktop.
+    // segmentos no celular e o CSS do progresso horizontal no desktop.
     const trilhaHtml =
       htmlAssistente.match(/role="progressbar"[^>]*>/)?.[0] ?? "";
     expect(trilhaHtml).toMatch(/aria-valuemin="1"/);
@@ -3397,6 +3397,7 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     conterDeclaracoes(cssAssistente, ".assistente-trilho", ["display:none"]);
     conterDeclaracoes(cssAssistente, ".assistente-trilho-etapa", [
       "min-height:44px",
+      "margin-block:0",
     ]);
     conterDeclaracoes(cssAssistente, ".assistente-trilho-no", [
       "width:28px",
@@ -3415,17 +3416,44 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     expect(cssAssistente).toMatch(
       /\.assistente-trilho-etapa\[data-resultado=true\]\[data-estado=atual\] \.assistente-trilho-no\{color:var\(--azul-frio-texto\)\}/,
     );
-    expect(cssAssistente).toMatch(
-      /@media \(width>=60rem\)\{[^@]*\.assistente-layout\{[^}]*grid-template-columns:13rem minmax\(0,1fr\)/,
-    );
-    expect(cssAssistente).toMatch(
+    // O progresso ocupa uma faixa horizontal acima do conteúdo e rola com a
+    // página. Não há coluna lateral fixa: leitura e vitrine usam toda a
+    // largura do shell, e os até quatro cartões permanecem na mesma linha.
+    expect(cssAssistente).not.toMatch(
       /@media \(width>=60rem\)\{[^@]*\.assistente-progresso\{[^}]*position:sticky/,
     );
+    expect(regraCss(cssAssistente, ".assistente-progresso")).not.toContain(
+      "position:sticky",
+    );
+    conterDeclaracoes(cssAssistente, ".assistente-layout", [
+      "grid-template-columns:minmax(0,1fr)",
+      "gap:var(--esp-8)",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-progresso", [
+      "position:static",
+      "grid-area:1/1",
+      "grid-template-columns:max-content minmax(0,1fr)",
+      "border-bottom:1px solid var(--linha)",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-conteudo", ["grid-area:2/1"]);
+    conterDeclaracoes(cssAssistente, ".assistente-resultado-vitrine", [
+      "grid-area:3/1",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-trilho", [
+      "display:grid",
+      "grid-template-columns:repeat(4,minmax(0,1fr))",
+    ]);
+    // A <legend> do fieldset não recebe o gap da grade; a margem própria
+    // garante 8 px livres entre o texto e o contorno do primeiro cartão.
+    conterDeclaracoes(cssAssistente, ".assistente-legenda", [
+      "margin:0 0 var(--esp-3)",
+      "line-height:1.6",
+    ]);
     expect(cssAssistente).toMatch(
       /@media \(width>=60rem\)\{[^@]*\.assistente-progresso-texto\{font-size:var\(--texto-pequeno\)\}/,
     );
     expect(cssAssistente).toMatch(
-      /@media \(width>=60rem\)\{[^@]*\.assistente-trilho\{display:grid\}/,
+      /@media \(width>=60rem\)\{[^@]*\.assistente-trilho\{[^}]*display:grid/,
     );
     conterDeclaracoes(
       cssAssistente,

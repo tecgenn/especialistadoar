@@ -19,6 +19,8 @@ all `done`, prototype kept outside the build at
 2026-12-16 (`.scratch/especialista-do-ar/spec-fase14.md`, tickets #125–#133), with **#134**
 done after it.
 
+The Assistente corrections **#138–#139** were done after the Fase 15 closure.
+
 Pending out-of-ticket: split the build tests by scenario.
 
 ## Completed
@@ -99,6 +101,8 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **135** (2026-12-17) — Assistente: ícones de linha próprios e cartões compactos: `/assistente/` ganha cartões compactos (ambiente em grade 3/2/1 com ícone próprio de 28 px, 92 px de altura e sem descrição; sol em 5/2 colunas com ícones distintos e a nota "Não sei" abaixo do grupo; pessoas em controle segmentado 1 · 2 · 3–4 · 5–6 · 7+ de 44 px), contadores com `eletronicos`, `lampada` e `janela` (moldura com caixilhos e peitoril), e os dez ícones novos entram em `lib/icones.ts`, com o wizard ainda em 5 etapas.
 - **136** (2026-12-17) — Assistente: trilho lateral e três etapas: `/assistente/` passa a 3 etapas (Ambiente e sol, Tamanho e pessoas, Equipamentos) com `etapaInicial` devolvendo 0–3, trilho lateral sticky no desktop (4 marcos com nós de 28 px, check azul-frio, contorno ciano e linhas de 1 px) e barra compacta de 3 segmentos no celular (`role="progressbar"`, `aria-valuemax=3`, `Etapa N de 3`/`Resultado`), navegação explícita (`Continuar`/`Ver resultado` com `aria-disabled` + motivo, `Voltar` ausente na Etapa 1 e do Resultado volta à Etapa 3, foco no `h2` e seleção que não avança sozinha) e copy de três etapas na página, metadata, FAQ da home, CTA da Análise, README e CONTEXT; `DESIGN.md` atualizado no mesmo commit.
 - **137** (2026-12-17) — Assistente: QA visual, documentação e fechamento da Fase 15: QA em navegador real nas seis larguras (320/390/768/1024/1440/1920 px) sem overflow nas três etapas e no resultado, trilho lateral sticky de 13 rem no desktop e faixa compacta com três segmentos no celular, foco ciano visível, contadores operando e marco `Resultado` acessível (`Etapa N de 3`/`Resultado`), sem rota de protótipo no build; `DESIGN.md`, `CONTEXT.md`, `architecture.md` e `project-state.md` sincronizados e a Fase 15 fechada.
+- **138** (2026-12-18) — Assistente: vitrine de resultado em largura total e legenda com folga: a vitrine de Aparelhos abre linha própria em toda a largura do shell (superada pelo progresso horizontal do 139), com até 4 cartões na mesma linha e a mesma largura da home, sem encolher a fonte ou a placa. A `<legend>` dos grupos recebe entrelinha 1,6 e 8 px livres antes do primeiro cartão, com foco visível nas seis larguras.
+- **139** (2026-12-18) — Assistente: progresso horizontal acima do conteúdo: o progresso deixa de ser uma coluna lateral `sticky` e vira uma faixa estática no fluxo acima da leitura; no desktop, quatro marcos ficam em uma grade horizontal, a leitura e a vitrine usam a largura total do shell e os até 4 cartões permanecem na mesma linha com a largura da home; no celular permanece a faixa compacta de três segmentos, sem mudanças no motor, na URL ou no conteúdo.
 
 ## Out of ticket
 
