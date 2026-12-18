@@ -6,6 +6,12 @@
 
 **Ticket:** 41 — Assistente: Motor Determinístico e Wizard
 
+> **Nota (2026-12-18, tickets 136–139):** o wizard passou a três etapas
+> (`Ambiente e sol`, `Tamanho e pessoas`, `Equipamentos`) com o `Resultado` como
+> quarto marco, e o progresso virou uma faixa horizontal estática acima do
+> conteúdo no desktop, mantendo a faixa compacta de três segmentos no celular.
+> Ver `CONTEXT.md` e `DESIGN.md`.
+
 ## Contexto
 
 A pergunta que mais traz visitante ao site é "quantos BTUs preciso?". A tabela
@@ -19,10 +25,12 @@ o site é estático e a base publicada é a única fonte de dados.
 O Assistente de dimensionamento é uma **heurística de mercado determinística**,
 sem LLM, Worker ou IA em runtime:
 
-- **Cinco telas, uma pergunta por tela** (ambiente; área; incidência de sol;
-  pessoas; equipamentos + lâmpadas + janelas), com barra de progresso, "Voltar" e
-  foco no título ao avançar. O estado inteiro vive na URL (`ambiente`, forma de
-  área, `area`/dimensões, `sol`, `pessoas`, `eletronicos`, `lampadas`, `janelas`),
+- **Três etapas, respostas agrupadas** (`Ambiente e sol` = ambiente e sol;
+  `Tamanho e pessoas` = área e pessoas; `Equipamentos` = eletrônicos, lâmpadas e
+  janelas), com progresso de quatro marcos (três etapas + `Resultado`), navegação
+  explícita ("Continuar"/"Voltar"/"Recomeçar"), foco no título ao avançar ou voltar
+  e seleção que não avança sozinha. O estado inteiro vive na URL (`ambiente`, forma
+  de área, `area`/dimensões, `sol`, `pessoas`, `eletronicos`, `lampadas`, `janelas`),
   então recarregar e compartilhar preservam o resultado.
 - **Coeficientes fixos, num só lugar** (`apps/site/src/lib/assistente.ts`):
   - base por m² conforme a incidência solar: **600** (sem sol), **650** (manhã),
