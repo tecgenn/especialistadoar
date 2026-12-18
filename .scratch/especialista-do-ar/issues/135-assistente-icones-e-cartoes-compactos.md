@@ -6,13 +6,13 @@
 
 **Skills:** `impeccable` — `reference/craft-floor.md` e `reference/layout.md`. `ui-ux-pro-max` — `python3 .agents/skills/ui-ux-pro-max/scripts/search.py "icon label compact choice card" --domain ux`, `python3 .agents/skills/ui-ux-pro-max/scripts/search.py "segmented control steps" --domain ux` e `--stack react`.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `ICONES` novos: `quarto`, `sala`, `escritorio`, `cozinha`, `comercio`, `integrado`, `sem-sol`, `manha`, `tarde`, `eletronicos`; `janela` substitui o quadriculado atual (`nao-sei` usa `ajuda`; `dia-todo` usa `sol`). Testes de ícone cobrem a presença e o uso pela ilha.
-- [ ] Cartões de ambiente: 3 colunas acima de 60 rem, 2 colunas entre 40 e 60 rem, 1 coluna abaixo de 40 rem; 92 px de altura mínima no desktop, ícone 28 px centralizado, raio 8 px, `aria-pressed`, foco visível; sem descrição; abaixo de 40 rem cartão em linha horizontal (60 px de altura mínima).
-- [ ] Cartões de sol: 5 colunas acima de 60 rem, 2 colunas abaixo; 84 px de altura mínima no desktop (56 px em linha horizontal abaixo de 40 rem); ícones distintos; nota "Não sei" abaixo do grupo.
-- [ ] Pessoas em controle segmentado (1 · 2 · 3–4 · 5–6 · 7+), 44 px de altura, alvo de 44 px, `aria-pressed`, sem cartão.
-- [ ] Eletrônicos com `eletronicos` (monitor/TV — não `info`) e Janelas com `janela` (moldura com caixilhos + peitoril, substituindo o quadriculado).
-- [ ] Testes da ilha cobrem `aria-pressed` dos novos cartões, o segmentado e os contadores; testes de build conferem ícones e classes.
-- [ ] Nenhum teste fica sem sujeito; `pnpm test`, `pnpm typecheck`, `pnpm lint` e `pnpm build:site` verdes.
-- [ ] `Ticket: 135` na última linha do commit.
+- [x] `ICONES` novos: `quarto`, `sala`, `escritorio`, `cozinha`, `comercio`, `integrado`, `sem-sol`, `manha`, `tarde`, `eletronicos`; `janela` substitui o quadriculado atual (`nao-sei` usa `ajuda`; `dia-todo` usa `sol`). Testes de ícone cobrem a presença e o uso pela ilha.
+- [x] Cartões de ambiente: 3 colunas acima de 60 rem, 2 colunas entre 40 e 60 rem, 1 coluna abaixo de 40 rem; 92 px de altura mínima no desktop, ícone 28 px centralizado, raio 8 px, `aria-pressed`, foco visível; sem descrição; abaixo de 40 rem cartão em linha horizontal (60 px de altura mínima).
+- [x] Cartões de sol: 5 colunas acima de 60 rem, 2 colunas abaixo; 84 px de altura mínima no desktop (56 px em linha horizontal abaixo de 40 rem); ícones distintos; nota "Não sei" abaixo do grupo.
+- [x] Pessoas em controle segmentado (1 · 2 · 3–4 · 5–6 · 7+), 44 px de altura, alvo de 44 px, `aria-pressed`, sem cartão.
+- [x] Eletrônicos com `eletronicos` (monitor/TV — não `info`) e Janelas com `janela` (moldura com caixilhos + peitoril, substituindo o quadriculado).
+- [x] Testes da ilha cobrem `aria-pressed` dos novos cartões, o segmentado e os contadores; testes de build conferem ícones e classes.
+- [x] Nenhum teste fica sem sujeito; `pnpm test`, `pnpm typecheck`, `pnpm lint` e `pnpm build:site` verdes.
+- [x] `Ticket: 135` na última linha do commit.

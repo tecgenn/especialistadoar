@@ -3283,7 +3283,8 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   }
 
   .assistente-cartao,
-  .assistente-contador-botao {
+  .assistente-contador-botao,
+  .assistente-segmento {
     transition-property: background-color, border-color;
   }
 }
@@ -3300,29 +3301,61 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   outline-offset: 4px;
 }
 
+/* Cartões compactos do Assistente (ticket 135): ambiente em 3/2/1 colunas,
+   sol em 5/2 colunas, ícone 28 px centralizado sobre o título e sem descrição
+   longa; abaixo de 40 rem o cartão vira linha horizontal. */
 .assistente-cartoes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-3);
+}
+
+.assistente-cartoes-sol {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 40rem) {
+  .assistente-cartoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 60rem) {
+  .assistente-cartoes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .assistente-cartoes-sol {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 .assistente-cartao {
   display: flex;
-  align-items: flex-start;
-  gap: var(--esp-3);
-  min-height: 56px;
-  padding: var(--esp-4);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  min-height: 92px;
+  padding: var(--esp-4) var(--esp-3);
   border: 1px solid var(--linha);
-  border-radius: var(--raio-sm);
+  border-radius: var(--raio-md);
   background: var(--giz);
   color: var(--tinta);
   font-family: var(--fonte-interface);
-  text-align: left;
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-medio);
+  line-height: 1.25;
+  text-align: center;
   cursor: pointer;
   transition:
     background-color var(--mov-hover) var(--curva),
     border-color var(--mov-hover) var(--curva),
     transform var(--mov-hover) var(--curva);
+}
+
+.assistente-cartoes-sol .assistente-cartao {
+  min-height: 84px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -3352,15 +3385,22 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   border-color: var(--foco);
   outline: 2px solid var(--foco);
   outline-offset: 1px;
+  background: var(--foco-lavado);
 }
 
 .assistente-cartao-icone {
   display: grid;
   flex: none;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   color: var(--azul-frio-texto);
+}
+
+.assistente-cartao-icone .icone {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .assistente-cartao-corpo {
@@ -3376,6 +3416,84 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   color: var(--grafite);
   font-size: var(--texto-pequeno);
   line-height: var(--entrelinha-pequena);
+}
+
+.assistente-nota-sol {
+  margin: var(--esp-3) 0 0;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
+}
+
+/* Referências visuais de área: mantêm o cartão com descrição (ticket 135
+   só compacta ambiente, sol e pessoas). */
+.assistente-referencias {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--esp-3);
+}
+
+.assistente-cartao-referencia {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: var(--esp-3);
+  min-height: 56px;
+  padding: var(--esp-4);
+  border-radius: var(--raio-sm);
+  font-size: var(--texto-ui);
+  line-height: inherit;
+  text-align: left;
+}
+
+.assistente-cartao-referencia .assistente-cartao-icone {
+  width: 24px;
+  height: 24px;
+}
+
+/* Pessoas em controle segmentado (ticket 135): 44 px de altura, sem cartão. */
+.assistente-segmentado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.assistente-segmento {
+  min-width: 64px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-xs);
+  background: var(--giz);
+  color: var(--tinta);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-medio);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color var(--mov-hover) var(--curva),
+    border-color var(--mov-hover) var(--curva);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .assistente-segmento:hover {
+    border-color: var(--grafite);
+    background: var(--papel);
+  }
+}
+
+.assistente-segmento[aria-pressed="true"] {
+  border-color: var(--foco);
+  outline: 2px solid var(--foco);
+  outline-offset: 1px;
+  background: var(--foco-lavado);
+  color: var(--tinta);
 }
 
 .assistente-area,
@@ -3772,8 +3890,26 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 @media (max-width: 40rem) {
   .assistente-formas,
   .assistente-dimensoes,
-  .assistente-cartoes {
+  .assistente-referencias {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .assistente-cartao {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--esp-3);
+    min-height: 60px;
+    padding: var(--esp-3) var(--esp-4);
+    text-align: left;
+  }
+
+  .assistente-cartoes-sol .assistente-cartao {
+    min-height: 56px;
+  }
+
+  .assistente-cartao-referencia {
+    min-height: 56px;
+    padding: var(--esp-4);
   }
 
   .assistente-fatores li {

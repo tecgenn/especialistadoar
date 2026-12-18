@@ -10,6 +10,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Assistente from "../src/components/Assistente.tsx";
 import type { CartaoComImagem } from "../src/lib/cartao-aparelho.ts";
+import { caminhosDoIcone } from "../src/lib/icones.ts";
 
 /**
  * A ilha do Assistente (ticket 41) conduz cinco telas e guarda o estado na URL.
@@ -27,6 +28,12 @@ function botao(nome: RegExp | string): HTMLElement {
 
 function progresso(): HTMLElement {
   return screen.getByRole("progressbar");
+}
+
+function caminhosDoBotao(elemento: HTMLElement): string[] {
+  return Array.from(elemento.querySelectorAll("svg path")).map(
+    (caminho) => caminho.getAttribute("d") ?? "",
+  );
 }
 
 async function avancarParaArea() {
@@ -638,6 +645,146 @@ describe("trilho, foco e erro de campo (ticket 81)", () => {
     expect(html.indexOf("assistente-orientacoes")).toBeLessThan(
       html.indexOf("assistente-analisados"),
     );
+  });
+});
+
+describe("cartões compactos, ícones e segmentado (ticket 135)", () => {
+  it("renderiza os seis ambientes com ícone próprio, sem descrição e aria-pressed", async () => {
+    iniciar();
+    const esperados = [
+      ["Quarto", "quarto"],
+      ["Sala", "sala"],
+      ["Escritório", "escritorio"],
+      ["Cozinha", "cozinha"],
+      ["Comércio", "comercio"],
+      ["Ambiente integrado", "integrado"],
+    ] as const;
+
+    for (const [nome, icone] of esperados) {
+      const cartao = botao(new RegExp(`^${nome}$`));
+      expect(cartao.className).toBe("assistente-cartao");
+      expect(cartao.getAttribute("aria-pressed")).toBe("false");
+      expect(caminhosDoBotao(cartao)).toEqual([...caminhosDoIcone(icone)]);
+      expect(cartao.textContent).toBe(nome);
+    }
+    expect(screen.queryByText(/Onde você dorme/)).toBeNull();
+
+    fireEvent.click(botao(/^Sala$/));
+    await screen.findByText("Qual é o tamanho do ambiente?");
+    fireEvent.click(botao("Voltar"));
+    await screen.findByText("Onde você vai usar o ar-condicionado?");
+    expect(botao(/^Sala$/).getAttribute("aria-pressed")).toBe("true");
+    expect(botao(/^Quarto$/).getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("renderiza cinco cartões de sol com ícones distintos e a nota Não sei abaixo do grupo", async () => {
+    iniciar();
+    await avancarParaSol();
+    const esperados = [
+      ["Sem sol", "sem-sol"],
+      ["Sol pela manhã", "manha"],
+      ["Sol à tarde", "tarde"],
+      ["Sol o dia todo", "sol"],
+      ["Não sei", "ajuda"],
+    ] as const;
+    const conjuntos = new Set<string>();
+
+    for (const [nome, icone] of esperados) {
+      const cartao = botao(new RegExp(`^${nome}$`));
+      expect(cartao.getAttribute("aria-pressed")).toBe("false");
+      const caminhos = caminhosDoBotao(cartao);
+      expect(caminhos).toEqual([...caminhosDoIcone(icone)]);
+      expect(cartao.textContent).toBe(nome);
+      conjuntos.add(caminhos.join("|"));
+    }
+    expect(conjuntos.size).toBe(5);
+
+    const nota = screen.getByText(/assumimos sol à tarde/i);
+    expect(nota.className).toBe("assistente-nota-sol");
+    expect(botao(/^Não sei$/).contains(nota)).toBe(false);
+
+    fireEvent.click(botao(/^Sol à tarde$/));
+    await screen.findByText("Quantas pessoas usam o ambiente?");
+    fireEvent.click(botao("Voltar"));
+    await screen.findByText("Como é a incidência de sol?");
+    expect(botao(/^Sol à tarde$/).getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("apresenta pessoas em controle segmentado com aria-pressed, sem cartão", async () => {
+    iniciar();
+    await avancarParaPessoas();
+    const grupo = screen.getByRole("group", {
+      name: "Quantidade de pessoas",
+    });
+    const segmentos = within(grupo).getAllByRole("button");
+    expect(segmentos).toHaveLength(5);
+    expect(segmentos.map((segmento) => segmento.textContent)).toEqual([
+      "1",
+      "2",
+      "3–4",
+      "5–6",
+      "7+",
+    ]);
+    const rotulos = [
+      "1 pessoa",
+      "2 pessoas",
+      "3 a 4 pessoas",
+      "5 a 6 pessoas",
+      "7 ou mais",
+    ];
+    for (const [indice, segmento] of segmentos.entries()) {
+      expect(segmento.className).toBe("assistente-segmento");
+      expect(segmento.getAttribute("aria-label")).toBe(rotulos[indice]);
+      expect(segmento.getAttribute("aria-pressed")).toBe("false");
+    }
+
+    fireEvent.click(screen.getByRole("button", { name: "3 a 4 pessoas" }));
+    await screen.findByText("O que mais gera calor no ambiente?");
+    fireEvent.click(botao("Voltar"));
+    await screen.findByText("Quantas pessoas usam o ambiente?");
+    expect(
+      screen
+        .getByRole("button", { name: "3 a 4 pessoas" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(
+      screen
+        .getByRole("button", { name: "1 pessoa" })
+        .getAttribute("aria-pressed"),
+    ).toBe("false");
+  });
+
+  it("usa ícones próprios nos contadores: eletronicos, lampada e janela", async () => {
+    iniciar();
+    await avancarParaEquipamentos();
+    const contadores = Array.from(
+      document.querySelectorAll<HTMLElement>(".assistente-contador"),
+    );
+    expect(contadores).toHaveLength(3);
+    const esperados = [
+      ["Eletrônicos", "eletronicos"],
+      ["Lâmpadas", "lampada"],
+      ["Janelas", "janela"],
+    ] as const;
+
+    const caminhosDoRotulo = (contador: HTMLElement): string[] =>
+      Array.from(
+        contador.querySelectorAll(".assistente-contador-rotulo svg path"),
+      ).map((caminho) => caminho.getAttribute("d") ?? "");
+
+    for (const [indice, [rotulo, icone]] of esperados.entries()) {
+      expect(contadores[indice].textContent).toContain(rotulo);
+      expect(caminhosDoRotulo(contadores[indice])).toEqual([
+        ...caminhosDoIcone(icone),
+      ]);
+    }
+    expect(caminhosDoRotulo(contadores[0])).not.toEqual([
+      ...caminhosDoIcone("info"),
+    ]);
+    expect(caminhosDoRotulo(contadores[2]).join(" ")).toContain("M2 21h20");
+
+    fireEvent.click(botao("Mais eletrônicos"));
+    expect(within(contadores[0]).getByText("1")).toBeDefined();
   });
 });
 

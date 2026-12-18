@@ -14,6 +14,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { type AnaliseFrontmatter, FOCO_PADRAO } from "../src/lib/analises.ts";
 import { formatarFaixa } from "../src/lib/ficha.ts";
 import { formatarCapacidade, formatarClasse } from "../src/lib/home.ts";
+import { ICONES } from "../src/lib/icones.ts";
 import {
   ASSUNTOS_CONTATO,
   PAGINAS_INSTITUCIONAIS,
@@ -3361,26 +3362,71 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       ".assistente-progresso-segmento[data-atual=true]",
       ["background:var(--foco)"],
     );
-    for (const seletor of [
-      ".assistente-cartao",
-      ".assistente-forma",
-      ".assistente .campo-entrada",
-    ]) {
+    for (const seletor of [".assistente-forma", ".assistente .campo-entrada"]) {
       conterDeclaracoes(cssAssistente, seletor, ["min-height:56px"]);
     }
+    // Ticket 135: cartões compactos (ambiente 92 px, sol 84 px, ícone 28 px),
+    // grade 3/2/1 de ambiente, 5/2 de sol e pessoas em controle segmentado.
+    conterDeclaracoes(cssAssistente, ".assistente-cartao", [
+      "min-height:92px",
+      "border-radius:var(--raio-md)",
+    ]);
+    conterDeclaracoes(
+      cssAssistente,
+      ".assistente-cartoes-sol .assistente-cartao",
+      ["min-height:84px"],
+    );
+    conterDeclaracoes(cssAssistente, ".assistente-cartao-icone", [
+      "width:28px",
+      "height:28px",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-cartoes", [
+      "grid-template-columns:minmax(0,1fr)",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-cartoes-sol", [
+      "grid-template-columns:repeat(2,minmax(0,1fr))",
+    ]);
+    expect(cssAssistente).toMatch(
+      /@media \(width>=40rem\)\{[^@]*\.assistente-cartoes\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(width>=60rem\)\{[^@]*\.assistente-cartoes\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(width>=60rem\)\{[^@]*\.assistente-cartoes-sol\{grid-template-columns:repeat\(5,minmax\(0,1fr\)\)\}/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(width<=40rem\)\{[^@]*\.assistente-cartao\{[^@]*flex-direction:row/,
+    );
+    conterDeclaracoes(cssAssistente, ".assistente-segmento", [
+      "min-height:44px",
+      "min-width:64px",
+    ]);
     conterDeclaracoes(cssAssistente, ".assistente-contador-botao", [
       "width:44px",
       "height:44px",
     ]);
     expect(cssAssistente).toMatch(
-      /@media \(width<=40rem\)\{[^@]*\.assistente-cartoes[^}]*grid-template-columns:minmax\(0,1fr\)/,
-    );
-    expect(cssAssistente).toMatch(
       /@media \(prefers-reduced-motion:reduce\)\{[^@]*\.assistente-progresso-segmento\{transition:none\}/,
     );
+    for (const icone of [
+      "quarto",
+      "sala",
+      "escritorio",
+      "cozinha",
+      "comercio",
+      "integrado",
+    ] as const) {
+      expect(htmlAssistente, icone).toContain(`d="${ICONES[icone][0]}"`);
+    }
+    expect(htmlAssistente.match(/assistente-cartao-icone/g) ?? []).toHaveLength(
+      6,
+    );
+    expect(htmlAssistente).not.toContain("Onde você dorme");
     for (const seletor of [
       ".assistente-progresso-trilha",
       ".assistente-cartao",
+      ".assistente-segmento",
       ".assistente-contador-botao",
     ]) {
       expect(regraCss(cssAssistente, seletor).join(";")).not.toMatch(
@@ -3427,7 +3473,7 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       /@media \(hover:hover\) and \(pointer:fine\) and \(prefers-reduced-motion:no-preference\)\{[^@]*\.assistente-contador-botao:hover\{transform:translateY\(-1px\)\}/,
     );
     expect(cssAssistente).toMatch(
-      /@media \(prefers-reduced-motion:reduce\)\{[^@]*\.assistente-cartao,.assistente-contador-botao\{transition-property:background-color,border-color\}/,
+      /@media \(prefers-reduced-motion:reduce\)\{[^@]*\.assistente-cartao,.assistente-contador-botao,.assistente-segmento\{transition-property:background-color,border-color\}/,
     );
 
     const jsonLdAssistente = jsonLdDaPagina(htmlAssistente);

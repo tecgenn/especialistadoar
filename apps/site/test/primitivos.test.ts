@@ -106,6 +106,30 @@ describe("ícones", () => {
     }
   });
 
+  it("inclui os ícones de ambiente, sol e equipamentos do ticket 135", () => {
+    for (const nome of [
+      "quarto",
+      "sala",
+      "escritorio",
+      "cozinha",
+      "comercio",
+      "integrado",
+      "sem-sol",
+      "manha",
+      "tarde",
+      "eletronicos",
+    ] as const) {
+      expect(nome in ICONES, nome).toBe(true);
+      expect(caminhosDoIcone(nome).length, nome).toBeGreaterThan(0);
+    }
+  });
+
+  it("desenha janela como moldura com caixilhos e peitoril, não como quadriculado", () => {
+    const caminhos = caminhosDoIcone("janela");
+    expect(caminhos.join(" ")).toContain("M2 21h20");
+    expect(caminhos.join(" ")).not.toBe("M4 4h16v16H4z M12 4v16 M4 12h16");
+  });
+
   it("falha o build para um nome que não existe", () => {
     expect(() => caminhosDoIcone("estrela")).toThrow(/Ícone desconhecido/);
   });

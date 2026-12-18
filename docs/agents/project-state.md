@@ -18,10 +18,13 @@ The **Fase 14** closed at **#133** on 2026-12-16. The spec and tickets were writ
 table, advanced search, class palette, hero slider, two model fixes, QA), all `done`.
 **#134** is `done`; see Completed.
 
-**#101** (Atualização da Análise Samsung WindFree AI Pro) was already implemented in
-`78683d1` (2026-11-21); status corrected to `done` and logged in Completed.
+**Fase 15 (Assistente em 3 etapas)** — spec `.scratch/especialista-do-ar/spec-fase15.md`,
+tickets **#135–#137**, prototype kept outside the build at
+`.scratch/prototipo-fase15/rodada1.astro`. **#135** is `done`; **#136** (trilho lateral e três
+etapas) is `ready-for-agent` and has no open blocker; **#137** (QA, documentação e
+fechamento da Fase 15) is blocked by #136.
 
-No open Frontier ticket. Pending out-of-ticket: split the build tests by scenario.
+Pending out-of-ticket: split the build tests by scenario.
 
 ## Completed
 ### Fases 1–11 (tickets 01–65, 2026-10-14 a 2026-11-18)
@@ -98,6 +101,7 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **132** (2026-12-16) — Pipeline: dois modelos com descrição corrigidos por exceção manual: a normalização tira do Modelo o sufixo repetido `- Ar Condicionado (Air Conditioner)` e duas Exceções manuais na Versão atual publicam `#02- DG AL-36/DR` (linha 2372, sem o `?` ilegível) e `Janela 12.000 BTU/h` (linha 4296, sem modelo na Linha); nenhum modelo publicado contém a descrição nem `?`, e os artefatos são regerados.
 - **133** (2026-12-16) — QA visual, documentação e fechamento da Fase 14: QA em navegador real nas sete larguras (0 px de overflow na home, catálogo, ficha, comparação e Assistente), vitrines em 4/2/1, slider por mouse/toque/teclado/reduced-motion, dois links de oferta acessíveis por teclado, tabela sem Análise com cabeçalho cinza, seis chips e select completo, nenhuma rota de protótipo no build; `axe` sem violações depois de corrigir o contraste dos textos de Classe (badge Ativo da ficha e mensagens de erro/sucesso/confiança passam à variante `-forte`), documentação conferida e `project-state` atualizado com a fase fechada.
 - **134** (2026-12-17) — Comparação: polimento de aparência — botão “Limpar comparação” vira `botao-secundario` do sistema com ícone `x` e foco ciano; `padding-inline-end` de 46 px nos inputs de horas/dias do painel de custo; a referência da UF passa a largura cheia do painel, com hairline de 1 px e `padding-top` idênticos aos do método; `DESIGN.md` atualizado.
+- **135** (2026-12-17) — Assistente: ícones de linha próprios e cartões compactos: `/assistente/` ganha cartões compactos (ambiente em grade 3/2/1 com ícone próprio de 28 px, 92 px de altura e sem descrição; sol em 5/2 colunas com ícones distintos e a nota "Não sei" abaixo do grupo; pessoas em controle segmentado 1 · 2 · 3–4 · 5–6 · 7+ de 44 px), contadores com `eletronicos`, `lampada` e `janela` (moldura com caixilhos e peitoril), e os dez ícones novos entram em `lib/icones.ts`, com o wizard ainda em 5 etapas.
 
 ## Out of ticket
 

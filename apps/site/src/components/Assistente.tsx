@@ -3,7 +3,6 @@ import {
   AMBIENTES,
   AREA_POR_REFERENCIA,
   calcularAssistente,
-  DESCRICOES_AMBIENTE,
   type EstadoAssistente,
   escreverEstadoAssistente,
   etapaInicial,
@@ -38,6 +37,24 @@ import CartaoAparelhoIsla from "./cartao-aparelho/CartaoAparelhoIsla.tsx";
  */
 const TOTAL_ETAPAS = 5;
 const SEGMENTOS = [0, 1, 2, 3, 4] as const;
+
+/** Ícones distintos de cada incidência de sol (ticket 135). */
+const ICONES_SOL: Record<SolResposta, NomeDeIcone> = {
+  sem: "sem-sol",
+  manha: "manha",
+  tarde: "tarde",
+  "dia-todo": "sol",
+  "nao-sei": "ajuda",
+};
+
+/** Rótulos curtos do controle segmentado de pessoas (ticket 135). */
+const ROTULOS_SEGMENTO: Record<FaixaPessoas, string> = {
+  "1": "1",
+  "2": "2",
+  "3-4": "3–4",
+  "5-6": "5–6",
+  "7+": "7+",
+};
 
 const TITULOS: Record<number, string> = {
   0: "Onde você vai usar o ar-condicionado?",
@@ -112,29 +129,40 @@ function CartaoEscolha({
   icone,
   ativo,
   aoEscolher,
+  variante = "compacto",
 }: {
   titulo: string;
   descricao?: string;
   icone: NomeDeIcone;
   ativo: boolean;
   aoEscolher: () => void;
+  variante?: "compacto" | "descritivo";
 }) {
+  const compacto = variante === "compacto";
   return (
     <button
       type="button"
-      className="assistente-cartao"
+      className={
+        compacto
+          ? "assistente-cartao"
+          : "assistente-cartao assistente-cartao-referencia"
+      }
       aria-pressed={ativo}
       onClick={aoEscolher}
     >
       <span className="assistente-cartao-icone">
         <Icone nome={icone} />
       </span>
-      <span className="assistente-cartao-corpo">
+      {compacto ? (
         <span className="assistente-cartao-titulo">{titulo}</span>
-        {descricao === undefined ? null : (
-          <span className="assistente-cartao-descricao">{descricao}</span>
-        )}
-      </span>
+      ) : (
+        <span className="assistente-cartao-corpo">
+          <span className="assistente-cartao-titulo">{titulo}</span>
+          {descricao === undefined ? null : (
+            <span className="assistente-cartao-descricao">{descricao}</span>
+          )}
+        </span>
+      )}
     </button>
   );
 }
@@ -484,13 +512,12 @@ export default function Assistente({
       </h2>
 
       {tela === 0 ? (
-        <div className="assistente-cartoes">
+        <div className="assistente-cartoes assistente-cartoes-ambiente">
           {AMBIENTES.map((ambiente) => (
             <CartaoEscolha
               key={ambiente}
               titulo={ROTULOS_AMBIENTE[ambiente]}
-              descricao={DESCRICOES_AMBIENTE[ambiente]}
-              icone="casa"
+              icone={ambiente}
               ativo={estado.ambiente === ambiente}
               aoEscolher={() => escolherAmbiente(ambiente)}
             />
@@ -655,7 +682,7 @@ export default function Assistente({
           </div>
 
           {formArea === "referencia" ? (
-            <div className="assistente-cartoes">
+            <div className="assistente-referencias">
               {REFERENCIAS.map((referencia) => (
                 <CartaoEscolha
                   key={referencia}
@@ -664,6 +691,7 @@ export default function Assistente({
                   icone="camadas"
                   ativo={estado.referencia === referencia}
                   aoEscolher={() => escolherReferencia(referencia)}
+                  variante="descritivo"
                 />
               ))}
             </div>
@@ -705,21 +733,21 @@ export default function Assistente({
 
       {tela === 2 ? (
         <div className="assistente-opcoes">
-          <div className="assistente-cartoes">
-            {SOL_RESPOSTAS.map((sol) => (
-              <CartaoEscolha
-                key={sol}
-                titulo={ROTULOS_SOL[sol]}
-                descricao={
-                  sol === "nao-sei"
-                    ? "Assumimos sol à tarde, a opção conservadora."
-                    : undefined
-                }
-                icone="sol"
-                ativo={estado.sol === sol}
-                aoEscolher={() => escolherSol(sol)}
-              />
-            ))}
+          <div>
+            <div className="assistente-cartoes assistente-cartoes-sol">
+              {SOL_RESPOSTAS.map((sol) => (
+                <CartaoEscolha
+                  key={sol}
+                  titulo={ROTULOS_SOL[sol]}
+                  icone={ICONES_SOL[sol]}
+                  ativo={estado.sol === sol}
+                  aoEscolher={() => escolherSol(sol)}
+                />
+              ))}
+            </div>
+            <p className="assistente-nota-sol">
+              Não sei: assumimos sol à tarde, a opção conservadora.
+            </p>
           </div>
           <div className="assistente-acoes">
             <button
@@ -736,17 +764,21 @@ export default function Assistente({
 
       {tela === 3 ? (
         <div className="assistente-opcoes">
-          <div className="assistente-cartoes">
+          <fieldset className="assistente-segmentado">
+            <legend className="sr-only">Quantidade de pessoas</legend>
             {FAIXAS_PESSOAS.map((faixa) => (
-              <CartaoEscolha
+              <button
                 key={faixa}
-                titulo={ROTULOS_PESSOAS[faixa]}
-                icone="pessoas"
-                ativo={estado.pessoas === faixa}
-                aoEscolher={() => escolherPessoas(faixa)}
-              />
+                type="button"
+                className="assistente-segmento"
+                aria-pressed={estado.pessoas === faixa}
+                aria-label={ROTULOS_PESSOAS[faixa]}
+                onClick={() => escolherPessoas(faixa)}
+              >
+                {ROTULOS_SEGMENTO[faixa]}
+              </button>
             ))}
-          </div>
+          </fieldset>
           <div className="assistente-acoes">
             <button
               type="button"
@@ -768,7 +800,7 @@ export default function Assistente({
           </p>
           <Contador
             rotulo="Eletrônicos"
-            icone="info"
+            icone="eletronicos"
             valor={estado.eletronicos ?? 0}
             aoMenos={() => ajustarContagem("eletronicos", -1)}
             aoMais={() => ajustarContagem("eletronicos", 1)}
