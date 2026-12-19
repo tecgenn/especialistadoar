@@ -288,7 +288,7 @@ As marcas e capacidades que aparecem como **botões** no topo dos filtros vêm d
 
 ## Assistente de dimensionamento
 
-O Assistente (`/assistente/`) é um configurador interativo, determinístico e sem IA em runtime que traduz cinco perguntas sobre o ambiente — tipo de ambiente, área, incidência de sol, pessoas e equipamentos/lâmpadas/janelas — numa capacidade comercial de ar-condicionado (9.000 a 60.000 BTU/h). O motor é puro (`apps/site/src/lib/assistente.ts`) e a ilha React apenas coleta respostas e renderiza; todo o estado vive na URL, então o resultado é compartilhável. Acima de 60.000 BTU/h indica mais de uma unidade e avaliação técnica. O resultado leva aos Aparelhos analisados daquela capacidade e à tabela filtrada por BTU/h.
+O Assistente (`/assistente/`) é um configurador interativo, determinístico e sem IA em runtime que traduz três etapas sobre o ambiente — ambiente e sol, tamanho e pessoas, equipamentos/lâmpadas/janelas — numa capacidade comercial de ar-condicionado (9.000 a 60.000 BTU/h). O motor é puro (`apps/site/src/lib/assistente.ts`) e a ilha React apenas coleta respostas e renderiza; todo o estado vive na URL, então o resultado é compartilhável. Acima de 60.000 BTU/h indica mais de uma unidade e avaliação técnica. O resultado leva aos Aparelhos analisados daquela capacidade e à tabela filtrada por BTU/h.
 
 Coeficientes fixos: base por m² conforme incidência solar (sem sol 600, manhã 650, tarde 750, dia todo 800 BTU/h), +600 BTU/h por pessoa adicional (limite superior da faixa), +600 BTU/h por eletrônico, +100 BTU/h por lâmpada, +200 BTU/h por janela a partir da 3ª, arredondamento comercial para cima e alternativa dividida (ex.: 24.000 → 2 × 12.000). É um Valor calculado, nunca um Valor oficial do INMETRO.
 

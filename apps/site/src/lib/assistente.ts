@@ -685,30 +685,3 @@ export function respostasDe(
     janelas: estado.janelas,
   };
 }
-
-/**
- * A tela inicial: a primeira pergunta sem resposta. Quando todas foram
- * respondidas, a URL abre direto no resultado (compartilhável).
- */
-export function etapaInicial(estado: EstadoAssistente): number {
-  if (estado.ambiente === undefined) {
-    return 0;
-  }
-  if (areaDe(estado) === null) {
-    return 1;
-  }
-  if (estado.sol === undefined) {
-    return 2;
-  }
-  if (estado.pessoas === undefined) {
-    return 3;
-  }
-  if (
-    estado.eletronicos === undefined ||
-    estado.lampadas === undefined ||
-    estado.janelas === undefined
-  ) {
-    return 4;
-  }
-  return 5;
-}

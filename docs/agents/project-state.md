@@ -12,16 +12,17 @@ files it touched, the checks it ran and the discussion live in the ticket and in
 
 ## Frontier
 
-The **Fase 14** closed at **#133** on 2026-12-16. The spec and tickets were written on
-2026-12-14 from a closed grill with a discardable prototype:
-`.scratch/especialista-do-ar/spec-fase14.md` and tickets **#125–#133** (cards, catalog,
-table, advanced search, class palette, hero slider, two model fixes, QA), all `done`.
-**#134** is `done`; see Completed.
+No open tickets in the tracker. The **Fase 15 (Assistente em página única)** closed at **#141**
+on 2026-12-18: spec `.scratch/especialista-do-ar/spec-fase15.md`, tickets **#140–#141**
+all `done`, prototype kept outside the build at
+`.scratch/prototipo-fase15/rodada2.astro` and `rodada2-PrototipoFase15.tsx`. The previous
+Fase 15 (Assistente em 3 etapas, #135–#137) and its corrections #138–#139 were superseded
+by the single-page redesign (#140), which keeps the icons, compact cards, segmented people
+and full-width Aparelhos cards from #135/#138. The **Fase 14** closed at **#133** on
+2026-12-16 (`.scratch/especialista-do-ar/spec-fase14.md`, tickets #125–#133), with **#134**
+done after it.
 
-**#101** (Atualização da Análise Samsung WindFree AI Pro) was already implemented in
-`78683d1` (2026-11-21); status corrected to `done` and logged in Completed.
-
-No open Frontier ticket. Pending out-of-ticket: split the build tests by scenario.
+Pending out-of-ticket: split the build tests by scenario.
 
 ## Completed
 ### Fases 1–11 (tickets 01–65, 2026-10-14 a 2026-11-18)
@@ -98,6 +99,13 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **132** (2026-12-16) — Pipeline: dois modelos com descrição corrigidos por exceção manual: a normalização tira do Modelo o sufixo repetido `- Ar Condicionado (Air Conditioner)` e duas Exceções manuais na Versão atual publicam `#02- DG AL-36/DR` (linha 2372, sem o `?` ilegível) e `Janela 12.000 BTU/h` (linha 4296, sem modelo na Linha); nenhum modelo publicado contém a descrição nem `?`, e os artefatos são regerados.
 - **133** (2026-12-16) — QA visual, documentação e fechamento da Fase 14: QA em navegador real nas sete larguras (0 px de overflow na home, catálogo, ficha, comparação e Assistente), vitrines em 4/2/1, slider por mouse/toque/teclado/reduced-motion, dois links de oferta acessíveis por teclado, tabela sem Análise com cabeçalho cinza, seis chips e select completo, nenhuma rota de protótipo no build; `axe` sem violações depois de corrigir o contraste dos textos de Classe (badge Ativo da ficha e mensagens de erro/sucesso/confiança passam à variante `-forte`), documentação conferida e `project-state` atualizado com a fase fechada.
 - **134** (2026-12-17) — Comparação: polimento de aparência — botão “Limpar comparação” vira `botao-secundario` do sistema com ícone `x` e foco ciano; `padding-inline-end` de 46 px nos inputs de horas/dias do painel de custo; a referência da UF passa a largura cheia do painel, com hairline de 1 px e `padding-top` idênticos aos do método; `DESIGN.md` atualizado.
+- **135** (2026-12-17) — Assistente: ícones de linha próprios e cartões compactos: `/assistente/` ganha cartões compactos (ambiente em grade 3/2/1 com ícone próprio de 28 px, 92 px de altura e sem descrição; sol em 5/2 colunas com ícones distintos e a nota "Não sei" abaixo do grupo; pessoas em controle segmentado 1 · 2 · 3–4 · 5–6 · 7+ de 44 px), contadores com `eletronicos`, `lampada` e `janela` (moldura com caixilhos e peitoril), e os dez ícones novos entram em `lib/icones.ts`, com o wizard ainda em 5 etapas.
+- **136** (2026-12-17) — Assistente: trilho lateral e três etapas: `/assistente/` passa a 3 etapas (Ambiente e sol, Tamanho e pessoas, Equipamentos) com `etapaInicial` devolvendo 0–3, trilho lateral sticky no desktop (4 marcos com nós de 28 px, check azul-frio, contorno ciano e linhas de 1 px) e barra compacta de 3 segmentos no celular (`role="progressbar"`, `aria-valuemax=3`, `Etapa N de 3`/`Resultado`), navegação explícita (`Continuar`/`Ver resultado` com `aria-disabled` + motivo, `Voltar` ausente na Etapa 1 e do Resultado volta à Etapa 3, foco no `h2` e seleção que não avança sozinha) e copy de três etapas na página, metadata, FAQ da home, CTA da Análise, README e CONTEXT; `DESIGN.md` atualizado no mesmo commit.
+- **137** (2026-12-17) — Assistente: QA visual, documentação e fechamento da Fase 15: QA em navegador real nas seis larguras (320/390/768/1024/1440/1920 px) sem overflow nas três etapas e no resultado, trilho lateral sticky de 13 rem no desktop e faixa compacta com três segmentos no celular, foco ciano visível, contadores operando e marco `Resultado` acessível (`Etapa N de 3`/`Resultado`), sem rota de protótipo no build; `DESIGN.md`, `CONTEXT.md`, `architecture.md` e `project-state.md` sincronizados e a Fase 15 fechada.
+- **138** (2026-12-18) — Assistente: vitrine de resultado em largura total e legenda com folga: a vitrine de Aparelhos abre linha própria em toda a largura do shell (superada pelo progresso horizontal do 139), com até 4 cartões na mesma linha e a mesma largura da home, sem encolher a fonte ou a placa. A `<legend>` dos grupos recebe entrelinha 1,6 e 8 px livres antes do primeiro cartão, com foco visível nas seis larguras.
+- **139** (2026-12-18) — Assistente: progresso horizontal acima do conteúdo: o progresso deixa de ser uma coluna lateral `sticky` e vira uma faixa estática no fluxo acima da leitura; no desktop, quatro marcos ficam em uma grade horizontal, a leitura e a vitrine usam a largura total do shell e os até 4 cartões permanecem na mesma linha com a largura da home; no celular permanece a faixa compacta de três segmentos, sem mudanças no motor, na URL ou no conteúdo. (Superado pelo #140.)
+- **140** (2026-12-18) — Assistente: página única com grupos numerados e resultado lateral: `/assistente/` deixa de ter três telas, barra de progresso, `Continuar`/`Voltar` e estado de etapa; os grupos `01 Ambiente e sol`, `02 Tamanho e pessoas` e `03 Equipamentos` ficam sempre visíveis e cada resposta atualiza o resultado na hora no painel `Sua capacidade recomendada` (sticky à direita em duas colunas iguais ≥ 72 rem, abaixo das perguntas em telas menores), com estado de espera até completar; abaixo da grade, suposições e orientações lado a lado, aviso em largura total, cartões de Aparelhos inalterados e `Recomeçar`; o detalhe do fator no painel lateral usa 12 px e coluna de rótulo de 10 rem; `etapaInicial` sai do motor; textos, ícones, imagens, SVGs, cartões e contrato de URL não mudam; `DESIGN.md` atualizado.
+- **141** (2026-12-18) — Assistente: QA visual, documentação e fechamento da página única: QA em navegador real nas seis larguras (1440: 656/656 px, sticky; 320/390/768/1024 sem overflow; 1920 ok), resultado ao vivo, estado de espera, extras lado a lado, aviso em largura total e cartões de Aparelhos inalterados; `DESIGN.md`, `CONTEXT.md`, `architecture.md` e `project-state.md` sincronizados; protótipo fora do build (`.scratch/prototipo-fase15/rodada2.astro` e `rodada2-PrototipoFase15.tsx`); `pnpm build:site`, `pnpm lint`, `pnpm typecheck` e a suíte focada verdes.
 
 ## Out of ticket
 

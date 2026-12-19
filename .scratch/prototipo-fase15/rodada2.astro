@@ -1,0 +1,488 @@
+---
+/**
+ * PROTÓTIPO — Fase 15, rodada 2 (descartável).
+ *
+ * Três variantes da página do Assistente em página única, trocáveis por
+ * `?variant=A|B|C`:
+ *   A — duas colunas no desktop com resultado fixo à direita;
+ *   B — uma coluna com o resultado abaixo;
+ *   C — uma coluna e tela de resultado separada ao clicar em "Ver resultado".
+ *
+ * Usa os mesmos dados, ícones, textos e cartões do Assistente real.
+ * Nada aqui vai para produção.
+ */
+import { getImage } from "astro:assets";
+import consultaJson from "@dados/consulta.json";
+import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
+import PrototipoFase15 from "../components/PrototipoFase15.tsx";
+import { carregarAnalises } from "../conteudo/analises.ts";
+import { carregarFiltros } from "../conteudo/filtros.ts";
+import { imagemDaAnalise } from "../conteudo/imagens.ts";
+import { ofertasPublicadas } from "../conteudo/ofertas.ts";
+import { lerSelecao } from "../conteudo/selecao.ts";
+import Base from "../layouts/Base.astro";
+import { mapaPorAparelho } from "../lib/analises.ts";
+import { CAPACIDADES_COMERCIAIS } from "../lib/assistente.ts";
+import {
+  type CartaoComImagem,
+  cartaoDoItem,
+} from "../lib/cartao-aparelho.ts";
+import { destaquesPorCapacidade } from "../lib/home.ts";
+import { indexarOfertas } from "../lib/ofertas.ts";
+import {
+  CAPACIDADE_INICIAL_HERO,
+  criarContextoSelecao,
+  validarSelecao,
+} from "../lib/selecao.ts";
+
+const dataset = consultaJson as ItemConsulta[];
+const { analises } = await carregarAnalises();
+const ofertas = ofertasPublicadas();
+const ofertasPorAparelho = indexarOfertas(ofertas);
+const filtros = carregarFiltros();
+const { selecao } = validarSelecao(
+  lerSelecao(),
+  criarContextoSelecao({
+    dataset,
+    analises,
+    ofertas,
+    capacidadesDestaques: filtros.btus,
+    capacidadesComerciais: CAPACIDADES_COMERCIAIS,
+    capacidadeInicialHero: CAPACIDADE_INICIAL_HERO,
+  }),
+);
+
+const indiceDestaques = {
+  dataset,
+  analisesPorAparelho: mapaPorAparelho(analises),
+  ofertasPorAparelho,
+};
+const itensPorId = new Map(dataset.map((item) => [item.id, item]));
+const TAMANHOS_DA_FOTO_ASSISTENTE = "84px";
+
+const cartoes = new Map<number, CartaoComImagem[]>();
+for (const capacidadeBtu of CAPACIDADES_COMERCIAIS) {
+  const daCapacidade = await Promise.all(
+    destaquesPorCapacidade(indiceDestaques, capacidadeBtu, selecao).map(
+      async (destaque): Promise<CartaoComImagem | undefined> => {
+        const item = itensPorId.get(destaque.aparelhoId);
+        const metadados = imagemDaAnalise(destaque.analise.imagem);
+        if (item === undefined || metadados === undefined) {
+          return undefined;
+        }
+        const foto = await getImage({
+          src: metadados,
+          widths: [168, 252, 336],
+          format: "webp",
+        });
+        return {
+          cartao: cartaoDoItem({
+            item,
+            analise: {
+              url: destaque.analise.url,
+              titulo: destaque.analise.titulo,
+              imagemAlt: destaque.analise.imagemAlt,
+              imagemFoco: destaque.analise.imagemFoco,
+            },
+            ofertas: destaque.ofertas,
+            formato: "compacto",
+          }),
+          imagem: {
+            src: foto.src,
+            srcSet: foto.srcSet.attribute,
+            sizes: TAMANHOS_DA_FOTO_ASSISTENTE,
+            largura: Number(foto.attributes.width),
+            altura: Number(foto.attributes.height),
+          },
+        };
+      },
+    ),
+  );
+  const cartoesDaCapacidade = daCapacidade.filter(
+    (cartao): cartao is CartaoComImagem => cartao !== undefined,
+  );
+  if (cartoesDaCapacidade.length > 0) {
+    cartoes.set(capacidadeBtu, cartoesDaCapacidade);
+  }
+}
+---
+
+<Base
+  titulo="Protótipo — Assistente em página única (Fase 15, rodada 2)"
+  descricao="Protótipo descartável das variantes visuais do Assistente."
+  noindex
+>
+  <div class="proto-faixa" aria-hidden="true">
+    PROTÓTIPO · Fase 15, rodada 2 — escolha a variante na barra inferior
+  </div>
+  <h1>Descubra a capacidade ideal para o seu ambiente</h1>
+  <p class="intro">
+    Responda em três etapas simples sobre o ambiente e veja quantos BTUs ele
+    pede. O resultado mostra os fatores usados, o nível de confiança e
+    orientações para escolher e instalar o aparelho. É uma estimativa calculada
+    por heurística, não um Valor oficial do INMETRO.
+  </p>
+
+  <PrototipoFase15 client:load cartoes={cartoes} />
+</Base>
+
+<style is:global>
+  .proto-faixa {
+    margin-block: var(--esp-4) 0;
+    padding: var(--esp-2) var(--esp-3);
+    border: 1px dashed var(--grafite);
+    border-radius: var(--raio-xs);
+    color: var(--grafite);
+    font-family: var(--fonte-mono);
+    font-size: var(--texto-rotulo);
+    letter-spacing: var(--tracking-rotulo);
+    text-transform: uppercase;
+  }
+
+  .proto-pagina {
+    margin-block: var(--esp-5) var(--esp-8);
+  }
+
+  .proto-perguntas {
+    display: grid;
+    gap: 0;
+    min-width: 0;
+  }
+
+  .proto-secao {
+    display: grid;
+    gap: var(--esp-4);
+    min-width: 0;
+    padding-block: var(--esp-5);
+    border-top: 1px solid var(--linha);
+  }
+
+  .proto-secao:first-child {
+    padding-block-start: 0;
+    border-top: 0;
+  }
+
+  .proto-grupo-numero {
+    display: flex;
+    align-items: baseline;
+    gap: var(--esp-2);
+    margin: 0;
+    color: var(--mudo);
+    font-family: var(--fonte-mono);
+    font-size: var(--texto-rotulo);
+    font-weight: var(--peso-medio);
+    letter-spacing: var(--tracking-rotulo);
+    line-height: 1.2;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .proto-grupo-indice {
+    color: var(--foco-texto);
+  }
+
+  .proto-pagina .assistente-titulo.proto-secao-titulo {
+    margin: 0;
+    font-size: var(--texto-bloco);
+    line-height: 1.3;
+  }
+
+  .proto-pagina .proto-resultado-titulo {
+    margin-block: 0 var(--esp-3);
+    font-size: var(--texto-bloco);
+    line-height: 1.3;
+  }
+
+  /* Cartões compactos: tiles menores que os da etapa antiga, sem mudar o
+     componente `.assistente-cartao` nem os ícones. */
+  @media (min-width: 40rem) {
+    .proto-pagina .assistente-cartoes {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--esp-2);
+    }
+
+    .proto-pagina .assistente-cartoes-sol {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .proto-pagina .assistente-cartao {
+      min-height: 84px;
+      padding: var(--esp-3) var(--esp-2);
+    }
+
+    .proto-pagina .assistente-cartoes-sol .assistente-cartao {
+      min-height: 76px;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .proto-pagina .assistente-cartoes {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  /* Variante A: coluna esquerda mais estreita que a shell inteira; 3 colunas
+     até 80 rem e 6/5 nas larguras maiores. */
+  @media (min-width: 64rem) {
+    .proto-variante-a .assistente-cartoes,
+    .proto-variante-a .assistente-cartoes-sol {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .proto-variante-a .assistente-cartoes {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .proto-variante-a .assistente-cartoes-sol {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  .proto-pagina .assistente-grupo {
+    gap: var(--esp-3);
+  }
+
+  .proto-pagina .assistente-campos {
+    margin-top: var(--esp-2);
+  }
+
+  .proto-pagina .assistente-forma {
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: var(--texto-pequeno);
+  }
+
+  .proto-pagina .assistente-campos {
+    max-width: 24rem;
+    gap: var(--esp-4);
+  }
+
+  .proto-pagina .campo-entrada {
+    min-height: 48px;
+  }
+
+  .proto-pagina .assistente-segmento {
+    min-width: 56px;
+  }
+
+  .proto-contadores {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--esp-3);
+  }
+
+  @media (min-width: 60rem) {
+    .proto-contadores {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .proto-pagina .assistente-contador {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--esp-2);
+      padding: var(--esp-3);
+    }
+  }
+
+  /* Variante A — duas colunas com resultado sticky à direita. */
+  .proto-a-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--esp-6);
+    align-items: start;
+  }
+
+  .proto-a-resultado {
+    min-width: 0;
+  }
+
+  .proto-resultado-quadro {
+    display: grid;
+    gap: var(--esp-4);
+    padding: var(--esp-5);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-sm);
+    background: var(--giz);
+  }
+
+  .proto-resultado-leitura {
+    display: grid;
+    gap: var(--esp-4);
+    align-content: start;
+  }
+
+  @media (min-width: 72rem) {
+    .proto-a-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--esp-7);
+    }
+
+    .proto-a-resultado {
+      position: sticky;
+      top: calc(var(--altura-cabecalho-total) + var(--esp-4));
+    }
+
+    /* Coluna do resultado mais estreita que a largura total: o detalhe do
+       fator desce para o tamanho de rótulo (12 px) e a coluna do rótulo
+       encolhe para a maioria das linhas caber em uma só. */
+    .proto-variante-a .assistente-fatores li {
+      grid-template-columns: minmax(8rem, 10rem) minmax(0, 1fr) auto;
+    }
+
+    .proto-variante-a .assistente-fator-detalhe {
+      font-size: var(--texto-rotulo);
+      line-height: var(--entrelinha-rotulo);
+    }
+
+    /* Suposições e orientações lado a lado na largura da página; o aviso
+       abaixo ocupa a mesma largura. */
+    .proto-variante-a .proto-extra-duas {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--esp-7);
+      align-items: start;
+    }
+
+    .proto-variante-a .assistente-aviso .aviso-texto {
+      max-width: none;
+    }
+  }
+
+  .proto-extra-duas {
+    display: grid;
+    gap: var(--esp-5);
+    min-width: 0;
+  }
+
+  .proto-quadro-espera {
+    display: grid;
+    gap: var(--esp-3);
+  }
+
+  .proto-pagina .proto-travessao {
+    margin: 0;
+    color: var(--mudo);
+  }
+
+  .proto-pagina .assistente-capacidade-rotulo.proto-rotulo-sem-topo {
+    margin: 0;
+  }
+
+  .proto-espera-texto {
+    margin: 0;
+    color: var(--grafite);
+    font-family: var(--fonte-interface);
+    font-size: var(--texto-pequeno);
+    line-height: 1.5;
+  }
+
+  /* Variante B — uma coluna com o resultado abaixo. */
+  .proto-coluna {
+    display: grid;
+    gap: var(--esp-6);
+    max-width: 54rem;
+  }
+
+  .proto-b-resultado {
+    display: grid;
+    gap: var(--esp-2);
+    margin-top: var(--esp-8);
+    padding-top: var(--esp-6);
+    border-top: 1px solid var(--linha);
+  }
+
+  .proto-pagina .proto-resultado-completo {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .proto-pagina .assistente-resultado.proto-resultado-extra {
+    margin-top: var(--esp-6);
+  }
+
+  .proto-pagina .assistente-resultado.proto-resultado-extra
+    .assistente-fatores-bloco,
+  .proto-pagina .assistente-resultado.proto-resultado-extra
+    .assistente-suposicoes,
+  .proto-pagina .assistente-resultado.proto-resultado-extra
+    .assistente-orientacoes {
+    padding-block-start: var(--esp-4);
+  }
+
+  /* Variante C — tela de resultado separada. */
+  .proto-c-resultado {
+    display: grid;
+    gap: var(--esp-4);
+  }
+
+  .proto-pagina .assistente-resultado.proto-resultado-completo {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .proto-c-resultado .proto-resultado-extra {
+    margin-top: var(--esp-2);
+  }
+
+  .proto-pagina .proto-acoes {
+    margin-top: var(--esp-5);
+  }
+
+  .proto-pagina .proto-c-acoes {
+    margin-top: 0;
+  }
+
+  /* Vitrine de Aparelhos: MESMAS classes e regras do Assistente real; só a
+     posição muda (abaixo do bloco de resultado, largura total do shell). */
+  .proto-vitrine {
+    display: grid;
+    gap: var(--esp-6);
+    margin-top: var(--esp-8);
+  }
+
+  /* Barra flutuante do protótipo. */
+  .proto-switcher {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+    max-width: calc(100vw - 32px);
+    padding: var(--esp-2) var(--esp-3);
+    border: 1px solid var(--linha-escura);
+    border-radius: var(--raio-xs);
+    background: var(--tinta);
+    color: var(--giz);
+    font-family: var(--fonte-mono);
+    font-size: var(--texto-rotulo);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
+    transform: translateX(-50%);
+  }
+
+  .proto-switcher-seta {
+    flex: none;
+    min-width: 36px;
+    min-height: 36px;
+    border: 1px solid var(--mudo-escuro);
+    border-radius: var(--raio-xs);
+    background: transparent;
+    color: var(--giz);
+    cursor: pointer;
+  }
+
+  .proto-switcher-rotulo {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .proto-switcher-seta:focus-visible {
+    outline: 2px solid var(--brisa);
+    outline-offset: 2px;
+  }
+</style>

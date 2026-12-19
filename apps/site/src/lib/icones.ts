@@ -70,6 +70,69 @@ export const ICONES = {
   camadas: ["m12 3 9 5-9 5-9-5 9-5Z", "m3 12 9 5 9-5", "m3 16 9 5 9-5"],
   /** Ambiente do Assistente. */
   casa: ["m3 10 9-7 9 7", "M5 9v11h14V9", "M10 20v-6h4v6"],
+  /** Ambientes do Assistente (ticket 135): cama, sofá, maleta, panela, loja e dois cômodos ligados. */
+  quarto: [
+    "M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6",
+    "M3 18h18",
+    "M5 20v-2",
+    "M19 20v-2",
+    "M5 10V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3",
+    "M7 10V8h5v2",
+  ],
+  sala: [
+    "M5 12V9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3",
+    "M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z",
+    "M5 19v2",
+    "M19 19v2",
+  ],
+  escritorio: [
+    "M4 8h16v12H4z",
+    "M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2",
+    "M4 13h16",
+  ],
+  cozinha: [
+    "M5 10h14v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z",
+    "M3 10h18",
+    "M2 13h3",
+    "M19 13h3",
+    "M9 7c0-1 1-1 1-2",
+    "M14 7c0-1 1-1 1-2",
+  ],
+  comercio: [
+    "M4 9l1-4h14l1 4",
+    "M3 9h18",
+    "M4 9v11h16V9",
+    "M8 20v-5h3v5",
+    "M14 13h3v3h-3z",
+  ],
+  integrado: ["M3 5h7v14H3z", "M14 5h7v14h-7z", "M10 12h4", "m12 10 2 2-2 2"],
+  /** Incidências de sol do Assistente (ticket 135): sem sol, manhã e tarde. */
+  "sem-sol": [
+    "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z",
+    "M12 4v2",
+    "M12 18v2",
+    "M4 12h2",
+    "M18 12h2",
+    "M4 4l16 16",
+  ],
+  manha: [
+    "M3 19h18",
+    "M7 19a5 5 0 0 1 10 0",
+    "M5 13l2 1.5",
+    "M19 13l-2 1.5",
+    "M12 4v5",
+    "m9.5 6.5 2.5-2.5 2.5 2.5",
+  ],
+  tarde: [
+    "M3 19h18",
+    "M7 19a5 5 0 0 1 10 0",
+    "M5 13l2 1.5",
+    "M19 13l-2 1.5",
+    "M12 4v5",
+    "m9.5 6.5 2.5 2.5 2.5-2.5",
+  ],
+  /** Eletrônicos no Assistente: monitor/TV. */
+  eletronicos: ["M3 5h18v11H3z", "M12 16v4", "M8 20h8"],
   /** Pessoas no ambiente, no Assistente. */
   pessoas: [
     "M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",
@@ -83,8 +146,8 @@ export const ICONES = {
     "M10 21h4",
     "M8 14a6 6 0 1 1 8 0c-.8.7-1 1.2-1 2H9c0-.8-.2-1.3-1-2Z",
   ],
-  /** Janelas no Assistente. */
-  janela: ["M4 4h16v16H4z", "M12 4v16", "M4 12h16"],
+  /** Janelas no Assistente (ticket 135): moldura com caixilhos e peitoril. */
+  janela: ["M4 4h16v15H4z", "M12 4v15", "M4 11.5h16", "M2 21h20"],
   /** Controle de incidência de sol do simulador. */
   sol: [
     "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",

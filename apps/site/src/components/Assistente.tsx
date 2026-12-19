@@ -1,12 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AMBIENTES,
   AREA_POR_REFERENCIA,
   calcularAssistente,
-  DESCRICOES_AMBIENTE,
   type EstadoAssistente,
   escreverEstadoAssistente,
-  etapaInicial,
   FAIXAS_PESSOAS,
   type FaixaPessoas,
   FORMAS_AREA,
@@ -15,8 +13,8 @@ import {
   formatarNumero,
   lerEstadoAssistente,
   REFERENCIAS,
+  type RecomendacaoAssistente,
   type ReferenciaArea,
-  type RespostasAssistente,
   ROTULOS_AMBIENTE,
   ROTULOS_CONFIANCA,
   ROTULOS_PESSOAS,
@@ -31,22 +29,46 @@ import { caminhosDoIcone, type NomeDeIcone } from "../lib/icones.ts";
 import CartaoAparelhoIsla from "./cartao-aparelho/CartaoAparelhoIsla.tsx";
 
 /**
- * A ilha do Assistente (ticket 41). Ela **não calcula**: coleta respostas,
- * conduz cinco telas e renderiza a Recomendação do Assistente vinda do módulo
- * puro `src/lib/assistente.ts`. O estado inteiro vive na URL, então recarregar e
- * compartilhar preservam o resultado (mesmo contrato da consulta, ADR-0008/0019).
+ * A ilha do Assistente (ticket 41; página única do ticket 140). Ela **não
+ * calcula**: coleta as respostas e renderiza a Recomendação do Assistente
+ * vinda do módulo puro `src/lib/assistente.ts`. O estado inteiro vive na URL,
+ * então recarregar e compartilhar preservam o resultado (mesmo contrato da
+ * consulta, ADR-0008/0019). Os três grupos numerados ficam sempre visíveis e o
+ * resultado aparece ao vivo no painel lateral (desktop) ou abaixo (telas
+ * menores), sem barra de progresso e sem navegação por telas.
  */
-const TOTAL_ETAPAS = 5;
-const SEGMENTOS = [0, 1, 2, 3, 4] as const;
+
+/** Ícones distintos de cada incidência de sol (ticket 135). */
+const ICONES_SOL: Record<SolResposta, NomeDeIcone> = {
+  sem: "sem-sol",
+  manha: "manha",
+  tarde: "tarde",
+  "dia-todo": "sol",
+  "nao-sei": "ajuda",
+};
+
+/** Rótulos curtos do controle segmentado de pessoas (ticket 135). */
+const ROTULOS_SEGMENTO: Record<FaixaPessoas, string> = {
+  "1": "1",
+  "2": "2",
+  "3-4": "3–4",
+  "5-6": "5–6",
+  "7+": "7+",
+};
 
 const TITULOS: Record<number, string> = {
-  0: "Onde você vai usar o ar-condicionado?",
-  1: "Qual é o tamanho do ambiente?",
-  2: "Como é a incidência de sol?",
-  3: "Quantas pessoas usam o ambiente?",
-  4: "O que mais gera calor no ambiente?",
-  5: "Sua capacidade recomendada",
+  0: "Onde este aparelho vai ficar e como bate o sol?",
+  1: "Qual é o tamanho e quantas pessoas usam?",
+  2: "O que mais gera calor no ambiente?",
+  3: "Sua capacidade recomendada",
 };
+
+/** Os três grupos numerados da página única; o resultado é o painel lateral. */
+const GRUPOS = [
+  { indice: "01", nome: "Ambiente e sol", titulo: 0 },
+  { indice: "02", nome: "Tamanho e pessoas", titulo: 1 },
+  { indice: "03", nome: "Equipamentos", titulo: 2 },
+] as const;
 
 /** Ícone de linha decorativo: a geometria vem do conjunto do ticket 68. */
 function Icone({ nome }: { nome: NomeDeIcone }) {
@@ -73,9 +95,6 @@ function Icone({ nome }: { nome: NomeDeIcone }) {
 
 const MENOS = caminhosDoIcone("menos");
 const MAIS = caminhosDoIcone("mais");
-const VOLTAR = caminhosDoIcone("seta-esquerda");
-const AVANCAR = caminhosDoIcone("seta-direita");
-const ALERTA = caminhosDoIcone("alerta");
 
 function Seta({
   caminhos,
@@ -112,29 +131,40 @@ function CartaoEscolha({
   icone,
   ativo,
   aoEscolher,
+  variante = "compacto",
 }: {
   titulo: string;
   descricao?: string;
   icone: NomeDeIcone;
   ativo: boolean;
   aoEscolher: () => void;
+  variante?: "compacto" | "descritivo";
 }) {
+  const compacto = variante === "compacto";
   return (
     <button
       type="button"
-      className="assistente-cartao"
+      className={
+        compacto
+          ? "assistente-cartao"
+          : "assistente-cartao assistente-cartao-referencia"
+      }
       aria-pressed={ativo}
       onClick={aoEscolher}
     >
       <span className="assistente-cartao-icone">
         <Icone nome={icone} />
       </span>
-      <span className="assistente-cartao-corpo">
+      {compacto ? (
         <span className="assistente-cartao-titulo">{titulo}</span>
-        {descricao === undefined ? null : (
-          <span className="assistente-cartao-descricao">{descricao}</span>
-        )}
-      </span>
+      ) : (
+        <span className="assistente-cartao-corpo">
+          <span className="assistente-cartao-titulo">{titulo}</span>
+          {descricao === undefined ? null : (
+            <span className="assistente-cartao-descricao">{descricao}</span>
+          )}
+        </span>
+      )}
     </button>
   );
 }
@@ -238,6 +268,111 @@ function CartoesDestaques({
   );
 }
 
+/** A leitura do resultado (ticket 140): a mesma de hoje, agora no painel. */
+function LeituraPrincipal({
+  recomendacao,
+}: {
+  recomendacao: RecomendacaoAssistente;
+}) {
+  return (
+    <>
+      <p className="assistente-capacidade">
+        {recomendacao.capacidadeRecomendadaBtu === null
+          ? "Mais de uma unidade (acima de 60.000 BTU/h)"
+          : `${formatarBtu(recomendacao.capacidadeRecomendadaBtu)} BTU/h`}
+      </p>
+      <p className="assistente-capacidade-rotulo">
+        Capacidade comercial estimada
+      </p>
+
+      <p
+        className="assistente-confianca"
+        data-confianca={recomendacao.confianca}
+      >
+        {ROTULOS_CONFIANCA[recomendacao.confianca]}
+      </p>
+
+      <p className="assistente-explicacao">{recomendacao.explicacao}</p>
+
+      <div className="assistente-fatores-bloco">
+        <h3>Fatores usados</h3>
+        <ul className="assistente-fatores">
+          {recomendacao.fatores.map((fator) => (
+            <li key={fator.chave}>
+              <span className="assistente-fator-rotulo">{fator.rotulo}</span>
+              <span className="assistente-fator-detalhe">{fator.detalhe}</span>
+              <span className="assistente-fator-btu">
+                {fator.btu > 0 ? `+${formatarBtu(fator.btu)} BTU/h` : "—"}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="assistente-soma">
+          Soma dos fatores:{" "}
+          <strong>
+            {formatarBtu(recomendacao.capacidadeCalculadaBtu)} BTU/h
+          </strong>
+          . Área considerada: {formatarNumero(recomendacao.areaM2)} m².
+        </p>
+      </div>
+    </>
+  );
+}
+
+/** Suposições, orientações, nota de tipo e aviso, abaixo das duas colunas. */
+function ExtrasResultado({
+  recomendacao,
+}: {
+  recomendacao: RecomendacaoAssistente;
+}) {
+  return (
+    <>
+      <div className="assistente-extra-duas">
+        {recomendacao.suposicoes.length === 0 ? null : (
+          <div className="assistente-suposicoes">
+            <h3>O que assumimos</h3>
+            <ul>
+              {recomendacao.suposicoes.map((suposicao) => (
+                <li key={suposicao}>{suposicao}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className="assistente-orientacoes">
+          <h3>Como escolher e instalar</h3>
+          <dl>
+            <dt>Tipo indicado</dt>
+            <dd>{recomendacao.orientacoes.tipo}</dd>
+            <dt>Inverter</dt>
+            <dd>{recomendacao.orientacoes.inverter}</dd>
+            <dt>Instalação</dt>
+            <dd>{recomendacao.orientacoes.instalacao}</dd>
+            <dt>Vedação</dt>
+            <dd>{recomendacao.orientacoes.vedacao}</dd>
+            <dt>Limpeza</dt>
+            <dd>{recomendacao.orientacoes.limpeza}</dd>
+          </dl>
+        </div>
+      </div>
+
+      <p className="assistente-nota-tipo">
+        Janela e portátil não são recomendados como primeira escolha.
+      </p>
+
+      <div className="aviso assistente-aviso">
+        <p className="aviso-texto">
+          Esta é uma estimativa calculada por uma heurística de mercado, não um
+          dado oficial do INMETRO nem um cálculo de carga térmica.
+          {recomendacao.avaliacaoTecnica
+            ? " Pelas características do ambiente, procure uma avaliação técnica antes de comprar."
+            : ""}
+        </p>
+      </div>
+    </>
+  );
+}
+
 function numeroDoTexto(texto: string): number | undefined {
   const limpo = texto.trim().replace(",", ".");
   if (limpo === "") {
@@ -245,11 +380,6 @@ function numeroDoTexto(texto: string): number | undefined {
   }
   const valor = Number(limpo);
   return Number.isFinite(valor) ? valor : undefined;
-}
-
-function numeroMaiorQueZero(texto: string): boolean {
-  const valor = numeroDoTexto(texto);
-  return valor !== undefined && valor > 0;
 }
 
 /** Mapa build-time de cartões por capacidade, vindo da página Astro. */
@@ -261,25 +391,10 @@ export default function Assistente({
   cartoes = new Map<number, readonly CartaoComImagem[]>(),
 }: AssistenteProps) {
   const [estado, setEstado] = useState<EstadoAssistente>({});
-  const [tela, setTela] = useState(0);
   const [formArea, setFormArea] = useState<FormaAreaNome>("metros");
   const [areaTexto, setAreaTexto] = useState("");
   const [larguraTexto, setLarguraTexto] = useState("");
   const [comprimentoTexto, setComprimentoTexto] = useState("");
-  const [erroArea, setErroArea] = useState<string | null>(null);
-  const [erroLargura, setErroLargura] = useState<string | null>(null);
-  const [erroComprimento, setErroComprimento] = useState<string | null>(null);
-  const tituloRef = useRef<HTMLHeadingElement>(null);
-  const areaRef = useRef<HTMLInputElement>(null);
-  const larguraRef = useRef<HTMLInputElement>(null);
-  const comprimentoRef = useRef<HTMLInputElement>(null);
-  const primeiraRenderizacao = useRef(true);
-
-  const limparErros = useCallback(() => {
-    setErroArea(null);
-    setErroLargura(null);
-    setErroComprimento(null);
-  }, []);
 
   useEffect(() => {
     const lerDaUrl = () => {
@@ -287,30 +402,17 @@ export default function Assistente({
         new URLSearchParams(window.location.search),
       );
       setEstado(lido);
-      setTela(etapaInicial(lido));
       setFormArea(lido.forma ?? "metros");
       setAreaTexto(lido.area === undefined ? "" : String(lido.area));
       setLarguraTexto(lido.largura === undefined ? "" : String(lido.largura));
       setComprimentoTexto(
         lido.comprimento === undefined ? "" : String(lido.comprimento),
       );
-      limparErros();
     };
     lerDaUrl();
     window.addEventListener("popstate", lerDaUrl);
     return () => window.removeEventListener("popstate", lerDaUrl);
-  }, [limparErros]);
-
-  // O foco precisa acompanhar a troca de tela, mesmo sem ler `tela` no corpo.
-  // Na primeira renderização não roubamos o foco de quem acabou de abrir a página.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: foco por troca de etapa
-  useEffect(() => {
-    if (primeiraRenderizacao.current) {
-      primeiraRenderizacao.current = false;
-      return;
-    }
-    tituloRef.current?.focus();
-  }, [tela]);
+  }, []);
 
   function atualizar(parcial: Partial<EstadoAssistente>) {
     setEstado((anterior) => {
@@ -324,18 +426,51 @@ export default function Assistente({
 
   function escolherAmbiente(ambiente: (typeof AMBIENTES)[number]) {
     atualizar({ ambiente });
-    setTela(1);
   }
 
-  function continuarArea() {
-    limparErros();
-    if (formArea === "metros") {
+  function escolherSol(sol: SolResposta) {
+    atualizar({ sol });
+  }
+
+  function escolherForma(forma: FormaAreaNome) {
+    setFormArea(forma);
+    if (forma === "metros") {
       const area = numeroDoTexto(areaTexto);
-      if (area === undefined || area <= 0) {
-        setErroArea("Informe uma área maior que zero.");
-        areaRef.current?.focus();
-        return;
-      }
+      atualizar({
+        forma: "metros",
+        area: area !== undefined && area > 0 ? area : undefined,
+        largura: undefined,
+        comprimento: undefined,
+        referencia: undefined,
+      });
+    } else if (forma === "dimensoes") {
+      const largura = numeroDoTexto(larguraTexto);
+      const comprimento = numeroDoTexto(comprimentoTexto);
+      atualizar({
+        forma: "dimensoes",
+        largura: largura !== undefined && largura > 0 ? largura : undefined,
+        comprimento:
+          comprimento !== undefined && comprimento > 0
+            ? comprimento
+            : undefined,
+        area: undefined,
+        referencia: undefined,
+      });
+    } else {
+      atualizar({
+        forma: "referencia",
+        referencia: undefined,
+        area: undefined,
+        largura: undefined,
+        comprimento: undefined,
+      });
+    }
+  }
+
+  function mudarAreaTexto(valor: string) {
+    setAreaTexto(valor);
+    const area = numeroDoTexto(valor);
+    if (area !== undefined && area > 0) {
       atualizar({
         forma: "metros",
         area,
@@ -343,25 +478,21 @@ export default function Assistente({
         comprimento: undefined,
         referencia: undefined,
       });
-      setTela(2);
-      return;
+    } else {
+      atualizar({ area: undefined });
     }
+  }
 
-    if (formArea === "dimensoes") {
-      const largura = numeroDoTexto(larguraTexto);
-      const comprimento = numeroDoTexto(comprimentoTexto);
-      const larguraInvalida = largura === undefined || largura <= 0;
-      const comprimentoInvalido = comprimento === undefined || comprimento <= 0;
-      if (larguraInvalida || comprimentoInvalido) {
-        if (larguraInvalida) {
-          setErroLargura("Informe a largura maior que zero.");
-        }
-        if (comprimentoInvalido) {
-          setErroComprimento("Informe o comprimento maior que zero.");
-        }
-        (larguraInvalida ? larguraRef : comprimentoRef).current?.focus();
-        return;
-      }
+  function mudarLarguraTexto(valor: string) {
+    setLarguraTexto(valor);
+    const largura = numeroDoTexto(valor);
+    const comprimento = numeroDoTexto(comprimentoTexto);
+    if (
+      largura !== undefined &&
+      largura > 0 &&
+      comprimento !== undefined &&
+      comprimento > 0
+    ) {
       atualizar({
         forma: "dimensoes",
         largura,
@@ -369,12 +500,34 @@ export default function Assistente({
         area: undefined,
         referencia: undefined,
       });
-      setTela(2);
+    } else {
+      atualizar({ largura: undefined });
+    }
+  }
+
+  function mudarComprimentoTexto(valor: string) {
+    setComprimentoTexto(valor);
+    const comprimento = numeroDoTexto(valor);
+    const largura = numeroDoTexto(larguraTexto);
+    if (
+      largura !== undefined &&
+      largura > 0 &&
+      comprimento !== undefined &&
+      comprimento > 0
+    ) {
+      atualizar({
+        forma: "dimensoes",
+        largura,
+        comprimento,
+        area: undefined,
+        referencia: undefined,
+      });
+    } else {
+      atualizar({ comprimento: undefined });
     }
   }
 
   function escolherReferencia(referencia: ReferenciaArea) {
-    limparErros();
     atualizar({
       forma: "referencia",
       referencia,
@@ -382,17 +535,10 @@ export default function Assistente({
       largura: undefined,
       comprimento: undefined,
     });
-    setTela(2);
-  }
-
-  function escolherSol(sol: SolResposta) {
-    atualizar({ sol });
-    setTela(3);
   }
 
   function escolherPessoas(pessoas: FaixaPessoas) {
     atualizar({ pessoas });
-    setTela(4);
   }
 
   function ajustarContagem(
@@ -409,543 +555,377 @@ export default function Assistente({
     }
   }
 
-  function verResultado() {
-    atualizar({
-      eletronicos: estado.eletronicos ?? 0,
-      lampadas: estado.lampadas ?? 0,
-      janelas: estado.janelas ?? 0,
-    });
-    setTela(5);
-  }
-
-  function voltar() {
-    setTela((atual) => (atual === 5 ? 4 : Math.max(0, atual - 1)));
-  }
-
   function recomecar() {
     setEstado({});
-    setTela(0);
     setFormArea("metros");
     setAreaTexto("");
     setLarguraTexto("");
     setComprimentoTexto("");
-    limparErros();
     window.history.replaceState(null, "", window.location.pathname);
   }
 
-  const respostas: RespostasAssistente | null = respostasDe(estado);
+  const estadoComContadores: EstadoAssistente = {
+    ...estado,
+    eletronicos: estado.eletronicos ?? 0,
+    lampadas: estado.lampadas ?? 0,
+    janelas: estado.janelas ?? 0,
+  };
+  const respostas = respostasDe(estadoComContadores);
   const recomendacao =
     respostas === null ? null : calcularAssistente(respostas);
-  const etapa = tela === TOTAL_ETAPAS ? TOTAL_ETAPAS : tela + 1;
-  const segmentoAtual = Math.min(tela, TOTAL_ETAPAS - 1);
-  const bloqueioArea =
-    formArea === "metros" && !numeroMaiorQueZero(areaTexto)
-      ? "Preencha a área em m² para continuar."
-      : formArea === "dimensoes" &&
-          (!numeroMaiorQueZero(larguraTexto) ||
-            !numeroMaiorQueZero(comprimentoTexto))
-        ? "Preencha largura e comprimento para continuar."
-        : null;
+  const completo = recomendacao !== null;
+
+  function cabecalhoGrupo(indice: number) {
+    const grupo = GRUPOS[indice];
+    if (grupo === undefined) {
+      return null;
+    }
+    return (
+      <p className="assistente-grupo-numero">
+        <span className="assistente-grupo-indice" aria-hidden="true">
+          {grupo.indice}
+        </span>
+        {grupo.nome}
+      </p>
+    );
+  }
 
   return (
     <section className="assistente">
-      <div className="assistente-progresso">
-        <div
-          className="assistente-progresso-trilha"
-          role="progressbar"
-          aria-valuemin={1}
-          aria-valuemax={TOTAL_ETAPAS}
-          aria-valuenow={etapa}
-          aria-valuetext={
-            tela === TOTAL_ETAPAS ? "Resultado" : `Etapa ${etapa} de 5`
-          }
-          aria-labelledby="assistente-progresso-rotulo"
-        >
-          {SEGMENTOS.map((segmento) => (
-            <span
-              key={segmento}
-              className="assistente-progresso-segmento"
-              data-preenchido={segmento < etapa ? "true" : "false"}
-              data-atual={segmento === segmentoAtual ? "true" : "false"}
-              aria-hidden="true"
-            />
-          ))}
+      <div className="assistente-layout">
+        <div className="assistente-perguntas">
+          <section
+            className="assistente-secao"
+            aria-labelledby="assistente-titulo-1"
+          >
+            {cabecalhoGrupo(0)}
+            <h2
+              id="assistente-titulo-1"
+              className="assistente-titulo assistente-secao-titulo"
+            >
+              {TITULOS[0]}
+            </h2>
+
+            <fieldset className="assistente-grupo">
+              <legend className="assistente-legenda">
+                Onde você vai usar o ar-condicionado?
+              </legend>
+              <div className="assistente-cartoes assistente-cartoes-ambiente">
+                {AMBIENTES.map((ambiente) => (
+                  <CartaoEscolha
+                    key={ambiente}
+                    titulo={ROTULOS_AMBIENTE[ambiente]}
+                    icone={ambiente}
+                    ativo={estado.ambiente === ambiente}
+                    aoEscolher={() => escolherAmbiente(ambiente)}
+                  />
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset className="assistente-grupo">
+              <legend className="assistente-legenda">
+                Qual é a incidência de sol?
+              </legend>
+              <div className="assistente-cartoes assistente-cartoes-sol">
+                {SOL_RESPOSTAS.map((sol) => (
+                  <CartaoEscolha
+                    key={sol}
+                    titulo={ROTULOS_SOL[sol]}
+                    icone={ICONES_SOL[sol]}
+                    ativo={estado.sol === sol}
+                    aoEscolher={() => escolherSol(sol)}
+                  />
+                ))}
+              </div>
+              <p className="assistente-nota-sol">
+                Não sei: assumimos sol à tarde, a opção conservadora.
+              </p>
+            </fieldset>
+          </section>
+
+          <section
+            className="assistente-secao"
+            aria-labelledby="assistente-titulo-2"
+          >
+            {cabecalhoGrupo(1)}
+            <h2
+              id="assistente-titulo-2"
+              className="assistente-titulo assistente-secao-titulo"
+            >
+              {TITULOS[1]}
+            </h2>
+
+            <fieldset className="assistente-grupo">
+              <legend className="assistente-legenda">
+                Qual é o tamanho do ambiente?
+              </legend>
+              {/* biome-ignore lint/a11y/useSemanticElements: grupo de botões de forma dentro do fieldset da área, que já tem legenda própria */}
+              <div
+                className="assistente-formas"
+                role="group"
+                aria-label="Como informar a área"
+              >
+                {FORMAS_AREA.map((forma) => (
+                  <button
+                    key={forma}
+                    type="button"
+                    className="botao botao-secundario assistente-forma"
+                    aria-pressed={formArea === forma}
+                    onClick={() => escolherForma(forma)}
+                  >
+                    {forma === "metros"
+                      ? "Tenho a metragem (m²)"
+                      : forma === "dimensoes"
+                        ? "Tenho largura × comprimento"
+                        : "Não sei as medidas"}
+                  </button>
+                ))}
+              </div>
+
+              <div className="assistente-campos">
+                {formArea === "metros" ? (
+                  <div className="campo assistente-campo">
+                    <label className="campo-rotulo" htmlFor="assistente-area">
+                      Área em metros quadrados
+                    </label>
+                    <div className="campo-controle">
+                      <input
+                        id="assistente-area"
+                        className="campo-entrada"
+                        type="number"
+                        inputMode="decimal"
+                        min="1"
+                        step="0.5"
+                        value={areaTexto}
+                        onChange={(evento) =>
+                          mudarAreaTexto(evento.target.value)
+                        }
+                      />
+                      <span className="campo-sufixo" aria-hidden="true">
+                        m²
+                      </span>
+                    </div>
+                  </div>
+                ) : null}
+
+                {formArea === "dimensoes" ? (
+                  <div className="assistente-dimensoes">
+                    <div className="campo assistente-campo">
+                      <label
+                        className="campo-rotulo"
+                        htmlFor="assistente-largura"
+                      >
+                        Largura (m)
+                      </label>
+                      <div className="campo-controle">
+                        <input
+                          id="assistente-largura"
+                          className="campo-entrada"
+                          type="number"
+                          inputMode="decimal"
+                          min="1"
+                          step="0.5"
+                          value={larguraTexto}
+                          onChange={(evento) =>
+                            mudarLarguraTexto(evento.target.value)
+                          }
+                        />
+                        <span className="campo-sufixo" aria-hidden="true">
+                          m
+                        </span>
+                      </div>
+                    </div>
+                    <div className="campo assistente-campo">
+                      <label
+                        className="campo-rotulo"
+                        htmlFor="assistente-comprimento"
+                      >
+                        Comprimento (m)
+                      </label>
+                      <div className="campo-controle">
+                        <input
+                          id="assistente-comprimento"
+                          className="campo-entrada"
+                          type="number"
+                          inputMode="decimal"
+                          min="1"
+                          step="0.5"
+                          value={comprimentoTexto}
+                          onChange={(evento) =>
+                            mudarComprimentoTexto(evento.target.value)
+                          }
+                        />
+                        <span className="campo-sufixo" aria-hidden="true">
+                          m
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+
+              {formArea === "referencia" ? (
+                <div className="assistente-referencias">
+                  {REFERENCIAS.map((referencia) => (
+                    <CartaoEscolha
+                      key={referencia}
+                      titulo={ROTULOS_REFERENCIA[referencia]}
+                      descricao={`Cerca de ${AREA_POR_REFERENCIA[referencia]} m² — estimativa visual.`}
+                      icone="camadas"
+                      ativo={estado.referencia === referencia}
+                      aoEscolher={() => escolherReferencia(referencia)}
+                      variante="descritivo"
+                    />
+                  ))}
+                </div>
+              ) : null}
+            </fieldset>
+
+            <fieldset className="assistente-grupo">
+              <legend className="assistente-legenda">
+                Quantas pessoas usam o ambiente?
+              </legend>
+              <div className="assistente-segmentado">
+                {FAIXAS_PESSOAS.map((faixa) => (
+                  <button
+                    key={faixa}
+                    type="button"
+                    className="assistente-segmento"
+                    aria-pressed={estado.pessoas === faixa}
+                    aria-label={ROTULOS_PESSOAS[faixa]}
+                    onClick={() => escolherPessoas(faixa)}
+                  >
+                    {ROTULOS_SEGMENTO[faixa]}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          </section>
+
+          <section
+            className="assistente-secao"
+            aria-labelledby="assistente-titulo-3"
+          >
+            {cabecalhoGrupo(2)}
+            <h2
+              id="assistente-titulo-3"
+              className="assistente-titulo assistente-secao-titulo"
+            >
+              {TITULOS[2]}
+            </h2>
+
+            <p className="assistente-ajuda">
+              Conte o que fica ligado no ambiente. Pode deixar em zero o que não
+              existir.
+            </p>
+            <div className="assistente-contadores">
+              <Contador
+                rotulo="Eletrônicos"
+                icone="eletronicos"
+                valor={estado.eletronicos ?? 0}
+                aoMenos={() => ajustarContagem("eletronicos", -1)}
+                aoMais={() => ajustarContagem("eletronicos", 1)}
+              />
+              <Contador
+                rotulo="Lâmpadas"
+                icone="lampada"
+                valor={estado.lampadas ?? 0}
+                aoMenos={() => ajustarContagem("lampadas", -1)}
+                aoMais={() => ajustarContagem("lampadas", 1)}
+              />
+              <Contador
+                rotulo="Janelas"
+                icone="janela"
+                valor={estado.janelas ?? 0}
+                aoMenos={() => ajustarContagem("janelas", -1)}
+                aoMais={() => ajustarContagem("janelas", 1)}
+              />
+            </div>
+          </section>
         </div>
-        <p
-          id="assistente-progresso-rotulo"
-          className="assistente-progresso-texto"
+
+        <aside
+          className="assistente-resultado-lateral"
+          aria-labelledby="assistente-resultado-titulo"
         >
-          {tela === TOTAL_ETAPAS ? "Resultado" : `Etapa ${etapa} de 5`}
-        </p>
+          <div className="assistente-resultado-quadro">
+            <h2
+              id="assistente-resultado-titulo"
+              className="assistente-titulo assistente-resultado-titulo"
+            >
+              {TITULOS[3]}
+            </h2>
+            <div
+              className="assistente-resultado-leitura"
+              role="status"
+              aria-live="polite"
+            >
+              {completo && recomendacao !== null ? (
+                <LeituraPrincipal recomendacao={recomendacao} />
+              ) : (
+                <div className="assistente-resultado-espera">
+                  <p
+                    className="assistente-capacidade assistente-travessao"
+                    aria-hidden="true"
+                  >
+                    —
+                  </p>
+                  <p className="assistente-capacidade-rotulo assistente-rotulo-sem-topo">
+                    Capacidade comercial estimada
+                  </p>
+                  <p className="assistente-espera-texto">
+                    Complete as respostas para ver a recomendação.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </aside>
       </div>
 
-      <h2 ref={tituloRef} tabIndex={-1} className="assistente-titulo">
-        {TITULOS[tela]}
-      </h2>
-
-      {tela === 0 ? (
-        <div className="assistente-cartoes">
-          {AMBIENTES.map((ambiente) => (
-            <CartaoEscolha
-              key={ambiente}
-              titulo={ROTULOS_AMBIENTE[ambiente]}
-              descricao={DESCRICOES_AMBIENTE[ambiente]}
-              icone="casa"
-              ativo={estado.ambiente === ambiente}
-              aoEscolher={() => escolherAmbiente(ambiente)}
-            />
-          ))}
-        </div>
-      ) : null}
-
-      {tela === 1 ? (
-        <div className="assistente-area">
-          <fieldset className="assistente-formas">
-            <legend className="sr-only">Como informar a área</legend>
-            {FORMAS_AREA.map((forma) => (
-              <button
-                key={forma}
-                type="button"
-                className="botao botao-secundario assistente-forma"
-                aria-pressed={formArea === forma}
-                onClick={() => {
-                  setFormArea(forma);
-                  limparErros();
-                }}
-              >
-                {forma === "metros"
-                  ? "Tenho a metragem (m²)"
-                  : forma === "dimensoes"
-                    ? "Tenho largura × comprimento"
-                    : "Não sei as medidas"}
-              </button>
-            ))}
-          </fieldset>
-
-          <div className="assistente-campos">
-            {formArea === "metros" ? (
-              <div
-                className="campo assistente-campo"
-                data-estado={erroArea === null ? undefined : "erro"}
-              >
-                <label className="campo-rotulo" htmlFor="assistente-area">
-                  Área em metros quadrados
-                </label>
-                <div className="campo-controle">
-                  <input
-                    ref={areaRef}
-                    id="assistente-area"
-                    className="campo-entrada"
-                    type="number"
-                    inputMode="decimal"
-                    min="1"
-                    step="0.5"
-                    value={areaTexto}
-                    aria-describedby={
-                      erroArea === null ? undefined : "assistente-area-erro"
-                    }
-                    onChange={(evento) => setAreaTexto(evento.target.value)}
-                  />
-                  <span className="campo-sufixo" aria-hidden="true">
-                    m²
-                  </span>
-                </div>
-                {erroArea === null ? null : (
-                  <p
-                    id="assistente-area-erro"
-                    className="campo-erro assistente-erro"
-                    role="alert"
-                  >
-                    <Seta caminhos={ALERTA} nome="alerta" />
-                    {erroArea}
-                  </p>
-                )}
-              </div>
-            ) : null}
-
-            {formArea === "dimensoes" ? (
-              <div className="assistente-dimensoes">
-                <div
-                  className="campo assistente-campo"
-                  data-estado={erroLargura === null ? undefined : "erro"}
-                >
-                  <label className="campo-rotulo" htmlFor="assistente-largura">
-                    Largura (m)
-                  </label>
-                  <div className="campo-controle">
-                    <input
-                      ref={larguraRef}
-                      id="assistente-largura"
-                      className="campo-entrada"
-                      type="number"
-                      inputMode="decimal"
-                      min="1"
-                      step="0.5"
-                      value={larguraTexto}
-                      aria-describedby={
-                        erroLargura === null
-                          ? undefined
-                          : "assistente-largura-erro"
-                      }
-                      onChange={(evento) =>
-                        setLarguraTexto(evento.target.value)
-                      }
-                    />
-                    <span className="campo-sufixo" aria-hidden="true">
-                      m
-                    </span>
-                  </div>
-                  {erroLargura === null ? null : (
-                    <p
-                      id="assistente-largura-erro"
-                      className="campo-erro assistente-erro"
-                      role="alert"
-                    >
-                      <Seta caminhos={ALERTA} nome="alerta" />
-                      {erroLargura}
-                    </p>
-                  )}
-                </div>
-                <div
-                  className="campo assistente-campo"
-                  data-estado={erroComprimento === null ? undefined : "erro"}
-                >
-                  <label
-                    className="campo-rotulo"
-                    htmlFor="assistente-comprimento"
-                  >
-                    Comprimento (m)
-                  </label>
-                  <div className="campo-controle">
-                    <input
-                      ref={comprimentoRef}
-                      id="assistente-comprimento"
-                      className="campo-entrada"
-                      type="number"
-                      inputMode="decimal"
-                      min="1"
-                      step="0.5"
-                      value={comprimentoTexto}
-                      aria-describedby={
-                        erroComprimento === null
-                          ? undefined
-                          : "assistente-comprimento-erro"
-                      }
-                      onChange={(evento) =>
-                        setComprimentoTexto(evento.target.value)
-                      }
-                    />
-                    <span className="campo-sufixo" aria-hidden="true">
-                      m
-                    </span>
-                  </div>
-                  {erroComprimento === null ? null : (
-                    <p
-                      id="assistente-comprimento-erro"
-                      className="campo-erro assistente-erro"
-                      role="alert"
-                    >
-                      <Seta caminhos={ALERTA} nome="alerta" />
-                      {erroComprimento}
-                    </p>
-                  )}
-                </div>
-              </div>
-            ) : null}
+      {completo && recomendacao !== null ? (
+        <>
+          <div className="assistente-resultado-extra">
+            <ExtrasResultado recomendacao={recomendacao} />
           </div>
 
-          {formArea === "referencia" ? (
-            <div className="assistente-cartoes">
-              {REFERENCIAS.map((referencia) => (
-                <CartaoEscolha
-                  key={referencia}
-                  titulo={ROTULOS_REFERENCIA[referencia]}
-                  descricao={`Cerca de ${AREA_POR_REFERENCIA[referencia]} m² — estimativa visual.`}
-                  icone="camadas"
-                  ativo={estado.referencia === referencia}
-                  aoEscolher={() => escolherReferencia(referencia)}
-                />
-              ))}
-            </div>
-          ) : null}
-
-          <div className="assistente-acoes">
-            <button
-              type="button"
-              className="botao botao-texto"
-              onClick={voltar}
-            >
-              <Seta caminhos={VOLTAR} nome="voltar" />
-              Voltar
-            </button>
-            {formArea === "referencia" ? null : (
+          <div className="assistente-resultado-vitrine">
+            {recomendacao.capacidadeRecomendadaBtu === null ? null : (
               <>
-                <button
-                  type="button"
-                  className="botao botao-primario assistente-avancar"
-                  aria-disabled={bloqueioArea === null ? undefined : true}
-                  aria-describedby={
-                    bloqueioArea === null ? undefined : "assistente-bloqueio"
+                <CartoesDestaques
+                  capacidadeBtu={recomendacao.capacidadeRecomendadaBtu}
+                  cartoes={
+                    cartoes.get(recomendacao.capacidadeRecomendadaBtu) ?? []
                   }
-                  onClick={continuarArea}
-                >
-                  Continuar
-                  <Seta caminhos={AVANCAR} nome="avancar" />
-                </button>
-                {bloqueioArea === null ? null : (
-                  <p id="assistente-bloqueio" className="assistente-bloqueio">
-                    {bloqueioArea}
-                  </p>
+                />
+                {recomendacao.alternativaDividida === null ? null : (
+                  <CartoesDestaques
+                    capacidadeBtu={
+                      recomendacao.alternativaDividida.capacidadeBtu
+                    }
+                    cartoes={
+                      cartoes.get(
+                        recomendacao.alternativaDividida.capacidadeBtu,
+                      ) ?? []
+                    }
+                    alternativa
+                  />
                 )}
               </>
             )}
           </div>
-        </div>
-      ) : null}
 
-      {tela === 2 ? (
-        <div className="assistente-opcoes">
-          <div className="assistente-cartoes">
-            {SOL_RESPOSTAS.map((sol) => (
-              <CartaoEscolha
-                key={sol}
-                titulo={ROTULOS_SOL[sol]}
-                descricao={
-                  sol === "nao-sei"
-                    ? "Assumimos sol à tarde, a opção conservadora."
-                    : undefined
-                }
-                icone="sol"
-                ativo={estado.sol === sol}
-                aoEscolher={() => escolherSol(sol)}
-              />
-            ))}
-          </div>
           <div className="assistente-acoes">
             <button
               type="button"
-              className="botao botao-texto"
-              onClick={voltar}
+              className="botao botao-secundario"
+              onClick={recomecar}
             >
-              <Seta caminhos={VOLTAR} nome="voltar" />
-              Voltar
+              Recomeçar
             </button>
           </div>
-        </div>
-      ) : null}
-
-      {tela === 3 ? (
-        <div className="assistente-opcoes">
-          <div className="assistente-cartoes">
-            {FAIXAS_PESSOAS.map((faixa) => (
-              <CartaoEscolha
-                key={faixa}
-                titulo={ROTULOS_PESSOAS[faixa]}
-                icone="pessoas"
-                ativo={estado.pessoas === faixa}
-                aoEscolher={() => escolherPessoas(faixa)}
-              />
-            ))}
-          </div>
-          <div className="assistente-acoes">
-            <button
-              type="button"
-              className="botao botao-texto"
-              onClick={voltar}
-            >
-              <Seta caminhos={VOLTAR} nome="voltar" />
-              Voltar
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      {tela === 4 ? (
-        <div className="assistente-equipamentos">
-          <p className="assistente-ajuda">
-            Conte o que fica ligado no ambiente. Pode deixar em zero o que não
-            existir.
-          </p>
-          <Contador
-            rotulo="Eletrônicos"
-            icone="info"
-            valor={estado.eletronicos ?? 0}
-            aoMenos={() => ajustarContagem("eletronicos", -1)}
-            aoMais={() => ajustarContagem("eletronicos", 1)}
-          />
-          <Contador
-            rotulo="Lâmpadas"
-            icone="lampada"
-            valor={estado.lampadas ?? 0}
-            aoMenos={() => ajustarContagem("lampadas", -1)}
-            aoMais={() => ajustarContagem("lampadas", 1)}
-          />
-          <Contador
-            rotulo="Janelas"
-            icone="janela"
-            valor={estado.janelas ?? 0}
-            aoMenos={() => ajustarContagem("janelas", -1)}
-            aoMais={() => ajustarContagem("janelas", 1)}
-          />
-          <div className="assistente-acoes">
-            <button
-              type="button"
-              className="botao botao-texto"
-              onClick={voltar}
-            >
-              <Seta caminhos={VOLTAR} nome="voltar" />
-              Voltar
-            </button>
-            <button
-              type="button"
-              className="botao botao-primario assistente-avancar"
-              onClick={verResultado}
-            >
-              Ver resultado
-              <Seta caminhos={AVANCAR} nome="avancar" />
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      {tela === TOTAL_ETAPAS ? (
-        <div className="assistente-resultado" role="status" aria-live="polite">
-          {recomendacao === null ? (
-            <p>Complete as respostas para ver a recomendação.</p>
-          ) : (
-            <>
-              <p className="assistente-capacidade">
-                {recomendacao.capacidadeRecomendadaBtu === null
-                  ? "Mais de uma unidade (acima de 60.000 BTU/h)"
-                  : `${formatarBtu(recomendacao.capacidadeRecomendadaBtu)} BTU/h`}
-              </p>
-              <p className="assistente-capacidade-rotulo">
-                Capacidade comercial estimada
-              </p>
-
-              <p
-                className="assistente-confianca"
-                data-confianca={recomendacao.confianca}
-              >
-                {ROTULOS_CONFIANCA[recomendacao.confianca]}
-              </p>
-
-              <p className="assistente-explicacao">{recomendacao.explicacao}</p>
-
-              <div className="assistente-fatores-bloco">
-                <h3>Fatores usados</h3>
-                <ul className="assistente-fatores">
-                  {recomendacao.fatores.map((fator) => (
-                    <li key={fator.chave}>
-                      <span className="assistente-fator-rotulo">
-                        {fator.rotulo}
-                      </span>
-                      <span className="assistente-fator-detalhe">
-                        {fator.detalhe}
-                      </span>
-                      <span className="assistente-fator-btu">
-                        {fator.btu > 0
-                          ? `+${formatarBtu(fator.btu)} BTU/h`
-                          : "—"}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="assistente-soma">
-                  Soma dos fatores:{" "}
-                  <strong>
-                    {formatarBtu(recomendacao.capacidadeCalculadaBtu)} BTU/h
-                  </strong>
-                  . Área considerada: {formatarNumero(recomendacao.areaM2)} m².
-                </p>
-              </div>
-
-              {recomendacao.suposicoes.length === 0 ? null : (
-                <div className="assistente-suposicoes">
-                  <h3>O que assumimos</h3>
-                  <ul>
-                    {recomendacao.suposicoes.map((suposicao) => (
-                      <li key={suposicao}>{suposicao}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              <div className="assistente-orientacoes">
-                <h3>Como escolher e instalar</h3>
-                <dl>
-                  <dt>Tipo indicado</dt>
-                  <dd>{recomendacao.orientacoes.tipo}</dd>
-                  <dt>Inverter</dt>
-                  <dd>{recomendacao.orientacoes.inverter}</dd>
-                  <dt>Instalação</dt>
-                  <dd>{recomendacao.orientacoes.instalacao}</dd>
-                  <dt>Vedação</dt>
-                  <dd>{recomendacao.orientacoes.vedacao}</dd>
-                  <dt>Limpeza</dt>
-                  <dd>{recomendacao.orientacoes.limpeza}</dd>
-                </dl>
-              </div>
-
-              <p className="assistente-nota-tipo">
-                Janela e portátil não são recomendados como primeira escolha.
-              </p>
-
-              <div className="aviso assistente-aviso">
-                <p className="aviso-texto">
-                  Esta é uma estimativa calculada por uma heurística de mercado,
-                  não um dado oficial do INMETRO nem um cálculo de carga
-                  térmica.
-                  {recomendacao.avaliacaoTecnica
-                    ? " Pelas características do ambiente, procure uma avaliação técnica antes de comprar."
-                    : ""}
-                </p>
-              </div>
-
-              {recomendacao.capacidadeRecomendadaBtu === null ? null : (
-                <>
-                  <CartoesDestaques
-                    capacidadeBtu={recomendacao.capacidadeRecomendadaBtu}
-                    cartoes={
-                      cartoes.get(recomendacao.capacidadeRecomendadaBtu) ?? []
-                    }
-                  />
-                  {recomendacao.alternativaDividida === null ? null : (
-                    <CartoesDestaques
-                      capacidadeBtu={
-                        recomendacao.alternativaDividida.capacidadeBtu
-                      }
-                      cartoes={
-                        cartoes.get(
-                          recomendacao.alternativaDividida.capacidadeBtu,
-                        ) ?? []
-                      }
-                      alternativa
-                    />
-                  )}
-                </>
-              )}
-
-              <div className="assistente-acoes">
-                <button
-                  type="button"
-                  className="botao botao-texto"
-                  onClick={voltar}
-                >
-                  <Seta caminhos={VOLTAR} nome="voltar" />
-                  Voltar
-                </button>
-                <button
-                  type="button"
-                  className="botao botao-secundario"
-                  onClick={recomecar}
-                >
-                  Recomeçar
-                </button>
-              </div>
-            </>
-          )}
-        </div>
+        </>
       ) : null}
     </section>
   );

@@ -77,7 +77,7 @@ export const PERGUNTAS_FREQUENTES: readonly PerguntaFrequente[] = [
   {
     pergunta: "Quantos BTUs preciso para o meu ambiente?",
     resposta:
-      "Como referência de mercado, um ambiente residencial pede cerca de 600 a 800 BTU/h por m², conforme a incidência de sol, mais um adicional por pessoa, eletrônicos e janelas. Use o Assistente para responder cinco perguntas e chegar à capacidade comercial mais próxima.",
+      "Como referência de mercado, um ambiente residencial pede cerca de 600 a 800 BTU/h por m², conforme a incidência de sol, mais um adicional por pessoa, eletrônicos e janelas. Use o Assistente para responder em três etapas e chegar à capacidade comercial mais próxima.",
   },
   {
     pergunta: "O que é BTU/h?",

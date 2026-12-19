@@ -4,7 +4,6 @@ import {
   calcularAssistente,
   capacidadeComercialAcima,
   escreverEstadoAssistente,
-  etapaInicial,
   type Fator,
   lerEstadoAssistente,
   type RecomendacaoAssistente,
@@ -465,42 +464,5 @@ describe("estado do Assistente — área e respostas completas", () => {
     expect(respostasDe(completo)).not.toBeNull();
     expect(respostasDe({ ...completo, janelas: undefined })).toBeNull();
     expect(respostasDe({ ...completo, area: undefined })).toBeNull();
-  });
-
-  it("aponta a etapa inicial pela primeira resposta que falta", () => {
-    expect(etapaInicial({})).toBe(0);
-    expect(etapaInicial({ ambiente: "sala" })).toBe(1);
-    expect(etapaInicial({ ambiente: "sala", forma: "metros", area: 20 })).toBe(
-      2,
-    );
-    expect(
-      etapaInicial({
-        ambiente: "sala",
-        forma: "metros",
-        area: 20,
-        sol: "tarde",
-      }),
-    ).toBe(3);
-    expect(
-      etapaInicial({
-        ambiente: "sala",
-        forma: "metros",
-        area: 20,
-        sol: "tarde",
-        pessoas: "1",
-      }),
-    ).toBe(4);
-    expect(
-      etapaInicial({
-        ambiente: "sala",
-        forma: "metros",
-        area: 20,
-        sol: "tarde",
-        pessoas: "1",
-        eletronicos: 0,
-        lampadas: 0,
-        janelas: 0,
-      }),
-    ).toBe(5);
   });
 });

@@ -14,6 +14,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { type AnaliseFrontmatter, FOCO_PADRAO } from "../src/lib/analises.ts";
 import { formatarFaixa } from "../src/lib/ficha.ts";
 import { formatarCapacidade, formatarClasse } from "../src/lib/home.ts";
+import { ICONES } from "../src/lib/icones.ts";
 import {
   ASSUNTOS_CONTATO,
   PAGINAS_INSTITUCIONAIS,
@@ -968,6 +969,9 @@ function conferirHomeHub(html: string): void {
   ]) {
     expect(html).not.toContain(trecho);
   }
+  // O FAQ da home fala em três etapas (ticket 136).
+  expect(html).not.toContain("cinco perguntas");
+  expect(html).toContain("responder em três etapas");
   expect(css).not.toMatch(
     /\.home-assistente|\.home-passos|\.home-passo-numero/,
   );
@@ -2420,6 +2424,10 @@ describe("build com uma Análise de fixture", () => {
     );
     expect(htmlValida).toContain("Ver oferta");
     expect(htmlValida).toContain("Calcular os BTUs do meu ambiente");
+    expect(htmlValida).toContain(
+      "Responda em três etapas e veja a capacidade ideal, com a conta aberta.",
+    );
+    expect(htmlValida).not.toContain("cinco perguntas");
     expect(htmlValida).toContain('href="/assistente/"');
     expect(htmlValida).toContain("Onde comprar");
     // Ordem do template (ticket 83): Oferta no topo, Assistente, dados
@@ -3325,8 +3333,8 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     ).toBe("https://especialista-do-ar.pages.dev/comparar/");
 
     // O Assistente (ticket 41) tem página própria, entra no menu e publica o
-    // JSON-LD de aplicação. A ilha renderiza no servidor antes de hidratar: a
-    // primeira pergunta e o progresso já vêm no HTML, sem depender de JS.
+    // JSON-LD de aplicação. A ilha renderiza no servidor antes de hidratar: os
+    // três grupos numerados e o estado de espera já vêm no HTML, sem JS.
     const htmlAssistente = lerHtml("assistente");
     conferirShell(htmlAssistente, { ativo: "Assistente", largura: "shell" });
     expect(htmlAssistente).toContain(
@@ -3336,51 +3344,182 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       "<h1>Descubra a capacidade ideal para o seu ambiente</h1>",
     );
     expect(htmlAssistente).toContain("Onde você vai usar o ar-condicionado?");
-    expect(htmlAssistente).toContain("Etapa 1 de 5");
+    expect(htmlAssistente).toContain("Qual é a incidência de sol?");
+    // Ticket 140: a copy da página e do metadata continua falando em três etapas.
+    expect(htmlAssistente).toContain("Responda em três etapas");
+    expect(htmlAssistente).not.toContain("cinco perguntas");
+    expect(htmlAssistente).toMatch(
+      /<meta name="description" content="[^"]*três etapas/,
+    );
+    // O protótipo da Fase 15 fica fora do build.
+    expect(existsSync(join(distDir, "prototipo-fase15"))).toBe(false);
+    expect(existsSync(join(distDir, "prototipo-fase15.html"))).toBe(false);
 
-    // Ticket 81: o trilho vem no HTML (sem JS) com cinco segmentos e valores
-    // acessíveis; o CSS publicado confirma o traço de cinco colunas, os alvos
-    // de toque e a coluna única no celular — sem pills/hex do visual antigo.
-    const trilhaHtml =
-      htmlAssistente.match(/role="progressbar"[^>]*>/)?.[0] ?? "";
-    expect(trilhaHtml).toMatch(/aria-valuemin="1"/);
-    expect(trilhaHtml).toMatch(/aria-valuemax="5"/);
-    expect(trilhaHtml).toMatch(/aria-valuenow="1"/);
-    expect(trilhaHtml).toMatch(/aria-valuetext="Etapa 1 de 5"/);
-    expect(
-      htmlAssistente.match(/assistente-progresso-segmento/g) ?? [],
-    ).toHaveLength(5);
-    expect(htmlAssistente).toContain('data-atual="true"');
+    // Ticket 140: página única com três grupos numerados, resultado ao vivo no
+    // painel lateral e estado de espera no HTML — sem progresso nem botões de
+    // etapa.
+    for (const [indice, nome] of [
+      ["01", "Ambiente e sol"],
+      ["02", "Tamanho e pessoas"],
+      ["03", "Equipamentos"],
+    ] as const) {
+      expect(htmlAssistente).toContain(nome);
+      expect(htmlAssistente).toMatch(
+        new RegExp(
+          `<p class="assistente-grupo-numero"><span class="assistente-grupo-indice" aria-hidden="true">${indice}</span>${nome}</p>`,
+        ),
+      );
+    }
+    for (const titulo of [
+      "Onde este aparelho vai ficar e como bate o sol?",
+      "Qual é o tamanho e quantas pessoas usam?",
+      "O que mais gera calor no ambiente?",
+      "Sua capacidade recomendada",
+    ]) {
+      expect(htmlAssistente).toContain(titulo);
+    }
+    expect(htmlAssistente).not.toContain('role="progressbar"');
+    expect(htmlAssistente).not.toContain("assistente-progresso");
+    expect(htmlAssistente).not.toContain("assistente-trilho");
+    expect(htmlAssistente).not.toContain("Etapa 1 de 3");
+    for (const botao of ["Continuar", "Ver resultado", "Voltar"]) {
+      expect(htmlAssistente).not.toContain(`>${botao}`);
+    }
+    expect(htmlAssistente).toContain("assistente-resultado-lateral");
+    expect(htmlAssistente).toContain("assistente-resultado-quadro");
+    expect(htmlAssistente).toContain('role="status"');
+    expect(htmlAssistente).toContain(
+      "Complete as respostas para ver a recomendação.",
+    );
 
     const cssAssistente = cssDaPagina(htmlAssistente);
-    conterDeclaracoes(cssAssistente, ".assistente-progresso-trilha", [
-      "grid-template-columns:repeat(5,minmax(0,1fr))",
+    // Página única: duas colunas iguais com painel sticky a partir de 72 rem.
+    conterDeclaracoes(cssAssistente, ".assistente-layout", [
+      "grid-template-columns:minmax(0,1fr)",
+      "align-items:start",
+    ]);
+    expect(cssAssistente).toMatch(
+      /@media \(width>=72rem\)\{[^@]*\.assistente-layout\{gap:var\(--esp-7\);grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)\}/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(width>=72rem\)\{[^@]*\.assistente-resultado-lateral\{top:calc\(var\(--altura-cabecalho-total\) \+ var\(--esp-4\)\);position:sticky\}/,
+    );
+    conterDeclaracoes(cssAssistente, ".assistente-secao", [
+      "padding-block:var(--esp-5)",
+      "border-top:1px solid var(--linha)",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-grupo-numero", [
+      "font-family:var(--fonte-mono)",
+      "text-transform:uppercase",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-resultado-quadro", [
+      "padding:var(--esp-5)",
+      "border:1px solid var(--linha)",
+      "background:var(--giz)",
+    ]);
+    // Detalhe do fator em 12 px e coluna do rótulo em 10 rem no painel lateral.
+    expect(cssAssistente).toMatch(
+      /@media \(width>=72rem\)\{[^@]*\.assistente-fatores li\{grid-template-columns:minmax\(8rem,10rem\) minmax\(0,1fr\) auto\}/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(width>=72rem\)\{[^@]*\.assistente-fator-detalhe\{font-size:var\(--texto-rotulo\);line-height:var\(--entrelinha-rotulo\)\}/,
+    );
+    conterDeclaracoes(cssAssistente, ".assistente-extra-duas", [
+      "display:grid",
+      "gap:var(--esp-5)",
+      "min-width:0",
+    ]);
+    expect(cssAssistente).toMatch(
+      /@media \(width>=72rem\)\{[^@]*\.assistente-extra-duas\{gap:var\(--esp-7\);grid-template-columns:repeat\(2,minmax\(0,1fr\)\);align-items:start\}/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(width>=72rem\)\{[^@]*\.assistente-aviso \.aviso-texto\{max-width:none\}/,
+    );
+    // Ticket 135: cartões compactos (ambiente 92 px, sol 84 px, ícone 28 px),
+    // grade 3/2/1 de ambiente, 5/2 de sol e pessoas em controle segmentado.
+    conterDeclaracoes(cssAssistente, ".assistente-cartao", [
+      "min-height:92px",
+      "border-radius:var(--raio-md)",
     ]);
     conterDeclaracoes(
       cssAssistente,
-      ".assistente-progresso-segmento[data-atual=true]",
-      ["background:var(--foco)"],
+      ".assistente-cartoes-sol .assistente-cartao",
+      ["min-height:84px"],
     );
-    for (const seletor of [
-      ".assistente-cartao",
-      ".assistente-forma",
-      ".assistente .campo-entrada",
-    ]) {
-      conterDeclaracoes(cssAssistente, seletor, ["min-height:56px"]);
-    }
+    conterDeclaracoes(cssAssistente, ".assistente-cartao-icone", [
+      "width:28px",
+      "height:28px",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-cartoes", [
+      "grid-template-columns:minmax(0,1fr)",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-cartoes-sol", [
+      "grid-template-columns:repeat(2,minmax(0,1fr))",
+    ]);
+    expect(cssAssistente).toMatch(
+      /@media \(width>=40rem\)\{[^@]*\.assistente-cartoes\{gap:var\(--esp-2\);grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(width>=60rem\)\{[^@]*\.assistente-cartoes\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(width>=60rem\)\{[^@]*\.assistente-cartoes-sol\{grid-template-columns:repeat\(5,minmax\(0,1fr\)\)\}/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(width>=80rem\)\{[^@]*\.assistente-cartoes\{grid-template-columns:repeat\(6,minmax\(0,1fr\)\)\}/,
+    );
+    expect(cssAssistente).toMatch(
+      /@media \(width<=40rem\)\{[^@]*\.assistente-cartao\{[^@]*flex-direction:row/,
+    );
+    conterDeclaracoes(cssAssistente, ".assistente-segmento", [
+      "min-height:44px",
+      "min-width:56px",
+    ]);
     conterDeclaracoes(cssAssistente, ".assistente-contador-botao", [
       "width:44px",
       "height:44px",
     ]);
+    conterDeclaracoes(cssAssistente, ".assistente-forma", ["min-height:44px"]);
+    conterDeclaracoes(cssAssistente, ".assistente .campo-entrada", [
+      "min-height:48px",
+    ]);
+    // A vitrine de Aparelhos fica fora do painel de resultado e mantém a grade
+    // 1/2/4 com os mesmos cartões.
+    conterDeclaracoes(cssAssistente, ".assistente-resultado-vitrine", [
+      "display:grid",
+      "gap:var(--esp-6)",
+      "margin-top:var(--esp-8)",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-analisados-lista", [
+      "grid-template-columns:minmax(0,1fr)",
+    ]);
     expect(cssAssistente).toMatch(
-      /@media \(width<=40rem\)\{[^@]*\.assistente-cartoes[^}]*grid-template-columns:minmax\(0,1fr\)/,
+      /@media \(width>=64rem\)\{[^@]*\.assistente-analisados-lista\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)\}/,
     );
-    expect(cssAssistente).toMatch(
-      /@media \(prefers-reduced-motion:reduce\)\{[^@]*\.assistente-progresso-segmento\{transition:none\}/,
+    for (const icone of [
+      "quarto",
+      "sala",
+      "escritorio",
+      "cozinha",
+      "comercio",
+      "integrado",
+      "sem-sol",
+      "manha",
+      "tarde",
+      "sol",
+      "ajuda",
+    ] as const) {
+      expect(htmlAssistente, icone).toContain(`d="${ICONES[icone][0]}"`);
+    }
+    // A página única renderiza os seis ambientes e as cinco opções de sol no SSR.
+    expect(htmlAssistente.match(/assistente-cartao-icone/g) ?? []).toHaveLength(
+      11,
     );
+    expect(htmlAssistente).not.toContain("Onde você dorme");
     for (const seletor of [
-      ".assistente-progresso-trilha",
+      ".assistente-resultado-quadro",
       ".assistente-cartao",
+      ".assistente-segmento",
       ".assistente-contador-botao",
     ]) {
       expect(regraCss(cssAssistente, seletor).join(";")).not.toMatch(
@@ -3388,8 +3527,8 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       );
     }
 
-    // Pós-revisão: a confiança é hairline; o botão bloqueado preserva o
-    // contraste do texto (sem opacidade) e o clique continua abrindo o erro.
+    // Pós-revisão: a confiança é hairline; o hover e o press só com ponteiro
+    // fino, e os passos de 1 px ficam sob prefers-reduced-motion: no-preference.
     conterDeclaracoes(cssAssistente, ".assistente-confianca", [
       "border-inline-start:1px solid var(--cor-confianca)",
     ]);
@@ -3402,21 +3541,6 @@ describe("build sem nenhuma Análise (estado zero)", () => {
         `.assistente-confianca[data-confianca=${confianca}]{--cor-confianca:var(${token})`,
       );
     }
-    const avancarBloqueado = regraCss(
-      cssAssistente,
-      ".assistente-avancar[aria-disabled=true]",
-    );
-    for (const declaracao of [
-      "border-color:var(--linha-escura)",
-      "background:var(--giz)",
-      "color:var(--tinta)",
-      "cursor:not-allowed",
-    ]) {
-      expect(avancarBloqueado).toContain(declaracao);
-    }
-    expect(avancarBloqueado.join(";")).not.toMatch(/opacity:/);
-    // Hover e press só com ponteiro fino; o passo de 1 px e o press ficam
-    // além disso sob prefers-reduced-motion: no-preference.
     expect(cssAssistente).toMatch(
       /@media \(hover:hover\) and \(pointer:fine\)\{[^@]*\.assistente-cartao:hover/,
     );
@@ -3427,9 +3551,8 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       /@media \(hover:hover\) and \(pointer:fine\) and \(prefers-reduced-motion:no-preference\)\{[^@]*\.assistente-contador-botao:hover\{transform:translateY\(-1px\)\}/,
     );
     expect(cssAssistente).toMatch(
-      /@media \(prefers-reduced-motion:reduce\)\{[^@]*\.assistente-cartao,.assistente-contador-botao\{transition-property:background-color,border-color\}/,
+      /@media \(prefers-reduced-motion:reduce\)\{[^@]*\.assistente-cartao,.assistente-contador-botao,.assistente-segmento\{transition-property:background-color,border-color\}/,
     );
-
     const jsonLdAssistente = jsonLdDaPagina(htmlAssistente);
     expect(jsonLdAssistente["@type"]).toBe("WebApplication");
     expect(jsonLdAssistente.name).toBe("Calculadora de BTUs");

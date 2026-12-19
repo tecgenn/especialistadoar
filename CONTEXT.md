@@ -69,8 +69,20 @@ A seleção de até **3** Aparelhos lado a lado nos seus cartões, sem tabela/ma
 _Avoid_: Ranking, ranking de aparelhos, cesta (sugerem ordem ou recomendação)
 
 **Assistente**:
-O configurador determinístico do site (`/assistente/`) que traduz cinco perguntas sobre o ambiente — tipo de ambiente, área, incidência de sol, pessoas e equipamentos/lâmpadas/janelas — numa capacidade comercial de ar-condicionado. Não usa IA em runtime, LLM nem Worker: a inteligência está na árvore de perguntas e nos coeficientes fixos e auditáveis. O estado inteiro vive na URL, então o resultado é compartilhável. O resultado fecha com até **4 Aparelhos em destaque** da capacidade no **Cartão de Aparelho** no formato `compacto` — a mesma lista e o mesmo cartão da home, com foto de 84 px, placa 2×2 com Classe colorida, ações e faixa da Oferta, em grade 1/2/4 — e o CTA para a tabela filtrada; sem Análise + Oferta, só o CTA aparece.
+O configurador determinístico do site (`/assistente/`) que traduz três etapas sobre o ambiente — ambiente e sol, tamanho e pessoas, equipamentos/lâmpadas/janelas — numa capacidade comercial de ar-condicionado. Não usa IA em runtime, LLM nem Worker: a inteligência está na árvore de perguntas e nos coeficientes fixos e auditáveis. O estado inteiro vive na URL, então o resultado é compartilhável. A página é única: os três grupos numerados ficam sempre visíveis e cada resposta atualiza o resultado na hora, sem barra de progresso nem navegação por telas. No desktop (≥ 72 rem), duas colunas iguais — perguntas à esquerda e o painel `Sua capacidade recomendada` sticky à direita, com a leitura ou o estado de espera; abaixo, em largura total, suposições e orientações lado a lado, aviso, a vitrine de **Aparelhos em destaque** e `Recomeçar`. O resultado fecha com até **4 Aparelhos em destaque** da capacidade no **Cartão de Aparelho** no formato `compacto` — a mesma lista e o mesmo cartão da home, com foto de 84 px, placa 2×2 com Classe colorida, ações e faixa da Oferta, em grade 1/2/4 — e o CTA para a tabela filtrada; sem Análise + Oferta, só o CTA aparece. No celular, uma coluna e o painel de resultado abaixo das perguntas.
 _Avoid_: Chat, robô, calculadora de carga térmica (não é cálculo de engenharia)
+
+**Etapa**:
+Um dos três grupos numerados da página única do Assistente (`01 Ambiente e sol`, `02 Tamanho e pessoas`, `03 Equipamentos`), sempre visível, cada um com seu `h2` e sem navegação por telas; o resultado aparece ao vivo no painel lateral (desktop) ou abaixo das perguntas (telas menores).
+_Avoid_: Pergunta, tela, passo, wizard
+
+**Painel de resultado**:
+O painel `Sua capacidade recomendada` do Assistente: no desktop (≥ 72 rem) fica sticky à direita das perguntas e mostra a leitura ao vivo (`role="status"`, `aria-live="polite"`) ou o estado de espera (`—`, `Capacidade comercial estimada`, `Complete as respostas para ver a recomendação.`); em telas menores vem abaixo das perguntas, sem sticky.
+_Avoid_: Trilho, barra de progresso, stepper
+
+**Segmentado de pessoas**:
+O controle da faixa de pessoas no grupo Tamanho e pessoas do Assistente: cinco segmentos `1 · 2 · 3–4 · 5–6 · 7+` em linha, altura de 44 px, `aria-pressed` e fonte mono, no lugar de cartões.
+_Avoid_: Cartões de pessoas, select de pessoas, slider de pessoas
 
 **Recomendação do Assistente**:
 O resultado do Assistente: uma capacidade comercial (9.000 a 60.000 BTU/h), os fatores usados, o nível de confiança e orientações. É sempre um **Valor calculado** por uma heurística de mercado, nunca um Valor oficial do INMETRO nem promessa de economia; acima de 60.000 BTU/h indica mais de uma unidade e avaliação técnica.

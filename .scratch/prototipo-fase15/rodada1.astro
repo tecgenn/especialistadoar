@@ -1,0 +1,1264 @@
+---
+/**
+ * PROTÓTIPO — Fase 15 (descartável).
+ *
+ * Três variantes visuais do Assistente em 3 etapas, trocáveis por `?variant=`
+ * e `?etapa=` (1–4), com `?icones=letras` para comparar os ícones de linha
+ * contra monogramas. Nada aqui vai para produção.
+ */
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  titulo="Protótipo — Fase 15 (Assistente em 3 etapas)"
+  descricao="Protótipo descartável das variantes visuais do Assistente."
+  noindex
+>
+  <div class="proto-faixa" aria-hidden="true">
+    PROTÓTIPO · Fase 15 — Assistente em 3 etapas
+  </div>
+  <div id="proto-app"></div>
+</Base>
+
+<style is:global>
+  .proto-faixa {
+    margin-block: var(--esp-4);
+    padding: var(--esp-2) var(--esp-3);
+    border: 1px dashed var(--grafite);
+    border-radius: var(--raio-xs);
+    color: var(--grafite);
+    font-family: var(--fonte-mono);
+    font-size: var(--texto-rotulo);
+    letter-spacing: var(--tracking-rotulo);
+    text-transform: uppercase;
+  }
+
+  .proto-assistente {
+    margin-block: var(--esp-5) var(--esp-10);
+    margin-inline: auto;
+  }
+  .proto-assistente .botao {
+    width: auto;
+  }
+  .proto-assistente--a,
+  .proto-assistente--b {
+    max-width: 54rem;
+  }
+  .proto-assistente--c {
+    max-width: 64rem;
+  }
+
+  .proto-etapa-texto {
+    color: var(--tinta);
+    font-family: var(--fonte-mono);
+    font-size: clamp(0.9375rem, 1.4vw, 1.125rem);
+    font-weight: var(--peso-medio);
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .proto-titulo {
+    margin: 0 0 var(--esp-5);
+    font-size: var(--texto-secao);
+    line-height: var(--entrelinha-apertada);
+  }
+
+  .proto-grupo {
+    display: grid;
+    gap: var(--esp-3);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .proto-grupo + .proto-grupo {
+    margin-top: var(--esp-6);
+  }
+  .proto-legenda {
+    padding: 0;
+    color: var(--grafite);
+    font-family: var(--fonte-interface);
+    font-size: var(--texto-ui);
+    font-weight: var(--peso-medio);
+  }
+
+  .proto-icone {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--icone, 24px);
+    height: var(--icone, 24px);
+    color: var(--azul-frio-texto);
+  }
+  .proto-icone svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  astro-dev-toolbar {
+    display: none !important;
+  }
+
+  .proto-monograma {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid currentColor;
+    border-radius: var(--raio-xs);
+    color: var(--azul-frio-texto);
+    font-family: var(--fonte-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  /* ---------- Variante A — trilho numerado + cartões compactos ---------- */
+  .proto-a-progresso {
+    display: grid;
+    gap: var(--esp-3);
+    margin-bottom: var(--esp-6);
+  }
+  .proto-a-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--esp-2) var(--esp-5);
+  }
+  .proto-a-nome {
+    color: var(--mudo);
+    font-family: var(--fonte-interface);
+    font-size: var(--texto-pequeno);
+    font-weight: var(--peso-medio);
+  }
+  .proto-a-passos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--esp-2);
+  }
+  .proto-a-passo {
+    display: grid;
+    gap: 6px;
+    padding-top: var(--esp-2);
+    border-top: 3px solid var(--mineral);
+  }
+  .proto-a-passo[data-estado="done"] {
+    border-color: var(--azul-frio);
+  }
+  .proto-a-passo[data-estado="atual"] {
+    border-color: var(--foco);
+  }
+  .proto-a-num {
+    color: var(--mudo);
+    font-family: var(--fonte-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .proto-a-passo[data-estado="done"] .proto-a-num {
+    color: var(--azul-frio-texto);
+  }
+  .proto-a-passo[data-estado="atual"] .proto-a-num {
+    color: var(--foco-texto);
+  }
+  .proto-a-rotulo {
+    color: var(--mudo);
+    font-family: var(--fonte-interface);
+    font-size: var(--texto-pequeno);
+    line-height: 1.25;
+  }
+  .proto-a-passo[data-estado="done"] .proto-a-rotulo {
+    color: var(--grafite);
+  }
+  .proto-a-passo[data-estado="atual"] .proto-a-rotulo {
+    color: var(--tinta);
+    font-weight: var(--peso-medio);
+  }
+
+  .proto-a-ambientes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--esp-3);
+  }
+  .proto-a-opcao {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-4);
+    min-height: 60px;
+    padding: 8px 12px;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-sm);
+    background: var(--giz);
+    color: var(--tinta);
+    font-family: var(--fonte-interface);
+    font-size: 0.9375rem;
+    font-weight: var(--peso-medio);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background-color var(--mov-hover) var(--curva),
+      border-color var(--mov-hover) var(--curva),
+      transform var(--mov-hover) var(--curva);
+  }
+  .proto-a-opcao .proto-icone,
+  .proto-a-opcao .proto-monograma {
+    width: 36px;
+    height: 36px;
+    padding: 5px;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-xs);
+    background: var(--papel);
+  }
+  .proto-a-opcao .proto-monograma {
+    padding: 0;
+  }
+  .proto-a-sol {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--esp-3);
+  }
+  .proto-a-sol .proto-a-opcao {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--esp-2);
+    min-height: 84px;
+    padding: 10px 8px;
+    font-size: var(--texto-pequeno);
+    text-align: center;
+  }
+  .proto-a-sol .proto-a-opcao .proto-icone,
+  .proto-a-sol .proto-a-opcao .proto-monograma {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  /* ---------- Variante B — barra contínua + chips inline ---------- */
+  .proto-b-progresso {
+    display: grid;
+    gap: var(--esp-3);
+    margin-bottom: var(--esp-6);
+  }
+  .proto-b-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--esp-2) var(--esp-4);
+  }
+  .proto-b-nome {
+    color: var(--grafite);
+    font-family: var(--fonte-interface);
+    font-size: var(--texto-ui);
+    font-weight: var(--peso-medio);
+  }
+  .proto-b-trilho {
+    position: relative;
+    height: 6px;
+    border-radius: var(--raio-xs);
+    background: var(--mineral);
+  }
+  .proto-b-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: var(--raio-xs);
+    background: linear-gradient(90deg, var(--brisa), var(--azul-frio));
+    transition: width var(--mov-hover) var(--curva);
+  }
+  .proto-b-marca {
+    position: absolute;
+    top: -4px;
+    width: 2px;
+    height: 14px;
+    background: var(--giz);
+  }
+  .proto-b-marca--fim {
+    background: none;
+  }
+  .proto-b-escala {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--esp-2);
+    color: var(--mudo);
+    font-family: var(--fonte-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .proto-b-escala span:nth-child(2) {
+    text-align: center;
+  }
+  .proto-b-escala span:last-child {
+    text-align: right;
+  }
+
+  .proto-b-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-3);
+  }
+  .proto-b-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-xs);
+    background: var(--giz);
+    color: var(--tinta);
+    font-family: var(--fonte-interface);
+    font-size: var(--texto-pequeno);
+    font-weight: var(--peso-medio);
+    cursor: pointer;
+    transition:
+      background-color var(--mov-hover) var(--curva),
+      border-color var(--mov-hover) var(--curva);
+  }
+  .proto-b-chip .proto-icone {
+    width: 20px;
+    height: 20px;
+  }
+  .proto-b-chip .proto-monograma {
+    width: 20px;
+    height: 20px;
+    font-size: 0.6875rem;
+  }
+
+  .proto-b-segmentado {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+  }
+  .proto-b-segmentado button {
+    min-height: 44px;
+    min-width: 64px;
+    padding: 6px 14px;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-xs);
+    background: var(--giz);
+    color: var(--tinta);
+    font-family: var(--fonte-mono);
+    font-size: var(--texto-pequeno);
+    font-weight: var(--peso-medio);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+
+  /* ---------- Variante C — lateral com etapas + cartões de ícone ---------- */
+  .proto-c-layout {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: var(--esp-8);
+    align-items: start;
+  }
+  .proto-c-trilho {
+    position: sticky;
+    top: calc(var(--altura-cabecalho-total) + var(--esp-5));
+    display: grid;
+    gap: var(--esp-4);
+  }
+  .proto-c-lista {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .proto-c-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+    min-height: 44px;
+    padding-block: var(--esp-2);
+  }
+  .proto-c-item:not(:last-child)::after {
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    width: 1px;
+    height: calc(100% - 4px);
+    margin-top: 16px;
+    background: var(--linha);
+    content: "";
+  }
+  .proto-c-no {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-xs);
+    background: var(--giz);
+    color: var(--mudo);
+    font-family: var(--fonte-mono);
+    font-size: 0.75rem;
+    font-weight: var(--peso-medio);
+    line-height: 1;
+  }
+  .proto-c-rotulo {
+    color: var(--mudo);
+    font-family: var(--fonte-interface);
+    font-size: var(--texto-pequeno);
+    line-height: 1.25;
+  }
+  .proto-c-item[data-estado="done"] .proto-c-no {
+    border-color: var(--azul-frio);
+    background: var(--azul-frio);
+    color: #fff;
+  }
+  .proto-c-item[data-estado="done"] .proto-c-rotulo {
+    color: var(--grafite);
+  }
+  .proto-c-item[data-estado="atual"] .proto-c-no {
+    border-color: var(--foco);
+    outline: 2px solid var(--foco);
+    outline-offset: 1px;
+    color: var(--foco-texto);
+  }
+  .proto-c-item[data-estado="atual"] .proto-c-rotulo {
+    color: var(--tinta);
+    font-weight: var(--peso-medio);
+  }
+
+  .proto-c-ambientes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--esp-3);
+  }
+  .proto-c-sol {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--esp-3);
+  }
+  .proto-c-opcao {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--esp-2);
+    min-height: 92px;
+    padding: 12px 8px;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-md);
+    background: var(--giz);
+    color: var(--tinta);
+    font-family: var(--fonte-interface);
+    font-size: var(--texto-pequeno);
+    font-weight: var(--peso-medio);
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color var(--mov-hover) var(--curva),
+      border-color var(--mov-hover) var(--curva),
+      transform var(--mov-hover) var(--curva);
+  }
+  .proto-c-sol .proto-c-opcao {
+    min-height: 84px;
+  }
+  .proto-c-opcao .proto-icone {
+    width: 28px;
+    height: 28px;
+  }
+  .proto-c-opcao .proto-monograma {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* Seleção comum */
+  .proto-a-opcao[aria-pressed="true"],
+  .proto-b-chip[aria-pressed="true"],
+  .proto-b-segmentado button[aria-pressed="true"],
+  .proto-c-opcao[aria-pressed="true"] {
+    border-color: var(--foco);
+    outline: 2px solid var(--foco);
+    outline-offset: 1px;
+    background: var(--foco-lavado);
+    color: var(--tinta);
+  }
+  .proto-a-opcao[aria-pressed="true"] .proto-icone,
+  .proto-a-opcao[aria-pressed="true"] .proto-monograma {
+    border-color: var(--foco);
+    color: var(--foco-texto);
+    background: var(--giz);
+  }
+  .proto-a-sol .proto-a-opcao[aria-pressed="true"] .proto-icone,
+  .proto-a-sol .proto-a-opcao[aria-pressed="true"] .proto-monograma {
+    border: 0;
+    background: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .proto-a-opcao:hover,
+    .proto-b-chip:hover,
+    .proto-b-segmentado button:hover,
+    .proto-c-opcao:hover {
+      border-color: var(--grafite);
+      background: var(--papel);
+    }
+    .proto-a-opcao[aria-pressed="true"]:hover,
+    .proto-b-chip[aria-pressed="true"]:hover,
+    .proto-b-segmentado button[aria-pressed="true"]:hover,
+    .proto-c-opcao[aria-pressed="true"]:hover {
+      background: var(--foco-lavado);
+    }
+  }
+
+  /* Formas de área, campos, contadores e ações (reaproveitam o sistema) */
+  .proto-formas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+    margin-top: var(--esp-3);
+  }
+  .proto-campo {
+    display: grid;
+    gap: var(--esp-2);
+    max-width: 20rem;
+    margin-top: var(--esp-4);
+  }
+  .proto-campo input {
+    min-height: 44px;
+    padding: 8px 40px 8px 12px;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-xs);
+    background: var(--giz);
+    color: var(--tinta);
+    font-family: var(--fonte-mono);
+    font-size: var(--texto-ui);
+    font-variant-numeric: tabular-nums;
+  }
+  .proto-campo-sufixo {
+    position: relative;
+  }
+  .proto-campo-sufixo span {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    color: var(--mudo);
+    font-family: var(--fonte-mono);
+    font-size: var(--texto-pequeno);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .proto-contadores {
+    display: grid;
+    gap: var(--esp-3);
+    max-width: 36rem;
+  }
+  .proto-contador {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-3);
+    padding: 10px 16px;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-sm);
+    background: var(--giz);
+  }
+  .proto-contador-rotulo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-3);
+    color: var(--tinta);
+    font-family: var(--fonte-mono);
+    font-size: var(--texto-pequeno);
+    font-weight: var(--peso-medio);
+    letter-spacing: 0.02em;
+  }
+  .proto-contador-rotulo .proto-icone {
+    width: 22px;
+    height: 22px;
+  }
+  .proto-contador-botoes {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+  }
+  .proto-contador-botoes button {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-xs);
+    background: var(--papel);
+    color: var(--tinta);
+    cursor: pointer;
+  }
+  .proto-contador-valor {
+    min-width: 2ch;
+    font-family: var(--fonte-mono);
+    font-size: var(--texto-ui);
+    text-align: center;
+  }
+
+  .proto-ajuda {
+    margin: 0 0 var(--esp-5);
+    max-width: var(--largura-leitura);
+    color: var(--grafite);
+  }
+
+  .proto-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--esp-3) var(--esp-5);
+    margin-top: var(--esp-7);
+  }
+  .proto-acoes--entre {
+    justify-content: space-between;
+  }
+  .proto-acoes--direita {
+    justify-content: flex-end;
+  }
+  .proto-b-voltar {
+    margin-right: auto;
+  }
+
+  .proto-resultado {
+    display: grid;
+    gap: var(--esp-4);
+    max-width: 46rem;
+  }
+  .proto-resultado-leitura {
+    margin: 0;
+    font-family: var(--fonte-mono);
+    font-size: 2rem;
+    font-weight: var(--peso-medio);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .proto-resultado-rotulo {
+    margin: 0;
+    color: var(--mudo);
+    font-family: var(--fonte-mono);
+    font-size: var(--texto-rotulo);
+    letter-spacing: var(--tracking-rotulo);
+    text-transform: uppercase;
+  }
+  .proto-resultado-confianca {
+    margin: 0;
+    padding-left: var(--esp-3);
+    border-left: 1px solid var(--classe-a-forte);
+    color: var(--classe-a-forte);
+    font-family: var(--fonte-mono);
+    font-size: var(--texto-pequeno);
+    font-weight: var(--peso-medio);
+  }
+  .proto-resultado p {
+    margin: 0;
+    max-width: var(--largura-leitura);
+  }
+
+  /* Barra flutuante do protótipo */
+  .proto-barra {
+    position: fixed;
+    bottom: var(--esp-4);
+    left: 50%;
+    z-index: 999;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: calc(100vw - 24px);
+    padding: 6px 10px;
+    border-radius: var(--raio-md);
+    background: var(--profundo);
+    box-shadow: var(--sombra-sobreposicao);
+    color: var(--marfim);
+    font-family: var(--fonte-mono);
+    font-size: var(--texto-rotulo);
+    transform: translateX(-50%);
+  }
+  .proto-barra button {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    border-radius: var(--raio-xs);
+    background: transparent;
+    color: var(--marfim);
+    font-family: var(--fonte-mono);
+    font-size: var(--texto-rotulo);
+    cursor: pointer;
+  }
+  .proto-barra button[aria-pressed="true"] {
+    border-color: var(--brisa);
+    background: var(--azul-frio);
+    color: #fff;
+  }
+  .proto-barra button:hover {
+    border-color: var(--brisa);
+  }
+  .proto-barra-rotulo {
+    min-width: 12ch;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .proto-barra-auto {
+    all: unset;
+    min-width: 0;
+    color: var(--brisa);
+    font-family: var(--fonte-mono);
+    font-size: var(--texto-rotulo);
+  }
+  .proto-barra button:focus-visible,
+  .proto-a-opcao:focus-visible,
+  .proto-b-chip:focus-visible,
+  .proto-b-segmentado button:focus-visible,
+  .proto-c-opcao:focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 2px;
+  }
+  .proto-barra button:focus-visible {
+    outline-color: var(--brisa);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (
+      prefers-reduced-motion: no-preference
+    ) {
+    .proto-a-opcao:hover,
+    .proto-c-opcao:hover {
+      transform: translateY(-1px);
+    }
+    .proto-a-opcao:active,
+    .proto-c-opcao:active {
+      transform: translateY(1px) scale(0.985);
+    }
+  }
+
+  @media (max-width: 60rem) {
+    .proto-c-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--esp-5);
+    }
+    .proto-c-trilho {
+      position: static;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--esp-4);
+    }
+    .proto-c-lista {
+      display: flex;
+      gap: var(--esp-2);
+    }
+    .proto-c-item {
+      padding: 0;
+    }
+    .proto-c-item:not(:last-child)::after {
+      display: none;
+    }
+    .proto-c-rotulo {
+      display: none;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .proto-a-ambientes,
+    .proto-a-sol,
+    .proto-c-ambientes,
+    .proto-c-sol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .proto-a-passos {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .proto-a-passo--resultado {
+      display: none;
+    }
+    .proto-a-sol .proto-a-opcao,
+    .proto-c-sol .proto-c-opcao {
+      flex-direction: row;
+      justify-content: flex-start;
+      min-height: 56px;
+      padding: 8px 12px;
+      text-align: left;
+    }
+    .proto-c-ambientes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .proto-c-opcao {
+      flex-direction: row;
+      justify-content: flex-start;
+      min-height: 60px;
+      padding: 8px 12px;
+      text-align: left;
+    }
+    .proto-b-escala {
+      font-size: 0.625rem;
+    }
+    .proto-acoes .botao {
+      flex: 1 1 100%;
+    }
+    .proto-barra {
+      bottom: var(--esp-3);
+    }
+  }
+</style>
+
+<script is:inline>
+  const ICONES = {
+    quarto: [
+      "M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6",
+      "M3 18h18",
+      "M5 20v-2",
+      "M19 20v-2",
+      "M5 10V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3",
+      "M7 10V8h5v2",
+    ],
+    sala: [
+      "M5 12V9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3",
+      "M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z",
+      "M5 19v2",
+      "M19 19v2",
+    ],
+    escritorio: [
+      "M4 8h16v12H4z",
+      "M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2",
+      "M4 13h16",
+    ],
+    cozinha: [
+      "M5 10h14v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z",
+      "M3 10h18",
+      "M2 13h3",
+      "M19 13h3",
+      "M9 7c0-1 1-1 1-2",
+      "M14 7c0-1 1-1 1-2",
+    ],
+    comercio: [
+      "M4 9l1-4h14l1 4",
+      "M3 9h18",
+      "M4 9v11h16V9",
+      "M8 20v-5h3v5",
+      "M14 13h3v3h-3z",
+    ],
+    integrado: [
+      "M3 5h7v14H3z",
+      "M14 5h7v14h-7z",
+      "M10 12h4",
+      "m12 10 2 2-2 2",
+    ],
+    "sem-sol": [
+      "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z",
+      "M12 4v2",
+      "M12 18v2",
+      "M4 12h2",
+      "M18 12h2",
+      "M4 4l16 16",
+    ],
+    manha: [
+      "M3 19h18",
+      "M7 19a5 5 0 0 1 10 0",
+      "M5 13l2 1.5",
+      "M19 13l-2 1.5",
+      "M12 4v5",
+      "m9.5 6.5 2.5-2.5 2.5 2.5",
+    ],
+    tarde: [
+      "M3 19h18",
+      "M7 19a5 5 0 0 1 10 0",
+      "M5 13l2 1.5",
+      "M19 13l-2 1.5",
+      "M12 4v5",
+      "m9.5 6.5 2.5 2.5 2.5-2.5",
+    ],
+    "dia-todo": [
+      "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",
+      "M12 2v2",
+      "M12 20v2",
+      "M4.9 4.9l1.4 1.4",
+      "M17.7 17.7l1.4 1.4",
+      "M2 12h2",
+      "M20 12h2",
+      "M4.9 19.1l1.4-1.4",
+      "M17.7 6.3l1.4-1.4",
+    ],
+    "nao-sei": [
+      "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z",
+      "M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.4v.3",
+      "M12 17h.01",
+    ],
+    eletronicos: ["M3 5h18v11H3z", "M12 16v4", "M8 20h8"],
+    lampada: [
+      "M9 18h6",
+      "M10 21h4",
+      "M8 14a6 6 0 1 1 8 0c-.8.7-1 1.2-1 2H9c0-.8-.2-1.3-1-2Z",
+    ],
+    janela: ["M4 4h16v15H4z", "M12 4v15", "M4 11.5h16", "M2 21h20"],
+    menos: ["M5 12h14"],
+    mais: ["M12 5v14", "M5 12h14"],
+    "seta-esquerda": ["M19 12H5", "m11 18-6-6 6-6"],
+    "seta-direita": ["M5 12h14", "m13 6 6 6-6 6"],
+    check: ["m4 12 5 5L20 6"],
+  };
+
+  const AMBIENTES = [
+    { id: "quarto", nome: "Quarto", letra: "A" },
+    { id: "sala", nome: "Sala", letra: "B" },
+    { id: "escritorio", nome: "Escritório", letra: "C" },
+    { id: "cozinha", nome: "Cozinha", letra: "D" },
+    { id: "comercio", nome: "Comércio", letra: "E" },
+    { id: "integrado", nome: "Ambiente integrado", letra: "F" },
+  ];
+  const SOLS = [
+    { id: "sem", nome: "Sem sol", icone: "sem-sol", letra: "S" },
+    { id: "manha", nome: "Sol pela manhã", icone: "manha", letra: "M" },
+    { id: "tarde", nome: "Sol à tarde", icone: "tarde", letra: "T" },
+    { id: "dia-todo", nome: "Sol o dia todo", icone: "dia-todo", letra: "D" },
+    { id: "nao-sei", nome: "Não sei", icone: "nao-sei", letra: "?" },
+  ];
+  const PESSOAS = ["1", "2", "3–4", "5–6", "7+"];
+  const ETAPAS = [
+    "Ambiente e sol",
+    "Tamanho e pessoas",
+    "Equipamentos",
+    "Resultado",
+  ];
+
+  const params = new URLSearchParams(location.search);
+  const estado = {
+    variant: ["A", "B", "C"].includes(params.get("variant"))
+      ? params.get("variant")
+      : "A",
+    etapa: Math.min(4, Math.max(1, Number(params.get("etapa")) || 1)),
+    icones: params.get("icones") === "letras" ? "letras" : "linha",
+    ambiente: "sala",
+    sol: "tarde",
+    pessoas: "2",
+    eletronicos: 1,
+    lampadas: 2,
+    janelas: 1,
+  };
+
+  function sincronizarUrl() {
+    const busca = new URLSearchParams();
+    busca.set("variant", estado.variant);
+    busca.set("etapa", String(estado.etapa));
+    if (estado.icones === "letras") busca.set("icones", "letras");
+    history.replaceState(null, "", `${location.pathname}?${busca}`);
+  }
+
+  function svg(nome, tamanho = 24) {
+    const paths = ICONES[nome] ?? [];
+    return `<span class="proto-icone" style="--icone:${tamanho}px" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">${paths
+      .map((d) => `<path d="${d}"/>`)
+      .join("")}</svg></span>`;
+  }
+
+  function iconePrincipal(item, classeIcone) {
+    if (estado.icones === "letras") {
+      return `<span class="proto-monograma" aria-hidden="true">${item.letra}</span>`;
+    }
+    return svg(item.icone, classeIcone);
+  }
+
+  function opcaoAmbienteA(a) {
+    const ativo = estado.ambiente === a.id;
+    return `<button type="button" class="proto-a-opcao" aria-pressed="${ativo}" data-ambiente="${a.id}">${
+      estado.icones === "letras"
+        ? `<span class="proto-monograma" aria-hidden="true">${a.letra}</span>`
+        : svg(a.id, 24)
+    }<span>${a.nome}</span></button>`;
+  }
+  function opcaoSolA(s) {
+    const ativo = estado.sol === s.id;
+    return `<button type="button" class="proto-a-opcao" aria-pressed="${ativo}" data-sol="${s.id}">${iconePrincipal(s, 24)}<span>${s.nome}</span></button>`;
+  }
+  function chipAmbienteB(a) {
+    const ativo = estado.ambiente === a.id;
+    return `<button type="button" class="proto-b-chip" aria-pressed="${ativo}" data-ambiente="${a.id}">${
+      estado.icones === "letras"
+        ? `<span class="proto-monograma" aria-hidden="true">${a.letra}</span>`
+        : svg(a.id, 20)
+    }<span>${a.nome}</span></button>`;
+  }
+  function chipSolB(s) {
+    const ativo = estado.sol === s.id;
+    return `<button type="button" class="proto-b-chip" aria-pressed="${ativo}" data-sol="${s.id}">${iconePrincipal(s, 20)}<span>${s.nome}</span></button>`;
+  }
+  function opcaoAmbienteC(a) {
+    const ativo = estado.ambiente === a.id;
+    return `<button type="button" class="proto-c-opcao" aria-pressed="${ativo}" data-ambiente="${a.id}">${
+      estado.icones === "letras"
+        ? `<span class="proto-monograma" aria-hidden="true">${a.letra}</span>`
+        : svg(a.id, 28)
+    }<span>${a.nome}</span></button>`;
+  }
+  function opcaoSolC(s) {
+    const ativo = estado.sol === s.id;
+    return `<button type="button" class="proto-c-opcao" aria-pressed="${ativo}" data-sol="${s.id}">${iconePrincipal(s, 28)}<span>${s.nome}</span></button>`;
+  }
+
+  function botoesPessoas(tipo) {
+    if (tipo === "B") {
+      return `<div class="proto-b-segmentado" role="group" aria-label="Quantas pessoas usam o ambiente?">${PESSOAS.map(
+        (p) => `<button type="button" aria-pressed="${estado.pessoas === p}" data-pessoas="${p}">${p}</button>`,
+      ).join("")}</div>`;
+    }
+    return `<div class="proto-b-segmentado" role="group" aria-label="Quantas pessoas usam o ambiente?">${PESSOAS.map(
+      (p) => `<button type="button" aria-pressed="${estado.pessoas === p}" data-pessoas="${p}">${p === "1" ? "1 pessoa" : `${p} pessoas`}</button>`,
+    ).join("")}</div>`;
+  }
+
+  function progressoA() {
+    const itens = [
+      ...ETAPAS.slice(0, 3).map((nome, i) => ({
+        nome,
+        estado: estado.etapa > i + 1 ? "done" : estado.etapa === i + 1 ? "atual" : "futuro",
+        num: `0${i + 1}`,
+      })),
+      {
+        nome: "Resultado",
+        estado: estado.etapa === 4 ? "atual" : "futuro",
+        num: estado.etapa === 4 ? "✓" : "→",
+      },
+    ];
+    const conteudo = itens
+      .map(
+        (item, i) =>
+          `<div class="proto-a-passo${i === 3 ? " proto-a-passo--resultado" : ""}" data-estado="${item.estado}"><span class="proto-a-num">${item.estado === "done" ? "✓" : item.num}</span><span class="proto-a-rotulo">${item.nome}</span></div>`,
+      )
+      .join("");
+    return `<div class="proto-a-progresso">
+      <div class="proto-a-topo">
+        <span class="proto-etapa-texto">${estado.etapa === 4 ? "Resultado" : `Etapa ${estado.etapa} de 3`}</span>
+        <span class="proto-a-nome">${ETAPAS[estado.etapa - 1]}</span>
+      </div>
+      <div class="proto-a-passos" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${Math.min(estado.etapa, 3)}" aria-valuetext="${estado.etapa === 4 ? "Resultado" : `Etapa ${estado.etapa} de 3`}">${conteudo}</div>
+    </div>`;
+  }
+
+  function progressoB() {
+    const pct = estado.etapa >= 4 ? 100 : [34, 67, 100][estado.etapa - 1];
+    return `<div class="proto-b-progresso">
+      <div class="proto-b-topo">
+        <span class="proto-etapa-texto">${estado.etapa === 4 ? "Resultado" : `Etapa ${estado.etapa} de 3`}</span>
+        <span class="proto-b-nome">${ETAPAS[estado.etapa - 1]}</span>
+      </div>
+      <div class="proto-b-trilho" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${Math.min(estado.etapa, 3)}" aria-valuetext="${estado.etapa === 4 ? "Resultado" : `Etapa ${estado.etapa} de 3`}">
+        <div class="proto-b-fill" style="width:${pct}%"></div>
+        <span class="proto-b-marca" style="left:33.333%"></span>
+        <span class="proto-b-marca" style="left:66.666%"></span>
+      </div>
+      <div class="proto-b-escala" aria-hidden="true"><span>Ambiente e sol</span><span>Tamanho e pessoas</span><span>Equipamentos</span></div>
+    </div>`;
+  }
+
+  function progressoC() {
+    const itens = [
+      ...ETAPAS.slice(0, 3).map((nome, i) => ({
+        nome,
+        estado: estado.etapa > i + 1 ? "done" : estado.etapa === i + 1 ? "atual" : "futuro",
+        num: `0${i + 1}`,
+      })),
+      {
+        nome: "Resultado",
+        estado: estado.etapa === 4 ? "atual" : "futuro",
+        num: estado.etapa === 4 ? "✓" : "→",
+      },
+    ];
+    return `<aside class="proto-c-trilho">
+      <span class="proto-etapa-texto">${estado.etapa === 4 ? "Resultado" : `Etapa ${estado.etapa} de 3`}</span>
+      <ol class="proto-c-lista" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${Math.min(estado.etapa, 3)}" aria-valuetext="${estado.etapa === 4 ? "Resultado" : `Etapa ${estado.etapa} de 3`}">${itens
+        .map(
+          (item) =>
+            `<li class="proto-c-item" data-estado="${item.estado}"><span class="proto-c-no">${item.estado === "done" ? "✓" : item.num}</span><span class="proto-c-rotulo">${item.nome}</span></li>`,
+        )
+        .join("")}</ol>
+    </aside>`;
+  }
+
+  function conteudoEtapa(variant) {
+    const V = variant;
+    if (estado.etapa === 1) {
+      const ambientes =
+        V === "A"
+          ? `<div class="proto-a-ambientes">${AMBIENTES.map(opcaoAmbienteA).join("")}</div>`
+          : V === "B"
+            ? `<div class="proto-b-chips">${AMBIENTES.map(chipAmbienteB).join("")}</div>`
+            : `<div class="proto-c-ambientes">${AMBIENTES.map(opcaoAmbienteC).join("")}</div>`;
+      const sols =
+        V === "A"
+          ? `<div class="proto-a-sol">${SOLS.map(opcaoSolA).join("")}</div>`
+          : V === "B"
+            ? `<div class="proto-b-chips">${SOLS.map(chipSolB).join("")}</div>`
+            : `<div class="proto-c-sol">${SOLS.map(opcaoSolC).join("")}</div>`;
+      const acoes =
+        V === "B"
+          ? `<div class="proto-acoes proto-acoes--entre"><span></span><button type="button" class="botao botao-primario" data-ir="2">Continuar ${svg("seta-direita", 16)}</button></div>`
+          : `<div class="proto-acoes proto-acoes--direita"><button type="button" class="botao botao-primario" data-ir="2">Continuar ${svg("seta-direita", 16)}</button></div>`;
+      return `<h2 class="proto-titulo">Onde o ar vai ficar e como bate o sol?</h2>
+        <fieldset class="proto-grupo"><legend class="proto-legenda">Onde você vai usar o ar-condicionado?</legend>${ambientes}</fieldset>
+        <fieldset class="proto-grupo"><legend class="proto-legenda">Qual é a incidência de sol?</legend>${sols}</fieldset>
+        ${acoes}`;
+    }
+    if (estado.etapa === 2) {
+      const acoes = `<div class="proto-acoes ${V === "B" ? "proto-acoes--entre" : V === "A" ? "" : ""}">
+        <button type="button" class="botao botao-texto proto-b-voltar" data-ir="1">${svg("seta-esquerda", 16)} Voltar</button>
+        <button type="button" class="botao botao-primario" data-ir="3">Continuar ${svg("seta-direita", 16)}</button>
+      </div>`;
+      return `<h2 class="proto-titulo">Qual é o tamanho e quantas pessoas usam?</h2>
+        <fieldset class="proto-grupo">
+          <legend class="proto-legenda">Qual é o tamanho do ambiente?</legend>
+          <div class="proto-formas" role="group" aria-label="Como informar a área">
+            <button type="button" class="botao botao-secundario" aria-pressed="true">Tenho a metragem (m²)</button>
+            <button type="button" class="botao botao-secundario" aria-pressed="false">Tenho largura × comprimento</button>
+            <button type="button" class="botao botao-secundario" aria-pressed="false">Não sei as medidas</button>
+          </div>
+          <label class="proto-campo"><span class="proto-legenda">Área em metros quadrados</span><span class="proto-campo-sufixo"><input type="number" value="16" min="1" step="0.5" /><span>m²</span></span></label>
+        </fieldset>
+        <fieldset class="proto-grupo">
+          <legend class="proto-legenda">Quantas pessoas usam o ambiente?</legend>
+          ${botoesPessoas(V)}
+        </fieldset>
+        ${acoes}`;
+    }
+    if (estado.etapa === 3) {
+      const contador = (icone, rotulo, valor, campo) =>
+        `<div class="proto-contador"><span class="proto-contador-rotulo">${svg(icone, 22)}${rotulo}</span><div class="proto-contador-botoes"><button type="button" aria-label="Menos ${rotulo.toLowerCase()}" data-passo="${campo}:-1">${svg("menos", 16)}</button><span class="proto-contador-valor">${valor}</span><button type="button" aria-label="Mais ${rotulo.toLowerCase()}" data-passo="${campo}:1">${svg("mais", 16)}</button></div></div>`;
+      const acoes = `<div class="proto-acoes ${V === "B" ? "proto-acoes--entre" : ""}">
+        <button type="button" class="botao botao-texto proto-b-voltar" data-ir="2">${svg("seta-esquerda", 16)} Voltar</button>
+        <button type="button" class="botao botao-primario" data-ir="4">Ver resultado ${svg("seta-direita", 16)}</button>
+      </div>`;
+      return `<h2 class="proto-titulo">O que mais gera calor no ambiente?</h2>
+        <p class="proto-ajuda">Conte o que fica ligado no ambiente. Pode deixar em zero o que não existir.</p>
+        <div class="proto-contadores">
+          ${contador("eletronicos", "Eletrônicos", estado.eletronicos, "eletronicos")}
+          ${contador("lampada", "Lâmpadas", estado.lampadas, "lampadas")}
+          ${contador("janela", "Janelas", estado.janelas, "janelas")}
+        </div>
+        ${acoes}`;
+    }
+    const acoes = `<div class="proto-acoes"><button type="button" class="botao botao-texto" data-ir="3">${svg("seta-esquerda", 16)} Voltar</button><button type="button" class="botao botao-secundario" data-ir="1">Recomeçar</button></div>`;
+    return `<h2 class="proto-titulo">Sua capacidade recomendada</h2>
+      <div class="proto-resultado">
+        <p class="proto-resultado-leitura">12.000 BTU/h</p>
+        <p class="proto-resultado-rotulo">Capacidade comercial estimada</p>
+        <p class="proto-resultado-confianca">Confiança alta</p>
+        <p>A soma dos fatores dá 10.400 BTU/h; a capacidade comercial imediatamente acima é 12.000 BTU/h. Para salas, prefira um Split Hi-Wall com boa vazão de ar e distribuição uniforme.</p>
+      </div>
+      ${acoes}`;
+  }
+
+  function render() {
+    sincronizarUrl();
+    const app = document.getElementById("proto-app");
+    const V = estado.variant;
+    let html = "";
+    if (V === "A" || V === "B") {
+      html = `<section class="assistente proto-assistente proto-assistente--${V.toLowerCase()}">
+        ${V === "A" ? progressoA() : progressoB()}
+        ${conteudoEtapa(V)}
+      </section>`;
+    } else {
+      html = `<section class="assistente proto-assistente proto-assistente--c">
+        <div class="proto-c-layout">
+          ${progressoC()}
+          <div>${conteudoEtapa(V)}</div>
+        </div>
+      </section>`;
+    }
+
+    const passosBarra = [
+      ["1", "1"],
+      ["2", "2"],
+      ["3", "3"],
+      ["R", "4"],
+    ]
+      .map(
+        ([rotulo, valor]) =>
+          `<button type="button" data-etapa="${valor}" aria-pressed="${estado.etapa === Number(valor)}" aria-label="${valor === "4" ? "Resultado" : `Etapa ${valor}`}">${rotulo}</button>`,
+      )
+      .join("");
+
+    html += `<div class="proto-barra" role="group" aria-label="Switcher do protótipo">
+      <button type="button" data-variante="anterior" aria-label="Variante anterior">←</button>
+      <span class="proto-barra-rotulo">${V} — ${V === "A" ? "Trilho numerado" : V === "B" ? "Barra contínua" : "Lateral"}</span>
+      <button type="button" data-variante="proxima" aria-label="Próxima variante">→</button>
+      <span aria-hidden="true">·</span>
+      ${passosBarra}
+      <span aria-hidden="true">·</span>
+      <button type="button" data-icones="${estado.icones === "linha" ? "letras" : "linha"}" aria-pressed="${estado.icones === "letras"}" aria-label="Alternar entre ícones de linha e letras">${estado.icones === "linha" ? "⬦ ícones" : "A letras"}</button>
+    </div>`;
+    app.innerHTML = html;
+  }
+
+  document.addEventListener("click", (event) => {
+    const alvo = event.target.closest("button");
+    if (!alvo) return;
+    if (alvo.dataset.variante) {
+      const ordem = ["A", "B", "C"];
+      const i = ordem.indexOf(estado.variant);
+      const delta = alvo.dataset.variante === "proxima" ? 1 : -1;
+      estado.variant = ordem[(i + delta + ordem.length) % ordem.length];
+      render();
+      return;
+    }
+    if (alvo.dataset.etapa) {
+      estado.etapa = Number(alvo.dataset.etapa);
+      render();
+      return;
+    }
+    if (alvo.dataset.icones) {
+      estado.icones = alvo.dataset.icones;
+      render();
+      return;
+    }
+    if (alvo.dataset.ambiente) {
+      estado.ambiente = alvo.dataset.ambiente;
+      render();
+      return;
+    }
+    if (alvo.dataset.sol) {
+      estado.sol = alvo.dataset.sol;
+      render();
+      return;
+    }
+    if (alvo.dataset.pessoas) {
+      estado.pessoas = alvo.dataset.pessoas;
+      render();
+      return;
+    }
+    if (alvo.dataset.ir) {
+      estado.etapa = Number(alvo.dataset.ir);
+      render();
+      return;
+    }
+    if (alvo.dataset.passo) {
+      const [campo, delta] = alvo.dataset.passo.split(":");
+      estado[campo] = Math.max(0, estado[campo] + Number(delta));
+      render();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const ordem = ["A", "B", "C"];
+    const i = ordem.indexOf(estado.variant);
+    const delta = event.key === "ArrowRight" ? 1 : -1;
+    estado.variant = ordem[(i + delta + ordem.length) % ordem.length];
+    render();
+  });
+
+  render();
+</script>
