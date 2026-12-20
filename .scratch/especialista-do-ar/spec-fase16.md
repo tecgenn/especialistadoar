@@ -1,11 +1,11 @@
 # Fase 16 — Identidade visual Ciano Profundo (variante A)
 
-**Status:** done (variante A aprovada em 2026-12-19; inclui o efeito do botão "Ver oferta" aprovado no mesmo dia e a extensão do Assistente do ticket #146 em 2026-12-20; protótipo descartável em `.scratch/prototipo-fase16/`; tickets #142–#146 concluídos)
+**Status:** done (variante A aprovada em 2026-12-19; inclui o efeito do botão "Ver oferta" aprovado no mesmo dia e a extensão do Assistente do ticket #146 em 2026-12-20; protótipo descartável em `.scratch/prototipo-fase16/`; tickets #142–#146 concluídos; a extensão **Identidade Brisa Azul (variante B) e botões unificados** está `ready-for-agent` no ticket #147, com protótipo em `.scratch/prototipo-cores/`)
 **Escopo:** a identidade visual de todo o site — paleta, marca com logotipo e título em Manrope 700, cabeçalho sempre escuro, estados de menu, botões, slider do simulador, "Ver oferta" dos cartões de Aparelho, rodapé, abas e seleção —, a correção do cabeçalho em `/aparelhos/` e o ajuste do estado vazio de `/comparar/`. A estrutura, os textos, os dados, os componentes e o comportamento não mudam.
 **Contrato visual:** `DESIGN.md` — atualizado em cada ticket, no mesmo commit.
 **Tracker:** local, `.scratch/especialista-do-ar/` — spec `spec-fase16.md`, tickets numerados a partir de **#142** (a Fase 15 fechou em #141); a extensão do Assistente é o ticket **#146**.
 **ADR:** nenhum novo. As decisões são de apresentação e ficam neste documento.
-**Protótipo:** descartável. As cópias servidas em `apps/site/public/prototipo-fase16/` e as tags no `<head>` saem do build; os arquivos de trabalho ficam em `.scratch/prototipo-fase16/`, fora do build.
+**Protótipo:** descartável. As cópias servidas em `apps/site/public/prototipo-fase16/` e as tags no `<head>` saem do build; os arquivos de trabalho ficam em `.scratch/prototipo-fase16/`, fora do build. O protótipo da extensão Brisa Azul (variante B, modo Unificado 3) fica em `.scratch/prototipo-cores/`, também fora do build.
 
 ---
 
@@ -130,3 +130,95 @@ Na página única, os três grupos numerados ficam muito próximos: a régua de 
 
 - Qualquer mudança em `spec-fase15.md`, no motor puro, no contrato de URL, nos textos existentes, nos ícones ou nos cartões de Aparelhos.
 - Outras páginas do site e os demais tokens da Fase 16.
+
+---
+
+## Extensão — Identidade Brisa Azul (variante B) e botões unificados (ticket 147, 2026-12-20)
+
+**Status:** ready-for-agent (variante B e o modo "Unificado 3" aprovados em 2026-12-20; protótipo descartável em `.scratch/prototipo-cores/`; as imagens do hero e do rodapé não entram neste ticket — o usuário vai gerá-las e substituí-las em outra sessão; prompts em `.scratch/prototipo-cores/prompts-imagens.md`).
+
+**Escopo:** todo o site. Troca a paleta da Fase 16 (Ciano Profundo, variante A) pela variante **B — Brisa Azul** e aplica o sistema de botões **Unificado 3** a todos os botões primários e secundários, em todos os cartões e páginas, além dos controles selecionáveis e do slider do simulador. Inclui o gradiente do hero e o véu do rodapé em CSS. Não inclui a troca dos arquivos de imagem do hero e do rodapé, nem mudanças de layout, conteúdo ou comportamento.
+
+### Problem Statement
+
+A identidade Ciano Profundo (tickets #142–#146) resolveu a marca e o cabeçalho, mas o protótipo de cores e a crítica de design de 2026-12-20 (`impeccable`, relatório em `.impeccable/critique/`) mostraram problemas de cor que o visitante sente na primeira tela:
+
+1. O ciano `#22D3EE` (matiz 188°) é o único tom turquesa de um sistema azul (matiz 197–205°) e aparece em três blocos cheios — a pílula do slider, o chip de sol selecionado e o chip de capacidade — que competem com o número `12.000 BTU/h`.
+2. O hover do botão primário ("Continuar no Assistente") e o do "Ver oferta" saltam de `#0F3D5C` para o ciano cheio: o botão vira outro objeto no hover. Não há uma linguagem única de hover entre chips e botões.
+3. O rodapé usa uma foto teal mais clara que o cabeçalho azul; no celular o texto secundário cai para 2,9:1 sobre a imagem. O hero esconde o aparelho atrás do console branco e a linha de LED clara compete com o H1.
+4. A crítica também apontou a "sopa de azuis" (tokens quase idênticos e `DESIGN.md` contraditório) e a vitrine com um cartão em grade de 4 colunas; a segunda não foi aprovada para este ticket.
+
+Depois de comparar as variantes A, B e C e os modos de botão no protótipo, o usuário aprovou a **variante B — Brisa Azul** (incluindo a proposta de rodapé) e o modo de botões **Unificado 3**: repouso igual ao da B anterior e, no hover/foco, o mesmo efeito de borda forte com interior lavado dos chips de "Incidência de sol" e "Aparelhos em destaque", em todos os botões, cartões e páginas.
+
+### Solution
+
+- **Acento:** `#38BDF8` com texto `#082F49` substitui `#22D3EE`/`#083344` em todo uso de preenchimento e destaque: logotipo (gradiente `#7DD3FC` → `#38BDF8`), "do Ar" no título da marca, hover do menu, lavado do item ativo do cabeçalho (14%), barra e ícone do item ativo, linha inferior do cabeçalho (30%), início do gradiente do trilho do slider, interior da alça, pílula do valor, barra da aba ativa, checks e hover dos links do rodapé.
+- **Seleção em azul-gelo:** todo controle selecionado (chips de filtro, capacidade, incidência de sol e destaque da home; cartões de opção, segmentos e botões de forma do Assistente) passa a fundo `#E0F2FE`, texto `#082F49` e borda de 2 px `#0284C7`, com peso de texto reforçado nos chips. O hover do item não selecionado mostra borda `#0284C7` e fundo `#F0F9FF`; o hover do selecionado mantém o visual de seleção. Nenhum controle selecionado usa mais preenchimento ciano cheio.
+- **Botões — Unificado 3 (todas as páginas e cartões):**
+  - **Primário** (Continuar no Assistente, Ver oferta dos cartões de Aparelho e todo botão primário): repouso `#0F3D5C` com texto branco; hover e foco com fundo `#E0F2FE`, borda de 2 px `#0284C7` e texto `#082F49` (o visual do chip selecionado); ativo com fundo `#BAE6FD`, borda `#0284C7` e texto `#082F49`. A borda de 2 px é feita com 1 px de borda e 1 px de sombra interna, para o botão não mudar de tamanho.
+  - **Secundário** (Ver análise, Ver ficha técnica, Ver aparelhos etc.): repouso branco com borda neutra e texto `#0F172A`; hover e foco com fundo `#F0F9FF`, borda de 1 px `#0284C7` e texto `#082F49`; ativo com fundo `#E0F2FE`, borda `#0284C7` e texto `#082F49`.
+  - O foco de teclado continua com contorno de 2 px `#0E7490` nas superfícies claras (offset 2 px) e `#67E8F9` nas escuras; hover e foco compartilham o mesmo visual. Botões desabilitados e botões de texto não mudam. O raio de 8 px dos botões dentro dos cartões de Aparelho é mantido. O cartão esmaecido da home continua neutro.
+- **Slider:** preenchimento em gradiente `#38BDF8` → `#0F3D5C`; alça com borda `#0F3D5C` e interior `#38BDF8`; pílula em `#38BDF8` com `#082F49`.
+- **Cabeçalho e marca:** menu em hover preenchido de `#38BDF8` com `#082F49`; item ativo com lavado `#38BDF8` a 14%, barra inferior e ícone `#38BDF8`, texto `#F8FAFC`; ativo em hover `#164E63` (inalterado). Logotipo com gradiente `#7DD3FC` → `#38BDF8` e "do Ar" em `#38BDF8`.
+- **Hero e rodapé (só CSS, sem tocar nas imagens):** o hero ganha gradiente escuro à esquerda no desktop (`rgba(8, 47, 73, 0.88)` em 0%, 0,64 em 34%, 0,12 em 62%, transparente em 100%) e vertical no celular (0,62 em 0%, 0,34 em 48%, 0,66 em 100%), para o texto ficar legível sobre qualquer foto; o rodapé ganha véu `#082F49` de 80% a 86% sobre a imagem e links com hover `#38BDF8`. Os arquivos de imagem do hero e do rodapé ficam intocados.
+- **Imagens do hero e do rodapé:** fora deste ticket. O usuário vai gerá-las e substituí-las em outra sessão com os prompts salvos no protótipo; os overlays em CSS já ficam prontos para acompanhá-las.
+- **Documentação:** `DESIGN.md` atualizado no mesmo commit (paleta, seleção, botões, slider, cabeçalho, overlays e contrastes).
+
+### User Stories
+
+1. Como visitante, quero um único azul de acento `#38BDF8` em todo o site, para a paleta não misturar turquesa e azul.
+2. Como visitante, quero que os controles selecionados (sol, capacidade, filtros, opções do Assistente) usem fundo azul-gelo `#E0F2FE`, texto escuro e borda `#0284C7`, para a seleção não competir com o número da recomendação.
+3. Como visitante, quero que o hover de um chip não selecionado mostre a borda `#0284C7` e o fundo `#F0F9FF`, para eu antecipar o visual de selecionado.
+4. Como visitante, quero que "Continuar no Assistente" e "Ver oferta" tenham o mesmo repouso escuro e o mesmo hover em todos os cartões e páginas, para reconhecer a ação principal em qualquer lugar.
+5. Como visitante, quero que, ao passar o mouse ou focar um botão primário, ele fique com fundo `#E0F2FE`, borda forte `#0284C7` de 2 px e texto `#082F49`, para o retorno ser claro e legível sem trocar para ciano.
+6. Como visitante, quero que, ao pressionar o botão primário, o fundo fique `#BAE6FD` com texto `#082F49`, para o estado de clique ser distinto do hover.
+7. Como visitante, quero que os botões secundários fiquem brancos em repouso e ganhem fundo `#F0F9FF`, borda `#0284C7` e texto `#082F49` no hover/foco, para eles conversarem com os chips sem parecer primários.
+8. Como visitante, quero que o botão secundário pressionado fique com fundo `#E0F2FE`, para o estado ativo ser visível.
+9. Como visitante de teclado, quero manter o contorno de foco `#0E7490` nas superfícies claras e `#67E8F9` nas escuras, para navegar com segurança.
+10. Como visitante, quero que o hover e o foco tenham o mesmo visual, para mouse e teclado darem o mesmo retorno.
+11. Como visitante, quero que os botões dos cartões de Aparelho mantenham o raio de 8 px e não mudem de tamanho no hover, para o cartão ficar estável.
+12. Como visitante, quero o slider com trilho em gradiente `#38BDF8` → `#0F3D5C`, alça com interior `#38BDF8` e borda `#0F3D5C`, e pílula `#38BDF8` com texto `#082F49`, para o controle seguir a paleta.
+13. Como visitante, quero o logotipo em gradiente `#7DD3FC` → `#38BDF8` e "do Ar" em `#38BDF8`, para a marca acompanhar o novo acento.
+14. Como visitante, quero o menu em hover preenchido de `#38BDF8` com texto `#082F49` e o item ativo com lavado de 14%, barra e ícone `#38BDF8`, para a navegação ficar mais azul e menos turquesa.
+15. Como visitante, quero o hero com um gradiente escuro à esquerda no desktop e vertical no celular, para o H1 continuar legível sobre a foto.
+16. Como visitante, quero o rodapé com véu azul `#082F49` de 80–86% sobre a imagem e links com hover `#38BDF8`, para o texto secundário passar AA em todas as larguras.
+17. Como visitante, quero que os arquivos de imagem do hero e do rodapé não mudem neste ticket, para o usuário substituí-los depois com as imagens novas.
+18. Como visitante, quero que textos, dados, links, layout, ícones, fontes e comportamentos fiquem iguais, para a mudança ser só visual.
+19. Como mantenedor, quero `DESIGN.md` atualizado no mesmo commit, para o contrato visual não ficar contraditório.
+20. Como mantenedor, quero os testes de tokens, contraste e CSS do build confirmando a nova paleta e os estados, para os valores antigos não voltarem.
+21. Como mantenedor, quero QA em navegador real nas seis larguras e nas rotas principais, para validar hover, foco, ativo, seleção, contraste do rodapé e ausência de overflow.
+22. Como mantenedor, quero o protótipo fora do build e preservado em `.scratch/prototipo-cores/`, com os prompts das imagens, para a sessão de imagens e a implementação partirem do mesmo material.
+
+### Implementation Decisions
+
+- **Módulos tocados:** tokens de cor, primitivos de botão e chip, estilos globais de cabeçalho, hero, rodapé, slider, abas, vitrine e Assistente, `DESIGN.md` e testes existentes. Nenhum componente novo, nenhuma fonte nova, nenhum JavaScript novo.
+- **Valores de cor novos:** `#38BDF8` (acento), `#082F49` (tinta sobre acento e texto de hover/seleção), `#E0F2FE` (fundo selecionado e hover do primário), `#F0F9FF` (hover do secundário e do chip não selecionado), `#BAE6FD` (ativo do primário), `#0284C7` (borda de seleção, de hover e de foco visual). O repouso do primário continua `#0F3D5C` com branco; o foco de teclado continua `#0E7490`/`#67E8F9`.
+- **Tokens:** o acento (`--brisa`) passa a `#38BDF8` e a tinta sobre acento (`--brisa-tinta`) a `#082F49`; o gradiente do logotipo usa `#7DD3FC` e `#38BDF8`. Entram tokens para a família de seleção (`#E0F2FE`, `#0284C7`, `#F0F9FF`, `#BAE6FD`) e os tokens derivados de `--brisa` acompanham a nova base. Tokens antigos só saem se ficarem sem uso com esta troca; a limpeza ampla da "sopa de azuis" não faz parte do ticket.
+- **Botões:** o primário (incluindo o "Ver oferta" dos cartões de Aparelho na home, no catálogo, na comparação e no Assistente, e o botão base) e o secundário seguem os estados do Unificado 3. A borda de 2 px do hover do primário combina 1 px de borda com 1 px de sombra interna; a transição de 120 ms inclui a sombra, sem animar tamanho. O botão desabilitado mantém opacidade 0,45 e o visual de repouso. O cartão esmaecido da home mantém os estados neutros.
+- **Seleção:** a família de seleção de `#E0F2FE`/`#0284C7`/`#082F49` vale para chips e para os selecionáveis do Assistente e da vitrine; o hover do não selecionado usa `#F0F9FF` com borda `#0284C7`. O contorno de foco de teclado não é substituído pela borda de seleção.
+- **Hero:** o gradiente à esquerda fica sobre a imagem no desktop; abaixo do ponto de corte do celular vale o gradiente vertical. A imagem não muda e continua com `object-fit: cover`.
+- **Rodapé:** o véu em gradiente vertical de `rgba(8, 47, 73, 0.80)` a `rgba(8, 47, 73, 0.86)` fica sobre a imagem atual; o hover dos links passa a `#38BDF8`.
+- **Protótipo e imagens:** `.scratch/prototipo-cores/` é a referência visual (variante B, modo Unificado 3 como padrão; `?botoes=anterior|unificado|v2` preserva os outros modos para comparação). Os prompts para gerar as imagens novas (hero desktop, hero mobile e rodapé) ficam em `.scratch/prototipo-cores/prompts-imagens.md`; a substituição dos arquivos ocorre em outra sessão, fora deste ticket.
+- **Contraste medido no protótipo:** branco sobre `#0F3D5C` = 11,4:1; `#082F49` sobre `#E0F2FE` = 12,1:1; `#082F49` sobre `#F0F9FF` = 12,9:1; `#082F49` sobre `#BAE6FD` = 10,5:1; `#0284C7` sobre `#F0F9FF` = 3,85:1 (borda, acima de 3:1); `#0284C7` sobre giz = 4,1:1; `#38BDF8` sobre `#082F49` = 6,4:1.
+
+### Testing Decisions
+
+- **Comportamento externo:** os testes conferem os tokens, o HTML gerado e o CSS publicado (estados e valores), não a forma de escrever o CSS.
+- **Seams existentes:** o teste de tokens (paleta, contraste e orçamento de fontes), os testes de build dos primitivos, do Cartão de Aparelho, da home e das Análises (CSS publicado dos estados e overlays) e o QA com `agent-browser`. Nenhum seam novo.
+- **Testes a atualizar/adicionar:** valores de acento `#38BDF8`/`#082F49` e da família de seleção nos tokens; pares de contraste novos (texto sobre `#E0F2FE`, `#F0F9FF` e `#BAE6FD`, borda `#0284C7` sobre giz e `#F0F9FF`, branco sobre `#0F3D5C`); CSS publicado com os estados do primário e do secundário, hover e selecionado dos chips, gradiente do slider, gradiente do logotipo, gradiente do hero e véu do rodapé; ausência do ciano antigo (`#22D3EE`/`#083344`) como acento; imagens do hero e do rodapé inalteradas (mesmos arquivos).
+- **Prior art:** os testes de build leem o HTML e o CSS de `dist/`; os de tokens leem os arquivos de estilo; o QA usa o mesmo roteiro de 320/390/768/1024/1440/1920 px da Fase 16.
+
+### Out of Scope
+
+- Substituir os arquivos de imagem do hero e do rodapé (o usuário fará em outra sessão com os prompts do protótipo).
+- Limpeza ampla de tokens legados ("sopa de azuis") e consolidação além dos valores necessários à variante B.
+- Ajuste de layout da vitrine com cartão único em grade de 4 colunas (P2 da crítica).
+- Layout, textos, dados, URLs, SEO, ícones, fontes, animações e JavaScript.
+- Variantes A e C do protótipo e os modos B anterior, Unificado e Unificado 2 (ficam só no protótipo para comparação).
+- Novas imagens, ilustrações ou capturas no build.
+
+### Further Notes
+
+- O protótipo fica fora do build em `.scratch/prototipo-cores/`; para ver: `cd .scratch/prototipo-cores && python3 -m http.server 4400` e abrir `http://127.0.0.1:4400/?variant=B` (Unificado 3 é o padrão).
+- Imagens: `hero-desktop` 2448×1024, `hero-mobile` 460×820 e `footer` 1914×822 (WebP/AVIF atuais). Os prompts pedem a família `#082F49`, o terço esquerdo escuro no hero, o aparelho e o fluxo no centro-esquerda (fora do terço direito, onde fica o console no desktop), o corte vertical com o aparelho no topo à direita no celular e uma textura abstrata de ar azul-escura no rodapé. Com as novas imagens, os overlays CSS continuam valendo; o teste de contraste do rodapé no celular deve passar com folga.
+- O `DESIGN.md` deve registrar os novos estados e remover as frases que dizem que o chip/selecionado é ciano cheio e que o hover do primário vai ao ciano, para não contradizer o contrato.

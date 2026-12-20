@@ -12,7 +12,12 @@ files it touched, the checks it ran and the discussion live in the ticket and in
 
 ## Frontier
 
-No open tickets in the tracker. The **Fase 16 (Ciano Profundo)** closed at **#145** on
+**#147** (`ready-for-agent`) — Identidade Brisa Azul (variante B) e botões unificados
+(Unificado 3): extensão da Fase 16, com spec em `.scratch/especialista-do-ar/spec-fase16.md`
+e protótipo descartável em `.scratch/prototipo-cores/`; as imagens do hero e do rodapé
+ficam fora do ticket (o usuário fará em outra sessão com os prompts do protótipo).
+
+The **Fase 16 (Ciano Profundo)** closed at **#145** on
 2026-12-19, with the Assistente extension **#146** on 2026-12-20: spec
 `.scratch/especialista-do-ar/spec-fase16.md`, tickets **#142–#146** all `done`, prototype
 kept outside the build at `.scratch/prototipo-fase16/`. The **Fase 15
