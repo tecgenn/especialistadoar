@@ -219,6 +219,24 @@ describe("renderização dos primitivos", () => {
     );
   });
 
+  it("limita a frase do estado vazio a 46ch, liberando só a Comparação", () => {
+    // A frase genérica mantém o teto; a largura total e as duas linhas são
+    // do escopo `.comparar-vazio` (ticket 144), nunca da classe compartilhada.
+    expect(css).toMatch(/\.estado-vazio-frase\{[^}]*max-width:46ch/);
+    expect(css).toMatch(
+      /\.comparar-vazio \.estado-vazio-frase\{[^}]*width:100%[^}]*max-width:none/,
+    );
+    expect(css).toMatch(
+      /\.comparar-vazio \.estado-vazio-frase-linha\{display:inline\}/,
+    );
+    expect(css).toMatch(
+      /@media \((?:min-width:56\.25rem|width>=56\.25rem)\)\{\.comparar-vazio \.estado-vazio-frase-linha\{display:block\}/,
+    );
+    expect(css).not.toMatch(
+      /(?<!\.comparar-vazio )\.estado-vazio-frase-linha\{display:block\}/,
+    );
+  });
+
   it("desenha todo ícone em SVG inline, decorativo, com traço de 1,5 px", () => {
     const svgs = tags("svg");
     expect(svgs.length).toBeGreaterThan(4);

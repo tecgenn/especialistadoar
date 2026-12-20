@@ -644,7 +644,7 @@
 }
 
 .estado-vazio-frase {
-  width: 100%;
+  max-width: 46ch;
   margin: 0;
   color: var(--grafite);
   font-family: var(--fonte-leitura);
@@ -652,12 +652,20 @@
   line-height: var(--entrelinha-corpo);
 }
 
-.estado-vazio-frase-linha {
+/* Só o estado vazio da Comparação (ticket 144) ocupa a largura disponível e
+   separa as duas frases em linhas a partir de 900 px; os demais estados
+   vazios mantêm o teto de 46ch da frase. */
+.comparar-vazio .estado-vazio-frase {
+  width: 100%;
+  max-width: none;
+}
+
+.comparar-vazio .estado-vazio-frase-linha {
   display: inline;
 }
 
 @media (min-width: 56.25rem) {
-  .estado-vazio-frase-linha {
+  .comparar-vazio .estado-vazio-frase-linha {
     display: block;
   }
 }

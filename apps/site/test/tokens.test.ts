@@ -464,7 +464,7 @@ describe("fontes self-hosted", () => {
     const marca = /\.marca-nome\s*\{([^}]*)\}/s.exec(globalCss)?.[1] ?? "";
     expect(marca).toContain("font-family: var(--fonte-marca)");
     expect(marca).not.toContain("font-variation-settings");
-    expect(marca).toContain("font-size: 1.3rem");
+    expect(marca).toContain("font-size: 1.25rem");
     expect(valor("fonte-marca")).toContain("Manrope");
   });
 });
@@ -513,16 +513,16 @@ describe("documento normativo", () => {
     const bloco =
       /^ {2}brand:\s*([\s\S]*?)^ {2}[\w-]+:/m.exec(designMd)?.[1] ?? "";
     expect(bloco).toContain("Manrope");
-    expect(bloco).toContain('fontSize: "1.3rem"');
+    expect(bloco).toContain('fontSize: "1.25rem"');
     expect(bloco).toContain("fontWeight: 700");
-    expect(bloco).toContain("lineHeight: 1");
-    expect(bloco).toContain('letterSpacing: "-0.02em"');
+    expect(bloco).toContain("lineHeight: 1.1");
+    expect(bloco).toContain('letterSpacing: "-0.01em"');
 
     const marca = /\.marca-nome\s*\{([^}]*)\}/s.exec(globalCss)?.[1] ?? "";
-    expect(marca).toContain("font-size: 1.3rem");
+    expect(marca).toContain("font-size: 1.25rem");
     expect(marca).toContain("font-weight: var(--peso-forte)");
-    expect(marca).toContain("line-height: 1");
-    expect(marca).toContain("letter-spacing: -0.02em");
+    expect(marca).toContain("line-height: 1.1");
+    expect(marca).toContain("letter-spacing: var(--tracking-apertado)");
     expect(valor("peso-forte")).toBe("700");
   });
 });

@@ -441,6 +441,10 @@ function conferirCabecalho(
     /html\[data-menu=("?)js\1\] \.site-nav\{[^}]*visibility:hidden/,
   );
   expect(css).toMatch(
+    /html\[data-menu=("?)js\1\] \.site-nav\{[^}]*box-shadow:var\(--sombra-sobreposicao\)/,
+  );
+  expect(css).not.toContain("rgb(0 0 0/.3)");
+  expect(css).toMatch(
     /html\[data-menu=("?)js\1\]\[data-menu-aberto=("?)(sim)\2\] \.site-nav\{[^}]*visibility:visible/,
   );
   expect(css).toMatch(
@@ -860,6 +864,16 @@ function conferirHomeHub(html: string): void {
     "background-size:100% 3px",
     "background-position:50%",
     "background-repeat:no-repeat",
+  ]);
+  // O chip de capacidade selecionado é preenchimento de brisa com
+  // `--brisa-tinta` (7,41:1), como o chip de sol; o hover sem seleção
+  // continua neutro em borda e texto.
+  expect(css).toMatch(
+    /\.home-destaques-chip\[aria-pressed=("?)true\1\]\{[^}]*border-color:var\(--brisa\)[^}]*background:var\(--brisa\)[^}]*color:var\(--brisa-tinta\)/,
+  );
+  conterDeclaracoes(css, ".home-destaques-chip:hover", [
+    "border-color:var(--tinta)",
+    "color:var(--tinta)",
   ]);
   expect(css).toMatch(/@keyframes\s+hero-linha-sobe/);
   expect(css).toMatch(/@keyframes\s+hero-entra/);
@@ -1598,6 +1612,14 @@ function conferirAparelhosEmDestaque(
     "height:18px",
     "color:var(--giz)",
   ]);
+  // No cartão esmaecido do carrossel a seta volta ao neutro do texto
+  // (`--tinta`), nunca ao azul-petróleo do cartão ativo (ticket 143).
+  expect(css).toMatch(
+    /\.home-hero-cartao--esmaecido \.cartao-aparelho-oferta-icone[^{]*\{[^}]*color:var\(--tinta\)/,
+  );
+  expect(css).not.toMatch(
+    /\.home-hero-cartao--esmaecido \.cartao-aparelho-oferta-icone[^{]*\{[^}]*color:var\(--azul-frio\)/,
+  );
   conterDeclaracoes(css, ".cartao-aparelho-oferta-loja .loja-logo", [
     "height:20px",
   ]);

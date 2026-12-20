@@ -308,8 +308,9 @@ nova exportação CSV
   análise" e "Ver ficha técnica"); a Oferta fecha o cartão numa faixa de largura
   inteira com hairline no topo (V1, ticket 128): badge da loja à esquerda e "Ver
   oferta" à direita como dois links para o mesmo destino — o badge com nome
-  acessível próprio e o botão neutro em repouso que fica `--azul-frio` com texto
-  branco no hover e no foco, com seta à direita. A grade tem 4/2/1 colunas em
+  acessível próprio e o botão com os mesmos estados do primário (Fase 16):
+  `--azul-frio` em repouso, ciano com tinta escura no hover/foco e ciano ativo
+  no pressed, com seta à direita acompanhando o texto. A grade tem 4/2/1 colunas em
   ≥1024, 640–1023 e <640 px, com teto de 20 rem por cartão, centralizado na
   célula; os cartões da mesma linha mantêm a mesma altura. O painel fecha com
   "Ver todos de N BTU/h". A grade estática de **Análises em
