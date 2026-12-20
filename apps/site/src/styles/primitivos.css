@@ -644,12 +644,22 @@
 }
 
 .estado-vazio-frase {
-  max-width: 46ch;
+  width: 100%;
   margin: 0;
   color: var(--grafite);
   font-family: var(--fonte-leitura);
   font-size: var(--texto-corpo);
   line-height: var(--entrelinha-corpo);
+}
+
+.estado-vazio-frase-linha {
+  display: inline;
+}
+
+@media (min-width: 56.25rem) {
+  .estado-vazio-frase-linha {
+    display: block;
+  }
 }
 
 .estado-vazio-acao {

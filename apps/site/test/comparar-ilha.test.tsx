@@ -247,6 +247,10 @@ describe("Comparação vazia", () => {
       screen.getByRole("heading", { name: /nada para comparar/i }),
     ).toBeDefined();
     expect(screen.getByText(/Escolha até três modelos/)).toBeDefined();
+    const frase = document.querySelector(".estado-vazio-frase");
+    expect(frase?.querySelectorAll(".estado-vazio-frase-linha")).toHaveLength(
+      2,
+    );
     expect(
       screen.getByRole("link", { name: "Ver todos os aparelhos" }),
     ).toBeDefined();
