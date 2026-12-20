@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   AMBIENTES,
   AREA_POR_REFERENCIA,
+  areaDe,
   calcularAssistente,
   type EstadoAssistente,
   escreverEstadoAssistente,
@@ -35,7 +36,8 @@ import CartaoAparelhoIsla from "./cartao-aparelho/CartaoAparelhoIsla.tsx";
  * então recarregar e compartilhar preservam o resultado (mesmo contrato da
  * consulta, ADR-0008/0019). Os três grupos numerados ficam sempre visíveis e o
  * resultado aparece ao vivo no painel lateral (desktop) ou abaixo (telas
- * menores), sem barra de progresso e sem navegação por telas.
+ * menores), sem barra de progresso e sem navegação por telas. Cada grupo mostra
+ * o que falta responder (ticket 146).
  */
 
 /** Ícones distintos de cada incidência de sol (ticket 135). */
@@ -575,18 +577,60 @@ export default function Assistente({
     respostas === null ? null : calcularAssistente(respostas);
   const completo = recomendacao !== null;
 
+  // Faltas por grupo (ticket 146): o 03 (Equipamentos) é opcional e os
+  // contadores ausentes contam como zero.
+  const faltasPor = [
+    (estado.ambiente === undefined ? 1 : 0) +
+      (estado.sol === undefined ? 1 : 0),
+    (areaDe(estado) === null ? 1 : 0) + (estado.pessoas === undefined ? 1 : 0),
+    0,
+  ];
+
+  function statusDoGrupo(indice: number) {
+    if (indice === 2) {
+      return (
+        <p className="assistente-grupo-status" data-estado="opcional">
+          Opcional
+        </p>
+      );
+    }
+    const faltam = faltasPor[indice] ?? 0;
+    if (faltam === 0) {
+      return (
+        <p className="assistente-grupo-status" data-estado="completo">
+          <Icone nome="check" />
+          Completo
+        </p>
+      );
+    }
+    return (
+      <p className="assistente-grupo-status" data-estado="falta">
+        {faltam === 1 ? "Falta 1 resposta" : `Faltam ${faltam} respostas`}
+      </p>
+    );
+  }
+
   function cabecalhoGrupo(indice: number) {
     const grupo = GRUPOS[indice];
     if (grupo === undefined) {
       return null;
     }
+    const estadoGrupo =
+      indice === 2
+        ? "opcional"
+        : (faltasPor[indice] ?? 0) === 0
+          ? "completo"
+          : "falta";
     return (
-      <p className="assistente-grupo-numero">
-        <span className="assistente-grupo-indice" aria-hidden="true">
-          {grupo.indice}
-        </span>
-        {grupo.nome}
-      </p>
+      <div className="assistente-secao-cabecalho">
+        <p className="assistente-grupo-numero" data-grupo-estado={estadoGrupo}>
+          <span className="assistente-grupo-indice" aria-hidden="true">
+            {grupo.indice}
+          </span>
+          {grupo.nome}
+        </p>
+        {statusDoGrupo(indice)}
+      </div>
     );
   }
 

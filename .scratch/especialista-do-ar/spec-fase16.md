@@ -1,9 +1,9 @@
 # Fase 16 — Identidade visual Ciano Profundo (variante A)
 
-**Status:** done (variante A aprovada em 2026-12-19; inclui o efeito do botão "Ver oferta" aprovado no mesmo dia; protótipo descartável em `.scratch/prototipo-fase16/`; tickets #142–#145 concluídos)
+**Status:** done (variante A aprovada em 2026-12-19; inclui o efeito do botão "Ver oferta" aprovado no mesmo dia e a extensão do Assistente do ticket #146 em 2026-12-20; protótipo descartável em `.scratch/prototipo-fase16/`; tickets #142–#146 concluídos)
 **Escopo:** a identidade visual de todo o site — paleta, marca com logotipo e título em Manrope 700, cabeçalho sempre escuro, estados de menu, botões, slider do simulador, "Ver oferta" dos cartões de Aparelho, rodapé, abas e seleção —, a correção do cabeçalho em `/aparelhos/` e o ajuste do estado vazio de `/comparar/`. A estrutura, os textos, os dados, os componentes e o comportamento não mudam.
 **Contrato visual:** `DESIGN.md` — atualizado em cada ticket, no mesmo commit.
-**Tracker:** local, `.scratch/especialista-do-ar/` — spec `spec-fase16.md`, tickets numerados a partir de **#142** (a Fase 15 fechou em #141).
+**Tracker:** local, `.scratch/especialista-do-ar/` — spec `spec-fase16.md`, tickets numerados a partir de **#142** (a Fase 15 fechou em #141); a extensão do Assistente é o ticket **#146**.
 **ADR:** nenhum novo. As decisões são de apresentação e ficam neste documento.
 **Protótipo:** descartável. As cópias servidas em `apps/site/public/prototipo-fase16/` e as tags no `<head>` saem do build; os arquivos de trabalho ficam em `.scratch/prototipo-fase16/`, fora do build.
 
@@ -82,7 +82,7 @@ Aplicar a variante **A — Ciano Profundo** em todo o site, sem mudar estrutura,
 
 ## Out of Scope
 
-- Layout, textos, componentes, dados, URLs, SEO, acessibilidade estrutural ou qualquer ilha.
+- Layout, textos, componentes, dados, URLs, SEO, acessibilidade estrutural ou qualquer ilha — exceto a extensão do Assistente do ticket #146.
 - Variantes B e C do protótipo.
 - Mudanças de conteúdo, curadoria, Ofertas ou Análises.
 - Novas ilustrações, fontes de display ou animações.
@@ -93,3 +93,40 @@ Aplicar a variante **A — Ciano Profundo** em todo o site, sem mudar estrutura,
 - O contraste dos estados novos foi medido no protótipo: `#FFFFFF`/`#0F3D5C` = 11,4:1; `#083344`/`#22D3EE` = 7,41:1; `#083344`/`#06B6D4` = 5,52:1; `#22D3EE`/`#082F49` = 7,68:1; `#CBD5E1`/`#082F49` > 7:1.
 - O "Ver oferta" vira ação primária em todos os cartões; o selo escuro da Amazon fica ao lado de um botão escuro. A hierarquia foi aprovada; o estado esmaecido preserva a leitura do carrossel.
 - A correção de `/comparar/` é independente do protótipo e vale para qualquer variante.
+
+---
+
+## Extensão — Assistente: etapas, status e seleção (ticket 146, 2026-12-20)
+
+**Status:** done (variante A e seleção ciano aprovadas em 2026-12-20; protótipo descartável em `.scratch/prototipo-fase16/`).
+
+**Escopo:** só a página `/assistente/`. A página única da Fase 15 continua igual — duas colunas iguais no desktop, perguntas à esquerda, resultado ao vivo à direita, cartões e textos existentes preservados; `spec-fase15.md` não muda. O que muda é a separação e o estado das três etapas e a cor dos controles selecionáveis.
+
+### Problem Statement
+
+Na página única, os três grupos numerados ficam muito próximos: a régua de 1 px, o padding de 16 px e o nome do grupo em mono e `--mudo` não deixam claro que são três etapas diferentes. Além disso, a pessoa que começa a responder não vê o que ainda falta preencher para o resultado aparecer; o estado de espera do painel só diz "Complete as respostas para ver a recomendação.". Os botões selecionados usam o lavado antigo e o hover em `--grafite`, que não conversam com o acento ciano da Fase 16.
+
+### Solution
+
+- **Cabeçalho de etapa:** cada seção ganha uma linha `.assistente-secao-cabecalho` com o número `01`/`02`/`03` num tile de 32 px, o nome do grupo em mono maiúsculo e um status à direita. A separação sobe para `padding-block: --esp-7` (32 px) e `gap: --esp-5` (16 px), mantendo a régua de 1 px; a primeira etapa fica sem régua e sem padding no topo.
+- **Status sempre visível (variante A aprovada):** `Faltam N respostas`/`Falta 1 resposta` em `--foco-texto` nas etapas obrigatórias pendentes, `Completo` com ícone de check em `--classe-a-forte` quando a etapa termina e `Opcional` no grupo 03 (Equipamentos, cujos contadores ausentes contam como zero). O nome do grupo e o tile acompanham o estado: falta = nome `--foco-texto`, tile com borda `--foco` e fundo `--foco-lavado`; completo = tile com borda `--classe-a-forte` e fundo `--classe-a-lavado`; opcional = `--mudo`. O status é texto, então a informação não depende só da cor.
+- **Selecionados em ciano (opção A aprovada):** cartões de opção, segmentos de pessoas e botões de forma usam `--brisa` de fundo com texto e ícone em `--brisa-tinta` e borda/contorno em `--foco`. No hover de item não selecionado, borda `--azul-frio` e lavado ciano a 8%; no hover do selecionado, o preenchimento ciano permanece.
+- **Sem mudanças de conteúdo ou estrutura:** textos existentes, ícones, dados, URL, motor, grade de cartões e ordem da página não mudam.
+
+### Implementation Decisions
+
+- O cálculo das faltas usa as mesmas regras do motor: `ambiente` e `sol` no grupo 01; `areaDe(estado) !== null` e `pessoas` no grupo 02; o grupo 03 é sempre `Opcional`.
+- O status e o estado do grupo saem de `Assistente.tsx`; o tile e as cores ficam em `global.css`, sem token novo — a paleta já cobre os estados (`--foco`, `--foco-texto`, `--foco-lavado`, `--brisa`, `--brisa-tinta`, `--azul-frio`, `--classe-a-forte`, `--classe-a-lavado`, `--mudo`).
+- Contraste dos estados: `--foco-texto`/`--papel` = 5,74:1; `--classe-a-forte`/`--papel` = 5,61:1; `--brisa-tinta`/`--brisa` = 7,41:1; a borda `--foco` sobre `--giz`/`--papel` = 5,0:1, acima de 3:1 para o contorno do selecionado.
+- O protótipo das variantes A e B fica em `.scratch/prototipo-fase16/` (fora do build), com capturas de 1440 px.
+
+### Testing Decisions
+
+- `assistente-ilha.test.tsx`: status inicial (`Faltam 2 respostas`, `Faltam 2 respostas`, `Opcional`), atualização para `Falta 1 resposta`/`Completo` conforme as respostas e ícone de check só nas etapas completas.
+- `analises-build.test.ts`: HTML publicado com o cabeçalho e o `data-grupo-estado` de cada grupo, status inicial presente, `Opcional` no 03; CSS publicado com `.assistente-secao` em `--esp-7`/`--esp-5`, `.assistente-secao-cabecalho`, tile de 32 px, status em mono e os selecionados em `--brisa`/`--brisa-tinta`.
+- QA em navegador real (`agent-browser`) em 320/390/768/1024/1440/1920 px, sem overflow horizontal, conferindo status inicial, atualização ao responder, estado completo e selecionados.
+
+### Out of Scope
+
+- Qualquer mudança em `spec-fase15.md`, no motor puro, no contrato de URL, nos textos existentes, nos ícones ou nos cartões de Aparelhos.
+- Outras páginas do site e os demais tokens da Fase 16.

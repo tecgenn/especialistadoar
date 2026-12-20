@@ -13,8 +13,9 @@ files it touched, the checks it ran and the discussion live in the ticket and in
 ## Frontier
 
 No open tickets in the tracker. The **Fase 16 (Ciano Profundo)** closed at **#145** on
-2026-12-19: spec `.scratch/especialista-do-ar/spec-fase16.md`, tickets **#142–#145** all
-`done`, prototype kept outside the build at `.scratch/prototipo-fase16/`. The **Fase 15
+2026-12-19, with the Assistente extension **#146** on 2026-12-20: spec
+`.scratch/especialista-do-ar/spec-fase16.md`, tickets **#142–#146** all `done`, prototype
+kept outside the build at `.scratch/prototipo-fase16/`. The **Fase 15
 (Assistente em página única)** closed at **#141** on 2026-12-18
 (`.scratch/especialista-do-ar/spec-fase15.md`); the previous Fase 15 (Assistente em 3
 etapas, #135–#137) and its corrections #138–#139 were superseded by the single-page
@@ -111,6 +112,7 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **143** (2026-12-19) — Botões, slider, “Ver oferta” e rodapé: o botão primário e o "Ver oferta" dos cards usam os mesmos estados (azul-petróleo em repouso, ciano com `--brisa-tinta` no hover/foco, ciano ativo no pressed), com o CTA do cartão esmaecido da home neutro; o slider do hero pinta o preenchimento em gradiente ciano → azul-petróleo, a alça com borda azul-petróleo e interior ciano e a pílula em ciano com tinta escura; links do rodapé com hover ciano, aba ativa com barra ciano e `::selection` ciano lavado a 28% com tinta; `DESIGN.md` atualizado.
 - **144** (2026-12-19) — Comparação: estado vazio em largura total: `.estado-vazio-frase` perde o `max-width`, ocupa a largura disponível e as duas frases de `/comparar/` ficam em linhas separadas a partir de 900 px e inline abaixo disso, sem mudar o texto; teste da ilha e `DESIGN.md` atualizados.
 - **145** (2026-12-19) — Fase 16: QA visual, documentação e fechamento: QA em navegador real nas seis larguras (320/390/768/1024/1440/1920 px) em home, `/aparelhos/`, `/comparar/`, `/assistente/`, ficha e institucional, sem overflow horizontal, conferindo cabeçalho escuro em todas as rotas e após rolagem, alinhamento de `/aparelhos/`, marca e Manrope, estados de menu, botões, "Ver oferta", slider, rodapé, abas e estado vazio da Comparação; protótipo ausente do build; `DESIGN.md`, `CONTEXT.md`, `architecture.md` e `project-state.md` sincronizados; `pnpm build`, `pnpm build:site`, `pnpm lint`, `pnpm typecheck` e `pnpm test` verdes.
+- **146** (2026-12-20) — Assistente: etapas com status e seleção ciano: cada etapa de `/assistente/` ganha cabeçalho com número em tile de 32 px, nome do grupo em mono e status sempre visível (`Faltam N respostas`/`Falta 1 resposta`, `Completo` com check e `Opcional` no 03), com `padding-block: --esp-7` e `gap: --esp-5` entre etapas; cartões, segmentos e botões de forma selecionados usam `--brisa` com `--brisa-tinta` e hover `--azul-frio` + lavado ciano a 8%; textos, motor, URL, layout e cartões de Aparelhos preservados; protótipo fora do build; testes, DESIGN.md, CONTEXT.md e spec-fase16.md atualizados.
 
 ## Out of ticket
 

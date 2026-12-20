@@ -3397,18 +3397,23 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     // Ticket 140: página única com três grupos numerados, resultado ao vivo no
     // painel lateral e estado de espera no HTML — sem progresso nem botões de
     // etapa.
-    for (const [indice, nome] of [
-      ["01", "Ambiente e sol"],
-      ["02", "Tamanho e pessoas"],
-      ["03", "Equipamentos"],
+    for (const [indice, nome, estado] of [
+      ["01", "Ambiente e sol", "falta"],
+      ["02", "Tamanho e pessoas", "falta"],
+      ["03", "Equipamentos", "opcional"],
     ] as const) {
       expect(htmlAssistente).toContain(nome);
       expect(htmlAssistente).toMatch(
         new RegExp(
-          `<p class="assistente-grupo-numero"><span class="assistente-grupo-indice" aria-hidden="true">${indice}</span>${nome}</p>`,
+          `<p class="assistente-grupo-numero" data-grupo-estado="${estado}"><span class="assistente-grupo-indice" aria-hidden="true">${indice}</span>${nome}</p>`,
         ),
       );
     }
+    // Ticket 146: o status de preenchimento aparece no HTML inicial, sem
+    // depender de interação, e o 03 é opcional.
+    expect(htmlAssistente).toContain("assistente-grupo-status");
+    expect(htmlAssistente).toContain("Faltam");
+    expect(htmlAssistente).toContain('data-estado="opcional">Opcional');
     for (const titulo of [
       "Onde este aparelho vai ficar e como bate o sol?",
       "Qual é o tamanho e quantas pessoas usam?",
@@ -3444,12 +3449,45 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       /@media \(width>=72rem\)\{[^@]*\.assistente-resultado-lateral\{top:calc\(var\(--altura-cabecalho-total\) \+ var\(--esp-4\)\);position:sticky\}/,
     );
     conterDeclaracoes(cssAssistente, ".assistente-secao", [
-      "padding-block:var(--esp-5)",
+      "padding-block:var(--esp-7)",
+      "gap:var(--esp-5)",
       "border-top:1px solid var(--linha)",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-secao-cabecalho", [
+      "display:flex",
+      "justify-content:space-between",
     ]);
     conterDeclaracoes(cssAssistente, ".assistente-grupo-numero", [
       "font-family:var(--fonte-mono)",
       "text-transform:uppercase",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-grupo-indice", [
+      "width:32px",
+      "height:32px",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-grupo-status", [
+      "font-family:var(--fonte-mono)",
+      "text-transform:uppercase",
+    ]);
+    // Ticket 146: selecionado preenchido de ciano com tinta escura.
+    conterDeclaracoes(cssAssistente, ".assistente-cartao[aria-pressed=true]", [
+      "border-color:var(--foco)",
+      "background:var(--brisa)",
+      "color:var(--brisa-tinta)",
+    ]);
+    conterDeclaracoes(
+      cssAssistente,
+      ".assistente-segmento[aria-pressed=true]",
+      [
+        "border-color:var(--foco)",
+        "background:var(--brisa)",
+        "color:var(--brisa-tinta)",
+      ],
+    );
+    conterDeclaracoes(cssAssistente, ".assistente-forma[aria-pressed=true]", [
+      "border-color:var(--foco)",
+      "background:var(--brisa)",
+      "color:var(--brisa-tinta)",
     ]);
     conterDeclaracoes(cssAssistente, ".assistente-resultado-quadro", [
       "padding:var(--esp-5)",
