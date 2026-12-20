@@ -216,7 +216,7 @@ function conferirShell(
     /<a class="marca" href="\/" data-astro-prefetch(?: data-marca-topo)?>/,
   );
   expect(html).toMatch(
-    /<a class="marca"[^>]*><span class="marca-nome">Especialista do Ar<\/span><\/a>/,
+    /<a class="marca"[^>]*>.*<span class="marca-nome"><span>Especialista<\/span> <span class="marca-do-ar">do Ar<\/span><\/span><\/a>/,
   );
   const inicioNav = html.indexOf('<nav class="site-nav"');
   const nav = html.slice(inicioNav, html.indexOf("</nav>", inicioNav));
@@ -300,21 +300,32 @@ function conferirShell(
  */
 function conferirCabecalho(
   html: string,
-  esperado: { capa: boolean; icones: number; marcaAoTopo?: boolean },
+  esperado: { icones: number; marcaAoTopo?: boolean },
 ): void {
   const inicio = html.indexOf('<header class="site-header">');
   expect(inicio, "cabeçalho ausente").toBeGreaterThan(-1);
   const cabecalho = html.slice(inicio, html.indexOf("</header>", inicio));
 
-  // A marca (revisão de 2026-12-02): só o nome. O símbolo anterior foi
-  // retirado e o próximo logo entra depois, sem placeholder no cabeçalho.
+  // A marca (Fase 16): logotipo SVG inline à esquerda do título, com "do Ar"
+  // em ciano; o nome acessível continua "Especialista do Ar".
   const linkMarcaHtml =
     /<a class="marca"[^>]*>[\s\S]*?<\/a>/.exec(cabecalho)?.[0] ?? "";
   const linkMarca =
     /<a class="marca"[^>]*>([\s\S]*?)<\/a>/.exec(cabecalho)?.[1] ?? "";
   expect(linkMarca).not.toContain("simbolo-marca");
-  expect(linkMarca.replace(/<[^>]+>/g, "").trim()).toBe("Especialista do Ar");
+  expect(
+    linkMarca
+      .replace(/<[^>]+>/g, "")
+      .replace(/\s+/g, " ")
+      .trim(),
+  ).toBe("Especialista do Ar");
+  expect(linkMarcaHtml).toContain('class="marca-logo-svg"');
+  expect(linkMarcaHtml).toContain('aria-hidden="true"');
+  expect(linkMarcaHtml).toContain('focusable="false"');
+  expect(linkMarcaHtml).toContain("#67E8F9");
+  expect(linkMarcaHtml).toContain("#22D3EE");
   expect(linkMarca).toContain('<span class="marca-nome">');
+  expect(linkMarca).toContain('<span class="marca-do-ar">do Ar</span>');
   expect(linkMarcaHtml).toContain('href="/"');
 
   // A marca volta ao topo só na home (ticket 117): o gancho `data-marca-topo`
@@ -388,31 +399,31 @@ function conferirCabecalho(
     expect(painel).toContain(`href="${pagina.href}"`);
   }
 
-  // Só a capa declara o estado transparente; sem o script (ou nas demais
-  // rotas) o cabeçalho nasce sólido.
-  if (esperado.capa) {
-    expect(html).toContain('<html lang="pt-BR" data-capa="sim">');
-    expect(html).toContain("capaVisivel");
-    expect(html).toContain("window.scrollY < 24");
-  } else {
-    expect(html).toContain('<html lang="pt-BR">');
-    expect(html).not.toContain("data-capa");
-    expect(html).not.toContain("capaVisivel");
-  }
+  // O cabeçalho é sempre escuro (Fase 16): não há mais estado transparente
+  // nem script de rolagem; o protótipo descartável não entra no HTML.
+  expect(html).toContain('<html lang="pt-BR">');
+  expect(html).not.toContain("data-capa");
+  expect(html).not.toContain("capaVisivel");
+  expect(html).not.toContain("prototipo-fase16");
 
-  // A troca é de cor sólida, com 120 ms e sem backdrop-filter; o cabeçalho
-  // gruda em todas as rotas.
+  // Barra escura, fixa, sem backdrop-filter; o cabeçalho de /aparelhos/ mantém
+  // o teto do shell mesmo com a página ampla.
   const css = cssDaPagina(html);
   expect(css).toMatch(/\.site-header\{[^}]*position:sticky/);
   expect(css).toMatch(/\.site-header\{[^}]*top:0/);
-  expect(css).toMatch(/\.site-header\{[^}]*transition:[^}]*var\(--mov-hover\)/);
+  expect(css).toMatch(/\.site-header\{[^}]*background:var\(--profundo\)/);
+  expect(css).toMatch(/\.site-header\{[^}]*color:var\(--marfim\)/);
   expect(css).toMatch(/--mov-hover:(?:120ms|\.12s)/);
   expect(css).not.toContain("backdrop-filter");
+  expect(css).not.toContain("data-capa");
   expect(css).toMatch(
-    /html\[data-capa=("?)sim\1\] \.site-header:before\{[^}]*background:var\(--profundo\)/,
+    /body\[data-largura=("?)ampla\1\] \.site-header \.site-header-inner\{max-width:var\(--largura-shell\)\}/,
   );
   expect(css).toMatch(
-    /html\[data-capa=("?)sim\1\]\[data-capa-visivel=("?)sim\2\] \.site-header:before\{opacity:1\}/,
+    /\.menu-secoes a:hover\{[^}]*background:var\(--brisa\)[^}]*color:var\(--brisa-tinta\)/,
+  );
+  expect(css).toMatch(
+    /\.menu-secoes a\[aria-current=("?)page\1\]\{[^}]*box-shadow:inset 0 -2px 0 var\(--brisa\)/,
   );
   expect(css).toMatch(
     /prefers-reduced-motion:reduce\)\{[^}]*transition-duration:\.?01ms!important/,
@@ -2576,7 +2587,6 @@ describe("build com uma Análise de fixture", () => {
     // menos uma Oferta. "Análises em destaque" saiu da home e do repositório.
     const htmlHome = lerHtml("");
     conferirCabecalho(htmlHome, {
-      capa: true,
       icones: 4,
       marcaAoTopo: true,
     });
@@ -2744,7 +2754,7 @@ describe("build com uma Análise de fixture", () => {
 
     // A página Aparelhos (ticket 27) mantém o menu e ganha o JSON-LD próprio.
     const htmlTabela = lerHtml("aparelhos");
-    conferirCabecalho(htmlTabela, { capa: false, icones: 4 });
+    conferirCabecalho(htmlTabela, { icones: 4 });
     expect(htmlTabela).toContain(">Aparelhos</span></a>");
     expect(htmlTabela).toContain(">Análises</span></a>");
     expect(htmlTabela).not.toContain("Buscar no site");
@@ -2882,7 +2892,7 @@ describe("build com uma Análise de fixture", () => {
       );
     }
     const htmlComparar = lerHtml("comparar");
-    conferirCabecalho(htmlComparar, { capa: false, icones: 4 });
+    conferirCabecalho(htmlComparar, { icones: 4 });
     // A ilha não renderiza cartões no SSR: as Ofertas viajam nas props,
     // resolvidas no build, e o cliente não baixa `ofertas.json`.
     for (const ofertaPublicada of ofertasFixture) {
@@ -3276,7 +3286,6 @@ describe("build sem nenhuma Análise (estado zero)", () => {
 
     const htmlHome = lerHtml("");
     conferirCabecalho(htmlHome, {
-      capa: true,
       icones: 3,
       marcaAoTopo: true,
     });
@@ -3314,7 +3323,7 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     // Aparelhos e Assistente. O canonical não leva `ids`: a seleção é estado de
     // interface, não uma página a indexar.
     const htmlComparar = lerHtml("comparar");
-    conferirCabecalho(htmlComparar, { capa: false, icones: 3 });
+    conferirCabecalho(htmlComparar, { icones: 3 });
     expect(htmlComparar).toContain("<h1>Comparar aparelhos</h1>");
     const inicioMenu = htmlComparar.indexOf('<nav class="site-nav"');
     const menu = htmlComparar.slice(
@@ -3630,7 +3639,7 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     // seletor "Ordenar por", os filtros novos e os chips; o CSS ligado esconde
     // o cabeçalho e vira cada linha em cartão abaixo de 640 px.
     const htmlTabela = lerHtml("aparelhos");
-    conferirCabecalho(htmlTabela, { capa: false, icones: 3 });
+    conferirCabecalho(htmlTabela, { icones: 3 });
     expect(htmlTabela).toContain("<h1>Aparelhos de ar-condicionado</h1>");
     expect(htmlTabela).toContain(
       '<span class="campo-ordenar-rotulo">Ordenar por</span>',

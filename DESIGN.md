@@ -2,33 +2,38 @@
 name: Especialista do Ar
 description: Um instrumento de climatização — dados oficiais do INMETRO, legíveis e comparáveis.
 colors:
-  ink: "#0A1F22"
+  ink: "#0F172A"
   petrol: "#123F45"
   petrol-deep: "#0B2C30"
-  chalk: "#FDFDFB"
-  paper: "#F8F8F7"
-  mineral: "#ECECEB"
-  hairline: "#D5D8D5"
-  hairline-dark: "#24454A"
-  graphite: "#4B5D5F"
-  muted: "#5F6F70"
-  muted-dark: "#A9C0C6"
-  focus: "#0F8FA8"
-  focus-ink: "#0B6F83"
-  focus-wash: "#D2E9EC"
-  deep: "#082A45"
+  chalk: "#FFFFFF"
+  paper: "#F5F8FA"
+  mineral: "#EAF0F5"
+  hairline: "#D6E0E8"
+  hairline-dark: "#1F495E"
+  graphite: "#475569"
+  muted: "#5B6B7C"
+  muted-dark: "#B9CCD6"
+  focus: "#0E7490"
+  focus-ink: "#0B6B80"
+  focus-wash: "#D3E6EB"
+  focus-dark: "#67E8F9"
+  deep: "#082F49"
   deep-2: "#0F3D5C"
-  breeze: "#9FE3D8"
-  ivory: "#F4F1E9"
-  cold: "#2F7F8C"
-  cold-ink: "#1D5B66"
-  cold-wash: "#E3EFF0"
-  blue-cold: "#0E6B8A"
-  blue-cold-hover: "#1579A0"
-  blue-cold-active: "#0B5A73"
-  blue-cold-ink: "#0E6B8A"
-  blue-cold-wash: "#E9F1F1"
-  blue-cold-dark: "#084D66"
+  breeze: "#22D3EE"
+  breeze-ink: "#083344"
+  breeze-active: "#06B6D4"
+  ivory: "#F8FAFC"
+  header-muted: "#CBD5E1"
+  header-active-hover: "#164E63"
+  cold: "#1D6A82"
+  cold-ink: "#1D5B70"
+  cold-wash: "#E5F2F6"
+  blue-cold: "#0F3D5C"
+  blue-cold-hover: "#1A5878"
+  blue-cold-active: "#0A2E45"
+  blue-cold-ink: "#0F4C64"
+  blue-cold-wash: "#ECEFF2"
+  blue-cold-dark: "#082F49"
   classe-a: "#16A34A"
   classe-b: "#2563EB"
   classe-c: "#BF9500"
@@ -43,11 +48,11 @@ colors:
   classe-f-forte: "#932425"
 typography:
   brand:
-    fontFamily: "Schibsted Grotesk Variable, system-ui, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 600
-    lineHeight: 1.1
-    letterSpacing: "-0.01em"
+    fontFamily: "Manrope, Schibsted Grotesk Variable, system-ui, sans-serif"
+    fontSize: "1.3rem"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.02em"
   display-home:
     fontFamily: "Schibsted Grotesk Variable, system-ui, sans-serif"
     fontSize: "clamp(2.5rem, 3.9vw, 3.5rem)"
@@ -121,8 +126,14 @@ components:
     padding: "10px 20px"
     height: "44px"
   button-primary-hover:
-    backgroundColor: "{colors.blue-cold-hover}"
-    textColor: "{colors.chalk}"
+    backgroundColor: "{colors.breeze}"
+    textColor: "{colors.breeze-ink}"
+    rounded: "{rounded.xs}"
+    padding: "10px 20px"
+    height: "44px"
+  button-primary-active:
+    backgroundColor: "{colors.breeze-active}"
+    textColor: "{colors.breeze-ink}"
     rounded: "{rounded.xs}"
     padding: "10px 20px"
     height: "44px"
@@ -171,60 +182,63 @@ O site é um instrumento de medição, não uma vitrine. A superfície lembra um
 
 A densidade é deliberada. O catálogo é o produto, então a tabela pode ser densa e a ficha pode ser longa; o que não pode existir é ruído. Cada ornamento tem função: a linha separa atributos, a numeração ordena listas, o mono identifica uma unidade ou uma fonte, o ciano assinala a interação e o dado analisado. O visitante deve sentir que está lendo um instrumento confiável e não uma página de marketing.
 
-A voz editorial é sóbria e brasileira. A serifa conta a análise; a grotesca organiza a interface e assina a marca; o mono mede. O contraste entre as três vozes é o sistema. Não há ilustração decorativa, personagem, mascote, glassmorphism, gradiente de página, pill, card arredondado ou selo de "melhor". O que existe é o dado, a escala e o caminho para decidir. A única exceção é o campo de ar da capa: na home, a primeira tela é um céu profundo com luz e grão, e o console do ambiente é a superfície clara que ancora a leitura.
+A voz editorial é sóbria e brasileira. A serifa conta a análise; a grotesca organiza a interface; a Manrope assina a marca; o mono mede. O contraste entre as vozes é o sistema. Não há ilustração decorativa, personagem, mascote, glassmorphism, gradiente de página, pill, card arredondado ou selo de "melhor". O que existe é o dado, a escala e o caminho para decidir. A única exceção é o campo de ar da capa: na home, a primeira tela é um céu profundo com luz e grão, e o console do ambiente é a superfície clara que ancora a leitura.
 
 **Key Characteristics:**
 - Grade de medição visível: hairlines e numeração de 1 px.
-- Superfícies mate: chão quase branco e neutro, tinta petróleo, nenhum brilho. Só a capa da home troca o papel pelo campo profundo.
+- Superfícies mate: chão claro e frio, tinta azul-escura, nenhum brilho. O cabeçalho e o rodapé usam o azul profundo em todas as rotas, e a capa da home troca o papel pelo campo profundo.
 - Um acento de brisa fria no campo (preenchimento e detalhe) e um acento ciano de interação e de dado analisado no chão claro.
-- Quatro vozes tipográficas: grotesca para operar, serifa para ler, mono para medir, display para assinar.
+- Quatro vozes tipográficas: grotesca para operar, serifa para ler, mono para medir e **Manrope 700** para assinar a marca.
 - Quase nenhuma sombra; profundidade por tom e linha. O console do hero é a única superfície que ganha sombra própria.
 - Cantos de 2–8 px nos controles do sistema e **14 px** nos painéis; nenhum pill. Etiquetas legadas em `global.css` ainda usam 999 px e estão inventariadas na spec da fase como dívida a limpar.
 - Movimento curto e funcional, sempre com alternativa sem movimento. A atmosfera do hero é a exceção lenta: 24 s de deriva e 18 s de respiração.
 
-**Modo:** claro no site inteiro, com uma única exceção de campo: a capa da home é escura (`--profundo`). Os tokens são organizados para permitir uma camada escura futura sem refazer componentes, mas não há seletor de tema nem `prefers-color-scheme` no escopo atual.
+**Modo:** claro no conteúdo, com o **cabeçalho e o rodapé sempre escuros** em todas as rotas e o campo do hero da home em `--profundo` (Fase 16). O cabeçalho não muda de cor ao rolar. Não há seletor de tema nem `prefers-color-scheme` no escopo atual.
 
 ## Colors
 
-A paleta é clara e fria: chão quase branco e neutro, azul-frio/gelo como cor de ação, petróleo profundo como legado, grafite e um único ciano de interação. A capa da home é o único campo escuro: um azul de ar profundo com brisa fria, sem âmbar. As cores de Classe energética são as únicas cores saturadas de dado; o ciano é o sinal, um degrau mais claro e mais frio que a ação.
+A paleta **Ciano Profundo** (Fase 16) é clara e fria no conteúdo e escura na moldura: chão branco e cinza-azulado, **azul-petróleo** como cor de ação, **azul profundo** no cabeçalho, no rodapé e no campo da home, e **ciano** como acento de interação e de dado analisado. O ciano é o sinal, um degrau mais claro e mais frio que a ação. As cores de Classe energética são as únicas cores saturadas de dado.
 
-### Primary (Azul-frio / Gelo — climatização)
-- **Azul-frio** (`#0E6B8A`): cor de ação primária do sistema — botões primários, links, chips ativos, badges de destaque. Azul puro, sem viés esverdeado, AA (4.5:1) sobre giz e papel. Texto branco sobre a base (7.4:1). O contorno de foco é ciano (ticket 102), não azul-frio.
-- **Azul-frio hover** (`#1579A0`): estado hover do botão primário e de controles que usam a cor primária. AA sobre giz/papel.
-- **Azul-frio ativo** (`#0B5A73`): estado pressed/active do botão primário.
-- **Azul-frio texto** (`#0E6B8A`): links e acentos textuais sobre superfícies claras (giz/papel).
-- **Azul-frio lavado** (`#E9F1F1`, `color-mix(in srgb, var(--azul-frio) 8%, var(--giz))`): fundo tonal a 8% para chips ativos, badges e acentos leves.
-- **Azul-frio escuro** (`#084D66`): fundo do rodapé e de faixas escuras de largura total; substitui o petróleo profundo como superfície escura primária.
+### Primary (Azul-petróleo — climatização)
+- **Azul-frio** (`#0F3D5C`): cor de ação primária do sistema — botões primários, "Ver oferta" dos cartões, links e badges de destaque. Texto branco sobre a base (11,4:1); AA sobre giz e papel. Hover e foco vão ao ciano (`--brisa`), não ao azul.
+- **Azul-frio hover** (`#1A5878`): estado auxiliar de controles que usam a família azul-frio; o botão primário usa o hover de ciano.
+- **Azul-frio ativo** (`#0A2E45`): estado auxiliar pressed; o botão primário usa `--brisa-ativa` (`#06B6D4`).
+- **Azul-frio texto** (`#0F4C64`): links e acentos textuais sobre superfícies claras (giz/papel).
+- **Azul-frio lavado** (`#ECEFF2`, `color-mix(in srgb, var(--azul-frio) 8%, var(--giz))`): fundo tonal a 8% para chips ativos, badges e acentos leves.
+- **Azul-frio escuro** (`#082F49`): fundo do rodapé e de faixas escuras de largura total; é o mesmo azul profundo do cabeçalho.
 
 ### Petróleo (legado — dado histórico)
-- **Tinta petróleo** (`#0A1F22`): texto principal. É o "preto" do sistema, com subtom verde-azulado; o cabeçalho da tabela usa grafite sobre o cinza do próprio cabeçalho (mineral a 60% sobre giz).
+- **Tinta** (`#0F172A`): texto principal. É o "preto" do sistema, azul-escuro; o cabeçalho da tabela usa grafite sobre o cinza do próprio cabeçalho (mineral a 60% sobre giz).
 - **Petróleo** (`#123F45`): mantido no contrato como legado; não é mais hover de botão primário nem cor de ação.
 - **Petróleo profundo** (`#0B2C30`): mantido no contrato como legado; não é mais fundo de seções escuras nem dock.
 
-### Campo (brisa fria — só na capa da home)
-- **Profundo** (`#082A45`): chão do campo de ar da capa e banda do cabeçalho antes da rolagem. O texto sobre ele é marfim; o secundário é mudo escuro.
-- **Profundo 2** (`#0F3D5C`): segunda luz do campo, usada no radial de base. Não é cor de texto nem de ação.
-- **Brisa** (`#9FE3D8`): acento do campo. Preenche o check das promessas, o chip de sol selecionado, o início do gradiente do preenchimento do controle de área e o interior da alça desse controle (ticket 131). Sobre `--profundo` dá 10,1:1; como fundo de chip com a tinta por cima dá 11,7:1. **Nunca é texto sobre giz.**
-- **Brisa lavada** / **véu frio** / **linha de ar**: derivações translúcidas (`color-mix`) para a luz e o grão. São grafismo do campo, não cores de interface. O véu parte de `#D9F6F1` a 22%.
+### Campo (azul profundo e ciano — cabeçalho, rodapé e capa da home)
+- **Profundo** (`#082F49`): chão do campo de ar da capa, fundo do cabeçalho em todas as rotas e do rodapé. O texto sobre ele é marfim; o secundário é mudo escuro.
+- **Profundo 2** (`#0F3D5C`): segunda luz do campo, usada no radial de base, e o mesmo valor do azul-frio de ação.
+- **Brisa** (`#22D3EE`): acento de interação e do campo. Preenche o check das promessas, o chip de sol selecionado, o hover do menu e do botão primário, o item ativo da navegação, o início do gradiente do preenchimento do controle de área, o interior da alça desse controle e a pílula do slider. Sobre `--profundo` dá 7,68:1; como fundo de chip com `--brisa-tinta` por cima dá 7,41:1. **Nunca é texto sobre giz.**
+- **Brisa tinta** (`#083344`): texto escuro sobre ciano — hover/foco do primário, "Ver oferta", pílula do slider e texto do chip de sol selecionado.
+- **Brisa ativa** (`#06B6D4`): estado pressed do botão primário e de "Ver oferta", com `--brisa-tinta` (5,52:1).
+- **Brisa lavada** / **véu frio** / **linha de ar**: derivações translúcidas (`color-mix`) para a luz e o grão. São grafismo do campo, não cores de interface. O véu parte de `#67E8F9` a 22%; a linha do cabeçalho é ciano a 30%.
+- **Ciano claro** (`#67E8F9`): primeiro stop do gradiente do logotipo e contorno de foco sobre o cabeçalho escuro. Contraste de 9,4:1 sobre `--profundo`.
 - O âmbar de sol **não existe** nesta fase: lia como calor/alerta e foi substituído pela brisa.
 
 ### Secondary
-- **Ciano de foco** (`#0F8FA8`): contorno de 2 px, item ativo da navegação, seleção de texto, marcador da linha analisada, borda da nota de transparência e `+`/`−` do acordeão. Tem 3,8:1 sobre giz e papel — passa o mínimo de 3:1 para contorno, sublinhado e marcador, e **não serve para texto**. Desde o ticket 102 substitui o âmbar: o site lê como climatização, não como alerta.
-- **Ciano de texto** (`#0B6F83`): a variante AA (5,8:1) para links e rótulos ciano sobre giz e papel. O ciano gráfico não é usado como texto em fundo claro.
-- **Ciano lavado** (`#D2E9EC`, `color-mix(in srgb, var(--foco) 18%, var(--giz))`): fundo da `::selection`, sempre com a tinta como texto — nunca ciano cheio com texto claro.
+- **Ciano de foco** (`#0E7490`): contorno de 2 px, item ativo da navegação, seleção de texto, marcador da linha analisada, borda da nota de transparência e `+`/`−` do acordeão. Tem 5,0:1 sobre giz e papel — passa o mínimo de 3:1 para contorno, sublinhado e marcador, e **não serve para texto**. Desde o ticket 102 substitui o âmbar: o site lê como climatização, não como alerta.
+- **Ciano de texto** (`#0B6B80`): a variante AA (5,8:1) para links e rótulos ciano sobre giz e papel. O ciano gráfico não é usado como texto em fundo claro.
+- **Ciano lavado** (`#D3E6EB`, `color-mix(in srgb, var(--foco) 18%, var(--giz))`): fundo tonal de chips e da seleção de texto; a `::selection` usa ciano a 28% com a tinta como texto — nunca ciano cheio com texto claro.
 
 ### Tertiary
-- **Frio** (`#2F7F8C`): assinatura de dado e estados informativos (ex.: aviso-frio). Como texto sobre papel, usar **frio de texto** (`#1D5B66`, 7,2:1). **Não é a cor de ação primária** — essa é o azul-frio.
+- **Frio** (`#1D6A82`): assinatura de dado e estados informativos (ex.: aviso-frio). Como texto sobre papel, usar **frio de texto** (`#1D5B70`, 7,2:1). **Não é a cor de ação primária** — essa é o azul-frio.
 
 ### Neutral
-- **Giz** (`#FDFDFB`): superfície de cartões, tabela, campos e páginas de leitura.
-- **Papel** (`#F8F8F7`): fundo da página, chips inativos, blocos secundários. Branco quase puro e neutro, sem viés mineral esverdeado.
-- **Mineral** (`#ECECEB`): preenchimento de barras e fundo do botão secundário em estado pressed. A zebra da tabela é quase branca; o cabeçalho da tabela é o mineral a 60% sobre giz.
-- **Hairline** (`#D5D8D5`): toda borda de 1 px sobre papel claro.
-- **Hairline escura** (`#24454A`): borda de 1 px sobre tinta ou petróleo.
-- **Grafite** (`#4B5D5F`): texto secundário sobre giz (6,8:1).
-- **Mudo** (`#5F6F70`): legendas, unidades e metadados sobre giz ou papel (5,2:1 e 5,0:1).
-- **Mudo escuro** (`#A9C0C6`): texto secundário sobre superfície escura — tinta (9,0:1) e azul-frio escuro, o rodapé (4,9:1). O valor anterior (`#9FB0AE`) ficava em 7,6:1 sobre tinta mas caía para 4,1:1 sobre o rodapé, abaixo de AA; o tom foi clareado e puxado para a família azul-frio, para não ler como cinza lavado sobre o fundo colorido.
+- **Giz** (`#FFFFFF`): superfície de cartões, tabela, campos e páginas de leitura.
+- **Papel** (`#F5F8FA`): fundo da página, chips inativos, blocos secundários. Claro e frio, sem viés verde.
+- **Mineral** (`#EAF0F5`): preenchimento de barras e fundo do botão secundário em estado pressed. A zebra da tabela é quase branca; o cabeçalho da tabela é o mineral a 60% sobre giz.
+- **Hairline** (`#D6E0E8`): toda borda de 1 px sobre papel claro.
+- **Hairline escura** (`#1F495E`): borda de 1 px sobre tinta ou petróleo.
+- **Grafite** (`#475569`): texto secundário sobre giz (7,3:1).
+- **Mudo** (`#5B6B7C`): legendas, unidades e metadados sobre giz ou papel (5,6:1 e 5,3:1).
+- **Mudo escuro** (`#B9CCD6`): texto secundário sobre superfície escura — tinta e azul-frio escuro (rodapé), acima de AA.
 
 ### Classe energética
 Paleta curada de `filtros.json`: **A** `#16A34A` · **B** `#2563EB` · **C** `#BF9500` · **D** `#F97B00` · **E** `#DC2626` · **F** `#DC2626`. As cores são as únicas saturadas de dado. A etiqueta usa uma regra única de `[data-classe]`: fundo com a cor da Classe a **10%** sobre giz, borda de **2 px** e letra na **variante forte** (65% da cor + 35% de `--tinta`) — **A** `#12753C`, **B** `#1C4BA5`, **C** `#806C0C`, **D** `#A55B0C`, **E/F** `#932425`. Razões medidas letra/fundo: A 5,08 · B 6,92 · C 4,64 · D 4,57 · E/F 7,04, todas acima de 4,5:1. A cor nunca é o único portador do significado: a letra A–F sempre aparece. **Em qualquer texto que use a cor de uma Classe** — etiqueta, badge de situação, confiança e mensagens de erro ou sucesso —, a letra usa a **variante forte**; as cores cheias ficam para fundo e borda gráfica.
@@ -232,7 +246,7 @@ Paleta curada de `filtros.json`: **A** `#16A34A` · **B** `#2563EB` · **C** `#B
 ### Nomes dos tokens no CSS
 O frontmatter acima é a camada portátil (chaves descritivas em inglês). No CSS, os mesmos valores usam nomes em português, e essa é a única grafia aceita nos componentes:
 
-`--tinta`, `--petroleo`, `--petroleo-profundo`, `--giz`, `--papel`, `--mineral`, `--linha`, `--linha-escura`, `--grafite`, `--mudo`, `--mudo-escuro`, `--foco`, `--foco-texto`, `--foco-lavado`, `--foco-lavado-escuro`, `--profundo`, `--profundo-2`, `--brisa`, `--brisa-lavado`, `--veu-frio`, `--ar-linha`, `--ar-linha-forte`, `--marfim`, `--azul-frio`, `--azul-frio-hover`, `--azul-frio-ativo`, `--azul-frio-texto`, `--azul-frio-lavado`, `--azul-frio-escuro`, `--frio`, `--frio-texto`, `--frio-lavado`, `--classe-a`…`--classe-f`, `--classe-a-lavado`…`--classe-f-lavado`, `--classe-a-forte`…`--classe-f-forte`, `--shell`, `--leitura`, `--calha`, `--altura-cabecalho`, `--altura-cabecalho-total`, `--raio-xs`, `--raio-sm`, `--raio-md`, `--raio-lg`, `--sombra-console`, `--mov-atmosfera`, `--mov-respiro`.
+`--tinta`, `--petroleo`, `--petroleo-profundo`, `--giz`, `--papel`, `--mineral`, `--linha`, `--linha-escura`, `--grafite`, `--mudo`, `--mudo-escuro`, `--foco`, `--foco-texto`, `--foco-sobre-escuro`, `--foco-lavado`, `--foco-lavado-escuro`, `--profundo`, `--profundo-2`, `--brisa`, `--brisa-tinta`, `--brisa-ativa`, `--brisa-lavado`, `--veu-frio`, `--ar-linha`, `--ar-linha-forte`, `--marfim`, `--cabecalho-texto`, `--cabecalho-ativo-hover`, `--azul-frio`, `--azul-frio-hover`, `--azul-frio-ativo`, `--azul-frio-texto`, `--azul-frio-lavado`, `--azul-frio-escuro`, `--frio`, `--frio-texto`, `--frio-lavado`, `--classe-a`…`--classe-f`, `--classe-a-lavado`…`--classe-f-lavado`, `--classe-a-forte`…`--classe-f-forte`, `--fonte-marca`, `--shell`, `--leitura`, `--calha`, `--altura-cabecalho`, `--altura-cabecalho-total`, `--raio-xs`, `--raio-sm`, `--raio-md`, `--raio-lg`, `--sombra-console`, `--mov-atmosfera`, `--mov-respiro`.
 
 Nenhum componente inventa um nome alternativo para o mesmo valor.
 
@@ -241,8 +255,8 @@ Nenhum componente inventa um nome alternativo para o mesmo valor.
 - **Azul-frio** é a cor de ação primária; ciano sinaliza interação, seleção e dado analisado, incluindo o contorno de foco de 2 px.
 - **Ciano não é texto.** Só a variante `--foco-texto` é usada como texto; as Classes A–F continuam sendo as únicas cores saturadas de dado.
 - Ciano e frio puros são cores gráficas; para texto, usar as variantes `-texto`.
-- **Campo profundo** (`--profundo`, `#082A45`) é o chão da capa da home; sobre ele o texto é **marfim** (`--marfim`, `#F4F1E9`) e o secundário é **mudo escuro**. A brisa (`--brisa`, `#9FE3D8`) só entra como preenchimento/borda no campo ou como fundo de chip com a tinta por cima. A barra ciano do item ativo alcança o mínimo de contorno sobre o campo; o texto do item ativo é marfim.
-- Sobre o campo, o lavado do item ativo é `--foco-lavado-escuro` (ciano a 22% sobre transparente), não o `--foco-lavado` claro: misturar ciano com giz criaria um retângulo pálido no meio da banda escura.
+- **Campo profundo** (`--profundo`, `#082F49`) é o chão da capa da home, do cabeçalho e do rodapé; sobre ele o texto é **marfim** (`--marfim`, `#F8FAFC`) e o secundário é **mudo escuro** (`#B9CCD6`). A brisa (`--brisa`, `#22D3EE`) entra como preenchimento/borda no campo e como fundo do hover do menu, sempre com `--brisa-tinta` (`#083344`) por cima. No cabeçalho, o item ativo usa lavado ciano a 14%, barra inferior de 2 px e ícone ciano; o texto em repouso é `--cabecalho-texto` (`#CBD5E1`).
+- Sobre o campo, o lavado do item ativo do menu é ciano a 14% sobre transparente (lavado do cabeçalho), não o `--foco-lavado` claro: misturar ciano com giz criaria um retângulo pálido no meio da banda escura.
 - Nas duas superfícies do cabeçalho os pares passam AA: tinta/grafite sobre giz (sólido) e marfim/mudo escuro sobre profundo (capa). O foco de 2 px é ciano sobre giz, marfim sobre o campo e ciano dentro do console claro.
 - Vermelho só para erro, Classe E/F e consumo implausível. Nunca para "promoção".
 - Nenhum gradiente de página; a única luz é a atmosfera do campo da capa (radial frio e grão), que não é tema nem se repete em outra rota. Não há mais escala térmica nem gradiente de dado.
@@ -250,19 +264,20 @@ Nenhum componente inventa um nome alternativo para o mesmo valor.
 
 ## Typography
 
-Três vozes, uma hierarquia. A grotesca opera e assina; a serifa lê; o mono mede. A escala é fixa e não cresce por vaidade: o maior título da home é o mesmo em qualquer breakpoint, só ajustado por `clamp()`.
+Quatro vozes, uma hierarquia. A grotesca opera os títulos e a interface; a serifa lê; o mono mede; a Manrope assina a marca. A escala é fixa e não cresce por vaidade: o maior título da home é o mesmo em qualquer breakpoint, só ajustado por `clamp()`.
 
 ### Fontes
 - **Schibsted Grotesk Variable** — títulos, navegação, botões, tabela e formulários. Pesos 400/500/600/700. `font-display: swap`.
 - **Source Serif 4 Variable** — corpo de leitura, análises, textos institucionais e explicações longas. Pesos 400/500/600. Itálico real para ênfase editorial.
 - **Azeret Mono Variable** — rótulos de campo, unidades, números de registro, versão da tabela, procedência e legendas de dados. Pesos 400/500/600. Sempre com `font-variant-numeric: tabular-nums` quando há colunas de números.
+- **Manrope 700** — assinatura da marca, só no título "Especialista do Ar". Um único arquivo de subset com o texto do título (~3 KB), `font-display: swap`; o fallback é a Schibsted Grotesk já carregada.
 
-Todas são self-hosted via Fontsource, subconjunto `latin` apenas, e apenas um arquivo por família é pré-carregado. Desde a revisão de 2026-12-02 o pré-carregado é a **Schibsted Grotesk** (a voz do H1, da interface e da marca); a serifa e o mono entram depois, sem bloquear a primeira pintura. O orçamento é de **130 KB** e o build mede ~121 KB nos três arquivos. Cada família tem uma face de fallback com `size-adjust` calibrado pela largura real, para a troca não deslocar o layout (CLS, ticket 88). O nome da marca usa a grotesca da interface (Schibsted), já pré-carregada, e por isso não precisa de fonte extra nem de face de fallback dedicada.
+As três vozes são self-hosted via Fontsource, subconjunto `latin` apenas, e apenas um arquivo por família é pré-carregado. Desde a revisão de 2026-12-02 o pré-carregado é a **Schibsted Grotesk** (a voz do H1 e da interface); a serifa, o mono e a Manrope entram depois, sem bloquear a primeira pintura. O orçamento é de **130 KB** e o build mede ~125 KB nos quatro arquivos. Cada voz tem uma face de fallback com `size-adjust` calibrado pela largura real, para a troca não deslocar o layout (CLS, ticket 88). A Manrope cai na grotesca da interface.
 
 ### Escala
 | Papel | Fonte | Tamanho | Peso | Entrelinha | Tracking |
 | --- | --- | --- | --- | --- | --- |
-| Assinatura da marca | Grotesca (Schibsted) | `1.25rem` | 600 | 1.1 | -0.01em |
+| Assinatura da marca | Manrope | `1.3rem` | 700 | 1 | -0.02em |
 | Display da home | Grotesca | `clamp(2.5rem, 3.9vw, 3.5rem)` (abaixo de 22 rem desce para o headline) | 500 | 0.98 | -0.03em |
 | Display | Grotesca | `clamp(2.75rem, 5.2vw, 4.5rem)` | 500 | 0.98 | -0.03em |
 | Headline | Grotesca | `clamp(2rem, 3.2vw, 2.75rem)` | 500 | 1.05 | -0.02em |
@@ -287,7 +302,7 @@ A leitura do console do hero é a exceção da escala: o número sobe para `clam
 - Um `<h1>` por página. Na ficha, o H1 é `Marca — Modelo`; na análise, o título editorial.
 - Rótulos em mono são maiúsculos e curtos: `CAPACIDADE`, `CONSUMO ANUAL`, `REGISTRO`.
 - Números sempre com unidade e separador pt-BR: `12.000 BTU/h`, `416 kWh/ano`, `R$ 40,61`.
-- A serifa de leitura (Source Serif 4) nunca é usada em botão, tabela, campo ou navegação, nem na assinatura da marca.
+- A serifa de leitura (Source Serif 4) nunca é usada em botão, tabela, campo ou navegação, nem na assinatura da marca; a Manrope é só da assinatura da marca.
 - O mono nunca é usado em parágrafo corrido; só em rótulo, número, unidade, código e proveniência.
 - Medida de leitura: 62–68 caracteres. Texto institucional e análise usam a coluna de leitura; a ficha usa a coluna larga com blocos de 68ch.
 
@@ -309,9 +324,9 @@ O layout é uma grade de 12 colunas com uma régua visível no topo de cada seç
 
 ### Cabeçalho e navegação
 - Altura: 64 px no celular, 72 px no desktop (65/73 px com a hairline; `--altura-cabecalho-total` é o valor que os elementos sticky descontam). A barra é `position: sticky; top: 0` em todas as rotas, com `z-index: 35` (`--z-cabecalho`), acima do dock e da barra do catálogo e abaixo do painel de filtros e do menu.
-- Marca à esquerda: só o nome em grotesca 600 (Schibsted), a mesma voz do resto da página (o símbolo anterior foi retirado em 2026-12-02; o próximo logo entra depois, sem placeholder). Navegação à direita em grotesca 500, cada item com ícone de 18 px e rótulo, `padding-inline` de 4 px e 16 px de calha entre os itens para devolver o respiro que a faixa tinha sem ícone. O item ativo tem barra de 2 px ciano embaixo **e** fundo lavado; nunca um pill. Hover troca só a cor.
-- Só a home declara a página de capa: o cabeçalho pinta a própria banda `--profundo` num `::before` para continuar o campo do hero (ticket 113) sem uma tira de papel entre os dois; a partir de 24 px de rolagem a banda some e a barra vira giz sólida, com tinta escura e hairline. A tinta sobre a banda é marfim e o item ativo usa o ciano lavado translúcido. A troca é de cor sólida em 120 ms, sem `backdrop-filter`. Sem JavaScript o estado transparente não existe: o cabeçalho nasce sólido em qualquer rota.
-- Abaixo de 900 px a fileira horizontal dá lugar a um **menu sanduíche** (ticket 112). O botão tem **44 × 44 px** com ícone de 24 px, `aria-expanded`, `aria-controls="menu-navegacao"` e nome acessível que alterna **“Abrir menu de navegação”** / **“Fechar menu de navegação”**; o glifo troca dos três traços para o X pelo estado `data-menu-aberto`. O painel abre logo abaixo do cabeçalho, **sólido em `--giz`** com a sombra única de sobreposição e sem `backdrop-filter`: as seções em linhas de **56 px** com ícone de 18 px + rótulo, na ordem do desktop (Análises só quando há Análise publicada), o link **“Buscar aparelhos”** com a lupa levando ao catálogo e uma linha com **Contato, Política de Privacidade e Termos de Uso**, cada destino com alvo de 44 px. O painel não cobre a página inteira: a altura máxima é a da janela menos o cabeçalho, com rolagem interna, e o `body` não ganha `overflow: hidden`.
+- O cabeçalho é **sempre escuro** (`--profundo`, `#082F49`) em todas as rotas, com linha inferior ciano a 30% e tinta `--marfim`; não há estado transparente nem troca de cor ao rolar (Fase 16). O `main` de `/aparelhos/` segue amplo, mas o cabeçalho mantém o teto `--largura-shell` e alinha com as demais rotas.
+- Marca à esquerda: logotipo SVG inline (metade branca, metade em gradiente `#67E8F9` → `#22D3EE`, 36 px; 30 px no celular) e o título "Especialista do Ar" em **Manrope 700** (`1,3 rem`, entrelinha 1, tracking -0.02em), com "do Ar" em `--brisa` (`#22D3EE`). O nome acessível do link é o próprio texto. Navegação à direita em grotesca 500, cada item com ícone de 18 px e rótulo, `padding-inline` de 12 px e 2 px de calha entre os itens. O item ativo tem barra de 2 px ciano embaixo, lavado ciano a 14%, texto marfim e ícone ciano; hover preenche o item de `--brisa` com `--brisa-tinta`; o ativo em hover usa `--cabecalho-ativo-hover` (`#164E63`) com texto marfim. Nunca um pill.
+- Abaixo de 900 px a fileira horizontal dá lugar a um **menu sanduíche** (ticket 112). O botão tem **44 × 44 px** com ícone de 24 px, borda ciano a 30%, `aria-expanded`, `aria-controls="menu-navegacao"` e nome acessível que alterna **“Abrir menu de navegação”** / **“Fechar menu de navegação”**; o glifo troca dos três traços para o X pelo estado `data-menu-aberto`. O painel abre logo abaixo do cabeçalho, **sólido em `--profundo`** com a sombra única de sobreposição e sem `backdrop-filter`: as seções em linhas de **56 px** com ícone de 18 px + rótulo, na ordem do desktop (Análises só quando há Análise publicada), o link **“Buscar aparelhos”** com a lupa levando ao catálogo e uma linha com **Contato, Política de Privacidade e Termos de Uso**, cada destino com alvo de 44 px. O item de menu do celular mantém o mesmo hover ciano e o ativo com barra lateral de 2 px. O painel não cobre a página inteira: a altura máxima é a da janela menos o cabeçalho, com rolagem interna, e o `body` não ganha `overflow: hidden`.
 - O painel fecha com `Esc`, com toque ou clique fora e ao escolher um destino. Ao abrir, o foco vai ao **primeiro item**; ao fechar pelo botão ou por `Esc`, volta ao **botão**. O foco não fica preso: sem `tabindex` negativo, `Tab` segue para o conteúdo da página. A abertura e o fechamento são de **visibilidade + opacidade em 120 ms** (`--mov-hover`), nunca de altura, e `prefers-reduced-motion` zera o fade e o atraso.
 - Sem JavaScript o botão não aparece e o painel fica **estático, numa segunda linha do cabeçalho**: as seções, a busca e os institucionais continuam no fluxo e alcançáveis. O flag `data-menu="js"` é gravado por um script inline no `<head>`, antes da primeira pintura.
 - Em nenhuma largura o cabeçalho rola na horizontal: a faixa rolável que existia abaixo de 900 px saiu no #112, e a fileira do desktop cabe sem rolagem.
@@ -405,16 +420,16 @@ Regras:
 ## Components
 
 ### Cabeçalho
-Faixa de 64/72 px, `sticky` em todas as rotas. À esquerda, a marca: **"Especialista do Ar" em Schibsted Grotesk 600** (`1,25 rem`, entrelinha 1.1), sem símbolo e sem placeholder até o próximo logo. O nome acessível do link é o próprio texto. À direita, a navegação em grotesca 500, cada item com **ícone de 18 px + rótulo** (Aparelhos, Comparar, Assistente e o condicional Análises, que só existe quando há Análise publicada); os ícones são `aria-hidden` e não entram na ordem de tabulação. O item ativo tem barra de 2 px ciano embaixo **e** fundo lavado; hover troca só a cor, sem pill.
+Faixa de 64/72 px, `sticky` em todas as rotas, **sempre escura** (`--profundo`, `#082F49`) com linha inferior ciano a 30%. À esquerda, a marca: logotipo SVG inline (metade branca, metade em gradiente `#67E8F9` → `#22D3EE`) e **"Especialista do Ar" em Manrope 700** (`1,3 rem`, entrelinha 1, tracking -0.02em), com "do Ar" em `--brisa` (`#22D3EE`); o nome acessível do link é o próprio texto. À direita, a navegação em grotesca 500, cada item com **ícone de 18 px + rótulo** (Aparelhos, Comparar, Assistente e o condicional Análises, que só existe quando há Análise publicada); os ícones são `aria-hidden` e não entram na ordem de tabulação. O item ativo tem barra de 2 px ciano embaixo, lavado ciano a 14%, texto marfim e ícone ciano; hover preenche o item de ciano com `--brisa-tinta`; sem pill. O foco no cabeçalho usa `--foco-sobre-escuro` (`#67E8F9`).
 
-Só a home declara a página de capa. Enquanto o campo do hero chega no #113, a barra pinta a própria banda `--profundo` num `::before`, com tinta marfim, mudo escuro no secundário e `--foco-lavado-escuro` no ativo; depois de 24 px de rolagem a banda some e a barra vira giz sólida, com tinta escura e hairline. A troca é de cor sólida em 120 ms, sem `backdrop-filter`, e `prefers-reduced-motion` remove a transição mantendo os estados finais. Sem JavaScript o atributo do estado visível não existe e o cabeçalho nasce sólido em qualquer rota.
+O estado transparente da capa e o script de rolagem de 24 px saíram na Fase 16: o cabeçalho tem a mesma cor em qualquer rota e posição de rolagem, sem `backdrop-filter` e sem transição de cor. O `main` de `/aparelhos/` continua amplo, mas o cabeçalho mantém o teto `--largura-shell` e alinha com as demais rotas.
 
 **Marca → topo (ticket 117).** Na home, a marca continua sendo `href="/"` com o nome acessível "Especialista do Ar", mas o clique é interceptado: a página rola ao topo com `behavior: "smooth"` (instantânea em `prefers-reduced-motion: reduce`) e o foco vai para o H1 (`tabindex="-1"`, `focus({ preventScroll: true })`). O anel de foco do H1 segue `:focus-visible`, então não aparece no clique de ponteiro e aparece na ativação por teclado. Nas demais rotas nada muda: o link navega para `/`. Sem JavaScript o clique também navega para `/`, sem ganhar `#` na URL.
 
-Acima de 900 px vale a fileira descrita. Abaixo disso, o botão de 44 px com ícone de 24 px abre o painel sólido de giz com as seções em linhas de 56 px (ícone de 18 px + rótulo), o link “Buscar aparelhos” e a linha institucional; `aria-expanded` e o nome acessível alternam “Abrir/Fechar menu de navegação”, e o painel fecha com `Esc`, toque fora e escolha de destino, devolvendo o foco ao botão. Sem JavaScript ele fica estático, no fluxo, e o botão não aparece (ticket 112).
+Acima de 900 px vale a fileira descrita. Abaixo disso, o botão de 44 px com ícone de 24 px abre o painel sólido em `--profundo` com as seções em linhas de 56 px (ícone de 18 px + rótulo), o link “Buscar aparelhos” e a linha institucional; o hover do menu é ciano com tinta escura e o ativo tem barra lateral de 2 px; `aria-expanded` e o nome acessível alternam “Abrir/Fechar menu de navegação”, e o painel fecha com `Esc`, toque fora e escolha de destino, devolvendo o foco ao botão. Sem JavaScript ele fica estático, no fluxo, e o botão não aparece (ticket 112).
 
 ### Rodapé
-Fundo **azul-frio escuro** (`--azul-frio-escuro`, `#084D66`), texto giz, três colunas iguais a partir de 1024 px: proveniência e Versão da tabela; navegação institucional; **Transparência com o Leitor**. Rótulos mono e parágrafos secundários usam **mudo escuro** (`--mudo-escuro`, `#A9C0C6`, 4,9:1 sobre o fundo); nenhum texto do rodapé fica abaixo de AA. Abaixo de 1024 px a grade empilha com a proveniência primeiro, e cada destino institucional mantém alvo de 44 px. A transparência é **um bloco único**, em texto e não em selo: diz que o site é um projeto técnico e editorial independente, não filiado ao INMETRO nem ao Procel, que não vende produtos diretamente, que acompanha preços em lojas parceiras e que pode receber comissão de afiliado quando alguém compra por um link, sempre sem custo adicional para o visitante. A nota de afiliado ("Alguns links deste site são de afiliado") vive dentro desse bloco, com o link para os Termos de Uso. Os links são giz com sublinhado hairline-escura e hover ciano; só o fundo vem da família azul-frio, e o rodapé não lê mais "verde-petróleo". Desde o ticket 95 a linha da **Versão da tabela** — hash curto e data de obtenção, seguidos da contagem de linhas quando disponível — aparece **uma única vez por página**, aqui, junto da proveniência, em mono de `0,75 rem` com `font-variant-numeric: tabular-nums`. A metodologia da home não repete a linha, e o hero não abre com rótulo acima do H1. Desde o ticket 109 a coluna **Proveniência** também absorve a nota de fontes que ficava no fim da metodologia: o parágrafo diz que a base é construída a partir da exportação oficial de produtos do INMETRO, **sob a Portaria INMETRO 269/2021**, e que os cálculos de custo usam o ciclo de referência de **2.080 h/ano**. A frase não duplica a Versão da tabela nem cria uma quarta coluna. A data na nota das Análises cujo Modelo saiu da tabela é o estado daquela análise, não a linha de versão, e permanece.
+Fundo **azul-frio escuro** (`--azul-frio-escuro`, `#082F49`), texto giz, três colunas iguais a partir de 1024 px: proveniência e Versão da tabela; navegação institucional; **Transparência com o Leitor**. Rótulos mono e parágrafos secundários usam **mudo escuro** (`--mudo-escuro`, `#B9CCD6`, acima de 4,5:1 sobre o fundo); nenhum texto do rodapé fica abaixo de AA. Abaixo de 1024 px a grade empilha com a proveniência primeiro, e cada destino institucional mantém alvo de 44 px. A transparência é **um bloco único**, em texto e não em selo: diz que o site é um projeto técnico e editorial independente, não filiado ao INMETRO nem ao Procel, que não vende produtos diretamente, que acompanha preços em lojas parceiras e que pode receber comissão de afiliado quando alguém compra por um link, sempre sem custo adicional para o visitante. A nota de afiliado ("Alguns links deste site são de afiliado") vive dentro desse bloco, com o link para os Termos de Uso. Os links são giz com sublinhado hairline-escura e hover em ciano (`--brisa`), inclusive o sublinhado; o fundo usa o azul profundo. Desde o ticket 95 a linha da **Versão da tabela** — hash curto e data de obtenção, seguidos da contagem de linhas quando disponível — aparece **uma única vez por página**, aqui, junto da proveniência, em mono de `0,75 rem` com `font-variant-numeric: tabular-nums`. A metodologia da home não repete a linha, e o hero não abre com rótulo acima do H1. Desde o ticket 109 a coluna **Proveniência** também absorve a nota de fontes que ficava no fim da metodologia: o parágrafo diz que a base é construída a partir da exportação oficial de produtos do INMETRO, **sob a Portaria INMETRO 269/2021**, e que os cálculos de custo usam o ciclo de referência de **2.080 h/ano**. A frase não duplica a Versão da tabela nem cria uma quarta coluna. A data na nota das Análises cujo Modelo saiu da tabela é o estado daquela análise, não a linha de versão, e permanece.
 
 Desde 2026-12-09 (fora de ticket), o rodapé exibe uma **imagem de fundo** (`footer.avif` primário, `footer.webp` fallback) em `apps/site/src/assets/footer/`, carregada via `<picture>` com `loading="lazy"` (`aria-hidden`, `decoding="async"`): o rodapé nunca aparece na primeira dobra, então a imagem cede banda para o hero, as fontes e o console em conexão lenta. A imagem ocupa a área toda (`position: absolute; inset: 0; object-fit: cover; object-position: center`) com `z-index: -1` atrás do conteúdo; o `.site-footer` tem `isolation: isolate` para criar o contexto de stack, e o `.site-footer-grid` fica na frente com `position: relative; z-index: 1`. A cor `--azul-frio-escuro` serve de fallback na imagem enquanto carrega e como base do container.
 
@@ -606,11 +621,11 @@ Página de leitura com o título "Fora da escala" (`--texto-display` em grotesca
 - Verifique contraste real (4,5:1 texto, 3:1 não texto) e alvos de 44 px.
 - Use o cabeçalho de seção com ícone na home: o mesmo primitivo, um ícone funcional por seção e as ações no slot.
 - Teste 320 px, 390 px, 768 px, 1024 px, 1440 px e 1920 px.
-- Use a brisa só como preenchimento ou borda no campo e como fundo de chip com a tinta por cima; nunca como texto sobre giz.
+- Use a brisa só como preenchimento, borda ou fundo de interação, sempre com `--brisa-tinta` por cima; nunca como texto sobre giz.
 - Preserve a URL, o canonical, o JSON-LD e o conteúdo crawlável em toda mudança.
 
 ### Don't
-- Não devolva o papel mineral esverdeado nem escureça o chão do site; superfície escura é o rodapé, o dock de seleção e o **campo da capa da home**. Nenhuma outra rota herda o fundo escuro.
+- Não devolva o papel mineral esverdeado nem escureça o chão do conteúdo; as superfícies escuras são o **cabeçalho em todas as rotas**, o **rodapé**, o dock de seleção e o **campo da capa da home**. O conteúdo das demais rotas continua claro.
 - Não use gradiente de página, glassmorphism, blur, sombra difusa ou card flutuante. A única luz é a atmosfera do campo da capa (radial frio e grão); a única sombra de conteúdo é a do console.
 - Não use pill ou raio maior que 14 px em componente novo (as 999 px legadas em `global.css` estão inventariadas na spec da fase), ícone colorido ou ilustração decorativa — exceto os badges de marca do CTA de Oferta, documentados em Shapes e Oferta (tickets 106 e 108).
 - Não use roxo, azul genérico de SaaS, verde "sustentável" de marca, laranja ou âmbar de urgência/alerta, nem petróleo esverdeado como cor de ação. O âmbar de sol não existe.

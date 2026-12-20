@@ -28,6 +28,12 @@ body[data-largura="ampla"] .shell {
   max-width: none;
 }
 
+/* A página ampla (catálogo) dispensa o teto só no conteúdo: o cabeçalho
+   mantém a largura do shell em todas as rotas. */
+body[data-largura="ampla"] .site-header .site-header-inner {
+  max-width: var(--largura-shell);
+}
+
 main {
   padding-block: var(--esp-6) var(--esp-9);
 }
@@ -70,47 +76,21 @@ main.principal-capa {
   transform: translateY(0);
 }
 
-/* --- Cabeçalho global (ticket 111) -------------------------------------
-   O cabeçalho gruda em todas as rotas, na altura de sempre (64/72 px). A
-   troca de estado é de cor, nunca de altura, e não usa backdrop-filter: a
-   capa começa transparente sobre a banda profunda e vira barra sólida em giz
-   com hairline a partir de 24 px de rolagem. */
+/* --- Cabeçalho global (Fase 16) -----------------------------------------
+   O cabeçalho gruda em todas as rotas, na altura de sempre (64/72 px), e é
+   sempre escuro (`--profundo`) com linha inferior ciano translúcida. Não há
+   estado transparente nem troca de cor ao rolar; não usa backdrop-filter. */
 .site-header {
   position: sticky;
   top: 0;
   z-index: var(--z-cabecalho);
-  background: var(--giz);
-  border-bottom: 1px solid var(--linha);
-  color: var(--tinta);
-  transition:
-    background-color var(--mov-hover) var(--curva),
-    border-color var(--mov-hover) var(--curva),
-    color var(--mov-hover) var(--curva);
-}
-
-/* A banda profunda é pintada dentro do próprio cabeçalho (`::before`), não
-   como elemento separado: assim ela viaja com a barra e não deixa uma tira
-   de papel entre ela e a página. Sem o atributo `data-capa-visivel` — isto é,
-   sem JavaScript — ela fica em opacidade zero e o cabeçalho nasce sólido. */
-html[data-capa="sim"] .site-header::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
   background: var(--profundo);
-  opacity: 0;
-  transition: opacity var(--mov-hover) var(--curva);
-}
-
-html[data-capa="sim"][data-capa-visivel="sim"] .site-header::before {
-  opacity: 1;
-}
-
-/* Na capa o cabeçalho é transparente: quem dá o fundo é a banda. */
-html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
-  background: transparent;
-  border-bottom-color: transparent;
+  border-bottom: 1px solid color-mix(in srgb, var(--brisa) 30%, transparent);
   color: var(--marfim);
+}
+
+.site-header :focus-visible {
+  outline-color: var(--foco-sobre-escuro);
 }
 
 .site-header-inner {
@@ -124,23 +104,34 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 .marca {
   display: inline-flex;
   align-items: center;
-  gap: var(--esp-3);
+  gap: 10px;
   flex-shrink: 0;
-  /* A cor vem do cabeçalho: na capa ela é marfim, nas demais rotas é tinta. */
   color: inherit;
   text-decoration: none;
   white-space: nowrap;
 }
 
-/* O nome da marca usa a mesma grotesca da interface (Schibsted), já
-   carregada e usada no H1 da home: moderna, legível e com peso suficiente
-   para funcionar como assinatura no cabeçalho sem competir com o H1. */
+.marca-logo-svg {
+  display: block;
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+
+/* A assinatura da marca tem voz própria (Manrope 700, Fase 16), com a
+   grotesca da interface como fallback; "do Ar" usa o ciano do logotipo. */
 .marca-nome {
-  font-family: var(--fonte-interface);
-  font-size: 1.25rem;
-  font-weight: var(--peso-semi);
-  letter-spacing: var(--tracking-apertado);
-  line-height: 1.1;
+  font-family: var(--fonte-marca);
+  font-size: 1.3rem;
+  font-weight: var(--peso-forte);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.marca-do-ar {
+  color: var(--brisa);
+  font: inherit;
 }
 
 /* --- Navegação (ticket 112) ---------------------------------------------
@@ -155,7 +146,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 .menu-secoes {
   display: flex;
   align-items: stretch;
-  gap: var(--esp-5);
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -165,16 +156,16 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   margin: 0;
 }
 
-/* Ícone de 18 px + rótulo. O `padding-inline` de 4 px e o `gap` de 16 px da
-   lista devolvem os 24 px de respiro que a faixa tinha sem ícone. */
+/* Ícone de 18 px + rótulo. O hover preenche o item de ciano com tinta escura;
+   o ativo usa lavado ciano, barra inferior de 2 px e ícone ciano. */
 .menu-secoes a {
   display: inline-flex;
   align-items: center;
   gap: var(--esp-2);
   min-height: var(--altura-cabecalho);
-  padding-inline: var(--esp-2);
+  padding-inline: var(--esp-4);
   box-shadow: inset 0 -2px 0 transparent;
-  color: var(--grafite);
+  color: var(--cabecalho-texto);
   font-weight: var(--peso-medio);
   text-decoration: none;
   white-space: nowrap;
@@ -185,14 +176,24 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .menu-secoes a:hover {
-  color: var(--tinta);
+  background: var(--brisa);
+  box-shadow: none;
+  color: var(--brisa-tinta);
 }
 
-/* O item ativo tem barra ciano de 2 px e fundo lavado — nunca um pill. */
 .menu-secoes a[aria-current="page"] {
-  background: var(--foco-lavado);
-  box-shadow: inset 0 -2px 0 var(--foco);
-  color: var(--tinta);
+  background: color-mix(in srgb, var(--brisa) 14%, transparent);
+  box-shadow: inset 0 -2px 0 var(--brisa);
+  color: var(--marfim);
+}
+
+.menu-secoes a[aria-current="page"] .icone {
+  color: var(--brisa);
+}
+
+.menu-secoes a[aria-current="page"]:hover {
+  background: var(--cabecalho-ativo-hover);
+  color: var(--marfim);
 }
 
 /* O botão de menu, o link de busca e a linha institucional pertencem ao
@@ -201,31 +202,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 .menu-busca,
 .menu-institucional {
   display: none;
-}
-
-/* Na capa o texto claro do campo é o marfim; o secundário é o mudo escuro,
-   que é AA sobre o fundo profundo. O foco também vira marfim. Só vale na
-   fileira horizontal: o painel do celular é giz sólido, com tinta e foco
-   ciano. */
-@media (min-width: 56.25rem) {
-  html[data-capa="sim"][data-capa-visivel="sim"] .menu-secoes a {
-    color: var(--mudo-escuro);
-  }
-
-  html[data-capa="sim"][data-capa-visivel="sim"] .menu-secoes a:hover {
-    color: var(--marfim);
-  }
-
-  html[data-capa="sim"][data-capa-visivel="sim"]
-    .menu-secoes
-    a[aria-current="page"] {
-    background: var(--foco-lavado-escuro);
-    color: var(--marfim);
-  }
-
-  html[data-capa="sim"][data-capa-visivel="sim"] .site-header :focus-visible {
-    outline-color: var(--marfim);
-  }
 }
 
 /* --- Menu do celular (ticket 112) ---------------------------------------
@@ -243,6 +219,16 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
   .marca {
     min-height: var(--altura-cabecalho);
+    gap: 8px;
+  }
+
+  .marca-logo-svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .marca-nome {
+    font-size: clamp(1.12rem, 5vw, 1.3rem);
   }
 
   html[data-menu="js"] .menu-botao {
@@ -252,7 +238,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     width: 44px;
     height: 44px;
     padding: 0;
-    border: 1px solid var(--linha);
+    border: 1px solid color-mix(in srgb, var(--brisa) 30%, transparent);
     border-radius: var(--raio-xs);
     background: transparent;
     color: inherit;
@@ -260,7 +246,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   }
 
   .menu-botao:hover {
-    border-color: currentColor;
+    border-color: var(--foco-sobre-escuro);
   }
 
   /* O glifo alterna entre os três traços e o X pelo estado; o nome acessível
@@ -277,12 +263,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     display: none;
   }
 
-  /* Sobre a banda profunda da capa o contorno ciano some; o botão usa marfim,
-     como o resto da tinta do cabeçalho transparente. */
-  html[data-capa="sim"][data-capa-visivel="sim"] .menu-botao:focus-visible {
-    outline-color: var(--marfim);
-  }
-
   /* Painel em fluxo (sem JavaScript): segunda linha do cabeçalho, estática. */
   .site-nav {
     order: 3;
@@ -291,7 +271,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     flex-direction: column;
     gap: var(--esp-4);
     padding-block: var(--esp-2) var(--esp-4);
-    border-top: 1px solid var(--linha);
+    border-top: 1px solid color-mix(in srgb, var(--brisa) 30%, transparent);
   }
 
   .menu-secoes {
@@ -301,7 +281,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   }
 
   .menu-secoes li + li {
-    border-top: 1px solid var(--linha);
+    border-top: 1px solid color-mix(in srgb, var(--brisa) 30%, transparent);
   }
 
   .menu-secoes a {
@@ -313,6 +293,16 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     white-space: normal;
   }
 
+  .menu-secoes a:hover {
+    padding-inline: var(--esp-3);
+    box-shadow: none;
+  }
+
+  .menu-secoes a[aria-current="page"] {
+    padding-inline: var(--esp-3);
+    box-shadow: inset 2px 0 0 var(--brisa);
+  }
+
   .menu-busca {
     display: inline-flex;
     align-items: center;
@@ -320,7 +310,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     gap: var(--esp-3);
     min-height: 56px;
     padding-inline: 0;
-    color: var(--tinta);
+    color: var(--marfim);
     font-size: var(--texto-ui);
     font-weight: var(--peso-medio);
     text-decoration: none;
@@ -328,7 +318,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
   .menu-busca:hover {
     text-decoration: underline;
-    text-decoration-color: var(--foco);
+    text-decoration-color: var(--brisa);
   }
 
   .menu-institucional {
@@ -348,21 +338,21 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: var(--grafite);
+    color: var(--cabecalho-texto);
     font-size: var(--texto-pequeno);
     text-decoration: none;
   }
 
   .menu-institucional a:hover,
   .menu-institucional a[aria-current="page"] {
-    color: var(--tinta);
+    color: var(--marfim);
     text-decoration: underline;
-    text-decoration-color: var(--foco);
+    text-decoration-color: var(--brisa);
   }
 
   /* Com JavaScript o painel sai do fluxo: sobrepõe abaixo do cabeçalho,
-     sólido em giz, com a sombra única das sobreposições. A visibilidade é
-     animada em 120 ms por opacidade, nunca pela altura; sob
+     sólido em azul profundo, com a sombra única das sobreposições. A
+     visibilidade é animada em 120 ms por opacidade, nunca pela altura; sob
      `prefers-reduced-motion` a troca é instantânea (regra global). */
   html[data-menu="js"] .site-nav {
     position: absolute;
@@ -375,10 +365,10 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     overscroll-behavior: contain;
     gap: var(--esp-3);
     padding: var(--esp-3) var(--calha) var(--esp-5);
-    border-top: 0;
-    background: var(--giz);
-    box-shadow: var(--sombra-sobreposicao);
-    color: var(--tinta);
+    border-top: 1px solid color-mix(in srgb, var(--brisa) 30%, transparent);
+    background: var(--profundo);
+    box-shadow: 0 16px 40px rgb(0 0 0 / 0.3);
+    color: var(--marfim);
     visibility: hidden;
     opacity: 0;
     transition:

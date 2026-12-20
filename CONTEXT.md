@@ -5,7 +5,7 @@ Base estruturada de aparelhos de ar-condicionado construída a partir da exporta
 ## Language
 
 **Instrumento de climatização**:
-A metáfora que norteia o redesign do site (Fase 12): um aparelho de ar-condicionado como referência de interface — denso, técnico, calmo, sem escuridade e sem animação de enfeite. Três vozes de matéria (tinta, giz, papel), azul-frio como primária de ação, ciano só como acento de foco e as Classes A–F como as únicas cores saturadas de dado. Ver ADR-0025.
+A metáfora que norteia o redesign do site (Fase 12): um aparelho de ar-condicionado como referência de interface — denso, técnico, calmo e sem animação de enfeite. Quatro vozes (grotesca de interface, serifa de leitura, mono de medida e Manrope na assinatura da marca), paleta Ciano Profundo desde a Fase 16 (azul profundo `#082F49` no cabeçalho e rodapé, azul-petróleo `#0F3D5C` como ação, ciano `#22D3EE` como acento e tinta `#083344` sobre ciano), chão claro e frio no conteúdo e as Classes A–F como as únicas cores saturadas de dado. Ver ADR-0025 e `DESIGN.md`.
 _Avoid_: ferramenta genérica, dashboard de marketing, loja virtual
 
 **Agente (consumidor)**:
