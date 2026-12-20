@@ -15,4 +15,4 @@
 
 ## Comments
 
-- **2026-12-19** — `primitivos.css` removeu o `max-width` de `.estado-vazio-frase` e define `.estado-vazio-frase-linha` inline com bloco a partir de 56.25 rem (900 px); `Comparar.tsx` separa as duas frases em spans. QA em navegador real: em 1440 px as linhas são `block`, a frase ocupa 1344 px com `max-width: none`; em 390 px as linhas são `inline`, largura 358 px e zero overflow. Texto e ação preservados; `comparar-ilha.test.tsx` verde. Alterações ainda não commitadas; o checkbox do commit fica pendente.
+- **2026-12-19** — `primitivos.css` removeu o `max-width` de `.estado-vazio-frase` e define `.estado-vazio-frase-linha` inline com bloco a partir de 56.25 rem (900 px); `Comparar.tsx` separa as duas frases em spans. QA em navegador real: em 1440 px as linhas são `block`, a frase ocupa 1344 px com `max-width: none`; em 390 px as linhas são `inline`, largura 358 px e zero overflow. Texto e ação preservados; `comparar-ilha.test.tsx` verde. Commit `Let the comparison empty state span the full width with two lines`, com `Ticket: 144` na última linha.

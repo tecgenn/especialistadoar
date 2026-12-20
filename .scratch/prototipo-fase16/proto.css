@@ -1,0 +1,602 @@
+/* PROTÓTIPO — Fase 16 (descartável).
+   Escopo: html[data-proto="A|B|C"]. Sem o atributo, nada aqui aparece.
+   Três variantes de cor, tipografia da marca e estados do cabeçalho. */
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 600 800;
+  font-display: swap;
+  src: url("/prototipo-fase16/fonts/manrope.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("/prototipo-fase16/fonts/instrument-sans.woff2") format("woff2");
+}
+
+/* ==========================================================================
+   A — Ciano Profundo (paleta enviada, adaptada para AA)
+   ========================================================================== */
+
+html[data-proto="A"] {
+  --proto-accent: #22d3ee;
+  --proto-accent-ink: #083344;
+  --proto-header: #082f49;
+  --proto-header-ink: #f8fafc;
+  --proto-header-line: rgba(34, 211, 238, 0.3);
+  --proto-panel: #082f49;
+  --proto-nav: #cbd5e1;
+  --proto-nav-hover-bg: #22d3ee;
+  --proto-nav-hover-ink: #083344;
+  --proto-nav-hover-bar: transparent;
+  --proto-nav-active-bg: rgba(34, 211, 238, 0.14);
+  --proto-nav-active-ink: #ffffff;
+  --proto-nav-active-bar: #22d3ee;
+  --proto-nav-active-hover-bg: #164e63;
+  --proto-nav-active-hover-ink: #ffffff;
+  --proto-focus-dark: #67e8f9;
+  --proto-do-ar: #22d3ee;
+  --proto-marca-fonte: "Manrope", var(--fonte-interface);
+  --proto-marca-peso: 700;
+  --proto-marca-tracking: -0.02em;
+  --proto-marca-tamanho: 1.3rem;
+
+  --tinta: #0f172a;
+  --giz: #ffffff;
+  --papel: #f5f8fa;
+  --mineral: #eaf0f5;
+  --linha: #d6e0e8;
+  --linha-escura: #1f495e;
+  --grafite: #475569;
+  --mudo: #5b6b7c;
+  --mudo-escuro: #b9ccd6;
+
+  --foco: #0e7490;
+  --foco-texto: #0b6b80;
+  --foco-lavado-escuro: color-mix(in srgb, #22d3ee 18%, transparent);
+
+  --profundo: #082f49;
+  --profundo-2: #0f3d5c;
+  --brisa: #22d3ee;
+  --veu-frio: color-mix(in srgb, #67e8f9 22%, transparent);
+  --marfim: #f8fafc;
+
+  --azul-frio: #0f3d5c;
+  --azul-frio-hover: #1a5878;
+  --azul-frio-ativo: #0a2e45;
+  --azul-frio-texto: #0f4c64;
+  --azul-frio-escuro: #082f49;
+
+  --frio: #1d6a82;
+  --frio-texto: #1d5b70;
+  --frio-lavado: #e5f2f6;
+
+  --sombra-sobreposicao: 0 1px 0 var(--linha), 0 16px 40px rgb(8 47 73 / 0.16);
+}
+
+/* ==========================================================================
+   B — Brisa Suave (azul-gelo do hero + serifa editorial)
+   ========================================================================== */
+
+html[data-proto="B"] {
+  --proto-accent: #79c0e2;
+  --proto-accent-ink: #083344;
+  --proto-header: #0a2f42;
+  --proto-header-ink: #f4f1e9;
+  --proto-header-line: rgba(121, 192, 226, 0.32);
+  --proto-panel: #0a2f42;
+  --proto-nav: #c7d7e0;
+  --proto-nav-hover-bg: transparent;
+  --proto-nav-hover-ink: #ffffff;
+  --proto-nav-hover-bar: #79c0e2;
+  --proto-nav-active-bg: rgba(121, 192, 226, 0.12);
+  --proto-nav-active-ink: #ffffff;
+  --proto-nav-active-bar: #79c0e2;
+  --proto-nav-active-hover-bg: rgba(121, 192, 226, 0.12);
+  --proto-nav-active-hover-ink: #ffffff;
+  --proto-focus-dark: #bfe8f5;
+  --proto-do-ar: #79c0e2;
+  --proto-marca-fonte: "Source Serif 4 Variable", var(--fonte-leitura);
+  --proto-marca-peso: 600;
+  --proto-marca-tracking: -0.015em;
+  --proto-marca-tamanho: 1.38rem;
+
+  --tinta: #0b2430;
+  --giz: #fdfdfb;
+  --papel: #f6f8f8;
+  --mineral: #e9eff1;
+  --linha: #d2dde2;
+  --linha-escura: #224754;
+  --grafite: #455c64;
+  --mudo: #5c7078;
+  --mudo-escuro: #b3c9d2;
+
+  --foco: #0e7490;
+  --foco-texto: #0b657c;
+  --foco-lavado-escuro: color-mix(in srgb, #79c0e2 20%, transparent);
+
+  --profundo: #082a45;
+  --profundo-2: #0c3a52;
+  --brisa: #79c0e2;
+  --veu-frio: color-mix(in srgb, #79c0e2 22%, transparent);
+  --marfim: #f4f1e9;
+
+  --azul-frio: #0f6a82;
+  --azul-frio-hover: #147e9a;
+  --azul-frio-ativo: #0b5266;
+  --azul-frio-texto: #0f6278;
+  --azul-frio-escuro: #0a3d52;
+
+  --frio: #237487;
+  --frio-texto: #1d5b66;
+  --frio-lavado: #e3eff4;
+
+  --sombra-sobreposicao: 0 1px 0 var(--linha), 0 16px 40px rgb(8 42 69 / 0.16);
+}
+
+/* ==========================================================================
+   C — Gelo Elétrico (navy quase preto + ciano raro)
+   ========================================================================== */
+
+html[data-proto="C"] {
+  --proto-accent: #22d3ee;
+  --proto-accent-ink: #083344;
+  --proto-header: #061c2c;
+  --proto-header-ink: #f6f8f8;
+  --proto-header-line: rgba(34, 211, 238, 0.24);
+  --proto-panel: #061c2c;
+  --proto-nav: #afc7cf;
+  --proto-nav-hover-bg: rgba(34, 211, 238, 0.12);
+  --proto-nav-hover-ink: #ffffff;
+  --proto-nav-hover-bar: transparent;
+  --proto-nav-active-bg: #0f3d5c;
+  --proto-nav-active-ink: #ffffff;
+  --proto-nav-active-bar: #22d3ee;
+  --proto-nav-active-hover-bg: #164e63;
+  --proto-nav-active-hover-ink: #ffffff;
+  --proto-focus-dark: #67e8f9;
+  --proto-do-ar: #67e8f9;
+  --proto-marca-fonte: "Instrument Sans", var(--fonte-interface);
+  --proto-marca-peso: 600;
+  --proto-marca-tracking: -0.015em;
+  --proto-marca-tamanho: 1.32rem;
+
+  --tinta: #0a1c26;
+  --giz: #fdfdfc;
+  --papel: #f7f9f9;
+  --mineral: #edf1f2;
+  --linha: #d4dee0;
+  --linha-escura: #1f4552;
+  --grafite: #465c63;
+  --mudo: #5d7076;
+  --mudo-escuro: #afc7cf;
+
+  --foco: #0e7490;
+  --foco-texto: #0b657c;
+  --foco-lavado-escuro: color-mix(in srgb, #22d3ee 16%, transparent);
+
+  --profundo: #071f2e;
+  --profundo-2: #0d3448;
+  --brisa: #67e8f9;
+  --veu-frio: color-mix(in srgb, #67e8f9 20%, transparent);
+  --marfim: #f6f8f8;
+
+  --azul-frio: #0d7290;
+  --azul-frio-hover: #0f7f9b;
+  --azul-frio-ativo: #0a5a72;
+  --azul-frio-texto: #0d657e;
+  --azul-frio-escuro: #071f2e;
+
+  --frio: #207286;
+  --frio-texto: #1b5a67;
+  --frio-lavado: #e5f1f4;
+
+  --sombra-sobreposicao: 0 1px 0 var(--linha), 0 16px 40px rgb(6 28 44 / 0.16);
+}
+
+/* ==========================================================================
+   Cabeçalho sempre escuro — todas as variantes
+   ========================================================================== */
+
+html[data-proto] .site-header {
+  background: var(--proto-header);
+  border-bottom: 1px solid var(--proto-header-line);
+  color: var(--proto-header-ink);
+  transition: none;
+}
+
+html[data-proto] .site-header::before {
+  display: none;
+}
+
+/* Corrige o cabeçalho de /aparelhos/ (largura ampla): a barra mantém o teto
+   do shell, como na home e nas demais rotas. */
+html[data-proto] .site-header .site-header-inner {
+  max-width: var(--largura-shell);
+}
+
+html[data-proto] .marca {
+  gap: 10px;
+  color: var(--proto-header-ink);
+}
+
+html[data-proto] .marca-logo-svg {
+  display: block;
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+
+html[data-proto] .marca-nome {
+  color: var(--proto-header-ink);
+  font-family: var(--proto-marca-fonte);
+  font-size: var(--proto-marca-tamanho);
+  font-weight: var(--proto-marca-peso);
+  letter-spacing: var(--proto-marca-tracking);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+html[data-proto] .marca-do-ar {
+  color: var(--proto-do-ar);
+  font: inherit;
+}
+
+/* Navegação desktop */
+html[data-proto] .menu-secoes a {
+  padding-inline: var(--esp-4);
+  color: var(--proto-nav);
+  transition:
+    color var(--mov-hover) var(--curva),
+    background-color var(--mov-hover) var(--curva),
+    box-shadow var(--mov-hover) var(--curva);
+}
+
+html[data-proto] .menu-secoes a:hover {
+  background: var(--proto-nav-hover-bg);
+  box-shadow: inset 0 -2px 0 var(--proto-nav-hover-bar);
+  color: var(--proto-nav-hover-ink);
+}
+
+html[data-proto] .menu-secoes a[aria-current="page"] {
+  background: var(--proto-nav-active-bg);
+  box-shadow: inset 0 -2px 0 var(--proto-nav-active-bar);
+  color: var(--proto-nav-active-ink);
+}
+
+html[data-proto] .menu-secoes a[aria-current="page"] .icone {
+  color: var(--proto-nav-active-bar);
+}
+
+html[data-proto] .menu-secoes a[aria-current="page"]:hover {
+  background: var(--proto-nav-active-hover-bg);
+  color: var(--proto-nav-active-hover-ink);
+}
+
+html[data-proto] .site-header :focus-visible {
+  outline-color: var(--proto-focus-dark);
+}
+
+/* Ajustes de ritmo por variante */
+html[data-proto="A"] .menu-secoes,
+html[data-proto="C"] .menu-secoes {
+  gap: 2px;
+}
+
+html[data-proto="B"] .menu-secoes a {
+  padding-inline: var(--esp-2);
+}
+
+html[data-proto="A"] .menu-secoes a:hover {
+  box-shadow: none;
+}
+
+html[data-proto="A"] .menu-secoes a[aria-current="page"] {
+  box-shadow: inset 0 -2px 0 var(--proto-nav-active-bar);
+}
+
+/* Menu mobile (painel escuro em todas as variantes) */
+@media (width < 56.25rem) {
+  html[data-proto] .marca {
+    gap: 8px;
+  }
+
+  html[data-proto] .marca-logo-svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  html[data-proto] .marca-nome {
+    font-size: clamp(1.12rem, 5vw, var(--proto-marca-tamanho));
+  }
+
+  html[data-proto] .menu-botao {
+    border-color: var(--proto-header-line);
+    color: var(--proto-header-ink);
+  }
+
+  html[data-proto] .menu-botao:hover {
+    border-color: var(--proto-focus-dark);
+  }
+
+  html[data-proto] .site-nav {
+    border-top-color: var(--proto-header-line);
+  }
+
+  html[data-proto][data-menu="js"] .site-nav {
+    background: var(--proto-panel);
+    box-shadow: 0 16px 40px rgb(0 0 0 / 0.3);
+    color: var(--proto-header-ink);
+  }
+
+  html[data-proto] .menu-secoes li + li {
+    border-top-color: var(--proto-header-line);
+  }
+
+  html[data-proto] .menu-secoes a {
+    padding-inline: 0;
+  }
+
+  html[data-proto] .menu-secoes a:hover {
+    padding-inline: var(--esp-3);
+    box-shadow: none;
+  }
+
+  html[data-proto] .menu-secoes a[aria-current="page"] {
+    padding-inline: var(--esp-3);
+    box-shadow: inset 2px 0 0 var(--proto-nav-active-bar);
+  }
+
+  html[data-proto] .menu-busca {
+    color: var(--proto-header-ink);
+  }
+
+  html[data-proto] .menu-busca:hover {
+    text-decoration-color: var(--proto-do-ar);
+  }
+
+  html[data-proto] .menu-institucional a {
+    color: var(--proto-nav);
+  }
+
+  html[data-proto] .menu-institucional a:hover,
+  html[data-proto] .menu-institucional a[aria-current="page"] {
+    color: var(--proto-header-ink);
+    text-decoration-color: var(--proto-do-ar);
+  }
+}
+
+/* ==========================================================================
+   Botões, foco, slider, oferta e rodapé
+   ========================================================================== */
+
+/* Hover do primário: em A vai ao ciano com tinta escura (paleta enviada);
+   em B e C mantém o azul legível com branco. */
+html[data-proto="A"] .botao-primario:hover,
+html[data-proto="A"] .botao-primario:focus-visible {
+  background: var(--proto-accent);
+  color: var(--proto-accent-ink);
+}
+
+html[data-proto="A"] .botao-primario:active {
+  background: #06b6d4;
+  color: var(--proto-accent-ink);
+}
+
+/* "Ver oferta" dos cards de aparelho: mesma cor inicial, hover e ativo do
+   primário (Continuar no Assistente). O cartão esmaecido do carrossel da home
+   continua neutro para não competir com o cartão ativo. */
+html[data-proto="A"] .cartao-aparelho-oferta-cta {
+  border-color: var(--azul-frio);
+  background: var(--azul-frio);
+  color: var(--giz);
+}
+
+html[data-proto="A"] .cartao-aparelho-oferta-cta:hover,
+html[data-proto="A"] .cartao-aparelho-oferta-cta:focus-visible {
+  border-color: var(--proto-accent);
+  background: var(--proto-accent);
+  color: var(--proto-accent-ink);
+}
+
+html[data-proto="A"] .cartao-aparelho-oferta-cta:active {
+  border-color: #06b6d4;
+  background: #06b6d4;
+  color: var(--proto-accent-ink);
+}
+
+html[data-proto="A"] .cartao-aparelho-oferta-icone {
+  color: var(--giz);
+}
+
+html[data-proto="A"]
+  .cartao-aparelho-oferta-cta:hover
+  .cartao-aparelho-oferta-icone,
+html[data-proto="A"]
+  .cartao-aparelho-oferta-cta:focus-visible
+  .cartao-aparelho-oferta-icone,
+html[data-proto="A"]
+  .cartao-aparelho-oferta-cta:active
+  .cartao-aparelho-oferta-icone {
+  color: var(--proto-accent-ink);
+}
+
+html[data-proto="A"] .home-hero-cartao--esmaecido .cartao-aparelho-oferta-cta {
+  border-color: color-mix(in srgb, var(--tinta) 28%, var(--linha));
+  background: var(--mineral);
+  color: var(--tinta);
+}
+
+html[data-proto="A"]
+  .home-hero-cartao--esmaecido
+  .cartao-aparelho-oferta-cta:hover,
+html[data-proto="A"]
+  .home-hero-cartao--esmaecido
+  .cartao-aparelho-oferta-cta:focus-visible {
+  border-color: var(--linha);
+  background: var(--mineral);
+  color: var(--tinta);
+}
+
+html[data-proto="A"]
+  .home-hero-cartao--esmaecido
+  .cartao-aparelho-oferta-icone,
+html[data-proto="A"]
+  .home-hero-cartao--esmaecido
+  .cartao-aparelho-oferta-cta:hover
+  .cartao-aparelho-oferta-icone,
+html[data-proto="A"]
+  .home-hero-cartao--esmaecido
+  .cartao-aparelho-oferta-cta:focus-visible
+  .cartao-aparelho-oferta-icone {
+  color: var(--azul-frio);
+}
+
+html[data-proto="A"] .botao-secundario:hover,
+html[data-proto="B"] .botao-secundario:hover,
+html[data-proto="C"] .botao-secundario:hover {
+  border-color: var(--proto-accent);
+  background: color-mix(in srgb, var(--proto-accent) 8%, var(--giz));
+}
+
+/* Pílula do slider: só A usa ciano com tinta escura; B e C ficam no azul. */
+html[data-proto="A"] .hero-area-valor-pilula {
+  background: var(--proto-accent);
+  color: var(--proto-accent-ink);
+  font-weight: var(--peso-semi);
+}
+
+/* Link do rodapé: o acento aparece no hover, além do sublinhado. */
+html[data-proto] .site-footer a:hover {
+  color: var(--proto-do-ar);
+}
+
+/* Seletor de abas/segmentos: o ativo ganha a cor da variante. */
+html[data-proto] .home-antes-aba[aria-selected="true"] {
+  border-color: var(--proto-accent);
+  box-shadow: inset 0 -2px 0 var(--proto-accent);
+}
+
+/* Foco em superfície clara: contorno ciano legível (3:1) em todas. */
+html[data-proto] ::selection {
+  background: color-mix(in srgb, var(--proto-accent) 28%, var(--giz));
+  color: var(--tinta);
+}
+
+/* ==========================================================================
+   Barra flutuante do protótipo (não faz parte do design avaliado)
+   ========================================================================== */
+
+.proto-switcher {
+  position: fixed;
+  z-index: 9999;
+  left: 50%;
+  bottom: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  padding: 6px 8px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 999px;
+  background: #0b0f14;
+  box-shadow: 0 14px 40px rgb(0 0 0 / 0.35);
+  color: #ffffff;
+  font-family: var(--fonte-mono);
+  font-size: 11px;
+  line-height: 1;
+  transform: translateX(-50%);
+}
+
+.proto-switcher button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #cbd5e1;
+  font: inherit;
+  cursor: pointer;
+}
+
+.proto-switcher button:hover {
+  border-color: rgb(255 255 255 / 0.25);
+  color: #ffffff;
+}
+
+.proto-switcher button:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 2px;
+}
+
+.proto-switcher .proto-seta {
+  font-size: 16px;
+}
+
+.proto-rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 4px;
+  white-space: nowrap;
+}
+
+.proto-tag {
+  color: #94a3b8;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.proto-nome {
+  color: #ffffff;
+}
+
+.proto-dots {
+  display: inline-flex;
+  gap: 2px;
+  padding-inline: 2px;
+}
+
+.proto-dots button {
+  min-width: 26px;
+  padding: 0;
+  border-color: rgb(255 255 255 / 0.18);
+  font-weight: 700;
+}
+
+.proto-dots button[aria-pressed="true"] {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #0b0f14;
+}
+
+.proto-sair {
+  min-width: auto;
+  color: #94a3b8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (width < 48rem) {
+  .proto-switcher {
+    bottom: 8px;
+    border-radius: 16px;
+    padding: 5px 6px;
+  }
+
+  .proto-tag {
+    display: none;
+  }
+}
