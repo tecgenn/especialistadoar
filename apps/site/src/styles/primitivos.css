@@ -111,9 +111,10 @@
   color: var(--giz);
 }
 
-.botao-primario:hover {
-  background: var(--azul-frio-hover);
-  color: var(--giz);
+.botao-primario:hover,
+.botao-primario:focus-visible {
+  background: var(--brisa);
+  color: var(--brisa-tinta);
 }
 
 .botao-secundario {
@@ -123,8 +124,8 @@
 }
 
 .botao-secundario:hover {
-  border-color: var(--grafite);
-  background: var(--papel);
+  border-color: var(--brisa);
+  background: color-mix(in srgb, var(--brisa) 8%, var(--giz));
 }
 
 .botao-texto {
@@ -152,8 +153,8 @@
 }
 
 .botao-primario:active {
-  background: var(--azul-frio-ativo);
-  color: var(--giz);
+  background: var(--brisa-ativa);
+  color: var(--brisa-tinta);
 }
 
 .botao-texto:active {

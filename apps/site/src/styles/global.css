@@ -433,7 +433,8 @@ main.principal-capa {
 }
 
 .site-footer a:hover {
-  text-decoration-color: var(--foco);
+  color: var(--brisa);
+  text-decoration-color: var(--brisa);
 }
 
 .site-footer-grid {
@@ -4447,18 +4448,20 @@ main.principal-capa {
   background: var(--brisa);
 }
 
-/* Valor numa pílula azul-frio, texto branco em mono tabular. O texto é o
-   de hoje (o mesmo `formatarNumero` e a mesma unidade), só muda de forma. */
+/* Valor numa pílula ciano, texto em `--brisa-tinta` e mono tabular (Fase 16).
+   O texto é o de hoje (o mesmo `formatarNumero` e a mesma unidade), só muda
+   de forma. */
 .hero-area-valor-pilula {
   display: inline-flex;
   align-items: center;
   min-height: 28px;
   padding: 0 10px;
   border-radius: 6px;
-  background: var(--azul-frio);
-  color: var(--giz);
+  background: var(--brisa);
+  color: var(--brisa-tinta);
   font-family: var(--fonte-mono);
   font-size: var(--texto-pequeno);
+  font-weight: var(--peso-semi);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   white-space: nowrap;
@@ -4798,7 +4801,9 @@ main.principal-capa {
   }
 
   .home-hero-cartao--esmaecido .cartao-aparelho-oferta-cta {
+    border-color: color-mix(in srgb, var(--tinta) 28%, var(--linha));
     background: var(--mineral);
+    color: var(--tinta);
   }
 
   .home-hero-cartao--esmaecido .cartao-aparelho-oferta-cta:hover,
@@ -4808,6 +4813,7 @@ main.principal-capa {
     color: var(--tinta);
   }
 
+  .home-hero-cartao--esmaecido .cartao-aparelho-oferta-icone,
   .home-hero-cartao--esmaecido
     .cartao-aparelho-oferta-cta:hover
     .cartao-aparelho-oferta-icone,
@@ -4931,8 +4937,9 @@ main.principal-capa {
 }
 
 .home-antes-aba[aria-selected="true"] {
-  border-color: var(--linha);
+  border-color: var(--brisa);
   background: var(--giz);
+  box-shadow: inset 0 -2px 0 var(--brisa);
   color: var(--tinta);
 }
 
@@ -5424,20 +5431,21 @@ main.principal-capa {
   outline-offset: 2px;
 }
 
-/* O botão "Ver oferta" é neutro em repouso — claro, para o badge escuro da
-   Amazon não se perder ao lado — e assume o azul-frio com texto branco no
-   hover e no foco (6,02:1). A seta à direita é o único ícone. */
+/* O botão "Ver oferta" usa os mesmos estados do botão primário (Fase 16):
+   azul-petróleo com texto branco em repouso; ciano com tinta escura no hover
+   e no foco; ciano ativo no pressed. A seta à direita acompanha a cor do texto.
+   O cartão esmaecido do carrossel da home volta ao tom neutro. */
 .cartao-aparelho-oferta-cta {
   display: inline-flex;
   align-items: center;
   gap: var(--esp-2);
   min-height: 36px;
   padding-inline: var(--esp-3);
-  border: 1px solid color-mix(in srgb, var(--tinta) 28%, var(--linha));
+  border: 1px solid var(--azul-frio);
   border-radius: var(--raio-md);
-  background: var(--giz);
+  background: var(--azul-frio);
   box-shadow: 0 1px 0 rgb(8 42 69 / 6%);
-  color: var(--tinta);
+  color: var(--giz);
   font-family: var(--fonte-interface);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -5452,9 +5460,15 @@ main.principal-capa {
 
 .cartao-aparelho-oferta-cta:hover,
 .cartao-aparelho-oferta-cta:focus-visible {
-  border-color: var(--azul-frio);
-  background: var(--azul-frio);
-  color: #fff;
+  border-color: var(--brisa);
+  background: var(--brisa);
+  color: var(--brisa-tinta);
+}
+
+.cartao-aparelho-oferta-cta:active {
+  border-color: var(--brisa-ativa);
+  background: var(--brisa-ativa);
+  color: var(--brisa-tinta);
 }
 
 .cartao-aparelho-oferta-cta:focus-visible {
@@ -5466,13 +5480,14 @@ main.principal-capa {
   flex: none;
   width: 18px;
   height: 18px;
-  color: var(--azul-frio);
+  color: var(--giz);
   transition: color var(--mov-hover) var(--curva);
 }
 
 .cartao-aparelho-oferta-cta:hover .cartao-aparelho-oferta-icone,
-.cartao-aparelho-oferta-cta:focus-visible .cartao-aparelho-oferta-icone {
-  color: #fff;
+.cartao-aparelho-oferta-cta:focus-visible .cartao-aparelho-oferta-icone,
+.cartao-aparelho-oferta-cta:active .cartao-aparelho-oferta-icone {
+  color: var(--brisa-tinta);
 }
 
 /* O cartão denso do catálogo (ticket 130) usa a mesma estrutura com alvos,
@@ -6108,9 +6123,10 @@ main.principal-capa {
     color var(--mov-hover) var(--curva);
 }
 
-.botao-primario:hover {
-  background: var(--azul-frio-hover);
-  color: var(--giz);
+.botao-primario:hover,
+.botao-primario:focus-visible {
+  background: var(--brisa);
+  color: var(--brisa-tinta);
 }
 
 .botao-primario:disabled {

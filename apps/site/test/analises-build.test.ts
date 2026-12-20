@@ -1554,7 +1554,8 @@ function conferirAparelhosEmDestaque(
   const regraAcao = regraCss(css, ".cartao-aparelho-acao:hover").join(";");
   expect(regraAcao).not.toContain("var(--papel)");
   // A faixa da Oferta V1 tem hairline no topo, badge à esquerda e botão à
-  // direita; o botão fica azul-frio com texto branco no hover e no foco.
+  // direita; o botão usa os estados do primário (Fase 16): azul-petróleo em
+  // repouso, ciano no hover/foco e ciano ativo no pressed.
   conterDeclaracoes(css, ".cartao-aparelho-oferta", [
     "justify-content:space-between",
     "border-top:1px solid var(--linha)",
@@ -1569,8 +1570,9 @@ function conferirAparelhosEmDestaque(
     "border-radius:var(--raio-sm)",
   ]);
   conterDeclaracoes(css, ".cartao-aparelho-oferta-cta", [
-    "background:var(--giz)",
-    "color:var(--tinta)",
+    "border:1px solid var(--azul-frio)",
+    "background:var(--azul-frio)",
+    "color:var(--giz)",
     "font-size:.8125rem",
     "font-weight:600",
     "min-height:36px",
@@ -1581,14 +1583,20 @@ function conferirAparelhosEmDestaque(
     css,
     ".cartao-aparelho-oferta-cta:hover,.cartao-aparelho-oferta-cta:focus-visible",
     [
-      "background:var(--azul-frio)",
-      "border-color:var(--azul-frio)",
-      "color:#fff",
+      "background:var(--brisa)",
+      "border-color:var(--brisa)",
+      "color:var(--brisa-tinta)",
     ],
   );
+  conterDeclaracoes(css, ".cartao-aparelho-oferta-cta:active", [
+    "background:var(--brisa-ativa)",
+    "border-color:var(--brisa-ativa)",
+    "color:var(--brisa-tinta)",
+  ]);
   conterDeclaracoes(css, ".cartao-aparelho-oferta-icone", [
     "width:18px",
     "height:18px",
+    "color:var(--giz)",
   ]);
   conterDeclaracoes(css, ".cartao-aparelho-oferta-loja .loja-logo", [
     "height:20px",

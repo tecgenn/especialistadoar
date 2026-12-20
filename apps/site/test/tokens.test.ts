@@ -550,9 +550,11 @@ describe("reset e base", () => {
 
   it("pinta a seleção com o ciano lavado e a tinta, não com o ciano cheio", () => {
     const bloco = /::selection\s*{[^}]*}/.exec(baseCss)?.[0];
-    expect(bloco).toContain("background: var(--foco-lavado)");
+    expect(bloco).toContain(
+      "background: color-mix(in srgb, var(--brisa) 28%, var(--giz))",
+    );
     expect(bloco).toContain("color: var(--tinta)");
-    expect(bloco).not.toContain("background: var(--foco)");
+    expect(bloco).not.toContain("background: var(--brisa)");
   });
 
   it("não usa a serifa em navegação, tabela nem campo", () => {
