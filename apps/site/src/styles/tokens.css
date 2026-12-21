@@ -11,65 +11,78 @@
   color-scheme: light;
 
   /* --- Cor: primitivas ------------------------------------------------ */
-  --tinta: #0a1f22;
+  --tinta: #0f172a;
 
   /* Petróleo (legado): mantidos como dado histórico; não são mais a cor de ação primária. */
   --petroleo: #123f45;
   --petroleo-profundo: #0b2c30;
 
-  /* Giz e papel: branco quase puro e neutro, sem viés mineral esverdeado. */
-  --giz: #fdfdfb;
-  --papel: #f8f8f7;
-  --mineral: #ececeb;
-  --linha: #d5d8d5;
-  --linha-escura: #24454a;
+  /* Giz e papel (Fase 16 — identidade Brisa Azul no ticket 147): claros e frios, sem viés verde. */
+  --giz: #ffffff;
+  --papel: #f5f8fa;
+  --mineral: #eaf0f5;
+  --linha: #d6e0e8;
+  --linha-escura: #1f495e;
 
-  --grafite: #4b5d5f;
-  --mudo: #5f6f70;
-  /* Texto secundário sobre superfície escura. #9fb0ae dava 4,1:1 sobre
-     --azul-frio-escuro (rodapé); este tom, derivado da família azul-frio, dá 4,9:1
-     e não lê como cinza lavado sobre o fundo colorido. */
-  --mudo-escuro: #a9c0c6;
+  --grafite: #475569;
+  --mudo: #5b6b7c;
+  /* Texto secundário sobre superfície escura: AA sobre --tinta e sobre
+     --azul-frio-escuro (rodapé). */
+  --mudo-escuro: #b9ccd6;
 
-  /* Acento de interação e de dado analisado (ticket 102): ciano frio da
-     família do azul-frio. `--foco` é gráfico (3,8:1 sobre giz/papel, mínimo
-     para contorno e sublinhado); como texto, usar `--foco-texto` (5,8:1). */
-  --foco: #0f8fa8;
-  --foco-texto: #0b6f83;
+  /* Acento de interação e de dado analisado (Brisa Azul, ticket 147):
+     azul-céu `#38bdf8` com tinta `#082f49` sobre ele. `--foco` segue sendo
+     o contorno gráfico (5,0:1 sobre giz/papel, acima do mínimo de 3:1 para
+     contorno e sublinhado); como texto, usar `--foco-texto` (5,8:1). No
+     cabeçalho escuro, o foco sobe para `--foco-sobre-escuro`. */
+  --foco: #0e7490;
+  --foco-texto: #0b6b80;
   --foco-lavado: color-mix(in srgb, var(--foco) 18%, var(--giz));
+  --foco-sobre-escuro: #67e8f9;
   /* O lavado sobre campo escuro é translúcido: um ciano misturado com giz
      viraria um retângulo claro no campo da capa (ticket 111). */
-  --foco-lavado-escuro: color-mix(in srgb, var(--foco) 22%, transparent);
+  --foco-lavado-escuro: color-mix(in srgb, var(--brisa) 18%, transparent);
 
-  /* Campo escuro e marfim (tickets 111 e 113; paleta "brisa fria" de
-     2026-12-02): o chão da capa da home é um azul de ar profundo, frio mas
-     claramente azul, e não o petróleo esverdeado. A atmosfera completa — curvas
-     de ar, luz e grão — vive no hero do #113. O âmbar de sol foi aposentado: o
-     acento é a brisa, que só aparece como preenchimento/borda no campo ou como
-     fundo de chip com a tinta por cima, nunca como texto sobre giz. */
-  --profundo: #082a45;
+  /* Campo escuro e marfim (Fase 16; cores da Brisa Azul no ticket 147): azul
+     profundo, chão do hero, do cabeçalho e do rodapé. O acento é o azul-céu
+     `--brisa` com `--brisa-tinta` como texto escuro por cima; `--brisa-clara`
+     abre o gradiente do logotipo. */
+  --profundo: #082f49;
   --profundo-2: #0f3d5c;
-  --brisa: #9fe3d8;
+  --brisa: #38bdf8;
+  --brisa-tinta: #082f49;
+  --brisa-clara: #7dd3fc;
   --brisa-lavado: color-mix(in srgb, var(--brisa) 16%, transparent);
-  --veu-frio: color-mix(in srgb, #d9f6f1 22%, transparent);
+
+  /* Seleção azul-gelo (ticket 147): fundo, borda, hover e pressed dos
+     controles selecionados e dos estados de hover/foco/ativo dos botões. */
+  --selecao-fundo: #e0f2fe;
+  --selecao-borda: #0284c7;
+  --selecao-hover: #f0f9ff;
+  --selecao-ativa: #bae6fd;
+  --veu-frio: color-mix(in srgb, var(--foco-sobre-escuro) 22%, transparent);
   --ar-linha: color-mix(in srgb, var(--brisa) 18%, transparent);
   --ar-linha-forte: color-mix(in srgb, var(--brisa) 38%, transparent);
-  --marfim: #f4f1e9;
+  --marfim: #f8fafc;
 
-  /* Azul-frio / gelo: família primária do sistema "instrumento de climatização".
-     Base: #0E6B8A — azul frio puro, sem viés esverdeado, AA sobre giz/papel.
-     Estados derivados para hover, active, texto e fundo lavado (chips/badges). */
-  --azul-frio: #0e6b8a;
-  --azul-frio-hover: #1579a0;
-  --azul-frio-ativo: #0b5a73;
-  --azul-frio-texto: #0e6b8a;
+  /* Cabeçalho sempre escuro: item em repouso e ativo em hover. */
+  --cabecalho-texto: #cbd5e1;
+  --cabecalho-ativo-hover: #164e63;
+
+  /* Azul-petróleo: ação primária da paleta Brisa Azul. O repouso do botão
+     primário fica aqui; hover/foco e ativo usam a família `--selecao-*`.
+     Estes valores cobrem bordas, estados auxiliares e textos. */
+  --azul-frio: #0f3d5c;
+  --azul-frio-hover: #1a5878;
+  --azul-frio-ativo: #0a2e45;
+  --azul-frio-texto: #0f4c64;
   --azul-frio-lavado: color-mix(in srgb, var(--azul-frio) 8%, var(--giz));
-  --azul-frio-escuro: #084d66;
+  --azul-frio-escuro: #082f49;
 
   /* Frio: estado informativo (ex.: aviso-frio), não é cor de ação. */
-  --frio: #2f7f8c;
-  --frio-texto: #1d5b66;
-  --frio-lavado: #e3eff0;
+  --frio: #1d6a82;
+  --frio-texto: #1d5b70;
+  --frio-lavado: #e5f2f6;
 
   /* Classe energética: paleta curada de filtros.json. O lavado a 10% é o
      fundo da etiqueta; a variante forte (65% da cor + 35% de tinta) é a borda
@@ -99,8 +112,9 @@
   --fonte-interface:
     "Schibsted Grotesk Variable", "Grotesca Fallback", system-ui, sans-serif;
   --fonte-leitura: "Source Serif 4 Variable", "Serifa Fallback", Georgia, serif;
-  /* A assinatura da marca é a grotesca da interface (ticket 111): não há
-     família extra nem face de fallback dedicada para o nome. */
+  /* A assinatura da marca tem voz própria (Fase 16): Manrope 700 num subset
+     com o texto do título. A grotesca da interface é o fallback imediato. */
+  --fonte-marca: "Manrope", var(--fonte-interface);
   --fonte-mono:
     "Azeret Mono Variable", "Mono Fallback", ui-monospace, SFMono-Regular,
     Menlo, monospace;
@@ -156,7 +170,7 @@
   --raio-lg: 14px;
 
   /* --- Elevação: quase plana; sobreposição e o console do hero ----------- */
-  --sombra-sobreposicao: 0 1px 0 var(--linha), 0 16px 40px rgb(10 31 34 / 0.1);
+  --sombra-sobreposicao: 0 1px 0 var(--linha), 0 16px 40px rgb(8 47 73 / 0.16);
   /* O console é a única superfície clara dentro do campo escuro do hero; a
      sombra nasce do contraste com o fundo, não decora o painel. */
   --sombra-console:

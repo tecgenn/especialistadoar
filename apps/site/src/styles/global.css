@@ -28,6 +28,12 @@ body[data-largura="ampla"] .shell {
   max-width: none;
 }
 
+/* A página ampla (catálogo) dispensa o teto só no conteúdo: o cabeçalho
+   mantém a largura do shell em todas as rotas. */
+body[data-largura="ampla"] .site-header .site-header-inner {
+  max-width: var(--largura-shell);
+}
+
 main {
   padding-block: var(--esp-6) var(--esp-9);
 }
@@ -70,47 +76,21 @@ main.principal-capa {
   transform: translateY(0);
 }
 
-/* --- Cabeçalho global (ticket 111) -------------------------------------
-   O cabeçalho gruda em todas as rotas, na altura de sempre (64/72 px). A
-   troca de estado é de cor, nunca de altura, e não usa backdrop-filter: a
-   capa começa transparente sobre a banda profunda e vira barra sólida em giz
-   com hairline a partir de 24 px de rolagem. */
+/* --- Cabeçalho global (Fase 16) -----------------------------------------
+   O cabeçalho gruda em todas as rotas, na altura de sempre (64/72 px), e é
+   sempre escuro (`--profundo`) com linha inferior ciano translúcida. Não há
+   estado transparente nem troca de cor ao rolar; não usa backdrop-filter. */
 .site-header {
   position: sticky;
   top: 0;
   z-index: var(--z-cabecalho);
-  background: var(--giz);
-  border-bottom: 1px solid var(--linha);
-  color: var(--tinta);
-  transition:
-    background-color var(--mov-hover) var(--curva),
-    border-color var(--mov-hover) var(--curva),
-    color var(--mov-hover) var(--curva);
-}
-
-/* A banda profunda é pintada dentro do próprio cabeçalho (`::before`), não
-   como elemento separado: assim ela viaja com a barra e não deixa uma tira
-   de papel entre ela e a página. Sem o atributo `data-capa-visivel` — isto é,
-   sem JavaScript — ela fica em opacidade zero e o cabeçalho nasce sólido. */
-html[data-capa="sim"] .site-header::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
   background: var(--profundo);
-  opacity: 0;
-  transition: opacity var(--mov-hover) var(--curva);
-}
-
-html[data-capa="sim"][data-capa-visivel="sim"] .site-header::before {
-  opacity: 1;
-}
-
-/* Na capa o cabeçalho é transparente: quem dá o fundo é a banda. */
-html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
-  background: transparent;
-  border-bottom-color: transparent;
+  border-bottom: 1px solid color-mix(in srgb, var(--brisa) 30%, transparent);
   color: var(--marfim);
+}
+
+.site-header :focus-visible {
+  outline-color: var(--foco-sobre-escuro);
 }
 
 .site-header-inner {
@@ -126,21 +106,32 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   align-items: center;
   gap: var(--esp-3);
   flex-shrink: 0;
-  /* A cor vem do cabeçalho: na capa ela é marfim, nas demais rotas é tinta. */
   color: inherit;
   text-decoration: none;
   white-space: nowrap;
 }
 
-/* O nome da marca usa a mesma grotesca da interface (Schibsted), já
-   carregada e usada no H1 da home: moderna, legível e com peso suficiente
-   para funcionar como assinatura no cabeçalho sem competir com o H1. */
+.marca-logo-svg {
+  display: block;
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+
+/* A assinatura da marca tem voz própria (Manrope 700, Fase 16), com a
+   grotesca da interface como fallback; "do Ar" usa o ciano do logotipo. */
 .marca-nome {
-  font-family: var(--fonte-interface);
+  font-family: var(--fonte-marca);
   font-size: 1.25rem;
-  font-weight: var(--peso-semi);
+  font-weight: var(--peso-forte);
   letter-spacing: var(--tracking-apertado);
   line-height: 1.1;
+  white-space: nowrap;
+}
+
+.marca-do-ar {
+  color: var(--brisa);
+  font: inherit;
 }
 
 /* --- Navegação (ticket 112) ---------------------------------------------
@@ -165,8 +156,8 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   margin: 0;
 }
 
-/* Ícone de 18 px + rótulo. O `padding-inline` de 4 px e o `gap` de 16 px da
-   lista devolvem os 24 px de respiro que a faixa tinha sem ícone. */
+/* Ícone de 18 px + rótulo. O hover preenche o item de ciano com tinta escura;
+   o ativo usa lavado ciano, barra inferior de 2 px e ícone ciano. */
 .menu-secoes a {
   display: inline-flex;
   align-items: center;
@@ -174,7 +165,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   min-height: var(--altura-cabecalho);
   padding-inline: var(--esp-2);
   box-shadow: inset 0 -2px 0 transparent;
-  color: var(--grafite);
+  color: var(--cabecalho-texto);
   font-weight: var(--peso-medio);
   text-decoration: none;
   white-space: nowrap;
@@ -185,14 +176,24 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .menu-secoes a:hover {
-  color: var(--tinta);
+  background: var(--brisa);
+  box-shadow: none;
+  color: var(--brisa-tinta);
 }
 
-/* O item ativo tem barra ciano de 2 px e fundo lavado — nunca um pill. */
 .menu-secoes a[aria-current="page"] {
-  background: var(--foco-lavado);
-  box-shadow: inset 0 -2px 0 var(--foco);
-  color: var(--tinta);
+  background: color-mix(in srgb, var(--brisa) 14%, transparent);
+  box-shadow: inset 0 -2px 0 var(--brisa);
+  color: var(--marfim);
+}
+
+.menu-secoes a[aria-current="page"] .icone {
+  color: var(--brisa);
+}
+
+.menu-secoes a[aria-current="page"]:hover {
+  background: var(--cabecalho-ativo-hover);
+  color: var(--marfim);
 }
 
 /* O botão de menu, o link de busca e a linha institucional pertencem ao
@@ -201,31 +202,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 .menu-busca,
 .menu-institucional {
   display: none;
-}
-
-/* Na capa o texto claro do campo é o marfim; o secundário é o mudo escuro,
-   que é AA sobre o fundo profundo. O foco também vira marfim. Só vale na
-   fileira horizontal: o painel do celular é giz sólido, com tinta e foco
-   ciano. */
-@media (min-width: 56.25rem) {
-  html[data-capa="sim"][data-capa-visivel="sim"] .menu-secoes a {
-    color: var(--mudo-escuro);
-  }
-
-  html[data-capa="sim"][data-capa-visivel="sim"] .menu-secoes a:hover {
-    color: var(--marfim);
-  }
-
-  html[data-capa="sim"][data-capa-visivel="sim"]
-    .menu-secoes
-    a[aria-current="page"] {
-    background: var(--foco-lavado-escuro);
-    color: var(--marfim);
-  }
-
-  html[data-capa="sim"][data-capa-visivel="sim"] .site-header :focus-visible {
-    outline-color: var(--marfim);
-  }
 }
 
 /* --- Menu do celular (ticket 112) ---------------------------------------
@@ -245,6 +221,17 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     min-height: var(--altura-cabecalho);
   }
 
+  /* O logotipo novo não cabe a 36 px com o botão de menu em 320 px: 30 px e
+     o título fluido até o tamanho do desktop mantêm a fileira sem rolar. */
+  .marca-logo-svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .marca-nome {
+    font-size: clamp(1.12rem, 5vw, 1.25rem);
+  }
+
   html[data-menu="js"] .menu-botao {
     display: inline-flex;
     align-items: center;
@@ -252,7 +239,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     width: 44px;
     height: 44px;
     padding: 0;
-    border: 1px solid var(--linha);
+    border: 1px solid color-mix(in srgb, var(--brisa) 30%, transparent);
     border-radius: var(--raio-xs);
     background: transparent;
     color: inherit;
@@ -260,7 +247,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   }
 
   .menu-botao:hover {
-    border-color: currentColor;
+    border-color: var(--foco-sobre-escuro);
   }
 
   /* O glifo alterna entre os três traços e o X pelo estado; o nome acessível
@@ -277,12 +264,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     display: none;
   }
 
-  /* Sobre a banda profunda da capa o contorno ciano some; o botão usa marfim,
-     como o resto da tinta do cabeçalho transparente. */
-  html[data-capa="sim"][data-capa-visivel="sim"] .menu-botao:focus-visible {
-    outline-color: var(--marfim);
-  }
-
   /* Painel em fluxo (sem JavaScript): segunda linha do cabeçalho, estática. */
   .site-nav {
     order: 3;
@@ -291,7 +272,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     flex-direction: column;
     gap: var(--esp-4);
     padding-block: var(--esp-2) var(--esp-4);
-    border-top: 1px solid var(--linha);
+    border-top: 1px solid color-mix(in srgb, var(--brisa) 30%, transparent);
   }
 
   .menu-secoes {
@@ -301,7 +282,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   }
 
   .menu-secoes li + li {
-    border-top: 1px solid var(--linha);
+    border-top: 1px solid color-mix(in srgb, var(--brisa) 30%, transparent);
   }
 
   .menu-secoes a {
@@ -313,6 +294,14 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     white-space: normal;
   }
 
+  .menu-secoes a:hover {
+    box-shadow: none;
+  }
+
+  .menu-secoes a[aria-current="page"] {
+    box-shadow: inset 2px 0 0 var(--brisa);
+  }
+
   .menu-busca {
     display: inline-flex;
     align-items: center;
@@ -320,7 +309,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     gap: var(--esp-3);
     min-height: 56px;
     padding-inline: 0;
-    color: var(--tinta);
+    color: var(--marfim);
     font-size: var(--texto-ui);
     font-weight: var(--peso-medio);
     text-decoration: none;
@@ -328,7 +317,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
   .menu-busca:hover {
     text-decoration: underline;
-    text-decoration-color: var(--foco);
+    text-decoration-color: var(--brisa);
   }
 
   .menu-institucional {
@@ -348,21 +337,21 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: var(--grafite);
+    color: var(--cabecalho-texto);
     font-size: var(--texto-pequeno);
     text-decoration: none;
   }
 
   .menu-institucional a:hover,
   .menu-institucional a[aria-current="page"] {
-    color: var(--tinta);
+    color: var(--marfim);
     text-decoration: underline;
-    text-decoration-color: var(--foco);
+    text-decoration-color: var(--brisa);
   }
 
   /* Com JavaScript o painel sai do fluxo: sobrepõe abaixo do cabeçalho,
-     sólido em giz, com a sombra única das sobreposições. A visibilidade é
-     animada em 120 ms por opacidade, nunca pela altura; sob
+     sólido em azul profundo, com a sombra única das sobreposições. A
+     visibilidade é animada em 120 ms por opacidade, nunca pela altura; sob
      `prefers-reduced-motion` a troca é instantânea (regra global). */
   html[data-menu="js"] .site-nav {
     position: absolute;
@@ -375,10 +364,10 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     overscroll-behavior: contain;
     gap: var(--esp-3);
     padding: var(--esp-3) var(--calha) var(--esp-5);
-    border-top: 0;
-    background: var(--giz);
+    border-top: 1px solid color-mix(in srgb, var(--brisa) 30%, transparent);
+    background: var(--profundo);
     box-shadow: var(--sombra-sobreposicao);
-    color: var(--tinta);
+    color: var(--marfim);
     visibility: hidden;
     opacity: 0;
     transition:
@@ -412,27 +401,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   overflow: clip;
 }
 
-/* Imagem de fundo do rodapé: AVIF primário, WebP fallback.
-   Fica atrás do conteúdo (z-index negativo), cobre a área toda e
-   carrega com `loading="lazy"`: o rodapé está sempre abaixo da dobra. */
-.footer-imagem {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-  overflow: clip;
-  background: var(--azul-frio-escuro);
-}
-
-.footer-imagem img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  display: block;
-}
-
 /* Rodapé (tickets 67, 95 e 100): proveniência, navegação institucional e um
    bloco único de transparência com o leitor. Três colunas no desktop;
    empilhado no celular, com a proveniência primeiro. */
@@ -443,7 +411,8 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .site-footer a:hover {
-  text-decoration-color: var(--foco);
+  color: var(--brisa);
+  text-decoration-color: var(--brisa);
 }
 
 .site-footer-grid {
@@ -648,7 +617,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   outline-offset: 2px;
 }
 
-.consulta button {
+.consulta button:not(.botao) {
   align-self: start;
   min-height: 44px;
   padding: 6px 10px;
@@ -672,14 +641,17 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   color: var(--tinta);
 }
 
-.consulta .botao-pesquisa-avancada:hover {
-  border-color: var(--grafite);
+.consulta .botao-pesquisa-avancada:hover,
+.consulta .botao-pesquisa-avancada:focus-visible {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-hover);
+  color: var(--brisa-tinta);
 }
 
 .consulta .botao-pesquisa-avancada[aria-expanded="true"] {
-  border-color: var(--tinta);
-  background: var(--tinta);
-  color: var(--giz);
+  border-color: var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
 }
 
 .consulta .resumo-vazio {
@@ -876,8 +848,15 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .consulta .chips button:hover {
-  border-color: var(--grafite);
+  border-color: var(--selecao-borda);
+  background: var(--selecao-hover);
   color: var(--tinta);
+}
+
+.consulta .chips button[aria-pressed="true"]:hover {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
 }
 
 /* Ticket 61: os chips quebram linha naturalmente, sem grade de colunas. As seis
@@ -950,8 +929,17 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   white-space: nowrap;
 }
 
-.consulta .linha-ordenacao .ordem-direcao:hover {
-  border-color: var(--grafite);
+.consulta .linha-ordenacao .ordem-direcao:hover,
+.consulta .linha-ordenacao .ordem-direcao:focus-visible {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-hover);
+  color: var(--brisa-tinta);
+}
+
+.consulta .linha-ordenacao .ordem-direcao:active {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
 }
 
 .consulta .campo-marca .chips button,
@@ -972,9 +960,9 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .consulta .chips button[aria-pressed="true"] {
-  background: var(--tinta);
-  border-color: var(--tinta);
-  color: var(--giz);
+  border: 2px solid var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
   font-weight: var(--peso-semi);
 }
 
@@ -3087,14 +3075,22 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   cursor: pointer;
 }
 
-.consulta .mostrar-mais:hover {
-  border-color: var(--grafite);
-  background: var(--papel);
+.consulta .mostrar-mais:hover,
+.consulta .mostrar-mais:focus-visible {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-hover);
+  color: var(--brisa-tinta);
 }
 
 .consulta .mostrar-mais:focus-visible {
   outline: 2px solid var(--foco);
   outline-offset: 2px;
+}
+
+.consulta .mostrar-mais:active {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
 }
 
 .consulta .mostrar-mais-restante {
@@ -3206,22 +3202,10 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   min-height: 44px;
   padding: 0 20px;
   border-radius: var(--raio-xs);
-  background: var(--azul-frio);
-  color: var(--giz);
   font-family: var(--fonte-interface);
   font-size: var(--texto-pequeno);
   font-weight: var(--peso-medio);
   text-decoration: none;
-}
-
-.consulta .mostrar-mais:hover {
-  background: var(--fundo);
-  border-color: var(--primaria);
-}
-
-.consulta .mostrar-mais:focus {
-  outline: 2px solid var(--foco);
-  outline-offset: 2px;
 }
 
 @media (max-width: 40rem) {
@@ -3255,9 +3239,9 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
 .assistente-secao {
   display: grid;
-  gap: var(--esp-4);
+  gap: var(--esp-5);
   min-width: 0;
-  padding-block: var(--esp-5);
+  padding-block: var(--esp-7);
   border-top: 1px solid var(--linha);
 }
 
@@ -3266,12 +3250,24 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   border-top: 0;
 }
 
-.assistente-grupo-numero {
+/* Cabeçalho da etapa (ticket 146): número em tile de 32 px, nome do grupo em
+   mono e status à direita. A cor do nome e o tile mudam com o estado: falta =
+   `--foco`, completo = verde de confiança, opcional = `--mudo`. O status é
+   sempre visível, não só depois da primeira resposta. */
+.assistente-secao-cabecalho {
   display: flex;
-  align-items: baseline;
-  gap: var(--esp-2);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3) var(--esp-5);
+}
+
+.assistente-grupo-numero {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-3);
   margin: 0;
-  color: var(--mudo);
+  color: var(--tinta);
   font-family: var(--fonte-mono);
   font-size: var(--texto-rotulo);
   font-weight: var(--peso-medio);
@@ -3282,7 +3278,71 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .assistente-grupo-indice {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-xs);
+  background: var(--giz);
+  color: var(--azul-frio-texto);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  font-variant-numeric: tabular-nums;
+}
+
+.assistente-grupo-numero[data-grupo-estado="falta"] {
   color: var(--foco-texto);
+}
+
+.assistente-grupo-numero[data-grupo-estado="falta"] .assistente-grupo-indice {
+  border-color: var(--foco);
+  background: var(--foco-lavado);
+  color: var(--foco-texto);
+}
+
+.assistente-grupo-numero[data-grupo-estado="completo"]
+  .assistente-grupo-indice {
+  border-color: var(--classe-a-forte);
+  background: var(--classe-a-lavado);
+  color: var(--classe-a-forte);
+}
+
+.assistente-grupo-numero[data-grupo-estado="opcional"] {
+  color: var(--mudo);
+}
+
+.assistente-grupo-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  margin: 0;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.assistente-grupo-status .icone {
+  width: 14px;
+  height: 14px;
+}
+
+.assistente-grupo-status[data-estado="falta"] {
+  color: var(--foco-texto);
+}
+
+.assistente-grupo-status[data-estado="completo"] {
+  color: var(--classe-a-forte);
+}
+
+.assistente-grupo-status[data-estado="opcional"] {
+  color: var(--mudo);
 }
 
 .assistente-titulo {
@@ -3392,9 +3452,18 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .assistente-cartao:hover {
-    border-color: var(--grafite);
-    background: var(--papel);
+  .assistente-cartao:hover,
+  .assistente-segmento:hover {
+    border-color: var(--selecao-borda);
+    background: var(--selecao-hover);
+  }
+
+  .assistente-cartao[aria-pressed="true"]:hover,
+  .assistente-segmento[aria-pressed="true"]:hover,
+  .assistente-forma[aria-pressed="true"]:hover {
+    border-color: var(--selecao-borda);
+    background: var(--selecao-fundo);
+    color: var(--brisa-tinta);
   }
 
   .assistente-cartao:active {
@@ -3414,11 +3483,17 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   }
 }
 
+/* Selecionado (ticket 147): azul-gelo lavado, texto escuro e borda de 2 px
+   `--selecao-borda`, como os chips de filtro e de sol; o hover mantém o
+   visual de seleção. */
 .assistente-cartao[aria-pressed="true"] {
-  border-color: var(--foco);
-  outline: 2px solid var(--foco);
-  outline-offset: 1px;
-  background: var(--foco-lavado);
+  border: 2px solid var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
+}
+
+.assistente-cartao[aria-pressed="true"] .assistente-cartao-icone {
+  color: var(--brisa-tinta);
 }
 
 .assistente-cartao-icone {
@@ -3514,19 +3589,10 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     border-color var(--mov-hover) var(--curva);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .assistente-segmento:hover {
-    border-color: var(--grafite);
-    background: var(--papel);
-  }
-}
-
 .assistente-segmento[aria-pressed="true"] {
-  border-color: var(--foco);
-  outline: 2px solid var(--foco);
-  outline-offset: 1px;
-  background: var(--foco-lavado);
-  color: var(--tinta);
+  border: 2px solid var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
 }
 
 .assistente-formas {
@@ -3547,9 +3613,9 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .assistente-forma[aria-pressed="true"] {
-  border-color: var(--foco);
-  outline: 2px solid var(--foco);
-  outline-offset: 1px;
+  border: 2px solid var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
 }
 
 .assistente-campos {
@@ -4121,10 +4187,9 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   opacity: 0.16;
 }
 
-/* Imagem de fundo do hero (ticket 113): AVIF primário, WebP fallback,
-   desktop acima de 1023 px e mobile abaixo. Fica atrás das camadas
-   decorativas (luz, curvas e grão) que seguem no HTML. Carrega imediatamente
-   — é acima da dobra, nunca lazy. */
+/* Imagem de fundo do hero (ticket 113; desktop-only desde o ticket 147):
+   AVIF primário, WebP fallback, só a partir de 64 rem. No celular o hero
+   fica só com a cor sólida do campo, sem baixar imagem. */
 .home-hero-imagem {
   position: absolute;
   inset: 0;
@@ -4140,6 +4205,37 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   object-fit: cover;
   object-position: center;
   display: block;
+}
+
+@media (max-width: 63.999rem) {
+  .home-hero-imagem {
+    display: none;
+  }
+}
+
+/* Gradiente escuro sobre a imagem (ticket 147): à esquerda no desktop e
+   vertical no celular, para o texto ficar legível sobre qualquer foto. */
+.home-hero-veu {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(8, 47, 73, 0.88) 0%,
+    rgba(8, 47, 73, 0.64) 34%,
+    rgba(8, 47, 73, 0.12) 62%,
+    rgba(8, 47, 73, 0) 100%
+  );
+}
+
+@media (max-width: 63.999rem) {
+  .home-hero-veu {
+    background: linear-gradient(
+      180deg,
+      rgba(8, 47, 73, 0.62) 0%,
+      rgba(8, 47, 73, 0.34) 48%,
+      rgba(8, 47, 73, 0.66) 100%
+    );
+  }
 }
 
 .home-hero-grade {
@@ -4196,15 +4292,6 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   display: inline;
 }
 
-/* Em 320 px a palavra mais longa do título precisa caber sem overflow: abaixo
-   de 22 rem o display desce para o token de manchete em vez de criar rolagem
-   horizontal (ou de cair no tamanho herdado do corpo). */
-@media (max-width: 22rem) {
-  .home-titulo {
-    font-size: var(--texto-manchete);
-  }
-}
-
 .home-hero-lead {
   max-width: 52ch;
   margin: 0;
@@ -4212,6 +4299,32 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   font-family: var(--fonte-leitura);
   font-size: var(--texto-bloco);
   line-height: var(--entrelinha-corpo);
+}
+
+/* No celular o simulador precisa aparecer o quanto antes na primeira tela:
+   o título e o lead descem de escala sem perder a leitura, e o respiro
+   vertical do hero encolhe para o console subir. */
+@media (max-width: 63.999rem) {
+  .home-hero {
+    padding-block: var(--esp-6) var(--esp-8);
+  }
+
+  .home-titulo {
+    font-size: clamp(1.75rem, 5.5vw, 2.25rem);
+  }
+
+  .home-hero-lead {
+    font-size: 1rem;
+    line-height: var(--entrelinha-pequena);
+  }
+
+  .home-hero-texto {
+    gap: var(--esp-3);
+  }
+
+  .home-hero-grade {
+    gap: var(--esp-5);
+  }
 }
 
 /* A prova de confiança: ícone discreto de escudo com check ao lado do texto.
@@ -4457,18 +4570,20 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   background: var(--brisa);
 }
 
-/* Valor numa pílula azul-frio, texto branco em mono tabular. O texto é o
-   de hoje (o mesmo `formatarNumero` e a mesma unidade), só muda de forma. */
+/* Valor numa pílula azul-céu, texto em `--brisa-tinta` e mono tabular (Brisa
+   Azul, ticket 147). O texto é o de hoje (o mesmo `formatarNumero` e a mesma
+   unidade), só muda de forma. */
 .hero-area-valor-pilula {
   display: inline-flex;
   align-items: center;
   min-height: 28px;
   padding: 0 10px;
   border-radius: 6px;
-  background: var(--azul-frio);
-  color: var(--giz);
+  background: var(--brisa);
+  color: var(--brisa-tinta);
   font-family: var(--fonte-mono);
   font-size: var(--texto-pequeno);
+  font-weight: var(--peso-semi);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   white-space: nowrap;
@@ -4513,21 +4628,25 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     border-color 120ms var(--curva);
 }
 
-/* O selecionado é preenchimento de brisa com tinta por cima (11,7:1). A
-   brisa nunca aparece como texto sobre giz. */
+/* Seleção azul-gelo (ticket 147): fundo, borda de 2 px e texto escuro; o
+   hover do não selecionado antecipa a borda e o fundo claros. */
 .hero-sol-opcao[aria-pressed="true"] {
-  border-color: var(--brisa);
-  background: var(--brisa);
-  color: var(--tinta);
+  border: 2px solid var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
+  font-weight: var(--peso-semi);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .hero-sol-opcao:hover {
-    border-color: var(--azul-frio);
+    border-color: var(--selecao-borda);
+    background: var(--selecao-hover);
   }
 
   .hero-sol-opcao[aria-pressed="true"]:hover {
-    border-color: var(--brisa);
+    border-color: var(--selecao-borda);
+    background: var(--selecao-fundo);
+    color: var(--brisa-tinta);
   }
 }
 
@@ -4808,23 +4927,42 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   }
 
   .home-hero-cartao--esmaecido .cartao-aparelho-oferta-cta {
+    border-color: color-mix(in srgb, var(--tinta) 28%, var(--linha));
     background: var(--mineral);
+    box-shadow: 0 1px 0 rgb(8 42 69 / 6%);
+    color: var(--tinta);
   }
 
   .home-hero-cartao--esmaecido .cartao-aparelho-oferta-cta:hover,
-  .home-hero-cartao--esmaecido .cartao-aparelho-oferta-cta:focus-visible {
+  .home-hero-cartao--esmaecido .cartao-aparelho-oferta-cta:focus-visible,
+  .home-hero-cartao--esmaecido .cartao-aparelho-oferta-cta:active {
     border-color: var(--linha);
+    background: var(--mineral);
+    box-shadow: 0 1px 0 rgb(8 42 69 / 6%);
+    color: var(--tinta);
+  }
+
+  .home-hero-cartao--esmaecido .cartao-aparelho-acao:hover,
+  .home-hero-cartao--esmaecido .cartao-aparelho-acao:focus-visible,
+  .home-hero-cartao--esmaecido .cartao-aparelho-acao:active {
+    border-color: color-mix(in srgb, var(--tinta) 28%, var(--linha));
     background: var(--mineral);
     color: var(--tinta);
   }
 
+  .home-hero-cartao--esmaecido .cartao-aparelho-oferta-icone,
   .home-hero-cartao--esmaecido
     .cartao-aparelho-oferta-cta:hover
     .cartao-aparelho-oferta-icone,
   .home-hero-cartao--esmaecido
     .cartao-aparelho-oferta-cta:focus-visible
+    .cartao-aparelho-oferta-icone,
+  .home-hero-cartao--esmaecido
+    .cartao-aparelho-oferta-cta:active
     .cartao-aparelho-oferta-icone {
-    color: var(--azul-frio);
+    /* Neutra como o texto do CTA esmaecido (ticket 143): a seta só ganha a
+       cor do estado no cartão ativo. */
+    color: var(--tinta);
   }
 
   /* Duas linhas fixas, cada uma num mask próprio: o título sobe de baixo do
@@ -4941,8 +5079,9 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 }
 
 .home-antes-aba[aria-selected="true"] {
-  border-color: var(--linha);
+  border-color: var(--brisa);
   background: var(--giz);
+  box-shadow: inset 0 -2px 0 var(--brisa);
   color: var(--tinta);
 }
 
@@ -5064,14 +5203,25 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   white-space: nowrap;
   cursor: pointer;
   transition:
+    background-color var(--mov-hover) var(--curva),
     border-color var(--mov-hover) var(--curva),
     color var(--mov-hover) var(--curva);
 }
 
-.home-destaques-chip:hover,
-.home-destaques-chip[aria-pressed="true"] {
-  border-color: var(--tinta);
+.home-destaques-chip:hover {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-hover);
   color: var(--tinta);
+}
+
+/* Seleção azul-gelo (ticket 147): fundo, borda de 2 px, texto escuro e peso
+   reforçado, como o chip de sol do simulador. Vale depois do hover para o
+   preenchimento não piscar ao passar o ponteiro sobre o próprio chip. */
+.home-destaques-chip[aria-pressed="true"] {
+  border: 2px solid var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
+  font-weight: var(--peso-semi);
 }
 
 .home-destaques-chip:focus-visible {
@@ -5372,9 +5522,17 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
     background-color var(--mov-hover) var(--curva);
 }
 
-.cartao-aparelho-acao:hover {
-  border-color: var(--tinta);
-  background: var(--mineral);
+.cartao-aparelho-acao:hover,
+.cartao-aparelho-acao:focus-visible {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-hover);
+  color: var(--brisa-tinta);
+}
+
+.cartao-aparelho-acao:active {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
 }
 
 .cartao-aparelho-acao:focus-visible {
@@ -5434,20 +5592,22 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   outline-offset: 2px;
 }
 
-/* O botão "Ver oferta" é neutro em repouso — claro, para o badge escuro da
-   Amazon não se perder ao lado — e assume o azul-frio com texto branco no
-   hover e no foco (6,02:1). A seta à direita é o único ícone. */
+/* O botão "Ver oferta" usa os mesmos estados do botão primário (Unificado 3,
+   ticket 147): azul-petróleo com texto branco em repouso; no hover/foco vira
+   o chip selecionado (fundo azul-gelo, borda visual de 2 px e texto escuro);
+   no pressed, `--selecao-ativa`. A seta acompanha a cor do texto. O cartão
+   esmaecido da home volta ao tom neutro. */
 .cartao-aparelho-oferta-cta {
   display: inline-flex;
   align-items: center;
   gap: var(--esp-2);
   min-height: 36px;
   padding-inline: var(--esp-3);
-  border: 1px solid color-mix(in srgb, var(--tinta) 28%, var(--linha));
+  border: 1px solid var(--azul-frio);
   border-radius: var(--raio-md);
-  background: var(--giz);
+  background: var(--azul-frio);
   box-shadow: 0 1px 0 rgb(8 42 69 / 6%);
-  color: var(--tinta);
+  color: var(--giz);
   font-family: var(--fonte-interface);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -5462,9 +5622,17 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
 
 .cartao-aparelho-oferta-cta:hover,
 .cartao-aparelho-oferta-cta:focus-visible {
-  border-color: var(--azul-frio);
-  background: var(--azul-frio);
-  color: #fff;
+  border-color: var(--selecao-borda);
+  background: var(--selecao-fundo);
+  box-shadow: inset 0 0 0 1px var(--selecao-borda);
+  color: var(--brisa-tinta);
+}
+
+.cartao-aparelho-oferta-cta:active {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-ativa);
+  box-shadow: inset 0 0 0 1px var(--selecao-borda);
+  color: var(--brisa-tinta);
 }
 
 .cartao-aparelho-oferta-cta:focus-visible {
@@ -5476,13 +5644,14 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   flex: none;
   width: 18px;
   height: 18px;
-  color: var(--azul-frio);
+  color: var(--giz);
   transition: color var(--mov-hover) var(--curva);
 }
 
 .cartao-aparelho-oferta-cta:hover .cartao-aparelho-oferta-icone,
-.cartao-aparelho-oferta-cta:focus-visible .cartao-aparelho-oferta-icone {
-  color: #fff;
+.cartao-aparelho-oferta-cta:focus-visible .cartao-aparelho-oferta-icone,
+.cartao-aparelho-oferta-cta:active .cartao-aparelho-oferta-icone {
+  color: var(--brisa-tinta);
 }
 
 /* O cartão denso do catálogo (ticket 130) usa a mesma estrutura com alvos,
@@ -6102,7 +6271,7 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   width: 100%;
   min-height: 44px;
   padding: var(--esp-3) var(--esp-5);
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--raio-xs);
   background: var(--azul-frio);
   color: var(--giz);
@@ -6115,13 +6284,12 @@ html[data-capa="sim"][data-capa-visivel="sim"] .site-header {
   transition:
     background-color var(--mov-hover) var(--curva),
     border-color var(--mov-hover) var(--curva),
+    box-shadow var(--mov-hover) var(--curva),
     color var(--mov-hover) var(--curva);
 }
 
-.botao-primario:hover {
-  background: var(--azul-frio-hover);
-  color: var(--giz);
-}
+/* O hover/foco do primário mora em primitivos.css (importado acima): uma
+   regra só, sem cópia aqui. */
 
 .botao-primario:disabled {
   background: var(--mudo);

@@ -1,0 +1,1561 @@
+<!doctype html>
+<html lang="pt-BR" data-variant="A">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Protótipo de cores — Especialista do Ar</title>
+    <!--
+      PROTÓTIPO DESCARTÁVEL — não faz parte do build do site.
+      Pergunta: qual direção de paleta o site deve seguir depois da Fase 16?
+      Três variantes (A atual, B recomendada, C alternativa), trocadas por
+      ?variant=A|B|C e pela barra flutuante inferior. O HTML imita a home real
+      (cabeçalho, hero, console, cartão, destaque, FAQ e rodapé) e usa a imagem
+      real do hero e do rodapé para simular o efeito de véu azul.
+      Rodar: python3 -m http.server 4400 (nesta pasta)
+    -->
+    <style>
+      @font-face {
+        font-family: "Schibsted Grotesk Variable";
+        src: url("fonts/schibsted-grotesk-latin-wght-normal.woff2") format("woff2-variations");
+        font-weight: 400 900;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Source Serif 4 Variable";
+        src: url("fonts/source-serif-4-latin-wght-normal.woff2") format("woff2-variations");
+        font-weight: 400 700;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Azeret Mono Variable";
+        src: url("fonts/azeret-mono-latin-wght-normal.woff2") format("woff2-variations");
+        font-weight: 400 700;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Manrope";
+        src: url("fonts/manrope.woff2") format("woff2");
+        font-weight: 700;
+        font-display: swap;
+      }
+
+      /* ---------- Variante A — Ciano Profundo (atual) ---------- */
+      html[data-variant="A"] {
+        --page: #f5f8fa;
+        --surface: #ffffff;
+        --panel: #f5f8fa;
+        --hair: #d6e0e8;
+        --ink: #0f172a;
+        --graphite: #475569;
+        --muted: #5b6b7c;
+        --deep: #082f49;
+        --deep-2: #0f3d5c;
+        --action: #0f3d5c;
+        --action-hover: #22d3ee;
+        --action-hover-ink: #083344;
+        --action-active: #06b6d4;
+        --accent: #22d3ee;
+        --accent-ink: #083344;
+        --focus: #0e7490;
+        --link: #0f4c64;
+        --header-ink: #cbd5e1;
+        --header-active-bg: rgba(34, 211, 238, 0.14);
+        --header-active-hover: #164e63;
+        --header-active-ink: #f8fafc;
+        --muted-dark: #b9ccd6;
+        --logo-1: #67e8f9;
+        --logo-2: #22d3ee;
+        --sel-bg: #22d3ee;
+        --sel-ink: #083344;
+        --sel-border: transparent;
+        --sel-ring: #0e7490;
+        --hero-tint: none;
+        --hero-left: linear-gradient(90deg, rgba(8, 47, 73, 0) 0%, rgba(8, 47, 73, 0) 100%);
+        --footer-tint: none;
+        --footer-bg: #082f49;
+        --slider-fill: linear-gradient(90deg, #22d3ee, #0f3d5c);
+        --pill-bg: #22d3ee;
+        --pill-ink: #083344;
+        --slider-thumb-ring: #0f3d5c;
+      }
+
+      /* ---------- Variante B — Brisa Azul (recomendada) ---------- */
+      html[data-variant="B"] {
+        --page: #f5f8fa;
+        --surface: #ffffff;
+        --panel: #f5f8fa;
+        --hair: #d6e0e8;
+        --ink: #0f172a;
+        --graphite: #475569;
+        --muted: #5b6b7c;
+        --deep: #082f49;
+        --deep-2: #0f3d5c;
+        --action: #0f3d5c;
+        --action-hover: #1a5878;
+        --action-hover-ink: #ffffff;
+        --action-active: #0a2e45;
+        --accent: #38bdf8;
+        --accent-ink: #082f49;
+        --focus: #0e7490;
+        --link: #0f4c64;
+        --header-ink: #cbd5e1;
+        --header-active-bg: rgba(56, 189, 248, 0.14);
+        --header-active-hover: #164e63;
+        --header-active-ink: #f8fafc;
+        --muted-dark: #b9ccd6;
+        --logo-1: #7dd3fc;
+        --logo-2: #38bdf8;
+        --sel-bg: #e0f2fe;
+        --sel-ink: #082f49;
+        --sel-border: #0284c7;
+        --sel-ring: transparent;
+        --hero-tint: none;
+        --hero-left: linear-gradient(
+          90deg,
+          rgba(8, 47, 73, 0.88) 0%,
+          rgba(8, 47, 73, 0.64) 34%,
+          rgba(8, 47, 73, 0.12) 62%,
+          rgba(8, 47, 73, 0) 100%
+        );
+        --footer-tint: linear-gradient(rgba(8, 47, 73, 0.8), rgba(8, 47, 73, 0.86));
+        --footer-bg: #082f49;
+        --slider-fill: linear-gradient(90deg, #38bdf8, #0f3d5c);
+        --pill-bg: #38bdf8;
+        --pill-ink: #082f49;
+        --slider-thumb-ring: #0f3d5c;
+      }
+
+      /* ---------- Variante C — Instrumento Grafite (contida) ---------- */
+      html[data-variant="C"] {
+        --page: #f6f8f9;
+        --surface: #ffffff;
+        --panel: #f6f8f9;
+        --hair: #d5dee4;
+        --ink: #0e1b24;
+        --graphite: #445460;
+        --muted: #5c6b76;
+        --deep: #0b1f2b;
+        --deep-2: #12303f;
+        --action: #12303f;
+        --action-hover: #1c4152;
+        --action-hover-ink: #ffffff;
+        --action-active: #0b1f2b;
+        --accent: #7dd3fc;
+        --accent-ink: #0b1f2b;
+        --focus: #0e7490;
+        --link: #0b6b80;
+        --header-ink: #cbd5e1;
+        --header-active-bg: transparent;
+        --header-active-hover: #1c4152;
+        --header-active-ink: #ffffff;
+        --muted-dark: #a9bcc7;
+        --logo-1: #bae6fd;
+        --logo-2: #7dd3fc;
+        --sel-bg: #0e1b24;
+        --sel-ink: #ffffff;
+        --sel-border: #0e1b24;
+        --sel-ring: #7dd3fc;
+        --hero-tint: linear-gradient(rgba(11, 31, 43, 0.72), rgba(11, 31, 43, 0.72));
+        --hero-left: linear-gradient(
+          90deg,
+          rgba(11, 31, 43, 0.95) 0%,
+          rgba(11, 31, 43, 0.8) 44%,
+          rgba(11, 31, 43, 0.3) 78%,
+          rgba(11, 31, 43, 0.15) 100%
+        );
+        --footer-tint: linear-gradient(rgba(11, 31, 43, 0.94), rgba(11, 31, 43, 0.98));
+        --footer-bg: #0b1f2b;
+        --slider-fill: linear-gradient(90deg, #7dd3fc, #12303f);
+        --pill-bg: #0e1b24;
+        --pill-ink: #ffffff;
+        --slider-thumb-ring: #12303f;
+      }
+
+      /* Variante B — sistema de botões: quatro modos.
+         "anterior" = "Ver oferta" em #0F3D5C → hover #38BDF8 (B anterior).
+         "unificado" = um só primário para todo CTA (Continuar e Ver oferta):
+         #0F3D5C com branco; hover/foco #1A5878 com branco e borda #38BDF8;
+         ativo #082F49. Secundário: branco com borda neutra; hover lavado
+         #E0F2FE com borda #0284C7, a mesma borda do chip selecionado.
+         "v2" = um só azul de ação mais vivo: primário em #075985 com branco;
+         hover/foco #0369A1 com branco; ativo #082F49. Sem borda ciano.
+         Secundário branco; hover/foco fundo #F0F9FF, borda #0284C7 e texto
+         #075985; ativo fundo #E0F2FE. Hover dos chips não selecionados
+         antecipa a borda #0284C7.
+         "v3" (padrão) = repouso da B anterior e hover de chip em todos os
+         botões: primário #0F3D5C com branco; no hover/foco fica como o chip
+         selecionado (fundo #E0F2FE, borda 2 px #0284C7 e texto #082F49);
+         ativo #BAE6FD. Secundário branco; no hover/foco fundo #F0F9FF,
+         borda 1 px #0284C7 e texto #082F49; ativo #E0F2FE. Chips como no v2. */
+      html[data-variant="B"] .btn:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      html[data-variant="B"][data-botoes="anterior"] .offer .btn {
+        border-color: #0f3d5c;
+        background: #0f3d5c;
+        color: #fff;
+      }
+      html[data-variant="B"][data-botoes="anterior"] .offer .btn:hover,
+      html[data-variant="B"][data-botoes="anterior"] .offer .btn:focus-visible {
+        border-color: #38bdf8;
+        background: #38bdf8;
+        color: #082f49;
+      }
+      html[data-variant="B"][data-botoes="anterior"] .offer .btn:active {
+        border-color: #0ea5e9;
+        background: #0ea5e9;
+        color: #082f49;
+      }
+      html[data-variant="B"][data-botoes="unificado"] .btn {
+        border-color: #0f3d5c;
+        background: #0f3d5c;
+        color: #fff;
+        transition: background 120ms, color 120ms, border-color 120ms;
+      }
+      html[data-variant="B"][data-botoes="unificado"] .btn:hover,
+      html[data-variant="B"][data-botoes="unificado"] .btn:focus-visible {
+        border-color: #38bdf8;
+        background: #1a5878;
+        color: #fff;
+      }
+      html[data-variant="B"][data-botoes="unificado"] .btn:active {
+        border-color: #38bdf8;
+        background: #082f49;
+        color: #fff;
+      }
+      html[data-variant="B"][data-botoes="unificado"] .btn-secondary {
+        border-color: color-mix(in srgb, #0f172a 26%, #d6e0e8);
+        background: #fff;
+        color: #0f172a;
+      }
+      html[data-variant="B"][data-botoes="unificado"] .btn-secondary:hover,
+      html[data-variant="B"][data-botoes="unificado"] .btn-secondary:focus-visible {
+        border-color: #0284c7;
+        background: #e0f2fe;
+        color: #082f49;
+      }
+      html[data-variant="B"][data-botoes="unificado"] .btn-secondary:active {
+        border-color: #0284c7;
+        background: #bae6fd;
+        color: #082f49;
+      }
+      html[data-variant="B"][data-botoes="unificado"] .chip:hover {
+        border-color: #0284c7;
+        background: #f0f9ff;
+      }
+      html[data-variant="B"][data-botoes="unificado"] .chip[aria-pressed="true"]:hover {
+        border-color: #0284c7;
+        background: var(--sel-bg);
+      }
+      html[data-variant="B"][data-botoes="v2"] .btn {
+        border-color: #075985;
+        background: #075985;
+        color: #fff;
+        transition: background 120ms, color 120ms, border-color 120ms;
+      }
+      html[data-variant="B"][data-botoes="v2"] .btn:hover,
+      html[data-variant="B"][data-botoes="v2"] .btn:focus-visible {
+        border-color: #0369a1;
+        background: #0369a1;
+        color: #fff;
+      }
+      html[data-variant="B"][data-botoes="v2"] .btn:active {
+        border-color: #082f49;
+        background: #082f49;
+        color: #fff;
+      }
+      html[data-variant="B"][data-botoes="v2"] .btn-secondary {
+        border-color: color-mix(in srgb, #0f172a 26%, #d6e0e8);
+        background: #fff;
+        color: #0f172a;
+      }
+      html[data-variant="B"][data-botoes="v2"] .btn-secondary:hover,
+      html[data-variant="B"][data-botoes="v2"] .btn-secondary:focus-visible {
+        border-color: #0284c7;
+        background: #f0f9ff;
+        color: #075985;
+      }
+      html[data-variant="B"][data-botoes="v2"] .btn-secondary:active {
+        border-color: #0284c7;
+        background: #e0f2fe;
+        color: #082f49;
+      }
+      html[data-variant="B"][data-botoes="v2"] .chip:hover {
+        border-color: #0284c7;
+        background: #f0f9ff;
+      }
+      html[data-variant="B"][data-botoes="v2"] .chip[aria-pressed="true"]:hover {
+        border-color: #0284c7;
+        background: var(--sel-bg);
+      }
+      html[data-variant="B"][data-botoes="v3"] .btn {
+        border-color: #0f3d5c;
+        background: #0f3d5c;
+        color: #fff;
+        transition: background 120ms, color 120ms, border-color 120ms, box-shadow 120ms;
+      }
+      html[data-variant="B"][data-botoes="v3"] .btn:hover,
+      html[data-variant="B"][data-botoes="v3"] .btn:focus-visible {
+        border-color: #0284c7;
+        background: #e0f2fe;
+        color: #082f49;
+        box-shadow: inset 0 0 0 1px #0284c7;
+      }
+      html[data-variant="B"][data-botoes="v3"] .btn:active {
+        border-color: #0284c7;
+        background: #bae6fd;
+        color: #082f49;
+        box-shadow: inset 0 0 0 1px #0284c7;
+      }
+      html[data-variant="B"][data-botoes="v3"] .btn-secondary {
+        border-color: color-mix(in srgb, #0f172a 26%, #d6e0e8);
+        background: #fff;
+        color: #0f172a;
+      }
+      html[data-variant="B"][data-botoes="v3"] .btn-secondary:hover,
+      html[data-variant="B"][data-botoes="v3"] .btn-secondary:focus-visible {
+        border-color: #0284c7;
+        background: #f0f9ff;
+        color: #082f49;
+        box-shadow: none;
+      }
+      html[data-variant="B"][data-botoes="v3"] .btn-secondary:active {
+        border-color: #0284c7;
+        background: #e0f2fe;
+        color: #082f49;
+        box-shadow: none;
+      }
+      html[data-variant="B"][data-botoes="v3"] .chip:hover {
+        border-color: #0284c7;
+        background: #f0f9ff;
+      }
+      html[data-variant="B"][data-botoes="v3"] .chip[aria-pressed="true"]:hover {
+        border-color: #0284c7;
+        background: var(--sel-bg);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        background: var(--page);
+        color: var(--ink);
+        font-family: "Schibsted Grotesk Variable", system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.55;
+        padding-bottom: 168px;
+        transition: background 180ms;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+      .shell {
+        width: min(100% - 2 * clamp(1rem, 4vw, 3rem), 90rem);
+        margin-inline: auto;
+      }
+      .mono {
+        font-family: "Azeret Mono Variable", monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      .serif {
+        font-family: "Source Serif 4 Variable", Georgia, serif;
+      }
+
+      /* Header */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 35;
+        background: var(--deep);
+        border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+        color: #f8fafc;
+      }
+      .header-inner {
+        height: 72px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-family: "Manrope", sans-serif;
+        font-weight: 700;
+        font-size: 1.25rem;
+        letter-spacing: -0.01em;
+        line-height: 1.1;
+      }
+      .brand em {
+        font-style: normal;
+        color: var(--accent);
+      }
+      .brand svg {
+        width: 36px;
+        height: 36px;
+      }
+      .nav {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+      }
+      .nav a {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0 12px;
+        color: var(--header-ink);
+        font-weight: 500;
+        font-size: 0.9375rem;
+        border-radius: 2px;
+      }
+      .nav a:hover {
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+      .nav a[aria-current="page"] {
+        background: var(--header-active-bg);
+        color: var(--header-active-ink);
+        box-shadow: inset 0 -2px 0 var(--accent);
+      }
+      .nav a[aria-current="page"] svg {
+        color: var(--accent);
+      }
+      .nav a[aria-current="page"]:hover {
+        background: var(--header-active-hover);
+        color: #f8fafc;
+      }
+      .nav svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.5;
+      }
+
+      /* Hero */
+      .hero {
+        position: relative;
+        isolation: isolate;
+        overflow: clip;
+        background: var(--deep);
+        color: #fff;
+      }
+      .hero-bg {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        overflow: clip;
+      }
+      .hero-bg img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+      }
+      .hero-bg::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--hero-tint), var(--hero-left);
+      }
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 32px;
+        padding-block: 72px 64px;
+        align-items: start;
+      }
+      .hero-copy {
+        display: grid;
+        gap: 16px;
+        align-content: start;
+      }
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(2.5rem, 3.9vw, 3.5rem);
+        font-weight: 500;
+        line-height: 0.98;
+        letter-spacing: -0.03em;
+      }
+      .hero-lead {
+        margin: 0;
+        font-family: "Source Serif 4 Variable", Georgia, serif;
+        font-size: 1.0625rem;
+        line-height: 1.65;
+        max-width: 34rem;
+      }
+      .hero-card {
+        margin-top: 24px;
+        max-width: 20rem;
+        background: color-mix(in srgb, var(--page) 94%, var(--deep));
+        color: var(--ink);
+        border: 1px solid var(--hair);
+        border-radius: 14px;
+        padding: 16px;
+        font-size: 0.8125rem;
+      }
+      .hero-card-top {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .hero-card-photo {
+        width: 64px;
+        height: 64px;
+        border-radius: 4px;
+        border: 1px solid var(--hair);
+        background: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .hero-card-brand {
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        font-size: 0.8125rem;
+      }
+      .hero-card-model {
+        color: var(--graphite);
+        font-size: 0.75rem;
+        line-height: 1.3;
+      }
+      .placa {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        margin-top: 12px;
+        border: 1px solid var(--hair);
+        border-radius: 4px;
+        overflow: hidden;
+        background: #fff;
+      }
+      .placa div {
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--hair);
+      }
+      .placa div:nth-child(odd) {
+        border-right: 1px solid var(--hair);
+      }
+      .placa div:nth-last-child(-n + 2) {
+        border-bottom: 0;
+      }
+      .placa b {
+        display: block;
+        font-family: "Azeret Mono Variable", monospace;
+        font-size: 0.625rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        text-transform: uppercase;
+        margin-bottom: 2px;
+      }
+      .placa span {
+        font-family: "Azeret Mono Variable", monospace;
+        font-size: 0.75rem;
+      }
+      .classe {
+        display: inline-block;
+        padding: 1px 5px;
+        border-radius: 2px;
+        border: 2px solid #12753c;
+        background: color-mix(in srgb, #16a34a 10%, #fff);
+        color: #12753c;
+        font-weight: 600;
+        font-size: 0.625rem;
+      }
+      .card-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 16px;
+        border-radius: 2px;
+        border: 1px solid transparent;
+        font-weight: 600;
+        font-size: 0.875rem;
+        background: var(--action);
+        color: #fff;
+        transition: background 120ms, color 120ms;
+      }
+      .btn:hover {
+        background: var(--action-hover);
+        color: var(--action-hover-ink);
+      }
+      .btn:active {
+        background: var(--action-active);
+        color: #fff;
+      }
+      .btn-secondary {
+        background: #fff;
+        color: var(--ink);
+        border-color: color-mix(in srgb, var(--ink) 26%, var(--hair));
+      }
+      .btn-secondary:hover {
+        background: var(--panel);
+        color: var(--ink);
+      }
+      .card-actions .btn {
+        flex: 1;
+        font-size: 0.8125rem;
+        padding: 8px 10px;
+        border-radius: 8px;
+      }
+      .offer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--hair);
+      }
+      .store {
+        background: #f7d032;
+        color: #221f1f;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        padding: 4px 8px;
+        border-radius: 2px;
+      }
+      .offer .btn {
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 0.75rem;
+        border-radius: 8px;
+      }
+      .trust {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        font-size: 0.875rem;
+        color: color-mix(in srgb, #fff 86%, transparent);
+      }
+
+      /* Console */
+      .console {
+        background: #fff;
+        color: var(--ink);
+        border-radius: 14px;
+        border: 1px solid var(--hair);
+        box-shadow: 0 32px 80px rgb(2 16 28 / 0.45);
+        padding: 24px;
+      }
+      .console h2 {
+        margin: 0;
+        font-size: 1.25rem;
+        line-height: 1.2;
+        font-weight: 500;
+      }
+      .console .apoio {
+        margin: 4px 0 20px;
+        font-size: 0.8125rem;
+        color: var(--muted);
+      }
+      .console label,
+      .lbl {
+        font-family: "Azeret Mono Variable", monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 0.6875rem;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .area-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .pill {
+        background: var(--pill-bg);
+        color: var(--pill-ink);
+        font-family: "Azeret Mono Variable", monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 4px 8px;
+        border-radius: 4px;
+      }
+      .slider {
+        position: relative;
+        height: 44px;
+        margin: 4px 0 8px;
+      }
+      .slider::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 3px;
+        border-radius: 2px;
+        background: repeating-linear-gradient(90deg, var(--muted) 0 2px, transparent 2px 4px);
+        opacity: 0.55;
+      }
+      .slider-fill {
+        position: absolute;
+        left: 0;
+        top: 50%;
+        width: 16%;
+        height: 3px;
+        transform: translateY(-50%);
+        background: var(--slider-fill);
+        border-radius: 2px;
+      }
+      .thumb {
+        position: absolute;
+        left: 16%;
+        top: 50%;
+        width: 16px;
+        height: 34px;
+        transform: translate(-50%, -50%);
+        border-radius: 6px;
+        border: 2px solid var(--slider-thumb-ring);
+        background: linear-gradient(var(--accent), var(--accent));
+        background: var(--pill-bg);
+      }
+      .slider-limits {
+        display: flex;
+        justify-content: space-between;
+        font-family: "Azeret Mono Variable", monospace;
+        font-size: 0.6875rem;
+        color: var(--muted);
+      }
+      .field {
+        margin-top: 16px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .chip {
+        min-height: 40px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--hair);
+        background: #fff;
+        color: var(--ink);
+        font-size: 0.8125rem;
+        font-weight: 500;
+      }
+      .chip:hover {
+        border-color: var(--action);
+        background: color-mix(in srgb, var(--accent) 8%, #fff);
+      }
+      .chip[aria-pressed="true"] {
+        background: var(--sel-bg);
+        color: var(--sel-ink);
+        border-color: var(--sel-border);
+        border-width: 2px;
+        font-weight: 600;
+        box-shadow: 0 0 0 2px var(--sel-ring) inset;
+      }
+      .chip[aria-pressed="true"]:hover {
+        background: var(--sel-bg);
+      }
+      .readout {
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid var(--hair);
+      }
+      .readout-number {
+        font-family: "Azeret Mono Variable", monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(3rem, 6vw, 4.25rem);
+        font-weight: 500;
+        line-height: 0.95;
+        letter-spacing: -0.03em;
+        margin-top: 6px;
+      }
+      .readout-number small {
+        font-size: 0.875rem;
+        letter-spacing: 0.02em;
+        color: var(--muted);
+        margin-left: 8px;
+      }
+      .readout-src {
+        color: var(--muted);
+        font-size: 0.8125rem;
+        margin-top: 4px;
+      }
+      .factors {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 4px 16px;
+        font-size: 0.8125rem;
+        margin-top: 12px;
+        color: var(--graphite);
+      }
+      .factors span:nth-child(even) {
+        font-family: "Azeret Mono Variable", monospace;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+      }
+      .console-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      .console-actions .btn {
+        flex: 1;
+        font-size: 0.8125rem;
+        padding: 10px 8px;
+      }
+      .console-note {
+        margin: 12px 0 0;
+        font-family: "Azeret Mono Variable", monospace;
+        font-size: 0.6875rem;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      /* Content sections */
+      .section {
+        padding-block: 48px 32px;
+      }
+      .hairline {
+        border-top: 1px solid var(--hair);
+      }
+      .section-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        padding-bottom: 24px;
+      }
+      .section-head h2 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .section-head p {
+        margin: 4px 0 0;
+        font-family: "Source Serif 4 Variable", Georgia, serif;
+        color: var(--graphite);
+      }
+      .grid-cards {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        padding-bottom: 32px;
+      }
+      .grid-cards .hero-card {
+        margin: 0;
+        max-width: none;
+        width: 100%;
+      }
+      .faq {
+        max-width: 42rem;
+        padding-block: 32px 48px;
+      }
+      .faq h2 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 600;
+      }
+      .faq .apoio {
+        margin: 4px 0 20px;
+        font-family: "Source Serif 4 Variable", Georgia, serif;
+        color: var(--graphite);
+      }
+      .tabs {
+        display: inline-flex;
+        border: 1px solid var(--hair);
+        background: var(--panel);
+        border-radius: 2px;
+        margin-bottom: 12px;
+      }
+      .tab {
+        min-height: 44px;
+        padding: 0 16px;
+        border: 0;
+        background: transparent;
+        color: var(--graphite);
+        font-weight: 500;
+      }
+      .tab[aria-selected="true"] {
+        background: #fff;
+        color: var(--ink);
+        outline: 1px solid var(--hair);
+      }
+      details {
+        border-top: 1px solid var(--hair);
+      }
+      details:last-child {
+        border-bottom: 1px solid var(--hair);
+      }
+      summary {
+        min-height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        list-style: none;
+        font-weight: 500;
+        padding: 8px 0;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary::after {
+        content: "+";
+        font-family: "Azeret Mono Variable", monospace;
+        color: var(--link);
+        font-size: 1.125rem;
+      }
+      details[open] summary::after {
+        content: "−";
+      }
+      summary small {
+        font-family: "Azeret Mono Variable", monospace;
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-right: auto;
+        padding-left: 4px;
+      }
+      .faq-body {
+        padding: 0 0 16px;
+        font-family: "Source Serif 4 Variable", Georgia, serif;
+        color: var(--graphite);
+        max-width: 62ch;
+      }
+
+      /* Footer */
+      .site-footer {
+        position: relative;
+        isolation: isolate;
+        overflow: clip;
+        background: var(--footer-bg);
+        color: #fff;
+      }
+      .footer-bg {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        overflow: clip;
+      }
+      .footer-bg img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+      }
+      .footer-bg::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--footer-tint);
+      }
+      .footer-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 48px;
+        padding-block: 64px;
+        position: relative;
+        z-index: 1;
+      }
+      .footer-grid h3 {
+        margin: 0 0 8px;
+        font-family: "Azeret Mono Variable", monospace;
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 500;
+        color: var(--muted-dark);
+      }
+      .footer-grid p {
+        margin: 0 0 8px;
+        font-size: 0.875rem;
+        color: var(--muted-dark);
+      }
+      .footer-grid a {
+        display: block;
+        padding: 8px 0;
+        color: #fff;
+      }
+      .footer-grid a:hover {
+        color: var(--accent);
+      }
+      .footer-versao {
+        font-family: "Azeret Mono Variable", monospace;
+        font-size: 0.75rem !important;
+        color: #fff !important;
+        line-height: 1.5;
+      }
+
+      /* Floating prototype bar */
+      .proto-bar {
+        position: fixed;
+        z-index: 9999;
+        left: 50%;
+        bottom: 12px;
+        transform: translateX(-50%);
+        width: min(96vw, 880px);
+        background: #0e1b24;
+        color: #fff;
+        border-radius: 14px;
+        box-shadow: 0 12px 40px rgb(0 0 0 / 0.4);
+        padding: 10px 12px;
+        font-family: "Schibsted Grotesk Variable", system-ui, sans-serif;
+        font-size: 0.8125rem;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 10px 12px;
+        align-items: center;
+      }
+      .proto-offer {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+      }
+      .proto-offer .seg {
+        display: inline-flex;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .proto-offer .seg button {
+        min-height: 32px;
+        padding: 0 10px;
+        border: 0;
+        background: #1e293b;
+        color: #cbd5e1;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .proto-offer .seg button + button {
+        border-left: 1px solid #334155;
+      }
+      .proto-offer .seg button[aria-pressed="true"] {
+        background: #38bdf8;
+        color: #082f49;
+      }
+      .proto-nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .proto-nav button {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        border: 1px solid #334155;
+        background: #1e293b;
+        color: #fff;
+        font-size: 1rem;
+      }
+      .proto-nav button:hover {
+        background: #334155;
+      }
+      .proto-title {
+        font-weight: 700;
+        font-size: 0.875rem;
+      }
+      .proto-desc {
+        color: #cbd5e1;
+        font-size: 0.75rem;
+        line-height: 1.35;
+        margin-top: 1px;
+      }
+      .proto-desc b {
+        color: #fff;
+      }
+      .swatches {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .sw {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 6px;
+        border-radius: 4px;
+        background: #1e293b;
+        font-family: "Azeret Mono Variable", monospace;
+        font-size: 0.625rem;
+        color: #e2e8f0;
+      }
+      .sw i {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        border: 1px solid rgb(255 255 255 / 0.35);
+      }
+      .proto-tag {
+        font-family: "Azeret Mono Variable", monospace;
+        font-size: 0.5625rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #94a3b8;
+      }
+
+      @media (max-width: 1000px) {
+        .hero-grid {
+          grid-template-columns: 1fr;
+          padding-block: 40px;
+        }
+        .hero-card {
+          display: none;
+        }
+        .grid-cards {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .footer-grid {
+          grid-template-columns: 1fr;
+          gap: 24px;
+          padding-block: 48px;
+        }
+        .nav a span {
+          display: none;
+        }
+      }
+      @media (max-width: 640px) {
+        .grid-cards {
+          grid-template-columns: 1fr;
+        }
+        html[data-variant="B"] .hero-bg::after {
+          background: linear-gradient(
+            180deg,
+            rgba(8, 47, 73, 0.62) 0%,
+            rgba(8, 47, 73, 0.34) 48%,
+            rgba(8, 47, 73, 0.66) 100%
+          );
+        }
+        .proto-bar {
+          grid-template-columns: auto minmax(0, 1fr);
+        }
+        .proto-offer {
+          grid-column: 1 / -1;
+          align-items: flex-start;
+        }
+        .proto-offer .seg button {
+          padding: 0 8px;
+        }
+        .nav {
+          gap: 4px;
+        }
+        .nav a {
+          padding: 0 8px;
+        }
+        .section-head {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .proto-tag {
+          display: none;
+        }
+        body {
+          padding-bottom: 350px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="#" aria-label="Especialista do Ar">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <defs>
+              <linearGradient id="ice" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="var(--logo-1)" />
+                <stop offset="100%" stop-color="var(--logo-2)" />
+              </linearGradient>
+              <mask id="lm" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
+                <rect width="48" height="48" fill="#fff" />
+                <g fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round">
+                  <path d="M8 16.5h7.2a2.2 2.2 0 1 0 0-4.4" />
+                  <path d="M7.2 24h12" />
+                  <path d="M8 31.5h8a2.2 2.2 0 1 1 0 4.4" />
+                </g>
+              </mask>
+              <mask id="rm" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
+                <rect width="48" height="48" fill="#fff" />
+                <g transform="translate(34.4 24)" fill="#000">
+                  <circle r="1.4" />
+                  <path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(-90)" />
+                  <path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(-30)" />
+                  <path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(30)" />
+                  <path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(90)" />
+                  <path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(150)" />
+                  <path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(210)" />
+                </g>
+              </mask>
+            </defs>
+            <path d="M23.2 4H14Q4 4 4 14V34Q4 44 14 44H23.2Z" fill="#FFFFFF" mask="url(#lm)" />
+            <path d="M24.8 4H34Q44 4 44 14V34Q44 44 34 44H24.8Z" fill="url(#ice)" mask="url(#rm)" />
+          </svg>
+          <span>Especialista <em>do Ar</em></span>
+        </a>
+        <nav class="nav" aria-label="Navegação principal">
+          <a href="#" aria-current="page">
+            <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M7 10h10M7 14h6" /></svg>
+            <span>Aparelhos</span>
+          </a>
+          <a href="#">
+            <svg viewBox="0 0 24 24"><rect x="4" y="5" width="7" height="14" rx="1" /><rect x="13" y="5" width="7" height="14" rx="1" /></svg>
+            <span>Comparar</span>
+          </a>
+          <a href="#">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M9 12l2 2 4-4" /></svg>
+            <span>Assistente</span>
+          </a>
+          <a href="#">
+            <svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z" /><path d="M9 11h6M9 15h6" /></svg>
+            <span>Análises</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-bg" aria-hidden="true">
+          <img src="assets/hero-desktop.webp" alt="" />
+        </div>
+        <div class="shell hero-grid">
+          <div class="hero-copy">
+            <h1>Seu conforto começa<br />pela escolha certa.</h1>
+            <p class="hero-lead">
+              Descubra quantos BTUs seu ambiente precisa e compare modelos de
+              ar-condicionado por capacidade, consumo e eficiência energética.
+            </p>
+            <div class="hero-card">
+              <div class="hero-card-top">
+                <div class="hero-card-photo">foto</div>
+                <div>
+                  <div class="hero-card-brand">SAMSUNG</div>
+                  <div class="hero-card-model">AR60H12DICWNAZ +<br />AR60H12DICWXAZ</div>
+                </div>
+              </div>
+              <div class="placa">
+                <div><b>Capacidade:</b><span>12.000 BTU/h</span></div>
+                <div><b>IDRS:</b><span>7</span></div>
+                <div><b>Classe:</b><span class="classe">A</span></div>
+                <div><b>Tipo:</b><span>Split</span></div>
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-secondary" type="button">Ver análise</button>
+                <button class="btn btn-secondary" type="button">Ver ficha técnica</button>
+              </div>
+              <div class="offer">
+                <span class="store">mercado livre</span>
+                <button class="btn" type="button">Ver oferta →</button>
+              </div>
+            </div>
+            <p class="trust">⛨ Informações técnicas baseadas em dados oficiais do INMETRO.</p>
+          </div>
+
+          <div class="console">
+            <h2>Descubra quantos BTUs o seu ambiente precisa</h2>
+            <p class="apoio">A área e o sol já bastam para uma primeira estimativa.</p>
+            <div class="area-top">
+              <span class="lbl">Área</span>
+              <span class="pill">16 m²</span>
+            </div>
+            <div class="slider" aria-hidden="true">
+              <div class="slider-fill"></div>
+              <div class="thumb"></div>
+            </div>
+            <div class="slider-limits"><span>8 m²</span><span>60 m²</span></div>
+            <div class="field">
+              <span class="lbl">Incidência de sol</span>
+              <div class="chips">
+                <button class="chip" type="button">Sem sol</button>
+                <button class="chip" type="button">Manhã</button>
+                <button class="chip" type="button" aria-pressed="true">Tarde</button>
+                <button class="chip" type="button">Dia todo</button>
+              </div>
+            </div>
+            <div class="readout">
+              <span class="lbl">Capacidade recomendada</span>
+              <div class="readout-number">12.000<small>BTU/h</small></div>
+              <div class="readout-src">481 aparelhos de 12.000 BTU/h · 385 com Classe A</div>
+              <div class="factors">
+                <span>Área × sol</span><span>16 m² × 750 BTU/h/m²</span>
+                <span>Capacidade calculada</span><span>12.000 BTU/h</span>
+                <span>Faixa comercial</span><span>12.000 BTU/h</span>
+              </div>
+              <div class="console-actions">
+                <button class="btn" type="button">Continuar no Assistente →</button>
+                <button class="btn btn-secondary" type="button">Ver aparelhos de 12.000 BTU/h</button>
+              </div>
+              <p class="console-note">
+                Estimativa de mercado, não é cálculo de carga térmica. Ajustar os outros
+                fatores no Assistente
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="shell">
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2>Aparelhos em destaque</h2>
+              <p>Modelos com análise publicada, por capacidade.</p>
+            </div>
+            <div class="chips" style="margin-top: 0">
+              <button class="chip" type="button" aria-pressed="true">9.000 BTU/h</button>
+              <button class="chip" type="button">12.000 BTU/h</button>
+            </div>
+          </div>
+          <div class="grid-cards">
+            <div class="hero-card">
+              <div class="hero-card-top">
+                <div class="hero-card-photo">foto</div>
+                <div>
+                  <div class="hero-card-brand">LG</div>
+                  <div class="hero-card-model">S3-Q09AA31F · Dual Inverter</div>
+                </div>
+              </div>
+              <div class="placa">
+                <div><b>Capacidade:</b><span>9.000 BTU/h</span></div>
+                <div><b>IDRS:</b><span>7</span></div>
+                <div><b>Classe:</b><span class="classe">A</span></div>
+                <div><b>Tipo:</b><span>Split</span></div>
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-secondary" type="button">Ver análise</button>
+                <button class="btn btn-secondary" type="button">Ver ficha técnica</button>
+              </div>
+              <div class="offer">
+                <span class="store">amazon</span>
+                <button class="btn" type="button">Ver oferta →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="faq">
+          <h2>Tire suas dúvidas</h2>
+          <p class="apoio">Entenda os critérios e escolha com mais segurança.</p>
+          <div class="tabs" role="tablist">
+            <button class="tab" role="tab" aria-selected="true" type="button">Perguntas frequentes</button>
+            <button class="tab" role="tab" aria-selected="false" type="button">Metodologia</button>
+          </div>
+          <details>
+            <summary><small>01</small> Quantos BTUs preciso para o meu ambiente? <span></span></summary>
+            <div class="faq-body">
+              A capacidade depende da área, da incidência de sol e das pessoas no ambiente.
+              O Assistente transforma esses fatores numa capacidade comercial.
+            </div>
+          </details>
+          <details>
+            <summary><small>02</small> O que é BTU/h? <span></span></summary>
+            <div class="faq-body">É a unidade de capacidade de refrigeração dos aparelhos.</div>
+          </details>
+          <details>
+            <summary><small>03</small> O que é o IDRS? <span></span></summary>
+            <div class="faq-body">
+              É a razão entre a capacidade e o consumo anual declarados no INMETRO.
+            </div>
+          </details>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-bg" aria-hidden="true">
+        <img src="assets/footer.webp" alt="" />
+      </div>
+      <div class="shell footer-grid">
+        <div>
+          <h3>Proveniência</h3>
+          <p>
+            Base construída a partir da exportação oficial de produtos do INMETRO, sob a
+            Portaria INMETRO 269/2021. Os cálculos de custo usam o ciclo de referência
+            de 2.080 h/ano.
+          </p>
+          <p class="footer-versao">Versão da tabela: f54badb067ee · obtida em 2026-11-25 · 6169 Linhas da tabela.</p>
+        </div>
+        <div>
+          <h3>Institucional</h3>
+          <a href="#">Contato</a>
+          <a href="#">Política de Privacidade</a>
+          <a href="#">Termos de Uso</a>
+        </div>
+        <div>
+          <h3>Transparência</h3>
+          <p>
+            O Especialista do Ar é um projeto técnico e editorial independente. Não é
+            filiado ao INMETRO nem ao Procel e não vende produtos diretamente.
+          </p>
+          <p>
+            Alguns aparelhos possuem links de afiliados, pelos quais podemos receber
+            comissão em caso de compra, sem custo adicional ao visitante. Esses links
+            não representam recomendação ou garantia de compra.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <div class="proto-bar" role="region" aria-label="Trocar variante do protótipo">
+      <div class="proto-nav">
+        <button id="prev" type="button" aria-label="Variante anterior">←</button>
+        <button id="next" type="button" aria-label="Próxima variante">→</button>
+      </div>
+      <div>
+        <div class="proto-title" id="proto-title"></div>
+        <div class="proto-desc" id="proto-desc"></div>
+      </div>
+      <div class="proto-offer" id="proto-botoes" hidden>
+        <span class="proto-tag">Botões</span>
+        <div class="seg" role="group" aria-label="Estilo dos botões">
+          <button type="button" data-botoes="anterior" aria-pressed="false">B anterior</button>
+          <button type="button" data-botoes="unificado" aria-pressed="false">Unificado</button>
+          <button type="button" data-botoes="v2" aria-pressed="false">Unificado 2</button>
+          <button type="button" data-botoes="v3" aria-pressed="true">Unificado 3</button>
+        </div>
+      </div>
+      <div class="swatches" id="swatches"></div>
+    </div>
+
+    <script>
+      // PROTÓTIPO — troca de variante por ?variant=A|B|C, botões ou setas.
+      const V = {
+        A: {
+          title: "A — Ciano Profundo (atual)",
+          desc:
+            "Ciano #22D3EE saturado preenche seleção, botão em hover e a marca; " +
+            "o rodapé usa a imagem teal sem véu — a faixa clara tira o AA de textos pequenos no celular.",
+          swatches: [
+            ["#082F49", "profundo"],
+            ["#0F3D5C", "ação"],
+            ["#22D3EE", "brisa"],
+            ["#06B6D4", "ativa"],
+            ["#0E7490", "foco"],
+            ["#B9CCD6", "mudo escuro"],
+          ],
+        },
+        B: {
+          title: "B — Brisa Azul (recomendada)",
+          desc:
+            "Azul-céu #38BDF8 só nos indicadores pequenos (pílula e alça) e seleção em azul-gelo lavado " +
+            "com borda; botões unificados (Unificado 3: repouso da B anterior e hover de chip em todos — " +
+            "primário vira #E0F2FE com borda #0284C7 e texto #082F49; secundário #F0F9FF com borda " +
+            "#0284C7) e raio de 8 px nos botões do cartão; imagens novas de simulação na família " +
+            "#082F49, com gradiente à esquerda no hero e véu 80–86% no rodapé.",
+          swatches: [
+            ["#082F49", "profundo"],
+            ["#0F3D5C", "ação"],
+            ["#E0F2FE", "seleção lavada"],
+            ["#F0F9FF", "hover lavado"],
+            ["#0284C7", "borda seleção"],
+            ["#38BDF8", "acento"],
+            ["#0E7490", "foco"],
+          ],
+        },
+        C: {
+          title: "C — Instrumento Grafite (contida)",
+          desc:
+            "Direção mais monocromática: cabeçalho e rodapé em azul-grafite #0B1F2B, seleção em tinta " +
+            "(sem preenchimento neon), acento #7DD3FC só em brilho/foco; o hero e o rodapé ficam " +
+            "quase chapados e as cores de Classe viram as únicas cores saturadas.",
+          swatches: [
+            ["#0B1F2B", "grafite fundo"],
+            ["#12303F", "ação"],
+            ["#7DD3FC", "acento"],
+            ["#0E1B24", "tinta"],
+            ["#F6F8F9", "papel"],
+            ["#16A34A", "classe A"],
+          ],
+        },
+      };
+      const keys = ["A", "B", "C"];
+      const params = new URLSearchParams(location.search);
+      let current = keys.includes(params.get("variant")) ? params.get("variant") : "A";
+      const modos = ["anterior", "unificado", "v2", "v3"];
+      let botoes = modos.includes(params.get("botoes")) ? params.get("botoes") : "v3";
+      const heroImg = document.querySelector(".hero-bg img");
+      const footerImg = document.querySelector(".footer-bg img");
+
+      function render(key) {
+        current = key;
+        const root = document.documentElement;
+        root.dataset.variant = key;
+        root.dataset.botoes = botoes;
+        // Só a B usa as imagens de simulação na família #082F49.
+        const mob = window.matchMedia("(max-width: 640px)").matches;
+        heroImg.src =
+          key === "B"
+            ? mob
+              ? "assets/hero-b-mobile.webp"
+              : "assets/hero-b.webp"
+            : "assets/hero-desktop.webp";
+        footerImg.src = key === "B" ? "assets/footer-b.webp" : "assets/footer.webp";
+        document.getElementById("proto-botoes").hidden = key !== "B";
+        const v = V[key];
+        document.getElementById("proto-title").textContent = v.title;
+        document.getElementById("proto-desc").textContent = v.desc;
+        document.getElementById("swatches").innerHTML = v.swatches
+          .map(
+            ([hex, name]) =>
+              `<span class="sw"><i style="background:${hex}"></i>${hex} · ${name}</span>`,
+          )
+          .join("");
+        document.querySelectorAll("#proto-botoes [data-botoes]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.botoes === botoes));
+        });
+        const url = new URL(location.href);
+        url.searchParams.set("variant", key);
+        if (botoes !== "v3") url.searchParams.set("botoes", botoes);
+        else url.searchParams.delete("botoes");
+        history.replaceState(null, "", url);
+      }
+      function step(d) {
+        const i = (keys.indexOf(current) + d + keys.length) % keys.length;
+        render(keys[i]);
+      }
+      document.getElementById("prev").addEventListener("click", () => step(-1));
+      document.getElementById("next").addEventListener("click", () => step(1));
+      document.querySelectorAll("#proto-botoes [data-botoes]").forEach((b) => {
+        b.addEventListener("click", () => {
+          botoes = b.dataset.botoes;
+          render(current);
+        });
+      });
+      document.addEventListener("keydown", (e) => {
+        const t = document.activeElement;
+        if (t && /^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
+        if (t && t.isContentEditable) return;
+        if (e.key === "ArrowLeft") step(-1);
+        if (e.key === "ArrowRight") step(1);
+      });
+      window.matchMedia("(max-width: 640px)").addEventListener("change", () => render(current));
+      render(current);
+    </script>
+  </body>
+</html>

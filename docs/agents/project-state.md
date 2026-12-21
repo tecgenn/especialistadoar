@@ -12,15 +12,24 @@ files it touched, the checks it ran and the discussion live in the ticket and in
 
 ## Frontier
 
-No open tickets in the tracker. The **Fase 15 (Assistente em página única)** closed at **#141**
-on 2026-12-18: spec `.scratch/especialista-do-ar/spec-fase15.md`, tickets **#140–#141**
-all `done`, prototype kept outside the build at
-`.scratch/prototipo-fase15/rodada2.astro` and `rodada2-PrototipoFase15.tsx`. The previous
-Fase 15 (Assistente em 3 etapas, #135–#137) and its corrections #138–#139 were superseded
-by the single-page redesign (#140), which keeps the icons, compact cards, segmented people
-and full-width Aparelhos cards from #135/#138. The **Fase 14** closed at **#133** on
-2026-12-16 (`.scratch/especialista-do-ar/spec-fase14.md`, tickets #125–#133), with **#134**
-done after it.
+Nenhum ticket `ready-for-agent` no tracker local em 2026-12-21. O último entregue foi
+**#147** (`done`) — Identidade Brisa Azul (variante B) e botões unificados (Unificado 3):
+extensão da Fase 16, com spec em `.scratch/especialista-do-ar/spec-fase16.md` e protótipo
+descartável em `.scratch/prototipo-cores/` fora do build.
+
+The **Fase 16 (Ciano Profundo)** closed at **#145** on
+2026-12-19, with the Assistente extension **#146** on 2026-12-20 and the Brisa Azul
+extension **#147** on 2026-12-21: spec
+`.scratch/especialista-do-ar/spec-fase16.md`, tickets **#142–#147** all `done`, prototype
+kept outside the build at `.scratch/prototipo-fase16/` and `.scratch/prototipo-cores/`.
+The **Fase 15
+(Assistente em página única)** closed at **#141** on 2026-12-18
+(`.scratch/especialista-do-ar/spec-fase15.md`); the previous Fase 15 (Assistente em 3
+etapas, #135–#137) and its corrections #138–#139 were superseded by the single-page
+redesign (#140), which keeps the icons, compact cards, segmented people and full-width
+Aparelhos cards from #135/#138. The **Fase 14** closed at **#133** on 2026-12-16
+(`.scratch/especialista-do-ar/spec-fase14.md`, tickets #125–#133), with **#134** done after
+it.
 
 Pending out-of-ticket: split the build tests by scenario.
 
@@ -106,6 +115,13 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **139** (2026-12-18) — Assistente: progresso horizontal acima do conteúdo: o progresso deixa de ser uma coluna lateral `sticky` e vira uma faixa estática no fluxo acima da leitura; no desktop, quatro marcos ficam em uma grade horizontal, a leitura e a vitrine usam a largura total do shell e os até 4 cartões permanecem na mesma linha com a largura da home; no celular permanece a faixa compacta de três segmentos, sem mudanças no motor, na URL ou no conteúdo. (Superado pelo #140.)
 - **140** (2026-12-18) — Assistente: página única com grupos numerados e resultado lateral: `/assistente/` deixa de ter três telas, barra de progresso, `Continuar`/`Voltar` e estado de etapa; os grupos `01 Ambiente e sol`, `02 Tamanho e pessoas` e `03 Equipamentos` ficam sempre visíveis e cada resposta atualiza o resultado na hora no painel `Sua capacidade recomendada` (sticky à direita em duas colunas iguais ≥ 72 rem, abaixo das perguntas em telas menores), com estado de espera até completar; abaixo da grade, suposições e orientações lado a lado, aviso em largura total, cartões de Aparelhos inalterados e `Recomeçar`; o detalhe do fator no painel lateral usa 12 px e coluna de rótulo de 10 rem; `etapaInicial` sai do motor; textos, ícones, imagens, SVGs, cartões e contrato de URL não mudam; `DESIGN.md` atualizado.
 - **141** (2026-12-18) — Assistente: QA visual, documentação e fechamento da página única: QA em navegador real nas seis larguras (1440: 656/656 px, sticky; 320/390/768/1024 sem overflow; 1920 ok), resultado ao vivo, estado de espera, extras lado a lado, aviso em largura total e cartões de Aparelhos inalterados; `DESIGN.md`, `CONTEXT.md`, `architecture.md` e `project-state.md` sincronizados; protótipo fora do build (`.scratch/prototipo-fase15/rodada2.astro` e `rodada2-PrototipoFase15.tsx`); `pnpm build:site`, `pnpm lint`, `pnpm typecheck` e a suíte focada verdes.
+- **142** (2026-12-19) — Identidade Ciano Profundo: paleta, marca e cabeçalho sempre escuro: toda a paleta passa a `#082F49` (fundo/cabeçalho/rodapé), `#0F3D5C`/branco (ação), `#22D3EE` com `#083344` (hover/foco/ativo) e chão claro e frio no conteúdo; o cabeçalho fica escuro em todas as rotas, sem estado transparente nem script de rolagem, com logotipo SVG inline, título "Especialista do Ar" em Manrope 700 (subset próprio ~3 KB, orçamento total ~125 KB) e "do Ar" em ciano; o menu desktop ganha hover ciano, ativo com lavado 14%, barra inferior e ícone ciano e ativo em hover `#164E63`, o menu mobile fica escuro e `/aparelhos/` mantém o cabeçalho no teto do shell; protótipo fora do build e `DESIGN.md` sincronizado.
+- **143** (2026-12-19) — Botões, slider, “Ver oferta” e rodapé: o botão primário e o "Ver oferta" dos cards usam os mesmos estados (azul-petróleo em repouso, ciano com `--brisa-tinta` no hover/foco, ciano ativo no pressed), com o CTA do cartão esmaecido da home neutro; o slider do hero pinta o preenchimento em gradiente ciano → azul-petróleo, a alça com borda azul-petróleo e interior ciano e a pílula em ciano com tinta escura; links do rodapé com hover ciano, aba ativa com barra ciano e `::selection` ciano lavado a 28% com tinta; `DESIGN.md` atualizado.
+- **144** (2026-12-19) — Comparação: estado vazio em largura total: `.estado-vazio-frase` perde o `max-width`, ocupa a largura disponível e as duas frases de `/comparar/` ficam em linhas separadas a partir de 900 px e inline abaixo disso, sem mudar o texto; teste da ilha e `DESIGN.md` atualizados.
+- **145** (2026-12-19) — Fase 16: QA visual, documentação e fechamento: QA em navegador real nas seis larguras (320/390/768/1024/1440/1920 px) em home, `/aparelhos/`, `/comparar/`, `/assistente/`, ficha e institucional, sem overflow horizontal, conferindo cabeçalho escuro em todas as rotas e após rolagem, alinhamento de `/aparelhos/`, marca e Manrope, estados de menu, botões, "Ver oferta", slider, rodapé, abas e estado vazio da Comparação; protótipo ausente do build; `DESIGN.md`, `CONTEXT.md`, `architecture.md` e `project-state.md` sincronizados; `pnpm build`, `pnpm build:site`, `pnpm lint`, `pnpm typecheck` e `pnpm test` verdes.
+- **146** (2026-12-20) — Assistente: etapas com status e seleção ciano: cada etapa de `/assistente/` ganha cabeçalho com número em tile de 32 px, nome do grupo em mono e status sempre visível (`Faltam N respostas`/`Falta 1 resposta`, `Completo` com check e `Opcional` no 03), com `padding-block: --esp-7` e `gap: --esp-5` entre etapas; cartões, segmentos e botões de forma selecionados usam `--brisa` com `--brisa-tinta` e hover `--azul-frio` + lavado ciano a 8%; textos, motor, URL, layout e cartões de Aparelhos preservados; protótipo fora do build; testes, DESIGN.md, CONTEXT.md e spec-fase16.md atualizados.
+
+- **147** (2026-12-21) — Identidade Brisa Azul e botões unificados (Unificado 3): todo o site passa ao acento azul-céu `#38BDF8` com tinta `#082F49` (logotipo `#7DD3FC` → `#38BDF8`, "do Ar", menu, cabeçalho, slider, checks e links do rodapé) e à família azul-gelo nos controles selecionados (`#E0F2FE`, borda 2 px `#0284C7`, hover `#F0F9FF`, ativo `#BAE6FD`); botões primários e secundários seguem o Unificado 3 em todas as rotas e cartões, o hero usa imagem só no desktop com gradiente CSS e cor sólida no mobile, o rodapé vira cor sólida `#082F49`, o lead do hero muda para "Encontre o ar-condicionado ideal, compare modelos e escolha o mais eficiente para seu ambiente." e no mobile título e lead diminuem para o simulador aparecer cedo; `DESIGN.md` e os testes do contrato são atualizados no mesmo commit.
 
 ## Out of ticket
 

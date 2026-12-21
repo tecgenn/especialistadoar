@@ -544,10 +544,15 @@ export default function Comparar({
               Ainda não há nada para comparar
             </h2>
             <p className="estado-vazio-frase">
-              Escolha até três modelos nos campos acima — ou marque aparelhos na
-              tabela — para ver os dados técnicos e o custo estimado lado a
-              lado. A seleção fica na URL, então o link abre a mesma comparação
-              em outro navegador.
+              <span className="estado-vazio-frase-linha">
+                Escolha até três modelos nos campos acima — ou marque aparelhos
+                na tabela — para ver os dados técnicos e o custo estimado lado a
+                lado.
+              </span>{" "}
+              <span className="estado-vazio-frase-linha">
+                A seleção fica na URL, então o link abre a mesma comparação em
+                outro navegador.
+              </span>
             </p>
             <p className="estado-vazio-acao">
               <a

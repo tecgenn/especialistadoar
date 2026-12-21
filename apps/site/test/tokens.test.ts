@@ -95,11 +95,20 @@ describe("tokens do sistema visual", () => {
       "foco",
       "foco-texto",
       "foco-lavado",
+      "foco-sobre-escuro",
       "foco-lavado-escuro",
       "profundo",
       "profundo-2",
       "brisa",
+      "brisa-tinta",
+      "brisa-clara",
       "brisa-lavado",
+      "selecao-fundo",
+      "selecao-borda",
+      "selecao-hover",
+      "selecao-ativa",
+      "cabecalho-texto",
+      "cabecalho-ativo-hover",
       "veu-frio",
       "ar-linha",
       "ar-linha-forte",
@@ -129,6 +138,7 @@ describe("tokens do sistema visual", () => {
     const tipografia = [
       "fonte-interface",
       "fonte-leitura",
+      "fonte-marca",
       "fonte-mono",
       "texto-display",
       "texto-manchete",
@@ -210,6 +220,14 @@ describe("tokens do sistema visual", () => {
     expect(designMd).not.toMatch(/--sol\b/);
   });
 
+  it("aposentou o ciano antigo (#22D3EE/#083344/#06B6D4) em favor da Brisa Azul", () => {
+    expect(tokens.has("brisa-ativa")).toBe(false);
+    for (const css of [tokensCss, primitivosCss, globalCss]) {
+      expect(css).not.toMatch(/#22d3ee|#083344|#06b6d4/i);
+    }
+    expect(designMd).not.toMatch(/#22D3EE|#083344|#06B6D4/);
+  });
+
   it("usa o nome legado apenas como alias dos tokens novos", () => {
     const aliases = [
       ["texto", "tinta"],
@@ -240,15 +258,23 @@ describe("contraste dos pares documentados", () => {
     ["mudo", "papel", 4.5],
     ["mudo-escuro", "tinta", 4.5],
     ["mudo-escuro", "azul-frio-escuro", 4.5],
-    // Cabeçalho da capa (ticket 111): marfim e mudo escuro sobre o campo
-    // profundo, ciano do item ativo sobre o mesmo campo.
+    // Cabeçalho escuro (Fase 16): marfim, texto de menu e foco claro sobre o
+    // azul profundo; ciano do item ativo e hover sobre o mesmo fundo.
     ["marfim", "profundo", 12],
     ["marfim", "profundo-2", 7],
     ["mudo-escuro", "profundo", 4.5],
-    ["foco", "profundo", 3],
-    // A brisa é preenchimento/borda no campo (10:1) e fundo de chip com a
-    // tinta por cima; nunca texto sobre giz.
+    ["cabecalho-texto", "profundo", 4.5],
+    ["foco-sobre-escuro", "profundo", 3],
     ["brisa", "profundo", 4.5],
+    ["brisa-clara", "profundo", 3],
+    // Texto escuro sobre a brisa e a família de seleção azul-gelo; a brisa
+    // continua sendo preenchimento/borda no campo.
+    ["brisa-tinta", "brisa", 4.5],
+    ["brisa-tinta", "selecao-fundo", 4.5],
+    ["brisa-tinta", "selecao-hover", 4.5],
+    ["brisa-tinta", "selecao-ativa", 4.5],
+    ["selecao-borda", "giz", 3],
+    ["selecao-borda", "selecao-hover", 3],
     ["tinta", "brisa", 4.5],
     ["frio-texto", "giz", 4.5],
     ["frio-texto", "papel", 4.5],
@@ -311,25 +337,42 @@ describe("paleta da Classe", () => {
   });
 });
 
-describe("chão visual: branco quase puro e neutro", () => {
-  const chao = {
-    giz: "#fdfdfb",
-    papel: "#f8f8f7",
-    mineral: "#ececeb",
-    linha: "#d5d8d5",
+describe("paleta Brisa Azul (Fase 16 · ticket 147)", () => {
+  const paleta = {
+    giz: "#ffffff",
+    papel: "#f5f8fa",
+    mineral: "#eaf0f5",
+    linha: "#d6e0e8",
+    "linha-escura": "#1f495e",
+    grafite: "#475569",
+    mudo: "#5b6b7c",
+    "mudo-escuro": "#b9ccd6",
   } as const;
 
   const inalterados = {
-    tinta: "#0a1f22",
+    tinta: "#0f172a",
     petroleo: "#123f45",
-    foco: "#0f8fa8",
-    "foco-texto": "#0b6f83",
-    frio: "#2f7f8c",
-    "azul-frio": "#0e6b8a",
-    "azul-frio-hover": "#1579a0",
-    "azul-frio-ativo": "#0b5a73",
-    "azul-frio-texto": "#0e6b8a",
-    "azul-frio-escuro": "#084d66",
+    foco: "#0e7490",
+    "foco-texto": "#0b6b80",
+    "foco-sobre-escuro": "#67e8f9",
+    frio: "#1d6a82",
+    "frio-texto": "#1d5b70",
+    "frio-lavado": "#e5f2f6",
+    profundo: "#082f49",
+    "profundo-2": "#0f3d5c",
+    brisa: "#38bdf8",
+    "brisa-tinta": "#082f49",
+    "brisa-clara": "#7dd3fc",
+    "selecao-fundo": "#e0f2fe",
+    "selecao-borda": "#0284c7",
+    "selecao-hover": "#f0f9ff",
+    "selecao-ativa": "#bae6fd",
+    marfim: "#f8fafc",
+    "azul-frio": "#0f3d5c",
+    "azul-frio-hover": "#1a5878",
+    "azul-frio-ativo": "#0a2e45",
+    "azul-frio-texto": "#0f4c64",
+    "azul-frio-escuro": "#082f49",
     "classe-a": "#16a34a",
     "classe-b": "#2563eb",
     "classe-c": "#bf9500",
@@ -344,19 +387,22 @@ describe("chão visual: branco quase puro e neutro", () => {
     }
   }
 
-  it("usa branco quase puro e neutro no chão", () => {
-    conferir(chao);
+  it("usa o chão claro e frio da paleta aprovada", () => {
+    conferir(paleta);
   });
 
-  it("o chão é neutro: nenhum canal verde predomina", () => {
+  it("o chão é frio: o azul acompanha o verde, sem viés quente", () => {
     for (const token of ["giz", "papel"] as const) {
       const [r = 0, g = 0, b = 0] = rgb(valor(token)).map((c) => c * 255);
-      expect(g, `--${token} com viés esverdeado`).toBeLessThanOrEqual(r);
-      expect(b, `--${token} com viés amarelado`).toBeGreaterThanOrEqual(r - 4);
+      expect(
+        g,
+        `--${token} com canal verde abaixo do vermelho`,
+      ).toBeGreaterThanOrEqual(r);
+      expect(b, `--${token} sem viés frio`).toBeGreaterThanOrEqual(g);
     }
   });
 
-  it("mantém tinta, petróleo, ciano, frio e as Classes intactos", () => {
+  it("aplica o azul profundo, o azul-petróleo, a Brisa Azul e as Classes", () => {
     conferir(inalterados);
   });
 
@@ -371,21 +417,24 @@ describe("fontes self-hosted", () => {
     .map((achado) => achado[1])
     .filter((arquivo): arquivo is string => Boolean(arquivo));
 
-  it("carrega as três famílias com font-display swap", () => {
+  it("carrega as três vozes e a Manrope da marca com font-display swap", () => {
     for (const familia of [
       "Schibsted Grotesk Variable",
       "Source Serif 4 Variable",
       "Azeret Mono Variable",
+      "Manrope",
     ]) {
       expect(fontesCss).toContain(`"${familia}"`);
     }
-    expect(fontesCss.match(/font-display:\s*swap/g)).toHaveLength(3);
+    expect(fontesCss.match(/font-display:\s*swap/g)).toHaveLength(4);
   });
 
-  it("usa apenas o subset latin", () => {
-    expect(arquivos).toHaveLength(3);
+  it("usa o subset latin nas três vozes e um subset próprio da Manrope", () => {
+    expect(arquivos).toHaveLength(4);
     for (const arquivo of arquivos) {
-      expect(arquivo).toMatch(/-latin-wght-normal\.woff2$/);
+      expect(arquivo).toMatch(
+        /-latin-wght-normal\.woff2$|manrope-latin-700\.woff2$/,
+      );
       expect(arquivo).not.toMatch(/latin-ext|cyrillic|greek|vietnamese/);
     }
   });
@@ -415,9 +464,9 @@ describe("fontes self-hosted", () => {
     }
   });
 
-  it("não declara família de display nem assinatura própria", () => {
+  it("não declara família de display nem eixo óptico; a Manrope é a assinatura", () => {
     expect(fontesCss).not.toMatch(/Fraunces|Marca Fallback/);
-    expect(tokens.has("fonte-marca")).toBe(false);
+    expect(tokens.has("fonte-marca")).toBe(true);
     expect(tokens.has("opsz-marca")).toBe(false);
     expect(tokens.has("fonte-display")).toBe(false);
     expect(tokens.has("opsz-display")).toBe(false);
@@ -429,14 +478,15 @@ describe("fontes self-hosted", () => {
     }
   });
 
-  it("usa a grotesca no H1 e no nome da marca, sem eixo óptico", () => {
+  it("usa a grotesca no H1 e a Manrope no nome da marca, sem eixo óptico", () => {
     const titulo = /\.home-titulo\s*\{([^}]*)\}/s.exec(globalCss)?.[1] ?? "";
     expect(titulo).toContain("font-family: var(--fonte-interface)");
     expect(titulo).not.toContain("font-variation-settings");
     const marca = /\.marca-nome\s*\{([^}]*)\}/s.exec(globalCss)?.[1] ?? "";
-    expect(marca).toContain("font-family: var(--fonte-interface)");
+    expect(marca).toContain("font-family: var(--fonte-marca)");
     expect(marca).not.toContain("font-variation-settings");
     expect(marca).toContain("font-size: 1.25rem");
+    expect(valor("fonte-marca")).toContain("Manrope");
   });
 });
 
@@ -471,29 +521,30 @@ describe("documento normativo", () => {
     expect(tokens.has("sol")).toBe(false);
   });
 
-  it("o DESIGN.md registra a grotesca no display e na marca, sem família extra", () => {
+  it("o DESIGN.md registra a grotesca no display e a Manrope como assinatura própria", () => {
     expect(designMd).not.toMatch(/Fraunces/);
     expect(designMd).toMatch(/130\s*KB/);
     expect(designMd).toMatch(/\| Display da home \| Grotesca \|/);
     expect(tokens.has("fonte-display")).toBe(false);
-    expect(tokens.has("fonte-marca")).toBe(false);
+    expect(tokens.has("fonte-marca")).toBe(true);
+    expect(designMd).toContain("Manrope");
   });
 
   it("o DESIGN.md descreve a assinatura da marca com os mesmos valores do CSS", () => {
     const bloco =
       /^ {2}brand:\s*([\s\S]*?)^ {2}[\w-]+:/m.exec(designMd)?.[1] ?? "";
+    expect(bloco).toContain("Manrope");
     expect(bloco).toContain('fontSize: "1.25rem"');
-    expect(bloco).toContain("fontWeight: 600");
+    expect(bloco).toContain("fontWeight: 700");
     expect(bloco).toContain("lineHeight: 1.1");
     expect(bloco).toContain('letterSpacing: "-0.01em"');
 
     const marca = /\.marca-nome\s*\{([^}]*)\}/s.exec(globalCss)?.[1] ?? "";
     expect(marca).toContain("font-size: 1.25rem");
-    expect(marca).toContain("font-weight: var(--peso-semi)");
+    expect(marca).toContain("font-weight: var(--peso-forte)");
     expect(marca).toContain("line-height: 1.1");
     expect(marca).toContain("letter-spacing: var(--tracking-apertado)");
-    expect(valor("peso-semi")).toBe("600");
-    expect(valor("tracking-apertado")).toBe("-0.01em");
+    expect(valor("peso-forte")).toBe("700");
   });
 });
 
@@ -520,9 +571,11 @@ describe("reset e base", () => {
 
   it("pinta a seleção com o ciano lavado e a tinta, não com o ciano cheio", () => {
     const bloco = /::selection\s*{[^}]*}/.exec(baseCss)?.[0];
-    expect(bloco).toContain("background: var(--foco-lavado)");
+    expect(bloco).toContain(
+      "background: color-mix(in srgb, var(--brisa) 28%, var(--giz))",
+    );
     expect(bloco).toContain("color: var(--tinta)");
-    expect(bloco).not.toContain("background: var(--foco)");
+    expect(bloco).not.toContain("background: var(--brisa)");
   });
 
   it("não usa a serifa em navegação, tabela nem campo", () => {

@@ -101,6 +101,47 @@ describe("página única do Assistente (ticket 140)", () => {
     expect(screen.queryByText("Resultado")).toBeNull();
   });
 
+  it("mostra quanto falta em cada etapa e vira Completo ao responder (ticket 146)", () => {
+    iniciar();
+    const status = () =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>(".assistente-grupo-status"),
+      ).map((elemento) => elemento.textContent?.trim());
+
+    expect(status()).toEqual([
+      "Faltam 2 respostas",
+      "Faltam 2 respostas",
+      "Opcional",
+    ]);
+    expect(
+      document.querySelectorAll(".assistente-grupo-status svg"),
+    ).toHaveLength(0);
+
+    fireEvent.click(botao(/^Sala$/));
+    expect(status()).toEqual([
+      "Falta 1 resposta",
+      "Faltam 2 respostas",
+      "Opcional",
+    ]);
+
+    fireEvent.click(botao(/^Sol à tarde$/));
+    expect(status()).toEqual(["Completo", "Faltam 2 respostas", "Opcional"]);
+    expect(
+      document.querySelectorAll(".assistente-grupo-status svg"),
+    ).toHaveLength(1);
+
+    fireEvent.change(screen.getByLabelText("Área em metros quadrados"), {
+      target: { value: "24" },
+    });
+    expect(status()).toEqual(["Completo", "Falta 1 resposta", "Opcional"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "1 pessoa" }));
+    expect(status()).toEqual(["Completo", "Completo", "Opcional"]);
+    expect(
+      document.querySelectorAll(".assistente-grupo-status svg"),
+    ).toHaveLength(2);
+  });
+
   it("mostra o estado de espera no painel até as respostas obrigatórias estarem completas", async () => {
     iniciar();
 

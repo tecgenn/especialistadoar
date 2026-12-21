@@ -159,10 +159,10 @@ fieldset {
   border: 0;
 }
 
-/* Seleção legível: o ciano entra lavado (18% sobre giz) e a tinta continua
-   sendo o texto, nunca ciano cheio com texto claro. */
+/* Seleção legível: o ciano entra lavado (28% sobre giz) e a tinta continua
+   sendo o texto, nunca o acento cheio com texto claro. */
 ::selection {
-  background: var(--foco-lavado);
+  background: color-mix(in srgb, var(--brisa) 28%, var(--giz));
   color: var(--tinta);
 }
 

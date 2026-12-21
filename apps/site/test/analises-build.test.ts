@@ -216,7 +216,7 @@ function conferirShell(
     /<a class="marca" href="\/" data-astro-prefetch(?: data-marca-topo)?>/,
   );
   expect(html).toMatch(
-    /<a class="marca"[^>]*><span class="marca-nome">Especialista do Ar<\/span><\/a>/,
+    /<a class="marca"[^>]*>.*<span class="marca-nome"><span>Especialista<\/span> <span class="marca-do-ar">do Ar<\/span><\/span><\/a>/,
   );
   const inicioNav = html.indexOf('<nav class="site-nav"');
   const nav = html.slice(inicioNav, html.indexOf("</nav>", inicioNav));
@@ -300,21 +300,32 @@ function conferirShell(
  */
 function conferirCabecalho(
   html: string,
-  esperado: { capa: boolean; icones: number; marcaAoTopo?: boolean },
+  esperado: { icones: number; marcaAoTopo?: boolean },
 ): void {
   const inicio = html.indexOf('<header class="site-header">');
   expect(inicio, "cabeçalho ausente").toBeGreaterThan(-1);
   const cabecalho = html.slice(inicio, html.indexOf("</header>", inicio));
 
-  // A marca (revisão de 2026-12-02): só o nome. O símbolo anterior foi
-  // retirado e o próximo logo entra depois, sem placeholder no cabeçalho.
+  // A marca (Fase 16): logotipo SVG inline à esquerda do título, com "do Ar"
+  // em ciano; o nome acessível continua "Especialista do Ar".
   const linkMarcaHtml =
     /<a class="marca"[^>]*>[\s\S]*?<\/a>/.exec(cabecalho)?.[0] ?? "";
   const linkMarca =
     /<a class="marca"[^>]*>([\s\S]*?)<\/a>/.exec(cabecalho)?.[1] ?? "";
   expect(linkMarca).not.toContain("simbolo-marca");
-  expect(linkMarca.replace(/<[^>]+>/g, "").trim()).toBe("Especialista do Ar");
+  expect(
+    linkMarca
+      .replace(/<[^>]+>/g, "")
+      .replace(/\s+/g, " ")
+      .trim(),
+  ).toBe("Especialista do Ar");
+  expect(linkMarcaHtml).toContain('class="marca-logo-svg"');
+  expect(linkMarcaHtml).toContain('aria-hidden="true"');
+  expect(linkMarcaHtml).toContain('focusable="false"');
+  expect(linkMarcaHtml).toContain("#7DD3FC");
+  expect(linkMarcaHtml).toContain("#38BDF8");
   expect(linkMarca).toContain('<span class="marca-nome">');
+  expect(linkMarca).toContain('<span class="marca-do-ar">do Ar</span>');
   expect(linkMarcaHtml).toContain('href="/"');
 
   // A marca volta ao topo só na home (ticket 117): o gancho `data-marca-topo`
@@ -388,31 +399,31 @@ function conferirCabecalho(
     expect(painel).toContain(`href="${pagina.href}"`);
   }
 
-  // Só a capa declara o estado transparente; sem o script (ou nas demais
-  // rotas) o cabeçalho nasce sólido.
-  if (esperado.capa) {
-    expect(html).toContain('<html lang="pt-BR" data-capa="sim">');
-    expect(html).toContain("capaVisivel");
-    expect(html).toContain("window.scrollY < 24");
-  } else {
-    expect(html).toContain('<html lang="pt-BR">');
-    expect(html).not.toContain("data-capa");
-    expect(html).not.toContain("capaVisivel");
-  }
+  // O cabeçalho é sempre escuro (Fase 16): não há mais estado transparente
+  // nem script de rolagem; o protótipo descartável não entra no HTML.
+  expect(html).toContain('<html lang="pt-BR">');
+  expect(html).not.toContain("data-capa");
+  expect(html).not.toContain("capaVisivel");
+  expect(html).not.toContain("prototipo-fase16");
 
-  // A troca é de cor sólida, com 120 ms e sem backdrop-filter; o cabeçalho
-  // gruda em todas as rotas.
+  // Barra escura, fixa, sem backdrop-filter; o cabeçalho de /aparelhos/ mantém
+  // o teto do shell mesmo com a página ampla.
   const css = cssDaPagina(html);
   expect(css).toMatch(/\.site-header\{[^}]*position:sticky/);
   expect(css).toMatch(/\.site-header\{[^}]*top:0/);
-  expect(css).toMatch(/\.site-header\{[^}]*transition:[^}]*var\(--mov-hover\)/);
+  expect(css).toMatch(/\.site-header\{[^}]*background:var\(--profundo\)/);
+  expect(css).toMatch(/\.site-header\{[^}]*color:var\(--marfim\)/);
   expect(css).toMatch(/--mov-hover:(?:120ms|\.12s)/);
   expect(css).not.toContain("backdrop-filter");
+  expect(css).not.toContain("data-capa");
   expect(css).toMatch(
-    /html\[data-capa=("?)sim\1\] \.site-header:before\{[^}]*background:var\(--profundo\)/,
+    /body\[data-largura=("?)ampla\1\] \.site-header \.site-header-inner\{max-width:var\(--largura-shell\)\}/,
   );
   expect(css).toMatch(
-    /html\[data-capa=("?)sim\1\]\[data-capa-visivel=("?)sim\2\] \.site-header:before\{opacity:1\}/,
+    /\.menu-secoes a:hover\{[^}]*background:var\(--brisa\)[^}]*color:var\(--brisa-tinta\)/,
+  );
+  expect(css).toMatch(
+    /\.menu-secoes a\[aria-current=("?)page\1\]\{[^}]*box-shadow:inset 0 -2px 0 var\(--brisa\)/,
   );
   expect(css).toMatch(
     /prefers-reduced-motion:reduce\)\{[^}]*transition-duration:\.?01ms!important/,
@@ -429,6 +440,10 @@ function conferirCabecalho(
   expect(css).toMatch(
     /html\[data-menu=("?)js\1\] \.site-nav\{[^}]*visibility:hidden/,
   );
+  expect(css).toMatch(
+    /html\[data-menu=("?)js\1\] \.site-nav\{[^}]*box-shadow:var\(--sombra-sobreposicao\)/,
+  );
+  expect(css).not.toContain("rgb(0 0 0/.3)");
   expect(css).toMatch(
     /html\[data-menu=("?)js\1\]\[data-menu-aberto=("?)(sim)\2\] \.site-nav\{[^}]*visibility:visible/,
   );
@@ -740,7 +755,7 @@ function conferirHomeHub(html: string): void {
   expect(html).toContain("Seu conforto começa");
   expect(html).toContain("pela escolha certa.");
   expect(html).toContain(
-    "Descubra quantos BTUs seu ambiente precisa e compare modelos de ar-condicionado por capacidade, consumo e eficiência energética.",
+    "Encontre o ar-condicionado ideal, compare modelos e escolha o mais eficiente para seu ambiente.",
   );
   expect(html).not.toContain("Encontrar meu ar ideal");
   expect(html).not.toContain('href="#simulador"');
@@ -754,6 +769,17 @@ function conferirHomeHub(html: string): void {
   // 1a. O campo de ar: duas camadas decorativas presas ao hero da home. A
   //     camada inteira é `aria-hidden`; nenhuma informação mora nela.
   expect(html).toContain('class="home-hero-campo" aria-hidden="true"');
+  // A imagem do hero é desktop-only (ticket 147): o GIF transparente é o
+  // fallback abaixo de 64 rem; a imagem real só existe nos <source>.
+  expect(html).toContain(
+    '<picture class="home-hero-imagem" aria-hidden="true">',
+  );
+  expect(html).toMatch(
+    /<source media="\(min-width: 64rem\)" type="image\/avif"/,
+  );
+  expect(html).toContain('src="data:image/gif;base64,');
+  expect(html).toContain('class="home-hero-veu"');
+  expect(html).not.toMatch(/hero-mobile/);
   expect(html).toContain('class="home-hero-luz"');
   expect(html).toContain('class="home-hero-grao"');
   expect(html).not.toContain('class="home-hero-curvas"');
@@ -850,6 +876,58 @@ function conferirHomeHub(html: string): void {
     "background-position:50%",
     "background-repeat:no-repeat",
   ]);
+  // Slider (ticket 147): alça com borda azul-frio e interior brisa nos dois
+  // motores; pílula em brisa com tinta e peso 600.
+  for (const thumb of [
+    ".hero-area-campo::-webkit-slider-thumb",
+    ".hero-area-campo::-moz-range-thumb",
+  ]) {
+    conterDeclaracoes(css, thumb, [
+      "border:2px solid var(--azul-frio)",
+      "background:var(--brisa)",
+    ]);
+  }
+  conterDeclaracoes(css, ".hero-area-valor-pilula", [
+    "background:var(--brisa)",
+    "color:var(--brisa-tinta)",
+    "font-weight:var(--peso-semi)",
+  ]);
+  // Hero (ticket 147): gradiente escuro à esquerda no desktop e vertical no
+  // celular, só em CSS.
+  expect(css).toMatch(
+    /\.home-hero-veu\{background:linear-gradient\(90deg,#082f49e0 0%,#082f49a3 34%,#082f491f 62%,#082f4900 100%\)/,
+  );
+  expect(css).toMatch(
+    /@media\s*\((?:width<=63\.999rem|max-width:63\.999rem)\)\{[^@]*\.home-hero-veu\{background:linear-gradient\(#082f499e 0%,#082f4957 48%,#082f49a8 100%\)/,
+  );
+  // Chips de sol (ticket 147): selecionado azul-gelo com peso reforçado;
+  // hover do não selecionado e hover do selecionado preservando a seleção.
+  conterDeclaracoes(css, ".hero-sol-opcao[aria-pressed=true]", [
+    "border:2px solid var(--selecao-borda)",
+    "background:var(--selecao-fundo)",
+    "color:var(--brisa-tinta)",
+    "font-weight:var(--peso-semi)",
+  ]);
+  conterDeclaracoes(css, ".hero-sol-opcao:hover", [
+    "border-color:var(--selecao-borda)",
+    "background:var(--selecao-hover)",
+  ]);
+  conterDeclaracoes(css, ".hero-sol-opcao[aria-pressed=true]:hover", [
+    "border-color:var(--selecao-borda)",
+    "background:var(--selecao-fundo)",
+    "color:var(--brisa-tinta)",
+  ]);
+  // O chip de capacidade selecionado usa a família azul-gelo (ticket 147):
+  // fundo, borda de 2 px, texto escuro e peso reforçado; o hover sem seleção
+  // antecipa a borda e o fundo claros.
+  expect(css).toMatch(
+    /\.home-destaques-chip\[aria-pressed=("?)true\1\]\{[^}]*border:2px solid var\(--selecao-borda\)[^}]*background:var\(--selecao-fundo\)[^}]*color:var\(--brisa-tinta\)[^}]*font-weight:var\(--peso-semi\)/,
+  );
+  conterDeclaracoes(css, ".home-destaques-chip:hover", [
+    "border-color:var(--selecao-borda)",
+    "background:var(--selecao-hover)",
+    "color:var(--tinta)",
+  ]);
   expect(css).toMatch(/@keyframes\s+hero-linha-sobe/);
   expect(css).toMatch(/@keyframes\s+hero-entra/);
   expect(css).toMatch(/@keyframes\s+hero-respira/);
@@ -859,11 +937,15 @@ function conferirHomeHub(html: string): void {
   // Full-bleed sem rolagem: o documento usa clip, nunca hidden.
   expect(css).toMatch(/overflow-x:\s*clip/);
   expect(css).not.toMatch(/overflow-x:\s*hidden/);
-  // Abaixo de 22 rem o display desce para o token de manchete. Um var() de
-  // token inexistente cairia no tamanho herdado do corpo (17 px) em 320 px.
+  // No celular o simulador precisa aparecer cedo: título e lead descem de
+  // escala (ticket 147) e o respiro do hero encolhe.
   expect(css).toMatch(
-    /@media\s*\(width<=22rem\)\{\.home-titulo\{font-size:var\(--texto-manchete\)\}/,
+    /@media\s*\((?:width<=63\.999rem|max-width:63\.999rem)\)\{[^@]*\.home-titulo\{font-size:clamp\(1\.75rem,5\.5vw,2\.25rem\)\}/,
   );
+  expect(css).toMatch(
+    /\.home-hero-lead\{font-size:1rem;line-height:var\(--entrelinha-pequena\)\}/,
+  );
+  expect(css).not.toMatch(/@media\s*\(width<=22rem\)\{\.home-titulo/);
   expect(css).not.toMatch(/home-escala/);
   expect(css).toMatch(/outline:\s*2px solid var\(--foco\)/);
   expect(css).toMatch(/outline-color:\s*var\(--marfim\)/);
@@ -941,6 +1023,18 @@ function conferirHomeHub(html: string): void {
     /\.site-footer-grid\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/,
   );
   expect(css).toMatch(/\.rodape-institucional a\s*\{[^}]*min-height:\s*44px/);
+  // O rodapé é cor sólida (ticket 147): sem imagem de fundo no HTML nem CSS.
+  expect(css).toMatch(
+    /\.site-footer\{[^}]*background:var\(--azul-frio-escuro\)/,
+  );
+  expect(css).not.toMatch(/\.footer-imagem/);
+  const inicioRodapeSolido = html.indexOf('<footer class="site-footer"');
+  const rodapeSolido = html.slice(
+    inicioRodapeSolido,
+    html.indexOf("</footer>", inicioRodapeSolido),
+  );
+  expect(rodapeSolido).not.toContain("<picture");
+  expect(rodapeSolido).not.toContain("footer.avif");
 
   // 4. As listas de capacidades e marcas populares deram lugar a uma única
   //    vitrine de produto (ticket 114), conferida à parte quando há destaque.
@@ -1537,13 +1631,27 @@ function conferirAparelhosEmDestaque(
     "font-weight:600",
     "box-shadow:0 1px #082a450f",
   ]);
-  conterDeclaracoes(css, ".cartao-aparelho-acao:hover", [
-    "background:var(--mineral)",
+  conterDeclaracoes(
+    css,
+    ".cartao-aparelho-acao:hover,.cartao-aparelho-acao:focus-visible",
+    [
+      "border-color:var(--selecao-borda)",
+      "background:var(--selecao-hover)",
+      "color:var(--brisa-tinta)",
+    ],
+  );
+  conterDeclaracoes(css, ".cartao-aparelho-acao:active", [
+    "border-color:var(--selecao-borda)",
+    "background:var(--selecao-fundo)",
+    "color:var(--brisa-tinta)",
   ]);
-  const regraAcao = regraCss(css, ".cartao-aparelho-acao:hover").join(";");
-  expect(regraAcao).not.toContain("var(--papel)");
+  expect(css).not.toMatch(
+    /\.cartao-aparelho-acao:hover[^{]*\{[^}]*var\(--papel\)/,
+  );
   // A faixa da Oferta V1 tem hairline no topo, badge à esquerda e botão à
-  // direita; o botão fica azul-frio com texto branco no hover e no foco.
+  // direita; o botão usa os estados do primário (Unificado 3, ticket 147):
+  // azul-petróleo em repouso, azul-gelo no hover/foco e `--selecao-ativa`
+  // no pressed, com borda visual de 2 px via inset shadow.
   conterDeclaracoes(css, ".cartao-aparelho-oferta", [
     "justify-content:space-between",
     "border-top:1px solid var(--linha)",
@@ -1558,8 +1666,9 @@ function conferirAparelhosEmDestaque(
     "border-radius:var(--raio-sm)",
   ]);
   conterDeclaracoes(css, ".cartao-aparelho-oferta-cta", [
-    "background:var(--giz)",
-    "color:var(--tinta)",
+    "border:1px solid var(--azul-frio)",
+    "background:var(--azul-frio)",
+    "color:var(--giz)",
     "font-size:.8125rem",
     "font-weight:600",
     "min-height:36px",
@@ -1570,15 +1679,31 @@ function conferirAparelhosEmDestaque(
     css,
     ".cartao-aparelho-oferta-cta:hover,.cartao-aparelho-oferta-cta:focus-visible",
     [
-      "background:var(--azul-frio)",
-      "border-color:var(--azul-frio)",
-      "color:#fff",
+      "background:var(--selecao-fundo)",
+      "border-color:var(--selecao-borda)",
+      "box-shadow:inset 0 0 0 1px var(--selecao-borda)",
+      "color:var(--brisa-tinta)",
     ],
   );
+  conterDeclaracoes(css, ".cartao-aparelho-oferta-cta:active", [
+    "background:var(--selecao-ativa)",
+    "border-color:var(--selecao-borda)",
+    "box-shadow:inset 0 0 0 1px var(--selecao-borda)",
+    "color:var(--brisa-tinta)",
+  ]);
   conterDeclaracoes(css, ".cartao-aparelho-oferta-icone", [
     "width:18px",
     "height:18px",
+    "color:var(--giz)",
   ]);
+  // No cartão esmaecido do carrossel a seta volta ao neutro do texto
+  // (`--tinta`), nunca ao azul-petróleo do cartão ativo (ticket 143).
+  expect(css).toMatch(
+    /\.home-hero-cartao--esmaecido \.cartao-aparelho-oferta-icone[^{]*\{[^}]*color:var\(--tinta\)/,
+  );
+  expect(css).not.toMatch(
+    /\.home-hero-cartao--esmaecido \.cartao-aparelho-oferta-icone[^{]*\{[^}]*color:var\(--azul-frio\)/,
+  );
   conterDeclaracoes(css, ".cartao-aparelho-oferta-loja .loja-logo", [
     "height:20px",
   ]);
@@ -2576,7 +2701,6 @@ describe("build com uma Análise de fixture", () => {
     // menos uma Oferta. "Análises em destaque" saiu da home e do repositório.
     const htmlHome = lerHtml("");
     conferirCabecalho(htmlHome, {
-      capa: true,
       icones: 4,
       marcaAoTopo: true,
     });
@@ -2744,7 +2868,7 @@ describe("build com uma Análise de fixture", () => {
 
     // A página Aparelhos (ticket 27) mantém o menu e ganha o JSON-LD próprio.
     const htmlTabela = lerHtml("aparelhos");
-    conferirCabecalho(htmlTabela, { capa: false, icones: 4 });
+    conferirCabecalho(htmlTabela, { icones: 4 });
     expect(htmlTabela).toContain(">Aparelhos</span></a>");
     expect(htmlTabela).toContain(">Análises</span></a>");
     expect(htmlTabela).not.toContain("Buscar no site");
@@ -2882,7 +3006,7 @@ describe("build com uma Análise de fixture", () => {
       );
     }
     const htmlComparar = lerHtml("comparar");
-    conferirCabecalho(htmlComparar, { capa: false, icones: 4 });
+    conferirCabecalho(htmlComparar, { icones: 4 });
     // A ilha não renderiza cartões no SSR: as Ofertas viajam nas props,
     // resolvidas no build, e o cliente não baixa `ofertas.json`.
     for (const ofertaPublicada of ofertasFixture) {
@@ -3276,7 +3400,6 @@ describe("build sem nenhuma Análise (estado zero)", () => {
 
     const htmlHome = lerHtml("");
     conferirCabecalho(htmlHome, {
-      capa: true,
       icones: 3,
       marcaAoTopo: true,
     });
@@ -3314,7 +3437,7 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     // Aparelhos e Assistente. O canonical não leva `ids`: a seleção é estado de
     // interface, não uma página a indexar.
     const htmlComparar = lerHtml("comparar");
-    conferirCabecalho(htmlComparar, { capa: false, icones: 3 });
+    conferirCabecalho(htmlComparar, { icones: 3 });
     expect(htmlComparar).toContain("<h1>Comparar aparelhos</h1>");
     const inicioMenu = htmlComparar.indexOf('<nav class="site-nav"');
     const menu = htmlComparar.slice(
@@ -3358,18 +3481,23 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     // Ticket 140: página única com três grupos numerados, resultado ao vivo no
     // painel lateral e estado de espera no HTML — sem progresso nem botões de
     // etapa.
-    for (const [indice, nome] of [
-      ["01", "Ambiente e sol"],
-      ["02", "Tamanho e pessoas"],
-      ["03", "Equipamentos"],
+    for (const [indice, nome, estado] of [
+      ["01", "Ambiente e sol", "falta"],
+      ["02", "Tamanho e pessoas", "falta"],
+      ["03", "Equipamentos", "opcional"],
     ] as const) {
       expect(htmlAssistente).toContain(nome);
       expect(htmlAssistente).toMatch(
         new RegExp(
-          `<p class="assistente-grupo-numero"><span class="assistente-grupo-indice" aria-hidden="true">${indice}</span>${nome}</p>`,
+          `<p class="assistente-grupo-numero" data-grupo-estado="${estado}"><span class="assistente-grupo-indice" aria-hidden="true">${indice}</span>${nome}</p>`,
         ),
       );
     }
+    // Ticket 146: o status de preenchimento aparece no HTML inicial, sem
+    // depender de interação, e o 03 é opcional.
+    expect(htmlAssistente).toContain("assistente-grupo-status");
+    expect(htmlAssistente).toContain("Faltam");
+    expect(htmlAssistente).toContain('data-estado="opcional">Opcional');
     for (const titulo of [
       "Onde este aparelho vai ficar e como bate o sol?",
       "Qual é o tamanho e quantas pessoas usam?",
@@ -3405,12 +3533,46 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       /@media \(width>=72rem\)\{[^@]*\.assistente-resultado-lateral\{top:calc\(var\(--altura-cabecalho-total\) \+ var\(--esp-4\)\);position:sticky\}/,
     );
     conterDeclaracoes(cssAssistente, ".assistente-secao", [
-      "padding-block:var(--esp-5)",
+      "padding-block:var(--esp-7)",
+      "gap:var(--esp-5)",
       "border-top:1px solid var(--linha)",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-secao-cabecalho", [
+      "display:flex",
+      "justify-content:space-between",
     ]);
     conterDeclaracoes(cssAssistente, ".assistente-grupo-numero", [
       "font-family:var(--fonte-mono)",
       "text-transform:uppercase",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-grupo-indice", [
+      "width:32px",
+      "height:32px",
+    ]);
+    conterDeclaracoes(cssAssistente, ".assistente-grupo-status", [
+      "font-family:var(--fonte-mono)",
+      "text-transform:uppercase",
+    ]);
+    // Ticket 147: selecionado usa a família azul-gelo (fundo, borda de 2 px,
+    // texto escuro), como os chips de filtro e de sol.
+    conterDeclaracoes(cssAssistente, ".assistente-cartao[aria-pressed=true]", [
+      "border:2px solid var(--selecao-borda)",
+      "background:var(--selecao-fundo)",
+      "color:var(--brisa-tinta)",
+    ]);
+    conterDeclaracoes(
+      cssAssistente,
+      ".assistente-segmento[aria-pressed=true]",
+      [
+        "border:2px solid var(--selecao-borda)",
+        "background:var(--selecao-fundo)",
+        "color:var(--brisa-tinta)",
+      ],
+    );
+    conterDeclaracoes(cssAssistente, ".assistente-forma[aria-pressed=true]", [
+      "border:2px solid var(--selecao-borda)",
+      "background:var(--selecao-fundo)",
+      "color:var(--brisa-tinta)",
     ]);
     conterDeclaracoes(cssAssistente, ".assistente-resultado-quadro", [
       "padding:var(--esp-5)",
@@ -3630,7 +3792,7 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     // seletor "Ordenar por", os filtros novos e os chips; o CSS ligado esconde
     // o cabeçalho e vira cada linha em cartão abaixo de 640 px.
     const htmlTabela = lerHtml("aparelhos");
-    conferirCabecalho(htmlTabela, { capa: false, icones: 3 });
+    conferirCabecalho(htmlTabela, { icones: 3 });
     expect(htmlTabela).toContain("<h1>Aparelhos de ar-condicionado</h1>");
     expect(htmlTabela).toContain(
       '<span class="campo-ordenar-rotulo">Ordenar por</span>',

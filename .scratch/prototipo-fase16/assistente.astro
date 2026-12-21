@@ -1,0 +1,349 @@
+---
+import { getImage } from "astro:assets";
+import consultaJson from "@dados/consulta.json";
+import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
+import Assistente from "../../components/PrototipoAssistenteFase16.tsx";
+import { carregarAnalises } from "../../conteudo/analises.ts";
+import { carregarFiltros } from "../../conteudo/filtros.ts";
+import { imagemDaAnalise } from "../../conteudo/imagens.ts";
+import { ofertasPublicadas } from "../../conteudo/ofertas.ts";
+import { lerSelecao } from "../../conteudo/selecao.ts";
+import Base from "../../layouts/Base.astro";
+import { mapaPorAparelho } from "../../lib/analises.ts";
+import { CAPACIDADES_COMERCIAIS } from "../../lib/assistente.ts";
+import {
+  type CartaoComImagem,
+  cartaoDoItem,
+} from "../../lib/cartao-aparelho.ts";
+import { destaquesPorCapacidade } from "../../lib/home.ts";
+import { indexarOfertas } from "../../lib/ofertas.ts";
+import {
+  CAPACIDADE_INICIAL_HERO,
+  criarContextoSelecao,
+  validarSelecao,
+} from "../../lib/selecao.ts";
+
+// Os cartões do resultado (tickets 42 e 122) são montados no build com a mesma
+// lista de Aparelhos em destaque por capacidade da home (`destaques` da
+// seleção, com a regra automática quando não há lista). A ilha recebe o mapa
+// capacidade → cartão já com a imagem otimizada e só consulta pelo valor
+// recomendado, sem nenhuma chamada de rede no cliente.
+const dataset = consultaJson as ItemConsulta[];
+const { analises } = await carregarAnalises();
+const ofertas = ofertasPublicadas();
+const ofertasPorAparelho = indexarOfertas(ofertas);
+const filtros = carregarFiltros();
+const { selecao } = validarSelecao(
+  lerSelecao(),
+  criarContextoSelecao({
+    dataset,
+    analises,
+    ofertas,
+    capacidadesDestaques: filtros.btus,
+    capacidadesComerciais: CAPACIDADES_COMERCIAIS,
+    capacidadeInicialHero: CAPACIDADE_INICIAL_HERO,
+  }),
+);
+
+const indiceDestaques = {
+  dataset,
+  analisesPorAparelho: mapaPorAparelho(analises),
+  ofertasPorAparelho,
+};
+const itensPorId = new Map(dataset.map((item) => [item.id, item]));
+
+// O cartão da grade 1/2/4 usa o quadro de 84 px do formato compacto.
+const TAMANHOS_DA_FOTO_ASSISTENTE = "84px";
+
+const cartoes = new Map<number, CartaoComImagem[]>();
+for (const capacidadeBtu of CAPACIDADES_COMERCIAIS) {
+  const daCapacidade = await Promise.all(
+    destaquesPorCapacidade(indiceDestaques, capacidadeBtu, selecao).map(
+      async (destaque): Promise<CartaoComImagem | undefined> => {
+        const item = itensPorId.get(destaque.aparelhoId);
+        const metadados = imagemDaAnalise(destaque.analise.imagem);
+        if (item === undefined || metadados === undefined) {
+          return undefined;
+        }
+        const foto = await getImage({
+          src: metadados,
+          widths: [168, 252, 336],
+          format: "webp",
+        });
+        return {
+          cartao: cartaoDoItem({
+            item,
+            analise: {
+              url: destaque.analise.url,
+              titulo: destaque.analise.titulo,
+              imagemAlt: destaque.analise.imagemAlt,
+              imagemFoco: destaque.analise.imagemFoco,
+            },
+            ofertas: destaque.ofertas,
+            formato: "compacto",
+          }),
+          imagem: {
+            src: foto.src,
+            srcSet: foto.srcSet.attribute,
+            sizes: TAMANHOS_DA_FOTO_ASSISTENTE,
+            largura: Number(foto.attributes.width),
+            altura: Number(foto.attributes.height),
+          },
+        };
+      },
+    ),
+  );
+  const cartoesDaCapacidade = daCapacidade.filter(
+    (cartao): cartao is CartaoComImagem => cartao !== undefined,
+  );
+  if (cartoesDaCapacidade.length > 0) {
+    cartoes.set(capacidadeBtu, cartoesDaCapacidade);
+  }
+}
+
+const descricao =
+  "Descubra quantos BTUs o seu ambiente pede em três etapas: ambiente e sol, tamanho e pessoas, equipamentos. O resultado mostra os fatores, a confiança e orientações.";
+
+const jsonLd: Record<string, unknown> = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Calculadora de BTUs",
+  applicationCategory: "UtilityApplication",
+  operatingSystem: "Web",
+  url: Astro.site ? new URL("/assistente/", Astro.site).href : undefined,
+  description: descricao,
+  inLanguage: "pt-BR",
+  isPartOf: {
+    "@type": "WebSite",
+    name: "Especialista do Ar",
+    url: Astro.site?.href,
+  },
+};
+---
+
+<Base
+  titulo="Protótipo — Assistente (Fase 16)"
+  descricao="Protótipo descartável das variantes do Assistente."
+  jsonLd={jsonLd}
+  noindex
+>
+  <div class="proto-faixa" aria-hidden="true">
+    PROTÓTIPO — Fase 16 · altere a variante na barra inferior (← →)
+  </div>
+  <h1>Descubra a capacidade ideal para o seu ambiente</h1>
+  <p class="intro">
+    Responda em três etapas simples sobre o ambiente e veja quantos BTUs ele
+    pede. O resultado mostra os fatores usados, o nível de confiança e
+    orientações para escolher e instalar o aparelho. É uma estimativa calculada
+    por heurística, não um Valor oficial do INMETRO.
+  </p>
+
+  <Assistente client:load cartoes={cartoes} />
+</Base>
+
+<style is:global>
+  .proto-faixa {
+    margin-block: var(--esp-4) 0;
+    padding: var(--esp-2) var(--esp-3);
+    border: 1px dashed var(--grafite);
+    border-radius: var(--raio-xs);
+    color: var(--grafite);
+    font-family: var(--fonte-mono);
+    font-size: var(--texto-rotulo);
+    letter-spacing: var(--tracking-rotulo);
+    text-transform: uppercase;
+  }
+
+  /* Separação das etapas: mais respiro e cabeçalho com identidade forte. */
+  .proto-fase16 .assistente-secao {
+    gap: var(--esp-5);
+    padding-block: var(--esp-7);
+    border-top: 1px solid var(--linha);
+  }
+
+  .proto-fase16 .assistente-secao:first-child {
+    padding-block-start: 0;
+    border-top: 0;
+  }
+
+  .proto-fase16 .assistente-grupo-cabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-3) var(--esp-5);
+  }
+
+  .proto-fase16 .assistente-grupo-numero {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-3);
+    color: var(--tinta);
+    font-size: var(--texto-rotulo);
+    letter-spacing: var(--tracking-rotulo);
+    text-transform: uppercase;
+  }
+
+  .proto-fase16 .assistente-grupo-indice {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-xs);
+    background: var(--giz);
+    color: var(--azul-frio-texto);
+    font-family: var(--fonte-mono);
+    font-size: var(--texto-rotulo);
+    font-weight: var(--peso-medio);
+    letter-spacing: var(--tracking-rotulo);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .proto-fase16 .assistente-grupo-numero[data-grupo-estado="falta"] {
+    color: var(--foco-texto);
+  }
+
+  .proto-fase16
+    .assistente-grupo-numero[data-grupo-estado="falta"]
+    .assistente-grupo-indice {
+    border-color: var(--foco);
+    background: var(--foco-lavado);
+    color: var(--foco-texto);
+  }
+
+  .proto-fase16 .assistente-grupo-numero[data-grupo-estado="completo"] {
+    color: var(--tinta);
+  }
+
+  .proto-fase16
+    .assistente-grupo-numero[data-grupo-estado="completo"]
+    .assistente-grupo-indice {
+    border-color: var(--classe-a-forte);
+    background: var(--classe-a-lavado);
+    color: var(--classe-a-forte);
+  }
+
+  .proto-fase16 .assistente-grupo-numero[data-grupo-estado="opcional"] {
+    color: var(--mudo);
+  }
+
+  .proto-fase16 .assistente-grupo-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+    font-family: var(--fonte-mono);
+    font-size: var(--texto-rotulo);
+    font-weight: var(--peso-medio);
+    letter-spacing: var(--tracking-rotulo);
+    line-height: 1.2;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .proto-fase16 .assistente-grupo-status .icone {
+    width: 14px;
+    height: 14px;
+  }
+
+  .proto-fase16 .assistente-grupo-status[data-estado="falta"] {
+    color: var(--foco-texto);
+  }
+
+  .proto-fase16 .assistente-grupo-status[data-estado="completo"] {
+    color: var(--classe-a-forte);
+  }
+
+  .proto-fase16 .assistente-grupo-status[data-estado="opcional"] {
+    color: var(--mudo);
+  }
+
+  /* Variante B: antes da primeira resposta, nenhum destaque; depois assume o
+     mesmo estado da variante A. */
+  .proto-variante-b .assistente-grupo-numero {
+    color: var(--mudo);
+  }
+
+  .proto-variante-b .assistente-grupo-indice {
+    border-color: var(--linha);
+    background: var(--giz);
+    color: var(--azul-frio-texto);
+  }
+
+  /* Botões selecionáveis: hover com acento ciano e selecionado preenchido de
+     ciano com tinta escura, como os chips de sol do hero e o hover de
+     "Ver oferta". */
+  .proto-fase16 .assistente-cartao[aria-pressed="true"],
+  .proto-fase16 .assistente-segmento[aria-pressed="true"],
+  .proto-fase16 .assistente-forma[aria-pressed="true"] {
+    border-color: var(--foco);
+    outline: 2px solid var(--foco);
+    outline-offset: 1px;
+    background: var(--brisa);
+    color: var(--brisa-tinta);
+  }
+
+  .proto-fase16
+    .assistente-cartao[aria-pressed="true"]
+    .assistente-cartao-icone {
+    color: var(--brisa-tinta);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .proto-fase16 .assistente-cartao:hover,
+    .proto-fase16 .assistente-segmento:hover {
+      border-color: var(--azul-frio);
+      background: color-mix(in srgb, var(--brisa) 8%, var(--giz));
+    }
+
+    .proto-fase16 .assistente-cartao[aria-pressed="true"]:hover,
+    .proto-fase16 .assistente-segmento[aria-pressed="true"]:hover {
+      border-color: var(--foco);
+      background: var(--brisa);
+      color: var(--brisa-tinta);
+    }
+  }
+
+  /* Barra flutuante do protótipo. */
+  .proto-switcher {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+    max-width: calc(100vw - 32px);
+    padding: var(--esp-2) var(--esp-3);
+    border: 1px solid var(--linha-escura);
+    border-radius: var(--raio-xs);
+    background: var(--tinta);
+    color: var(--giz);
+    font-family: var(--fonte-mono);
+    font-size: var(--texto-rotulo);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
+    transform: translateX(-50%);
+  }
+
+  .proto-switcher-seta {
+    flex: none;
+    min-width: 36px;
+    min-height: 36px;
+    border: 1px solid var(--mudo-escuro);
+    border-radius: var(--raio-xs);
+    background: transparent;
+    color: var(--giz);
+    cursor: pointer;
+  }
+
+  .proto-switcher-rotulo {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .proto-switcher-seta:focus-visible {
+    outline: 2px solid var(--brisa);
+    outline-offset: 2px;
+  }
+</style>
