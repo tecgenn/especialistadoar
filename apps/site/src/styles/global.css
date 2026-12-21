@@ -401,27 +401,6 @@ main.principal-capa {
   overflow: clip;
 }
 
-/* Imagem de fundo do rodapé: AVIF primário, WebP fallback.
-   Fica atrás do conteúdo (z-index negativo), cobre a área toda e
-   carrega com `loading="lazy"`: o rodapé está sempre abaixo da dobra. */
-.footer-imagem {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-  overflow: clip;
-  background: var(--azul-frio-escuro);
-}
-
-.footer-imagem img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  display: block;
-}
-
 /* Rodapé (tickets 67, 95 e 100): proveniência, navegação institucional e um
    bloco único de transparência com o leitor. Três colunas no desktop;
    empilhado no celular, com a proveniência primeiro. */
@@ -638,7 +617,7 @@ main.principal-capa {
   outline-offset: 2px;
 }
 
-.consulta button {
+.consulta button:not(.botao) {
   align-self: start;
   min-height: 44px;
   padding: 6px 10px;
@@ -662,14 +641,17 @@ main.principal-capa {
   color: var(--tinta);
 }
 
-.consulta .botao-pesquisa-avancada:hover {
-  border-color: var(--grafite);
+.consulta .botao-pesquisa-avancada:hover,
+.consulta .botao-pesquisa-avancada:focus-visible {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-hover);
+  color: var(--brisa-tinta);
 }
 
 .consulta .botao-pesquisa-avancada[aria-expanded="true"] {
-  border-color: var(--tinta);
-  background: var(--tinta);
-  color: var(--giz);
+  border-color: var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
 }
 
 .consulta .resumo-vazio {
@@ -866,8 +848,15 @@ main.principal-capa {
 }
 
 .consulta .chips button:hover {
-  border-color: var(--grafite);
+  border-color: var(--selecao-borda);
+  background: var(--selecao-hover);
   color: var(--tinta);
+}
+
+.consulta .chips button[aria-pressed="true"]:hover {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
 }
 
 /* Ticket 61: os chips quebram linha naturalmente, sem grade de colunas. As seis
@@ -940,8 +929,17 @@ main.principal-capa {
   white-space: nowrap;
 }
 
-.consulta .linha-ordenacao .ordem-direcao:hover {
-  border-color: var(--grafite);
+.consulta .linha-ordenacao .ordem-direcao:hover,
+.consulta .linha-ordenacao .ordem-direcao:focus-visible {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-hover);
+  color: var(--brisa-tinta);
+}
+
+.consulta .linha-ordenacao .ordem-direcao:active {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
 }
 
 .consulta .campo-marca .chips button,
@@ -962,9 +960,9 @@ main.principal-capa {
 }
 
 .consulta .chips button[aria-pressed="true"] {
-  background: var(--tinta);
-  border-color: var(--tinta);
-  color: var(--giz);
+  border: 2px solid var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
   font-weight: var(--peso-semi);
 }
 
@@ -3077,14 +3075,22 @@ main.principal-capa {
   cursor: pointer;
 }
 
-.consulta .mostrar-mais:hover {
-  border-color: var(--grafite);
-  background: var(--papel);
+.consulta .mostrar-mais:hover,
+.consulta .mostrar-mais:focus-visible {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-hover);
+  color: var(--brisa-tinta);
 }
 
 .consulta .mostrar-mais:focus-visible {
   outline: 2px solid var(--foco);
   outline-offset: 2px;
+}
+
+.consulta .mostrar-mais:active {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
 }
 
 .consulta .mostrar-mais-restante {
@@ -3196,22 +3202,10 @@ main.principal-capa {
   min-height: 44px;
   padding: 0 20px;
   border-radius: var(--raio-xs);
-  background: var(--azul-frio);
-  color: var(--giz);
   font-family: var(--fonte-interface);
   font-size: var(--texto-pequeno);
   font-weight: var(--peso-medio);
   text-decoration: none;
-}
-
-.consulta .mostrar-mais:hover {
-  background: var(--fundo);
-  border-color: var(--primaria);
-}
-
-.consulta .mostrar-mais:focus {
-  outline: 2px solid var(--foco);
-  outline-offset: 2px;
 }
 
 @media (max-width: 40rem) {
@@ -3460,14 +3454,15 @@ main.principal-capa {
 @media (hover: hover) and (pointer: fine) {
   .assistente-cartao:hover,
   .assistente-segmento:hover {
-    border-color: var(--azul-frio);
-    background: color-mix(in srgb, var(--brisa) 8%, var(--giz));
+    border-color: var(--selecao-borda);
+    background: var(--selecao-hover);
   }
 
   .assistente-cartao[aria-pressed="true"]:hover,
-  .assistente-segmento[aria-pressed="true"]:hover {
-    border-color: var(--foco);
-    background: var(--brisa);
+  .assistente-segmento[aria-pressed="true"]:hover,
+  .assistente-forma[aria-pressed="true"]:hover {
+    border-color: var(--selecao-borda);
+    background: var(--selecao-fundo);
     color: var(--brisa-tinta);
   }
 
@@ -3488,14 +3483,12 @@ main.principal-capa {
   }
 }
 
-/* Selecionado (ticket 146): preenchimento ciano com tinta escura, como o
-   hover de "Ver oferta" e os chips de sol do hero; a borda `--foco` mantém o
-   contorno com contraste AA sobre o giz. */
+/* Selecionado (ticket 147): azul-gelo lavado, texto escuro e borda de 2 px
+   `--selecao-borda`, como os chips de filtro e de sol; o hover mantém o
+   visual de seleção. */
 .assistente-cartao[aria-pressed="true"] {
-  border-color: var(--foco);
-  outline: 2px solid var(--foco);
-  outline-offset: 1px;
-  background: var(--brisa);
+  border: 2px solid var(--selecao-borda);
+  background: var(--selecao-fundo);
   color: var(--brisa-tinta);
 }
 
@@ -3597,10 +3590,8 @@ main.principal-capa {
 }
 
 .assistente-segmento[aria-pressed="true"] {
-  border-color: var(--foco);
-  outline: 2px solid var(--foco);
-  outline-offset: 1px;
-  background: var(--brisa);
+  border: 2px solid var(--selecao-borda);
+  background: var(--selecao-fundo);
   color: var(--brisa-tinta);
 }
 
@@ -3622,10 +3613,8 @@ main.principal-capa {
 }
 
 .assistente-forma[aria-pressed="true"] {
-  border-color: var(--foco);
-  outline: 2px solid var(--foco);
-  outline-offset: 1px;
-  background: var(--brisa);
+  border: 2px solid var(--selecao-borda);
+  background: var(--selecao-fundo);
   color: var(--brisa-tinta);
 }
 
@@ -4198,10 +4187,9 @@ main.principal-capa {
   opacity: 0.16;
 }
 
-/* Imagem de fundo do hero (ticket 113): AVIF primário, WebP fallback,
-   desktop acima de 1023 px e mobile abaixo. Fica atrás das camadas
-   decorativas (luz, curvas e grão) que seguem no HTML. Carrega imediatamente
-   — é acima da dobra, nunca lazy. */
+/* Imagem de fundo do hero (ticket 113; desktop-only desde o ticket 147):
+   AVIF primário, WebP fallback, só a partir de 64 rem. No celular o hero
+   fica só com a cor sólida do campo, sem baixar imagem. */
 .home-hero-imagem {
   position: absolute;
   inset: 0;
@@ -4217,6 +4205,37 @@ main.principal-capa {
   object-fit: cover;
   object-position: center;
   display: block;
+}
+
+@media (max-width: 63.999rem) {
+  .home-hero-imagem {
+    display: none;
+  }
+}
+
+/* Gradiente escuro sobre a imagem (ticket 147): à esquerda no desktop e
+   vertical no celular, para o texto ficar legível sobre qualquer foto. */
+.home-hero-veu {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(8, 47, 73, 0.88) 0%,
+    rgba(8, 47, 73, 0.64) 34%,
+    rgba(8, 47, 73, 0.12) 62%,
+    rgba(8, 47, 73, 0) 100%
+  );
+}
+
+@media (max-width: 63.999rem) {
+  .home-hero-veu {
+    background: linear-gradient(
+      180deg,
+      rgba(8, 47, 73, 0.62) 0%,
+      rgba(8, 47, 73, 0.34) 48%,
+      rgba(8, 47, 73, 0.66) 100%
+    );
+  }
 }
 
 .home-hero-grade {
@@ -4273,15 +4292,6 @@ main.principal-capa {
   display: inline;
 }
 
-/* Em 320 px a palavra mais longa do título precisa caber sem overflow: abaixo
-   de 22 rem o display desce para o token de manchete em vez de criar rolagem
-   horizontal (ou de cair no tamanho herdado do corpo). */
-@media (max-width: 22rem) {
-  .home-titulo {
-    font-size: var(--texto-manchete);
-  }
-}
-
 .home-hero-lead {
   max-width: 52ch;
   margin: 0;
@@ -4289,6 +4299,32 @@ main.principal-capa {
   font-family: var(--fonte-leitura);
   font-size: var(--texto-bloco);
   line-height: var(--entrelinha-corpo);
+}
+
+/* No celular o simulador precisa aparecer o quanto antes na primeira tela:
+   o título e o lead descem de escala sem perder a leitura, e o respiro
+   vertical do hero encolhe para o console subir. */
+@media (max-width: 63.999rem) {
+  .home-hero {
+    padding-block: var(--esp-6) var(--esp-8);
+  }
+
+  .home-titulo {
+    font-size: clamp(1.75rem, 5.5vw, 2.25rem);
+  }
+
+  .home-hero-lead {
+    font-size: 1rem;
+    line-height: var(--entrelinha-pequena);
+  }
+
+  .home-hero-texto {
+    gap: var(--esp-3);
+  }
+
+  .home-hero-grade {
+    gap: var(--esp-5);
+  }
 }
 
 /* A prova de confiança: ícone discreto de escudo com check ao lado do texto.
@@ -4534,9 +4570,9 @@ main.principal-capa {
   background: var(--brisa);
 }
 
-/* Valor numa pílula ciano, texto em `--brisa-tinta` e mono tabular (Fase 16).
-   O texto é o de hoje (o mesmo `formatarNumero` e a mesma unidade), só muda
-   de forma. */
+/* Valor numa pílula azul-céu, texto em `--brisa-tinta` e mono tabular (Brisa
+   Azul, ticket 147). O texto é o de hoje (o mesmo `formatarNumero` e a mesma
+   unidade), só muda de forma. */
 .hero-area-valor-pilula {
   display: inline-flex;
   align-items: center;
@@ -4592,21 +4628,25 @@ main.principal-capa {
     border-color 120ms var(--curva);
 }
 
-/* O selecionado é preenchimento de brisa com tinta por cima (11,7:1). A
-   brisa nunca aparece como texto sobre giz. */
+/* Seleção azul-gelo (ticket 147): fundo, borda de 2 px e texto escuro; o
+   hover do não selecionado antecipa a borda e o fundo claros. */
 .hero-sol-opcao[aria-pressed="true"] {
-  border-color: var(--brisa);
-  background: var(--brisa);
-  color: var(--tinta);
+  border: 2px solid var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
+  font-weight: var(--peso-semi);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .hero-sol-opcao:hover {
-    border-color: var(--azul-frio);
+    border-color: var(--selecao-borda);
+    background: var(--selecao-hover);
   }
 
   .hero-sol-opcao[aria-pressed="true"]:hover {
-    border-color: var(--brisa);
+    border-color: var(--selecao-borda);
+    background: var(--selecao-fundo);
+    color: var(--brisa-tinta);
   }
 }
 
@@ -4889,12 +4929,23 @@ main.principal-capa {
   .home-hero-cartao--esmaecido .cartao-aparelho-oferta-cta {
     border-color: color-mix(in srgb, var(--tinta) 28%, var(--linha));
     background: var(--mineral);
+    box-shadow: 0 1px 0 rgb(8 42 69 / 6%);
     color: var(--tinta);
   }
 
   .home-hero-cartao--esmaecido .cartao-aparelho-oferta-cta:hover,
-  .home-hero-cartao--esmaecido .cartao-aparelho-oferta-cta:focus-visible {
+  .home-hero-cartao--esmaecido .cartao-aparelho-oferta-cta:focus-visible,
+  .home-hero-cartao--esmaecido .cartao-aparelho-oferta-cta:active {
     border-color: var(--linha);
+    background: var(--mineral);
+    box-shadow: 0 1px 0 rgb(8 42 69 / 6%);
+    color: var(--tinta);
+  }
+
+  .home-hero-cartao--esmaecido .cartao-aparelho-acao:hover,
+  .home-hero-cartao--esmaecido .cartao-aparelho-acao:focus-visible,
+  .home-hero-cartao--esmaecido .cartao-aparelho-acao:active {
+    border-color: color-mix(in srgb, var(--tinta) 28%, var(--linha));
     background: var(--mineral);
     color: var(--tinta);
   }
@@ -4905,6 +4956,9 @@ main.principal-capa {
     .cartao-aparelho-oferta-icone,
   .home-hero-cartao--esmaecido
     .cartao-aparelho-oferta-cta:focus-visible
+    .cartao-aparelho-oferta-icone,
+  .home-hero-cartao--esmaecido
+    .cartao-aparelho-oferta-cta:active
     .cartao-aparelho-oferta-icone {
     /* Neutra como o texto do CTA esmaecido (ticket 143): a seta só ganha a
        cor do estado no cartão ativo. */
@@ -5155,18 +5209,19 @@ main.principal-capa {
 }
 
 .home-destaques-chip:hover {
-  border-color: var(--tinta);
+  border-color: var(--selecao-borda);
+  background: var(--selecao-hover);
   color: var(--tinta);
 }
 
-/* O selecionado é preenchimento de brisa com `--brisa-tinta` por cima
-   (7,41:1), como o chip de sol do simulador: a capacidade em vigor se lê
-   pelo preenchimento, não só pela borda. Vale depois do hover para o
+/* Seleção azul-gelo (ticket 147): fundo, borda de 2 px, texto escuro e peso
+   reforçado, como o chip de sol do simulador. Vale depois do hover para o
    preenchimento não piscar ao passar o ponteiro sobre o próprio chip. */
 .home-destaques-chip[aria-pressed="true"] {
-  border-color: var(--brisa);
-  background: var(--brisa);
+  border: 2px solid var(--selecao-borda);
+  background: var(--selecao-fundo);
   color: var(--brisa-tinta);
+  font-weight: var(--peso-semi);
 }
 
 .home-destaques-chip:focus-visible {
@@ -5467,9 +5522,17 @@ main.principal-capa {
     background-color var(--mov-hover) var(--curva);
 }
 
-.cartao-aparelho-acao:hover {
-  border-color: var(--tinta);
-  background: var(--mineral);
+.cartao-aparelho-acao:hover,
+.cartao-aparelho-acao:focus-visible {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-hover);
+  color: var(--brisa-tinta);
+}
+
+.cartao-aparelho-acao:active {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
 }
 
 .cartao-aparelho-acao:focus-visible {
@@ -5529,10 +5592,11 @@ main.principal-capa {
   outline-offset: 2px;
 }
 
-/* O botão "Ver oferta" usa os mesmos estados do botão primário (Fase 16):
-   azul-petróleo com texto branco em repouso; ciano com tinta escura no hover
-   e no foco; ciano ativo no pressed. A seta à direita acompanha a cor do texto.
-   O cartão esmaecido do carrossel da home volta ao tom neutro. */
+/* O botão "Ver oferta" usa os mesmos estados do botão primário (Unificado 3,
+   ticket 147): azul-petróleo com texto branco em repouso; no hover/foco vira
+   o chip selecionado (fundo azul-gelo, borda visual de 2 px e texto escuro);
+   no pressed, `--selecao-ativa`. A seta acompanha a cor do texto. O cartão
+   esmaecido da home volta ao tom neutro. */
 .cartao-aparelho-oferta-cta {
   display: inline-flex;
   align-items: center;
@@ -5558,14 +5622,16 @@ main.principal-capa {
 
 .cartao-aparelho-oferta-cta:hover,
 .cartao-aparelho-oferta-cta:focus-visible {
-  border-color: var(--brisa);
-  background: var(--brisa);
+  border-color: var(--selecao-borda);
+  background: var(--selecao-fundo);
+  box-shadow: inset 0 0 0 1px var(--selecao-borda);
   color: var(--brisa-tinta);
 }
 
 .cartao-aparelho-oferta-cta:active {
-  border-color: var(--brisa-ativa);
-  background: var(--brisa-ativa);
+  border-color: var(--selecao-borda);
+  background: var(--selecao-ativa);
+  box-shadow: inset 0 0 0 1px var(--selecao-borda);
   color: var(--brisa-tinta);
 }
 
@@ -6205,7 +6271,7 @@ main.principal-capa {
   width: 100%;
   min-height: 44px;
   padding: var(--esp-3) var(--esp-5);
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--raio-xs);
   background: var(--azul-frio);
   color: var(--giz);
@@ -6218,6 +6284,7 @@ main.principal-capa {
   transition:
     background-color var(--mov-hover) var(--curva),
     border-color var(--mov-hover) var(--curva),
+    box-shadow var(--mov-hover) var(--curva),
     color var(--mov-hover) var(--curva);
 }
 

@@ -12,15 +12,17 @@ files it touched, the checks it ran and the discussion live in the ticket and in
 
 ## Frontier
 
-**#147** (`ready-for-agent`) — Identidade Brisa Azul (variante B) e botões unificados
-(Unificado 3): extensão da Fase 16, com spec em `.scratch/especialista-do-ar/spec-fase16.md`
-e protótipo descartável em `.scratch/prototipo-cores/`; as imagens do hero e do rodapé
-ficam fora do ticket (o usuário fará em outra sessão com os prompts do protótipo).
+Nenhum ticket `ready-for-agent` no tracker local em 2026-12-21. O último entregue foi
+**#147** (`done`) — Identidade Brisa Azul (variante B) e botões unificados (Unificado 3):
+extensão da Fase 16, com spec em `.scratch/especialista-do-ar/spec-fase16.md` e protótipo
+descartável em `.scratch/prototipo-cores/` fora do build.
 
 The **Fase 16 (Ciano Profundo)** closed at **#145** on
-2026-12-19, with the Assistente extension **#146** on 2026-12-20: spec
-`.scratch/especialista-do-ar/spec-fase16.md`, tickets **#142–#146** all `done`, prototype
-kept outside the build at `.scratch/prototipo-fase16/`. The **Fase 15
+2026-12-19, with the Assistente extension **#146** on 2026-12-20 and the Brisa Azul
+extension **#147** on 2026-12-21: spec
+`.scratch/especialista-do-ar/spec-fase16.md`, tickets **#142–#147** all `done`, prototype
+kept outside the build at `.scratch/prototipo-fase16/` and `.scratch/prototipo-cores/`.
+The **Fase 15
 (Assistente em página única)** closed at **#141** on 2026-12-18
 (`.scratch/especialista-do-ar/spec-fase15.md`); the previous Fase 15 (Assistente em 3
 etapas, #135–#137) and its corrections #138–#139 were superseded by the single-page
@@ -118,6 +120,8 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **144** (2026-12-19) — Comparação: estado vazio em largura total: `.estado-vazio-frase` perde o `max-width`, ocupa a largura disponível e as duas frases de `/comparar/` ficam em linhas separadas a partir de 900 px e inline abaixo disso, sem mudar o texto; teste da ilha e `DESIGN.md` atualizados.
 - **145** (2026-12-19) — Fase 16: QA visual, documentação e fechamento: QA em navegador real nas seis larguras (320/390/768/1024/1440/1920 px) em home, `/aparelhos/`, `/comparar/`, `/assistente/`, ficha e institucional, sem overflow horizontal, conferindo cabeçalho escuro em todas as rotas e após rolagem, alinhamento de `/aparelhos/`, marca e Manrope, estados de menu, botões, "Ver oferta", slider, rodapé, abas e estado vazio da Comparação; protótipo ausente do build; `DESIGN.md`, `CONTEXT.md`, `architecture.md` e `project-state.md` sincronizados; `pnpm build`, `pnpm build:site`, `pnpm lint`, `pnpm typecheck` e `pnpm test` verdes.
 - **146** (2026-12-20) — Assistente: etapas com status e seleção ciano: cada etapa de `/assistente/` ganha cabeçalho com número em tile de 32 px, nome do grupo em mono e status sempre visível (`Faltam N respostas`/`Falta 1 resposta`, `Completo` com check e `Opcional` no 03), com `padding-block: --esp-7` e `gap: --esp-5` entre etapas; cartões, segmentos e botões de forma selecionados usam `--brisa` com `--brisa-tinta` e hover `--azul-frio` + lavado ciano a 8%; textos, motor, URL, layout e cartões de Aparelhos preservados; protótipo fora do build; testes, DESIGN.md, CONTEXT.md e spec-fase16.md atualizados.
+
+- **147** (2026-12-21) — Identidade Brisa Azul e botões unificados (Unificado 3): todo o site passa ao acento azul-céu `#38BDF8` com tinta `#082F49` (logotipo `#7DD3FC` → `#38BDF8`, "do Ar", menu, cabeçalho, slider, checks e links do rodapé) e à família azul-gelo nos controles selecionados (`#E0F2FE`, borda 2 px `#0284C7`, hover `#F0F9FF`, ativo `#BAE6FD`); botões primários e secundários seguem o Unificado 3 em todas as rotas e cartões, o hero usa imagem só no desktop com gradiente CSS e cor sólida no mobile, o rodapé vira cor sólida `#082F49`, o lead do hero muda para "Encontre o ar-condicionado ideal, compare modelos e escolha o mais eficiente para seu ambiente." e no mobile título e lead diminuem para o simulador aparecer cedo; `DESIGN.md` e os testes do contrato são atualizados no mesmo commit.
 
 ## Out of ticket
 

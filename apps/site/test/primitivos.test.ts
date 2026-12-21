@@ -147,7 +147,7 @@ describe("CSS dos primitivos", () => {
     const base = bloco(primitivosCss, ".botao");
     expect(base).toContain("min-height: 44px");
     expect(base).toContain("border-radius: var(--raio-xs)");
-    expect(primitivosCss).not.toContain("box-shadow");
+    expect(base).not.toMatch(/box-shadow:/);
     expect(primitivosCss).not.toContain("999px");
   });
 
@@ -158,6 +158,35 @@ describe("CSS dos primitivos", () => {
     expect(primitivosCss).toContain(".botao-primario:active");
     expect(primitivosCss).toContain(".botao:disabled,");
     expect(primitivosCss).toContain("opacity: 0.45");
+  });
+
+  it("aplica o Unificado 3: hover/foco azul-gelo com borda de 2 px sem mudar o tamanho", () => {
+    const hover = primitivosCss.slice(
+      primitivosCss.indexOf(".botao-primario:hover"),
+      primitivosCss.indexOf(".botao-secundario {"),
+    );
+    expect(hover).toContain("border-color: var(--selecao-borda)");
+    expect(hover).toContain("background: var(--selecao-fundo)");
+    expect(hover).toContain("box-shadow: inset 0 0 0 1px var(--selecao-borda)");
+    expect(hover).toContain("color: var(--brisa-tinta)");
+
+    const ativo = bloco(primitivosCss, ".botao-primario:active");
+    expect(ativo).toContain("background: var(--selecao-ativa)");
+    expect(ativo).toContain("border-color: var(--selecao-borda)");
+    expect(ativo).toContain("color: var(--brisa-tinta)");
+
+    const secundarioHover = primitivosCss.slice(
+      primitivosCss.indexOf(".botao-secundario:hover"),
+      primitivosCss.indexOf(".botao-texto {"),
+    );
+    expect(secundarioHover).toContain("background: var(--selecao-hover)");
+    expect(secundarioHover).toContain("border-color: var(--selecao-borda)");
+    expect(secundarioHover).toContain("color: var(--brisa-tinta)");
+
+    const secundarioAtivo = bloco(primitivosCss, ".botao-secundario:active");
+    expect(secundarioAtivo).toContain("background: var(--selecao-fundo)");
+    expect(secundarioAtivo).toContain("border-color: var(--selecao-borda)");
+    expect(secundarioAtivo).toContain("color: var(--brisa-tinta)");
   });
 
   it("respeita prefers-reduced-motion no deslocamento do clique", () => {
@@ -197,9 +226,17 @@ describe("CSS dos primitivos", () => {
     expect(bloco(primitivosCss, ".chip")).toContain(
       "border-radius: var(--raio-xs)",
     );
-    expect(primitivosCss).toContain(
-      '.chip[aria-pressed="true"],\n.chip-resumo[data-ativo]',
+    const selecionado = bloco(primitivosCss, '.chip[aria-pressed="true"]');
+    expect(selecionado).toContain("border: 2px solid var(--selecao-borda)");
+    expect(selecionado).toContain("background: var(--selecao-fundo)");
+    expect(selecionado).toContain("color: var(--brisa-tinta)");
+    expect(selecionado).toContain("font-weight: var(--peso-semi)");
+    const selecionadoHover = bloco(
+      primitivosCss,
+      '.chip[aria-pressed="true"]:hover',
     );
+    expect(selecionadoHover).toContain("background: var(--selecao-fundo)");
+    expect(selecionadoHover).toContain("color: var(--brisa-tinta)");
   });
 
   it("decide fundo, borda e letra da Classe num só lugar", () => {

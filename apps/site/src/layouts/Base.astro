@@ -2,9 +2,6 @@
 import manifestJson from "@dados/manifest.json";
 import type { Manifest } from "@especialista-do-ar/pipeline";
 import { versaoAtualDo } from "@especialista-do-ar/pipeline";
-// Imagem de fundo do rodapé: AVIF primário, WebP fallback (mesmo padrão do hero).
-import footerAvif from "../assets/footer/footer.avif";
-import footerWebp from "../assets/footer/footer.webp";
 import Icone from "../components/primitivos/Icone.astro";
 import { carregarAnalises } from "../conteudo/analises.ts";
 import { secaoVisivel } from "../lib/analises.ts";
@@ -194,8 +191,8 @@ const navegacao: Array<{
                 x2="100%"
                 y2="100%"
               >
-                <stop offset="0%" stop-color="#67E8F9" />
-                <stop offset="100%" stop-color="#22D3EE" />
+                <stop offset="0%" stop-color="#7DD3FC" />
+                <stop offset="100%" stop-color="#38BDF8" />
               </linearGradient>
               <mask
                 id="marca-esquerda"
@@ -442,21 +439,6 @@ const navegacao: Array<{
       )
     }
     <footer class="site-footer" data-superficie="escura">
-      {/* Imagem de fundo do rodapé: AVIF primário, WebP fallback.
-          Fica atrás do conteúdo com z-index negativo. O rodapé está sempre
-          abaixo da dobra, então a imagem é `lazy`: em conexão lenta ela não
-          disputa banda com o hero, as fontes e o console. */}
-      <picture class="footer-imagem" aria-hidden="true">
-        <source type="image/avif" srcset={footerAvif.src} />
-        <source type="image/webp" srcset={footerWebp.src} />
-        <img
-          src={footerWebp.src}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          aria-hidden="true"
-        />
-      </picture>
       <div class="shell site-footer-grid">
         <div class="rodape-bloco rodape-proveniencia">
           <p class="rodape-rotulo">Proveniência</p>

@@ -1,13 +1,11 @@
 ---
 import consultaJson from "@dados/consulta.json";
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
-// Imagens de fundo do hero (ticket 113): AVIF como fonte primária, WebP como
-// fallback, desktop acima de 1023 px e mobile abaixo. Carregam imediatamente
-// (acima da dobra) com decoding assíncrono — sem lazy loading.
+// Imagem de fundo do hero (ticket 113; desktop-only desde o ticket 147):
+// AVIF como fonte primária, WebP como fallback, apenas a partir de 64 rem.
+// No celular o hero usa a cor sólida do campo, sem baixar imagem.
 import heroDesktopAvif from "../assets/hero/hero-desktop.avif";
 import heroDesktopWebp from "../assets/hero/hero-desktop.webp";
-import heroMobileAvif from "../assets/hero/hero-mobile.avif";
-import heroMobileWebp from "../assets/hero/hero-mobile.webp";
 import HomeAntesDeDecidir from "../components/HomeAntesDeDecidir.astro";
 import HomeDestaques from "../components/HomeDestaques.astro";
 import HomeHeroCartao from "../components/HomeHeroCartao.astro";
@@ -107,6 +105,9 @@ const cartoesHero = cartoesDoHero(indiceDestaques, selecao);
 const capacidadesHero = capacidadesDoHero(selecao);
 
 const descricao = `Ar-condicionado e BTUs com os dados oficiais do INMETRO: compare capacidade, consumo, IDRS e Classe de ${formatarNumero(contagens.aparelhos)} aparelhos e descubra quantos BTUs o seu ambiente precisa.`;
+// O fallback do `<picture>` desktop-only: 1×1 transparente, sem requisição.
+const GIF_TRANSPARENTE =
+  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 // `WebSite` continua; o `FAQPage` é somado ao mesmo `<head>` (ticket 46).
 const jsonLd: Record<string, unknown>[] = [
@@ -135,22 +136,21 @@ const jsonLd: Record<string, unknown>[] = [
         um tile SVG estático. A camada é `aria-hidden`: nada aqui carrega
         informação. */}
     <div class="home-hero-campo" aria-hidden="true">
-      {/* Imagem de fundo do hero (ticket 113): AVIF primário, WebP fallback,
-          desktop acima de 1023 px e mobile abaixo. Carregada imediatamente
-          (acima da dobra), sem lazy loading. As camadas decorativas seguem
-          por cima e continuam aria-hidden. */}
+      {/* Imagem de fundo do hero (ticket 113; desktop-only desde o 147):
+          AVIF primário, WebP fallback, só a partir de 64 rem. Abaixo disso o
+          fallback é um GIF transparente e o hero usa a cor sólida do campo.
+          As camadas decorativas seguem por cima e continuam aria-hidden. */}
       <picture class="home-hero-imagem" aria-hidden="true">
-        <source media="(max-width: 1023px)" type="image/avif" srcset={heroMobileAvif.src} />
-        <source media="(max-width: 1023px)" type="image/webp" srcset={heroMobileWebp.src} />
-        <source type="image/avif" srcset={heroDesktopAvif.src} />
-        <source type="image/webp" srcset={heroDesktopWebp.src} />
+        <source media="(min-width: 64rem)" type="image/avif" srcset={heroDesktopAvif.src} />
+        <source media="(min-width: 64rem)" type="image/webp" srcset={heroDesktopWebp.src} />
         <img
-          src={heroDesktopWebp.src}
+          src={GIF_TRANSPARENTE}
           alt=""
           decoding="async"
           aria-hidden="true"
         />
       </picture>
+      <div class="home-hero-veu"></div>
       <div class="home-hero-luz"></div>
       <div class="home-hero-grao"></div>
     </div>
@@ -170,8 +170,8 @@ const jsonLd: Record<string, unknown>[] = [
           </span>
         </h1>
         <p class="home-hero-lead intro">
-          Descubra quantos BTUs seu ambiente precisa e compare modelos de
-          ar-condicionado por capacidade, consumo e eficiência energética.
+          Encontre o ar-condicionado ideal, compare modelos e escolha o mais
+          eficiente para seu ambiente.
         </p>
       </div>
 

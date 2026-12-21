@@ -78,9 +78,13 @@
 
 /* --- Botão -------------------------------------------------------------
    O mesmo par de tamanhos para as três variantes; a diferença é a superfície.
-   O primário (e o `.botao` sem variante) usa a família azul-frio do ticket
-   92 em repouso, hover e ativo — a tinta fica só para superfícies escuras.
-   Nenhuma sombra, nenhum raio acima de 2 px, nenhum gradiente.              */
+   Unificado 3 (ticket 147): o primário (e o `.botao` sem variante) fica
+   azul-frio com texto branco em repouso e, em hover/foco, vira o chip
+   selecionado — fundo azul-gelo, borda visual de 2 px (1 px de borda + 1 px
+   de sombra interna, sem mudar o tamanho) e texto `--brisa-tinta`; ativo em
+   `--selecao-ativa`. O secundário fica branco em repouso e ganha o mesmo
+   azul-gelo no hover/foco e ativo. Foco de teclado, desabilitado e botão de
+   texto continuam como estavam.                                           */
 
 .botao {
   display: inline-flex;
@@ -103,6 +107,7 @@
   transition:
     background-color var(--mov-hover) var(--curva),
     border-color var(--mov-hover) var(--curva),
+    box-shadow var(--mov-hover) var(--curva),
     color var(--mov-hover) var(--curva);
 }
 
@@ -111,9 +116,13 @@
   color: var(--giz);
 }
 
+.botao:hover,
+.botao:focus-visible,
 .botao-primario:hover,
 .botao-primario:focus-visible {
-  background: var(--brisa);
+  border-color: var(--selecao-borda);
+  background: var(--selecao-fundo);
+  box-shadow: inset 0 0 0 1px var(--selecao-borda);
   color: var(--brisa-tinta);
 }
 
@@ -123,9 +132,12 @@
   color: var(--tinta);
 }
 
-.botao-secundario:hover {
-  border-color: var(--brisa);
-  background: color-mix(in srgb, var(--brisa) 8%, var(--giz));
+.botao-secundario:hover,
+.botao-secundario:focus-visible {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-hover);
+  box-shadow: none;
+  color: var(--brisa-tinta);
 }
 
 .botao-texto {
@@ -136,7 +148,9 @@
 }
 
 .botao-texto:hover {
+  border-color: transparent;
   background: transparent;
+  box-shadow: none;
   color: var(--tinta);
   text-decoration: underline;
   text-decoration-color: var(--foco);
@@ -144,24 +158,37 @@
   text-underline-offset: 0.2em;
 }
 
-.botao:active {
-  background: var(--azul-frio-ativo);
+.botao-texto:focus-visible {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tinta);
+}
+
+.botao:active,
+.botao-primario:active {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-ativa);
+  box-shadow: inset 0 0 0 1px var(--selecao-borda);
+  color: var(--brisa-tinta);
 }
 
 .botao-secundario:active {
-  background: var(--mineral);
-}
-
-.botao-primario:active {
-  background: var(--brisa-ativa);
+  border-color: var(--selecao-borda);
+  background: var(--selecao-fundo);
+  box-shadow: none;
   color: var(--brisa-tinta);
 }
 
 .botao-texto:active {
+  border-color: transparent;
   background: transparent;
+  box-shadow: none;
+  color: var(--tinta);
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .botao:active,
   .botao-primario:active {
     transform: translateY(1px);
   }
@@ -174,16 +201,28 @@
 }
 
 .botao:disabled:hover,
-.botao-desabilitado:hover {
+.botao-desabilitado:hover,
+.botao:disabled:focus-visible,
+.botao-desabilitado:focus-visible {
+  border-color: transparent;
   background: var(--azul-frio);
+  box-shadow: none;
+  color: var(--giz);
 }
 
-.botao-secundario:disabled:hover {
+.botao-secundario:disabled:hover,
+.botao-secundario:disabled:focus-visible {
+  border-color: var(--linha);
   background: var(--giz);
+  box-shadow: none;
+  color: var(--tinta);
 }
 
-.botao-texto:disabled:hover {
+.botao-texto:disabled:hover,
+.botao-texto:disabled:focus-visible {
   background: transparent;
+  box-shadow: none;
+  color: var(--tinta);
 }
 
 /* --- Campo ------------------------------------------------------------- */
@@ -324,22 +363,36 @@
     color var(--mov-hover) var(--curva);
 }
 
-.chip-filtro:hover,
+.chip-filtro:hover {
+  border-color: var(--selecao-borda);
+  background: var(--selecao-hover);
+  color: var(--tinta);
+  text-decoration: none;
+}
+
 .chip-resumo:hover {
   border-color: var(--grafite);
   color: var(--tinta);
   text-decoration: none;
 }
 
-.chip[aria-pressed="true"],
-.chip-resumo[data-ativo] {
-  background: var(--tinta);
-  color: var(--giz);
+/* Seleção azul-gelo (ticket 147): fundo, borda de 2 px, texto escuro e peso
+   reforçado; o hover do selecionado mantém o visual de seleção. */
+.chip[aria-pressed="true"] {
+  border: 2px solid var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
+  font-weight: var(--peso-semi);
 }
 
 .chip[aria-pressed="true"]:hover {
-  border-color: var(--azul-frio-hover);
-  background: var(--azul-frio-hover);
+  border-color: var(--selecao-borda);
+  background: var(--selecao-fundo);
+  color: var(--brisa-tinta);
+}
+
+.chip-resumo[data-ativo] {
+  background: var(--tinta);
   color: var(--giz);
 }
 

@@ -322,8 +322,8 @@ function conferirCabecalho(
   expect(linkMarcaHtml).toContain('class="marca-logo-svg"');
   expect(linkMarcaHtml).toContain('aria-hidden="true"');
   expect(linkMarcaHtml).toContain('focusable="false"');
-  expect(linkMarcaHtml).toContain("#67E8F9");
-  expect(linkMarcaHtml).toContain("#22D3EE");
+  expect(linkMarcaHtml).toContain("#7DD3FC");
+  expect(linkMarcaHtml).toContain("#38BDF8");
   expect(linkMarca).toContain('<span class="marca-nome">');
   expect(linkMarca).toContain('<span class="marca-do-ar">do Ar</span>');
   expect(linkMarcaHtml).toContain('href="/"');
@@ -755,7 +755,7 @@ function conferirHomeHub(html: string): void {
   expect(html).toContain("Seu conforto começa");
   expect(html).toContain("pela escolha certa.");
   expect(html).toContain(
-    "Descubra quantos BTUs seu ambiente precisa e compare modelos de ar-condicionado por capacidade, consumo e eficiência energética.",
+    "Encontre o ar-condicionado ideal, compare modelos e escolha o mais eficiente para seu ambiente.",
   );
   expect(html).not.toContain("Encontrar meu ar ideal");
   expect(html).not.toContain('href="#simulador"');
@@ -769,6 +769,17 @@ function conferirHomeHub(html: string): void {
   // 1a. O campo de ar: duas camadas decorativas presas ao hero da home. A
   //     camada inteira é `aria-hidden`; nenhuma informação mora nela.
   expect(html).toContain('class="home-hero-campo" aria-hidden="true"');
+  // A imagem do hero é desktop-only (ticket 147): o GIF transparente é o
+  // fallback abaixo de 64 rem; a imagem real só existe nos <source>.
+  expect(html).toContain(
+    '<picture class="home-hero-imagem" aria-hidden="true">',
+  );
+  expect(html).toMatch(
+    /<source media="\(min-width: 64rem\)" type="image\/avif"/,
+  );
+  expect(html).toContain('src="data:image/gif;base64,');
+  expect(html).toContain('class="home-hero-veu"');
+  expect(html).not.toMatch(/hero-mobile/);
   expect(html).toContain('class="home-hero-luz"');
   expect(html).toContain('class="home-hero-grao"');
   expect(html).not.toContain('class="home-hero-curvas"');
@@ -865,14 +876,56 @@ function conferirHomeHub(html: string): void {
     "background-position:50%",
     "background-repeat:no-repeat",
   ]);
-  // O chip de capacidade selecionado é preenchimento de brisa com
-  // `--brisa-tinta` (7,41:1), como o chip de sol; o hover sem seleção
-  // continua neutro em borda e texto.
+  // Slider (ticket 147): alça com borda azul-frio e interior brisa nos dois
+  // motores; pílula em brisa com tinta e peso 600.
+  for (const thumb of [
+    ".hero-area-campo::-webkit-slider-thumb",
+    ".hero-area-campo::-moz-range-thumb",
+  ]) {
+    conterDeclaracoes(css, thumb, [
+      "border:2px solid var(--azul-frio)",
+      "background:var(--brisa)",
+    ]);
+  }
+  conterDeclaracoes(css, ".hero-area-valor-pilula", [
+    "background:var(--brisa)",
+    "color:var(--brisa-tinta)",
+    "font-weight:var(--peso-semi)",
+  ]);
+  // Hero (ticket 147): gradiente escuro à esquerda no desktop e vertical no
+  // celular, só em CSS.
   expect(css).toMatch(
-    /\.home-destaques-chip\[aria-pressed=("?)true\1\]\{[^}]*border-color:var\(--brisa\)[^}]*background:var\(--brisa\)[^}]*color:var\(--brisa-tinta\)/,
+    /\.home-hero-veu\{background:linear-gradient\(90deg,#082f49e0 0%,#082f49a3 34%,#082f491f 62%,#082f4900 100%\)/,
+  );
+  expect(css).toMatch(
+    /@media\s*\((?:width<=63\.999rem|max-width:63\.999rem)\)\{[^@]*\.home-hero-veu\{background:linear-gradient\(#082f499e 0%,#082f4957 48%,#082f49a8 100%\)/,
+  );
+  // Chips de sol (ticket 147): selecionado azul-gelo com peso reforçado;
+  // hover do não selecionado e hover do selecionado preservando a seleção.
+  conterDeclaracoes(css, ".hero-sol-opcao[aria-pressed=true]", [
+    "border:2px solid var(--selecao-borda)",
+    "background:var(--selecao-fundo)",
+    "color:var(--brisa-tinta)",
+    "font-weight:var(--peso-semi)",
+  ]);
+  conterDeclaracoes(css, ".hero-sol-opcao:hover", [
+    "border-color:var(--selecao-borda)",
+    "background:var(--selecao-hover)",
+  ]);
+  conterDeclaracoes(css, ".hero-sol-opcao[aria-pressed=true]:hover", [
+    "border-color:var(--selecao-borda)",
+    "background:var(--selecao-fundo)",
+    "color:var(--brisa-tinta)",
+  ]);
+  // O chip de capacidade selecionado usa a família azul-gelo (ticket 147):
+  // fundo, borda de 2 px, texto escuro e peso reforçado; o hover sem seleção
+  // antecipa a borda e o fundo claros.
+  expect(css).toMatch(
+    /\.home-destaques-chip\[aria-pressed=("?)true\1\]\{[^}]*border:2px solid var\(--selecao-borda\)[^}]*background:var\(--selecao-fundo\)[^}]*color:var\(--brisa-tinta\)[^}]*font-weight:var\(--peso-semi\)/,
   );
   conterDeclaracoes(css, ".home-destaques-chip:hover", [
-    "border-color:var(--tinta)",
+    "border-color:var(--selecao-borda)",
+    "background:var(--selecao-hover)",
     "color:var(--tinta)",
   ]);
   expect(css).toMatch(/@keyframes\s+hero-linha-sobe/);
@@ -884,11 +937,15 @@ function conferirHomeHub(html: string): void {
   // Full-bleed sem rolagem: o documento usa clip, nunca hidden.
   expect(css).toMatch(/overflow-x:\s*clip/);
   expect(css).not.toMatch(/overflow-x:\s*hidden/);
-  // Abaixo de 22 rem o display desce para o token de manchete. Um var() de
-  // token inexistente cairia no tamanho herdado do corpo (17 px) em 320 px.
+  // No celular o simulador precisa aparecer cedo: título e lead descem de
+  // escala (ticket 147) e o respiro do hero encolhe.
   expect(css).toMatch(
-    /@media\s*\(width<=22rem\)\{\.home-titulo\{font-size:var\(--texto-manchete\)\}/,
+    /@media\s*\((?:width<=63\.999rem|max-width:63\.999rem)\)\{[^@]*\.home-titulo\{font-size:clamp\(1\.75rem,5\.5vw,2\.25rem\)\}/,
   );
+  expect(css).toMatch(
+    /\.home-hero-lead\{font-size:1rem;line-height:var\(--entrelinha-pequena\)\}/,
+  );
+  expect(css).not.toMatch(/@media\s*\(width<=22rem\)\{\.home-titulo/);
   expect(css).not.toMatch(/home-escala/);
   expect(css).toMatch(/outline:\s*2px solid var\(--foco\)/);
   expect(css).toMatch(/outline-color:\s*var\(--marfim\)/);
@@ -966,6 +1023,18 @@ function conferirHomeHub(html: string): void {
     /\.site-footer-grid\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/,
   );
   expect(css).toMatch(/\.rodape-institucional a\s*\{[^}]*min-height:\s*44px/);
+  // O rodapé é cor sólida (ticket 147): sem imagem de fundo no HTML nem CSS.
+  expect(css).toMatch(
+    /\.site-footer\{[^}]*background:var\(--azul-frio-escuro\)/,
+  );
+  expect(css).not.toMatch(/\.footer-imagem/);
+  const inicioRodapeSolido = html.indexOf('<footer class="site-footer"');
+  const rodapeSolido = html.slice(
+    inicioRodapeSolido,
+    html.indexOf("</footer>", inicioRodapeSolido),
+  );
+  expect(rodapeSolido).not.toContain("<picture");
+  expect(rodapeSolido).not.toContain("footer.avif");
 
   // 4. As listas de capacidades e marcas populares deram lugar a uma única
   //    vitrine de produto (ticket 114), conferida à parte quando há destaque.
@@ -1562,14 +1631,27 @@ function conferirAparelhosEmDestaque(
     "font-weight:600",
     "box-shadow:0 1px #082a450f",
   ]);
-  conterDeclaracoes(css, ".cartao-aparelho-acao:hover", [
-    "background:var(--mineral)",
+  conterDeclaracoes(
+    css,
+    ".cartao-aparelho-acao:hover,.cartao-aparelho-acao:focus-visible",
+    [
+      "border-color:var(--selecao-borda)",
+      "background:var(--selecao-hover)",
+      "color:var(--brisa-tinta)",
+    ],
+  );
+  conterDeclaracoes(css, ".cartao-aparelho-acao:active", [
+    "border-color:var(--selecao-borda)",
+    "background:var(--selecao-fundo)",
+    "color:var(--brisa-tinta)",
   ]);
-  const regraAcao = regraCss(css, ".cartao-aparelho-acao:hover").join(";");
-  expect(regraAcao).not.toContain("var(--papel)");
+  expect(css).not.toMatch(
+    /\.cartao-aparelho-acao:hover[^{]*\{[^}]*var\(--papel\)/,
+  );
   // A faixa da Oferta V1 tem hairline no topo, badge à esquerda e botão à
-  // direita; o botão usa os estados do primário (Fase 16): azul-petróleo em
-  // repouso, ciano no hover/foco e ciano ativo no pressed.
+  // direita; o botão usa os estados do primário (Unificado 3, ticket 147):
+  // azul-petróleo em repouso, azul-gelo no hover/foco e `--selecao-ativa`
+  // no pressed, com borda visual de 2 px via inset shadow.
   conterDeclaracoes(css, ".cartao-aparelho-oferta", [
     "justify-content:space-between",
     "border-top:1px solid var(--linha)",
@@ -1597,14 +1679,16 @@ function conferirAparelhosEmDestaque(
     css,
     ".cartao-aparelho-oferta-cta:hover,.cartao-aparelho-oferta-cta:focus-visible",
     [
-      "background:var(--brisa)",
-      "border-color:var(--brisa)",
+      "background:var(--selecao-fundo)",
+      "border-color:var(--selecao-borda)",
+      "box-shadow:inset 0 0 0 1px var(--selecao-borda)",
       "color:var(--brisa-tinta)",
     ],
   );
   conterDeclaracoes(css, ".cartao-aparelho-oferta-cta:active", [
-    "background:var(--brisa-ativa)",
-    "border-color:var(--brisa-ativa)",
+    "background:var(--selecao-ativa)",
+    "border-color:var(--selecao-borda)",
+    "box-shadow:inset 0 0 0 1px var(--selecao-borda)",
     "color:var(--brisa-tinta)",
   ]);
   conterDeclaracoes(css, ".cartao-aparelho-oferta-icone", [
@@ -3469,24 +3553,25 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       "font-family:var(--fonte-mono)",
       "text-transform:uppercase",
     ]);
-    // Ticket 146: selecionado preenchido de ciano com tinta escura.
+    // Ticket 147: selecionado usa a família azul-gelo (fundo, borda de 2 px,
+    // texto escuro), como os chips de filtro e de sol.
     conterDeclaracoes(cssAssistente, ".assistente-cartao[aria-pressed=true]", [
-      "border-color:var(--foco)",
-      "background:var(--brisa)",
+      "border:2px solid var(--selecao-borda)",
+      "background:var(--selecao-fundo)",
       "color:var(--brisa-tinta)",
     ]);
     conterDeclaracoes(
       cssAssistente,
       ".assistente-segmento[aria-pressed=true]",
       [
-        "border-color:var(--foco)",
-        "background:var(--brisa)",
+        "border:2px solid var(--selecao-borda)",
+        "background:var(--selecao-fundo)",
         "color:var(--brisa-tinta)",
       ],
     );
     conterDeclaracoes(cssAssistente, ".assistente-forma[aria-pressed=true]", [
-      "border-color:var(--foco)",
-      "background:var(--brisa)",
+      "border:2px solid var(--selecao-borda)",
+      "background:var(--selecao-fundo)",
       "color:var(--brisa-tinta)",
     ]);
     conterDeclaracoes(cssAssistente, ".assistente-resultado-quadro", [

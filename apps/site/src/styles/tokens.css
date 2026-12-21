@@ -17,7 +17,7 @@
   --petroleo: #123f45;
   --petroleo-profundo: #0b2c30;
 
-  /* Giz e papel (Fase 16 — Ciano Profundo): claros e frios, sem viés verde. */
+  /* Giz e papel (Fase 16 — identidade Brisa Azul no ticket 147): claros e frios, sem viés verde. */
   --giz: #ffffff;
   --papel: #f5f8fa;
   --mineral: #eaf0f5;
@@ -30,10 +30,11 @@
      --azul-frio-escuro (rodapé). */
   --mudo-escuro: #b9ccd6;
 
-  /* Acento de interação e de dado analisado (Fase 16): ciano frio da família
-     do azul-frio. `--foco` é gráfico (5,0:1 sobre giz/papel, acima do mínimo
-     de 3:1 para contorno e sublinhado); como texto, usar `--foco-texto`
-     (5,8:1). No cabeçalho escuro, o foco sobe para `--foco-sobre-escuro`. */
+  /* Acento de interação e de dado analisado (Brisa Azul, ticket 147):
+     azul-céu `#38bdf8` com tinta `#082f49` sobre ele. `--foco` segue sendo
+     o contorno gráfico (5,0:1 sobre giz/papel, acima do mínimo de 3:1 para
+     contorno e sublinhado); como texto, usar `--foco-texto` (5,8:1). No
+     cabeçalho escuro, o foco sobe para `--foco-sobre-escuro`. */
   --foco: #0e7490;
   --foco-texto: #0b6b80;
   --foco-lavado: color-mix(in srgb, var(--foco) 18%, var(--giz));
@@ -42,16 +43,23 @@
      viraria um retângulo claro no campo da capa (ticket 111). */
   --foco-lavado-escuro: color-mix(in srgb, var(--brisa) 18%, transparent);
 
-  /* Campo escuro e marfim (Fase 16): azul profundo da paleta Ciano Profundo,
-     chão do hero, do cabeçalho e do rodapé. O ciano é o acento do campo e da
-     interação; `--brisa-tinta` é o texto escuro sobre ciano e `--brisa-ativa`
-     o estado pressed do primário. */
+  /* Campo escuro e marfim (Fase 16; cores da Brisa Azul no ticket 147): azul
+     profundo, chão do hero, do cabeçalho e do rodapé. O acento é o azul-céu
+     `--brisa` com `--brisa-tinta` como texto escuro por cima; `--brisa-clara`
+     abre o gradiente do logotipo. */
   --profundo: #082f49;
   --profundo-2: #0f3d5c;
-  --brisa: #22d3ee;
-  --brisa-tinta: #083344;
-  --brisa-ativa: #06b6d4;
+  --brisa: #38bdf8;
+  --brisa-tinta: #082f49;
+  --brisa-clara: #7dd3fc;
   --brisa-lavado: color-mix(in srgb, var(--brisa) 16%, transparent);
+
+  /* Seleção azul-gelo (ticket 147): fundo, borda, hover e pressed dos
+     controles selecionados e dos estados de hover/foco/ativo dos botões. */
+  --selecao-fundo: #e0f2fe;
+  --selecao-borda: #0284c7;
+  --selecao-hover: #f0f9ff;
+  --selecao-ativa: #bae6fd;
   --veu-frio: color-mix(in srgb, var(--foco-sobre-escuro) 22%, transparent);
   --ar-linha: color-mix(in srgb, var(--brisa) 18%, transparent);
   --ar-linha-forte: color-mix(in srgb, var(--brisa) 38%, transparent);
@@ -61,9 +69,9 @@
   --cabecalho-texto: #cbd5e1;
   --cabecalho-ativo-hover: #164e63;
 
-  /* Azul-petróleo: ação primária da paleta Ciano Profundo. O hover do botão
-     primário vai ao ciano (`--brisa`) com `--brisa-tinta`; estes valores
-     cobrem bordas, estados auxiliares e textos. */
+  /* Azul-petróleo: ação primária da paleta Brisa Azul. O repouso do botão
+     primário fica aqui; hover/foco e ativo usam a família `--selecao-*`.
+     Estes valores cobrem bordas, estados auxiliares e textos. */
   --azul-frio: #0f3d5c;
   --azul-frio-hover: #1a5878;
   --azul-frio-ativo: #0a2e45;

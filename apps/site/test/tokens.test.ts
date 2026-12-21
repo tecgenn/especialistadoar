@@ -101,8 +101,12 @@ describe("tokens do sistema visual", () => {
       "profundo-2",
       "brisa",
       "brisa-tinta",
-      "brisa-ativa",
+      "brisa-clara",
       "brisa-lavado",
+      "selecao-fundo",
+      "selecao-borda",
+      "selecao-hover",
+      "selecao-ativa",
       "cabecalho-texto",
       "cabecalho-ativo-hover",
       "veu-frio",
@@ -216,6 +220,14 @@ describe("tokens do sistema visual", () => {
     expect(designMd).not.toMatch(/--sol\b/);
   });
 
+  it("aposentou o ciano antigo (#22D3EE/#083344/#06B6D4) em favor da Brisa Azul", () => {
+    expect(tokens.has("brisa-ativa")).toBe(false);
+    for (const css of [tokensCss, primitivosCss, globalCss]) {
+      expect(css).not.toMatch(/#22d3ee|#083344|#06b6d4/i);
+    }
+    expect(designMd).not.toMatch(/#22D3EE|#083344|#06B6D4/);
+  });
+
   it("usa o nome legado apenas como alias dos tokens novos", () => {
     const aliases = [
       ["texto", "tinta"],
@@ -254,10 +266,15 @@ describe("contraste dos pares documentados", () => {
     ["cabecalho-texto", "profundo", 4.5],
     ["foco-sobre-escuro", "profundo", 3],
     ["brisa", "profundo", 4.5],
-    // Texto escuro sobre o ciano e sobre o ciano ativo; a brisa continua sendo
-    // preenchimento/borda no campo e fundo de chip com tinta por cima.
+    ["brisa-clara", "profundo", 3],
+    // Texto escuro sobre a brisa e a família de seleção azul-gelo; a brisa
+    // continua sendo preenchimento/borda no campo.
     ["brisa-tinta", "brisa", 4.5],
-    ["brisa-tinta", "brisa-ativa", 4.5],
+    ["brisa-tinta", "selecao-fundo", 4.5],
+    ["brisa-tinta", "selecao-hover", 4.5],
+    ["brisa-tinta", "selecao-ativa", 4.5],
+    ["selecao-borda", "giz", 3],
+    ["selecao-borda", "selecao-hover", 3],
     ["tinta", "brisa", 4.5],
     ["frio-texto", "giz", 4.5],
     ["frio-texto", "papel", 4.5],
@@ -320,7 +337,7 @@ describe("paleta da Classe", () => {
   });
 });
 
-describe("paleta Ciano Profundo (Fase 16)", () => {
+describe("paleta Brisa Azul (Fase 16 · ticket 147)", () => {
   const paleta = {
     giz: "#ffffff",
     papel: "#f5f8fa",
@@ -343,9 +360,13 @@ describe("paleta Ciano Profundo (Fase 16)", () => {
     "frio-lavado": "#e5f2f6",
     profundo: "#082f49",
     "profundo-2": "#0f3d5c",
-    brisa: "#22d3ee",
-    "brisa-tinta": "#083344",
-    "brisa-ativa": "#06b6d4",
+    brisa: "#38bdf8",
+    "brisa-tinta": "#082f49",
+    "brisa-clara": "#7dd3fc",
+    "selecao-fundo": "#e0f2fe",
+    "selecao-borda": "#0284c7",
+    "selecao-hover": "#f0f9ff",
+    "selecao-ativa": "#bae6fd",
     marfim: "#f8fafc",
     "azul-frio": "#0f3d5c",
     "azul-frio-hover": "#1a5878",
@@ -381,7 +402,7 @@ describe("paleta Ciano Profundo (Fase 16)", () => {
     }
   });
 
-  it("aplica o azul profundo, o azul-petróleo, o ciano e as Classes", () => {
+  it("aplica o azul profundo, o azul-petróleo, a Brisa Azul e as Classes", () => {
     conferir(inalterados);
   });
 
