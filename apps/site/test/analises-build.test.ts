@@ -1964,6 +1964,10 @@ function conferirIndiceEditorial(
     "line-height:1.25",
     "text-transform:uppercase",
   ]);
+  conterDeclaracoes(css, ".indice-cartao-capacidade", [
+    "font-size:.75rem",
+    "line-height:1.25",
+  ]);
   conterDeclaracoes(css, ".indice-cartao-modelo", [
     "font-family:var(--fonte-mono)",
     "font-size:.76rem",

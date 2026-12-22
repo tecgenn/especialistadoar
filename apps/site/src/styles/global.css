@@ -1787,6 +1787,11 @@ main.principal-capa {
   text-transform: uppercase;
 }
 
+.indice-cartao-capacidade {
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
 .indice-cartao-modelo {
   margin: 0;
   overflow-wrap: anywhere;
