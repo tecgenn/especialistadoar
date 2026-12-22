@@ -1749,9 +1749,10 @@ function conferirAparelhosEmDestaque(
 }
 
 /**
- * Índice editorial (ticket 82, refeito): todas as Análises em pranchas iguais,
- * com a imagem real e a legenda em mono, e nenhuma data de publicação na rota.
- * A prova lê só o HTML e o CSS publicados — nenhum dado ou foto é inventado.
+ * Índice editorial (tickets 82 e 148): todas as Análises em cartões D iguais,
+ * numa grade de duas colunas no desktop, com a imagem padrão decorativa, sem
+ * legenda de prancha nem ordinal e nenhuma data de publicação na rota. A prova
+ * lê só o HTML e o CSS publicados — nenhum dado ou foto é inventado.
  */
 function conferirIndiceEditorial(
   html: string,
@@ -1761,7 +1762,7 @@ function conferirIndiceEditorial(
     `/analises/${analise.slug}/`;
   expect(analises.length).toBeGreaterThan(0);
 
-  conferirShell(html, { ativo: "Análises", largura: "leitura" });
+  conferirShell(html, { ativo: "Análises", largura: "shell" });
   expect(html).toContain("<h1>Análises</h1>");
   expect(textoDaPagina(html)).toContain(
     "Leituras editoriais para decidir a compra, sempre com link para os dados oficiais do INMETRO de cada Aparelho.",
@@ -1769,12 +1770,20 @@ function conferirIndiceEditorial(
   expect(html).toContain('class="indice-analises"');
   expect(html).not.toContain("analises-cartao");
 
-  // Nem manchete nem régua: todas as Análises estão na mesma lista de pranchas.
+  // Nem manchete nem régua: todas as Análises estão na mesma grade de cartões
+  // D, sem a legenda de prancha nem o ordinal que existiam antes do #148.
   expect(html).not.toContain("indice-destaque");
   expect(html).not.toContain("indice-analises-linhas");
-  expect(html.match(/class="indice-prancha(?: |")/g) ?? []).toHaveLength(
+  expect(html).not.toContain("indice-prancha");
+  expect(html).not.toMatch(/aria-hidden="true">\d{2}<\/span>/);
+  expect(html.match(/<article class="indice-cartao">/g) ?? []).toHaveLength(
     analises.length,
   );
+
+  const cartoes = [
+    ...html.matchAll(/<article class="indice-cartao">[\s\S]*?<\/article>/g),
+  ].map((achado) => achado[0]);
+  expect(cartoes).toHaveLength(analises.length);
 
   // A data não aparece na rota — nem como `<time>`, nem como atributo, nem como
   // texto —, mas continua no frontmatter e na ordenação do carregador.
@@ -1784,48 +1793,71 @@ function conferirIndiceEditorial(
     expect(html).not.toContain(analise.data);
   }
 
+  const imagensPadrao = new Set<string>();
   analises.forEach((analise, indice) => {
-    expect(html).toContain(`href="${urlDe(analise)}"`);
-    // O ordinal da prancha vem da posição e não é conteúdo para leitor de tela.
-    const ordinal = String(indice + 1).padStart(2, "0");
-    expect(html).toContain(
-      `<span class="indice-prancha-numero" aria-hidden="true">${ordinal}</span>`,
+    const cartao = cartoes[indice] as string;
+    expect(cartao).toContain(`href="${urlDe(analise)}"`);
+    expect(cartao).toContain(
+      `<h2 class="indice-cartao-titulo"><a href="${urlDe(analise)}" data-astro-prefetch>`,
     );
 
-    const dados = dadosDoAparelhoNaBase(analise.aparelhoId);
-    if (dados === undefined) {
-      expect(html).not.toContain(`href="/aparelhos/${analise.aparelhoId}/"`);
-      expect(html).toContain("Fora da tabela atual");
-    } else {
-      expect(html).toContain(`href="/aparelhos/${analise.aparelhoId}/"`);
-      expect(textoDaPagina(html)).toContain(dados.marca);
-      for (const capacidade of dados.capacidades) {
-        expect(textoDaPagina(html)).toContain(capacidade);
-      }
+    // A imagem padrão é decorativa e única em todo cartão: `alt` vazio dentro
+    // de um bloco `aria-hidden`, sem a foto de abertura nem o `imagemFoco`.
+    expect(cartao.match(/<img\b/g) ?? []).toHaveLength(1);
+    expect(cartao).toMatch(
+      /<span class="indice-cartao-midia" aria-hidden="true"><img\b[^>]*\balt(?:=""|\s|>)/,
+    );
+    const imagem = /<img\b[^>]*>/.exec(cartao)?.[0] as string;
+    expect(imagem).not.toMatch(/\balt="[^"]+"/);
+    expect(imagem).not.toContain("object-position");
+    expect(imagem).toContain('loading="lazy"');
+    expect(imagem).toContain('decoding="async"');
+    const src = /\bsrc="([^"]+)"/.exec(imagem)?.[1];
+    expect(src).toBeTruthy();
+    imagensPadrao.add(src as string);
+    if (analise.imagemAlt !== undefined) {
+      expect(html).not.toContain(analise.imagemAlt);
     }
 
-    // A imagem de abertura é a real, com o alt do frontmatter; sem imagem, a
-    // prancha fica só com texto (nada de foto inventada). O ponto focal é o
-    // mesmo da home: `imagemFoco` ou o centro.
-    if (analise.imagem !== undefined) {
-      expect(html).toMatch(
-        new RegExp(
-          `<img[^>]+alt="${(analise.imagemAlt ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`,
-        ),
+    // Ações: "Ler análise" no botão primário com seta e "Ficha técnica" no
+    // secundário, ambos com prefetch e alvo de 44 px. O Aparelho Ausente não
+    // ganha ficha, marca, modelo nem BTU — a ação fica sozinha na linha.
+    expect(cartao).toMatch(
+      /<a class="botao botao-primario indice-cartao-acao" href="\/analises\/[^"]+" data-astro-prefetch(?:="")?>/,
+    );
+    expect(cartao).toContain("Ler análise");
+    expect(cartao).toContain("indice-cartao-acao");
+    const idDoCartao =
+      /<div class="indice-cartao-id">([\s\S]*?)<\/div>/.exec(cartao)?.[1] ?? "";
+    const dados = dadosDoAparelhoNaBase(analise.aparelhoId);
+    if (dados === undefined) {
+      expect(cartao).toContain("Fora da tabela atual");
+      expect(textoVisivel(idDoCartao)).toBe("Fora da tabela atual");
+      expect(cartao).toContain("indice-cartao-acoes--unica");
+      expect(cartao).not.toContain("Ficha técnica");
+      expect(cartao).not.toContain(`href="/aparelhos/${analise.aparelhoId}/"`);
+      expect(cartao).not.toContain('class="indice-cartao-modelo"');
+      expect(cartao.match(/class="botao\b/g) ?? []).toHaveLength(1);
+    } else {
+      expect(cartao).toContain(
+        `<span class="indice-cartao-marca">${dados.marca}</span>`,
       );
-      expect(html).toMatch(
-        new RegExp(
-          `style="[^"]*object-position:${analise.imagemFoco ?? FOCO_PADRAO}"`,
-        ),
+      const textoId = textoVisivel(idDoCartao);
+      expect(textoId).toContain(dados.marca);
+      expect(textoId).toContain(dados.modelo);
+      for (const capacidade of dados.capacidades) {
+        expect(textoId).toContain(capacidade);
+      }
+      expect(cartao).toContain(`href="/aparelhos/${analise.aparelhoId}/"`);
+      expect(cartao).toContain("Ficha técnica");
+      expect(cartao).not.toContain("indice-cartao-acoes--unica");
+      expect(cartao.match(/class="botao\b/g) ?? []).toHaveLength(2);
+      expect(cartao).toMatch(
+        /<a class="botao botao-secundario indice-cartao-acao" href="\/aparelhos\/[^"]+" data-astro-prefetch(?:="")?>/,
       );
     }
   });
-
-  // A Análise sem imagem publica a prancha sem a coluna visual.
-  const semImagem = analises.find((analise) => analise.imagem === undefined);
-  if (semImagem !== undefined) {
-    expect(html).toContain("indice-prancha--sem-imagem");
-  }
+  expect(imagensPadrao.size).toBe(1);
 
   // A ordem é a do carregador: a mais recente primeiro, sem destaque de posição.
   const posicoes = analises.map((analise) =>
@@ -1838,27 +1870,108 @@ function conferirIndiceEditorial(
 
   const css = cssDaPagina(html);
   expect(css).not.toMatch(/\.indice-destaque|\.indice-linha/);
-  // A foto preenche a coluna no desktop e mantém 16:10 no celular.
-  conterDeclaracoes(css, ".indice-prancha-imagem img", [
-    "aspect-ratio:16/10",
+  expect(css).not.toContain("indice-prancha");
+  conterDeclaracoes(css, ".indice-analises", ["width:100%", "max-width:74rem"]);
+  conterDeclaracoes(css, ".indice-analises-lista", [
+    "display:grid",
+    "grid-template-columns:repeat(2,minmax(0,1fr))",
+    "gap:var(--esp-5)",
+  ]);
+
+  // O cartão D: mineral com hairline e raio de 14 px, mídia de 128 px à
+  // esquerda, identificação e título ao lado, resumo na largura toda e ações
+  // em duas colunas separadas por hairline.
+  conterDeclaracoes(css, ".indice-cartao", [
+    "height:100%",
+    "border:1px solid var(--linha)",
+    "border-radius:var(--raio-lg)",
+    "background:var(--mineral)",
+    "column-gap:var(--esp-5)",
+    "row-gap:var(--esp-3)",
+  ]);
+  expect(css).toMatch(
+    /\.indice-cartao\{[^}]*grid-template(?:-columns)?:[^}]*128px minmax\(0,1fr\)/,
+  );
+  conterDeclaracoes(css, ".indice-cartao-midia", [
+    "aspect-ratio:4/3",
+    "width:100%",
+    "overflow:hidden",
+    "border-radius:var(--raio-md)",
+  ]);
+  conterDeclaracoes(css, ".indice-cartao-midia img", [
+    "display:block",
+    "width:100%",
     "height:100%",
     "object-fit:cover",
   ]);
-  // A prancha tem duas colunas (imagem e texto) e vira uma só sem imagem.
-  conterDeclaracoes(css, ".indice-prancha", [
-    "grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)",
-  ]);
-  conterDeclaracoes(css, ".indice-prancha--sem-imagem", [
-    "grid-template-columns:minmax(0,1fr)",
-  ]);
-  conterDeclaracoes(css, ".indice-prancha-legenda", [
+  conterDeclaracoes(css, ".indice-cartao-meta", [
     "font-family:var(--fonte-mono)",
+    "font-size:.6875rem",
+    "letter-spacing:.06em",
     "font-variant-numeric:tabular-nums",
   ]);
-  conterDeclaracoes(css, ".indice-prancha-acoes a", ["min-height:44px"]);
+  conterDeclaracoes(css, ".indice-cartao-modelo", [
+    "font-family:var(--fonte-mono)",
+    "font-size:.76rem",
+    "font-weight:500",
+  ]);
+  conterDeclaracoes(css, ".indice-cartao-titulo", [
+    "font-size:1.3rem",
+    "text-wrap:balance",
+  ]);
+  conterDeclaracoes(css, ".indice-cartao-resumo", [
+    "display:-webkit-box",
+    "font-size:.86rem",
+    "overflow:hidden",
+    "-webkit-line-clamp:3",
+  ]);
+  conterDeclaracoes(css, ".indice-cartao-acoes", [
+    "display:grid",
+    "grid-template-columns:1fr 1fr",
+    "gap:var(--esp-3)",
+    "padding-top:var(--esp-4)",
+    "border-top:1px solid var(--linha)",
+  ]);
+  conterDeclaracoes(css, ".indice-cartao-acoes--unica", [
+    "grid-template-columns:minmax(0,1fr)",
+  ]);
+  conterDeclaracoes(css, ".indice-cartao-acoes .botao", [
+    "width:100%",
+    "min-height:44px",
+  ]);
+
+  // Hover e foco: borda azul-frio, foco ciano, título sublinhado e foco
+  // visível nos links e botões do cartão.
+  conterDeclaracoes(css, ".indice-cartao:hover", [
+    "border-color:var(--azul-frio)",
+  ]);
+  conterDeclaracoes(css, ".indice-cartao:focus-within", [
+    "border-color:var(--foco)",
+  ]);
   expect(css).toMatch(
-    /@media \(width<=40rem\)\{[^@]*\.indice-prancha\{[^}]*grid-template-columns:minmax\(0,1fr\)/,
+    /\.indice-cartao:hover \.indice-cartao-titulo a,\.indice-cartao:focus-within \.indice-cartao-titulo a\{[^}]*text-decoration:underline/,
   );
+  expect(css).toMatch(
+    /\.indice-cartao:hover \.indice-cartao-titulo a,\.indice-cartao:focus-within \.indice-cartao-titulo a\{[^}]*text-decoration-color:var\(--foco\)/,
+  );
+
+  // Abaixo de 760 px a grade vira uma coluna, o cartão estreita a mídia para
+  // 104 px, o título ocupa a largura toda e o resumo perde o corte de 3 linhas.
+  const mobile = css.slice(css.indexOf("@media (width<=760px)"));
+  expect(mobile.indexOf("@media (width<=760px)")).toBeGreaterThan(-1);
+  expect(mobile).toMatch(
+    /^@media \(width<=760px\)\{[^@]*\.indice-analises-lista\{[^}]*grid-template-columns:minmax\(0,1fr\)/,
+  );
+  expect(mobile).toMatch(
+    /^@media \(width<=760px\)\{[^@]*\.indice-cartao\{[^}]*grid-template-columns:104px minmax\(0,1fr\)/,
+  );
+  const resumoMobile =
+    /@media \(width<=760px\)\{[^@]*\.indice-cartao-resumo\{([^}]*)\}/.exec(
+      mobile,
+    )?.[1] ?? "";
+  expect(resumoMobile).toContain("display:block");
+  expect(resumoMobile).toContain("overflow:visible");
+  expect(resumoMobile).toContain("-webkit-line-clamp:unset");
 }
 
 function mdx(analise: AnaliseFixture, corpo: string): string {
@@ -3118,10 +3231,20 @@ describe("build com uma Análise de fixture", () => {
       /<a class="cartao-aparelho-oferta-cta" href="https:\/\/[^"]+"[^>]*data-astro-prefetch="false"/,
     );
 
-    // Cartões do índice: a foto também navega para a Análise.
+    // Cartões do índice: título, "Ler análise" e "Ficha técnica" pré-carregam;
+    // a imagem padrão é decorativa e não é link.
     const indice = lerHtml("analises");
     expect(indice).toMatch(
-      /<a class="indice-prancha-imagem"[^>]*data-astro-prefetch>/,
+      /<h2 class="indice-cartao-titulo"><a href="\/analises\/[^"]+" data-astro-prefetch>/,
+    );
+    expect(indice).toMatch(
+      /<a class="botao botao-primario indice-cartao-acao" href="\/analises\/[^"]+" data-astro-prefetch(?:="")?>/,
+    );
+    expect(indice).toMatch(
+      /<a class="botao botao-secundario indice-cartao-acao" href="\/aparelhos\/[^"]+" data-astro-prefetch(?:="")?>/,
+    );
+    expect(indice).not.toMatch(
+      /<a\b[^>]*>\s*<span class="indice-cartao-midia"/,
     );
 
     // Ficha: trilha, “Comparar este modelo”, “Leia a análise” e a marca.

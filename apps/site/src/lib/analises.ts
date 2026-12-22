@@ -39,9 +39,9 @@ export interface AnaliseFrontmatter {
   imagemAlt?: string;
   /**
    * O ponto focal da imagem de abertura, no formato `object-position`
-   * (`"50% 60%"`). Opcional: sem ele, vale `"50% 50%"`. A home e o índice de
-   * Análises aplicam o mesmo valor, então a foto não muda de enquadramento
-   * entre os dois (ticket 114).
+   * (`"50% 60%"`). Opcional: sem ele, vale `"50% 50%"`. A home aplica o mesmo
+   * valor no cartão de destaque (ticket 114); o índice de Análises usa a
+   * imagem padrão decorativa (ticket 148).
    */
   imagemFoco?: string;
 }

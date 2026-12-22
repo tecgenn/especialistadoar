@@ -3,15 +3,11 @@ import { Image } from "astro:assets";
 import aparelhosJson from "@dados/aparelhos.json";
 import consultaJson from "@dados/consulta.json";
 import type { Aparelho, ItemConsulta } from "@especialista-do-ar/pipeline";
-import Icone from "../../components/primitivos/Icone.astro";
+import Botao from "../../components/primitivos/Botao.astro";
 import { carregarAnalises } from "../../conteudo/analises.ts";
-import { imagemDaAnalise } from "../../conteudo/imagens.ts";
+import { imagemPadraoDoCartao } from "../../conteudo/imagens.ts";
 import Base from "../../layouts/Base.astro";
-import {
-  type Analise,
-  focoDaImagem,
-  secaoVisivel,
-} from "../../lib/analises.ts";
+import { type Analise, secaoVisivel } from "../../lib/analises.ts";
 
 /**
  * Índice de Análises. Sem Análise publicada, `getStaticPaths` devolve `[]` e a
@@ -32,7 +28,7 @@ interface Props {
 const { analises } = Astro.props;
 
 // A identidade do Aparelho e as capacidades vêm da mesma base publicada que a
-// ficha usa. Um Aparelho ausente não ganha ficha, marca chutada nem BTU.
+// ficha usa. Um Aparelho ausente não ganha ficha, marca, modelo nem BTU.
 const aparelhos = aparelhosJson as Aparelho[];
 const porId = new Map(aparelhos.map((aparelho) => [aparelho.id, aparelho]));
 const capacidadesPorId = new Map(
@@ -50,102 +46,90 @@ function capacidadesDe(aparelhoId: string): string[] {
     .map((btu) => `${numero.format(btu)} BTU/h`);
 }
 
+const imagemPadrao = imagemPadraoDoCartao();
+
 // A data de publicação é ordenação e dado de consulta, nunca texto da rota
-// (ticket 82). As pranchas são iguais entre si: a ordem do carregador é a única
+// (ticket 82). Os cartões são iguais entre si: a ordem do carregador é a única
 // hierarquia e não é anunciada.
-const pranchas = analises.map((analise, indice) => ({
+const cartoes = analises.map((analise) => ({
   analise,
-  ordinal: String(indice + 1).padStart(2, "0"),
   aparelho: porId.get(analise.aparelhoId),
   capacidades: capacidadesDe(analise.aparelhoId),
-  imagem: imagemDaAnalise(analise.imagem),
-  foco: focoDaImagem(analise),
 }));
 ---
 
 <Base
   titulo="Análises — Especialista do Ar"
   descricao="Análises editoriais dos aparelhos de ar-condicionado, com link para a ficha técnica de cada modelo."
-  largura="leitura"
+  largura="shell"
 >
-  <h1>Análises</h1>
-  <p class="intro">
-    Leituras editoriais para decidir a compra, sempre com link para os dados
-    oficiais do INMETRO de cada Aparelho.
-  </p>
   <div class="indice-analises">
+    <h1>Análises</h1>
+    <p class="intro">
+      Leituras editoriais para decidir a compra, sempre com link para os dados
+      oficiais do INMETRO de cada Aparelho.
+    </p>
     <ol class="indice-analises-lista">
       {
-        pranchas.map(({ analise, ordinal, aparelho, capacidades, imagem, foco }) => (
+        cartoes.map(({ analise, aparelho, capacidades }) => (
           <li class="indice-analises-item">
-            <article
-              class:list={[
-                "indice-prancha",
-                imagem ? null : "indice-prancha--sem-imagem",
-              ]}
-            >
-              {imagem ? (
-                <div class="indice-prancha-visual">
-                  <a
-                    class="indice-prancha-imagem"
-                    href={analise.url}
-                    tabindex="-1"
-                    aria-hidden="true"
-                    data-astro-prefetch
-                  >
-                    <Image
-                      src={imagem}
-                      alt={analise.imagemAlt ?? ""}
-                      widths={[320, 480, 720]}
-                      sizes="(min-width: 56.25rem) 19rem, 100vw"
-                      loading="lazy"
-                      decoding="async"
-                      style={`object-position:${foco}`}
-                    />
-                  </a>
-                </div>
-              ) : null}
-              <div class="indice-prancha-texto">
-                <p class="indice-prancha-legenda">
-                  <span class="indice-prancha-numero" aria-hidden="true">
-                    {ordinal}
-                  </span>
-                  {aparelho ? (
-                    <>
-                      <span class="indice-prancha-marca">
-                        {aparelho.marca}
-                      </span>
+            <article class="indice-cartao">
+              <span class="indice-cartao-midia" aria-hidden="true">
+                <Image
+                  src={imagemPadrao}
+                  alt=""
+                  widths={[128, 256]}
+                  sizes="(max-width: 760px) 104px, 128px"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </span>
+              <div class="indice-cartao-id">
+                {aparelho ? (
+                  <>
+                    <p class="indice-cartao-meta">
+                      <span class="indice-cartao-marca">{aparelho.marca}</span>
                       {capacidades.length > 0 ? (
-                        <span class="indice-prancha-capacidade">
+                        <span class="indice-cartao-capacidade">
                           {capacidades.join(" · ")}
                         </span>
                       ) : null}
-                    </>
-                  ) : (
-                    <span class="indice-prancha-fora">
-                      Fora da tabela atual
-                    </span>
-                  )}
-                </p>
-                <h2 class="indice-prancha-titulo">
-                  <a href={analise.url} data-astro-prefetch>{analise.titulo}</a>
-                </h2>
-                <p class="indice-prancha-resumo">{analise.descricao}</p>
-                <p class="indice-prancha-acoes">
-                  <a class="indice-prancha-ler" href={analise.url} data-astro-prefetch>
-                    Ler análise
-                    <Icone nome="seta-direita" tamanho={16} />
-                  </a>
-                  {aparelho ? (
-                    <a
-                      class="indice-prancha-ficha"
-                      href={`/aparelhos/${aparelho.id}/`}
-                      data-astro-prefetch
-                    >
-                      Ficha técnica
-                    </a>
-                  ) : null}
-                </p>
+                    </p>
+                    <p class="indice-cartao-modelo">{aparelho.modelo}</p>
+                  </>
+                ) : (
+                  <p class="indice-cartao-meta">
+                    <span class="indice-cartao-fora">Fora da tabela atual</span>
+                  </p>
+                )}
+              </div>
+              <h2 class="indice-cartao-titulo">
+                <a href={analise.url} data-astro-prefetch>{analise.titulo}</a>
+              </h2>
+              <p class="indice-cartao-resumo">{analise.descricao}</p>
+              <div
+                class:list={[
+                  "indice-cartao-acoes",
+                  aparelho ? null : "indice-cartao-acoes--unica",
+                ]}
+              >
+                <Botao
+                  variante="primario"
+                  href={analise.url}
+                  icone="seta-direita"
+                  class="indice-cartao-acao"
+                >
+                  Ler análise
+                </Botao>
+                {aparelho ? (
+                  <Botao
+                    variante="secundario"
+                    href={`/aparelhos/${aparelho.id}/`}
+                    class="indice-cartao-acao"
+                  >
+                    Ficha técnica
+                  </Botao>
+                ) : null}
               </div>
             </article>
           </li>

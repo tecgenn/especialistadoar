@@ -1673,21 +1673,35 @@ main.principal-capa {
   overflow-wrap: anywhere;
 }
 
-/* Índice de Análises (ticket 82, refeito): mesa de pranchas na coluna de
-   leitura. Todas as Análises são cartões iguais — nada de manchete, nada de
-   data —, cada um com a imagem real 16:10 à esquerda, a legenda de prancha em
-   mono (`01` · Marca · capacidade) e, à direita, título, resumo e ações. Uma
-   coluna de pranchas largas diferencia esta rota da grade de três colunas da
-   home. O bloco fica antes das regras da tabela para não introduzir avisos de
-   especificidade decrescente no seletor de links. */
+/* Índice de Análises (ticket 148): variante D aprovada no protótipo da Fase 17.
+   A rota usa a largura de shell com teto de 74 rem no conteúdo; as Análises são
+   cartões iguais em grade de duas colunas no desktop (16 px de vão), uma abaixo
+   de 760 px. Cada cartão D é mineral, com a imagem padrão decorativa em bloco
+   4:3 de 128 px à esquerda, marca + capacidade, modelo e título ao lado, resumo
+   na largura toda e ações em grade de dois botões. O bloco fica antes das regras
+   da tabela para não introduzir avisos de especificidade decrescente no seletor
+   de links. */
 .indice-analises {
-  margin-top: var(--esp-6);
+  width: 100%;
+  max-width: 74rem;
+  margin-inline: auto;
+}
+
+.indice-analises .intro {
+  max-width: 62ch;
+  margin: var(--esp-4) 0 0;
+  color: var(--mudo);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  line-height: var(--entrelinha-ui);
 }
 
 .indice-analises-lista {
   display: grid;
-  gap: var(--esp-4);
-  margin: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--esp-5);
+  margin: var(--esp-6) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -1696,52 +1710,62 @@ main.principal-capa {
   margin: 0;
 }
 
-.indice-prancha {
+.indice-cartao {
   display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
-  overflow: hidden;
+  grid-template-columns: 128px minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr;
+  grid-template-areas:
+    "midia id"
+    "midia titulo"
+    "resumo resumo"
+    "acoes acoes";
+  column-gap: var(--esp-5);
+  row-gap: var(--esp-3);
+  height: 100%;
+  padding: var(--esp-5) 18px 18px;
   border: 1px solid var(--linha);
-  border-radius: var(--raio-sm);
-  background: var(--giz);
+  border-radius: var(--raio-lg);
+  background: var(--mineral);
   transition: border-color var(--mov-hover) var(--curva);
 }
 
-/* Sem imagem, a prancha fica só com texto: a moldura e o ordinal permanecem,
-   nenhum bloco finge ser fotografia. */
-.indice-prancha--sem-imagem {
-  grid-template-columns: minmax(0, 1fr);
+.indice-cartao:hover {
+  border-color: var(--azul-frio);
 }
 
-.indice-prancha-visual {
-  border-right: 1px solid var(--linha);
-  background: var(--mineral);
+.indice-cartao:focus-within {
+  border-color: var(--foco);
 }
 
-/* A foto preenche a coluna no desktop (com corte central) e mantém 16:10 no
-   celular, onde a altura da prancha é a da própria imagem. */
-.indice-prancha-imagem {
+/* A imagem padrão é decorativa e vive num bloco 4:3: 128 px no desktop (96 px
+   de altura) e 104 px no celular (78 px). Nenhuma foto de abertura entra aqui. */
+.indice-cartao-midia {
   display: block;
-  height: 100%;
+  grid-area: midia;
+  align-self: start;
+  width: 100%;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
+  border-radius: var(--raio-md);
+  background: var(--papel);
 }
 
-.indice-prancha-imagem img {
+.indice-cartao-midia img {
   display: block;
   width: 100%;
   height: 100%;
-  aspect-ratio: 16 / 10;
   object-fit: cover;
-  object-position: center;
 }
 
-.indice-prancha-texto {
+.indice-cartao-id {
   display: flex;
+  grid-area: id;
+  min-width: 0;
   flex-direction: column;
-  gap: var(--esp-2);
-  padding: var(--esp-5) var(--esp-6);
+  gap: var(--esp-1);
 }
 
-.indice-prancha-legenda {
+.indice-cartao-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -1749,98 +1773,113 @@ main.principal-capa {
   margin: 0;
   color: var(--mudo);
   font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
+  font-size: 0.6875rem;
   font-variant-numeric: tabular-nums;
-  letter-spacing: var(--tracking-unidade);
-  line-height: var(--entrelinha-rotulo);
+  letter-spacing: 0.06em;
+  line-height: 1.2;
 }
 
-.indice-prancha-numero {
+.indice-cartao-marca {
   color: var(--tinta);
-  letter-spacing: var(--tracking-rotulo);
-}
-
-.indice-prancha-marca {
-  letter-spacing: 0.04em;
+  font-weight: 600;
   text-transform: uppercase;
 }
 
-.indice-prancha-titulo {
+.indice-cartao-modelo {
   margin: 0;
-  font-size: var(--texto-bloco);
-  font-weight: var(--peso-medio);
+  overflow-wrap: anywhere;
+  color: var(--grafite);
+  font-family: var(--fonte-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+}
+
+.indice-cartao-titulo {
+  grid-area: titulo;
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: var(--peso-semi);
   letter-spacing: var(--tracking-apertado);
-  line-height: var(--entrelinha-apertada);
+  line-height: 1.16;
+  text-wrap: balance;
 }
 
-.indice-prancha-titulo a {
-  color: inherit;
+.indice-cartao-titulo a {
+  color: var(--tinta);
   text-decoration: none;
-  text-underline-offset: 0.15em;
+  text-underline-offset: 0.18em;
 }
 
-.indice-prancha-resumo {
+.indice-cartao:hover .indice-cartao-titulo a,
+.indice-cartao:focus-within .indice-cartao-titulo a {
+  text-decoration: underline;
+  text-decoration-color: var(--foco);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.indice-cartao-resumo {
+  display: -webkit-box;
+  grid-area: resumo;
+  overflow: hidden;
   margin: 0;
-  color: var(--texto-suave);
+  color: var(--grafite);
+  font-family: var(--fonte-interface);
+  font-size: 0.86rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
-.indice-prancha-acoes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--esp-2) var(--esp-5);
-  margin: auto 0 0;
-  padding-top: var(--esp-3);
+.indice-cartao-acoes {
+  display: grid;
+  grid-area: acoes;
+  grid-template-columns: 1fr 1fr;
+  align-self: end;
+  gap: var(--esp-3);
+  margin: 0;
+  padding-top: var(--esp-4);
   border-top: 1px solid var(--linha);
 }
 
-.indice-prancha-acoes a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--esp-2);
+.indice-cartao-acoes--unica {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.indice-cartao-acoes .botao {
+  width: 100%;
+  min-width: 0;
   min-height: 44px;
-  font-size: var(--texto-pequeno);
-  text-decoration: none;
-  text-underline-offset: 0.2em;
+  padding-inline: 10px;
+  font-size: 0.82rem;
 }
 
-.indice-prancha-ler {
-  color: var(--tinta);
-  font-weight: var(--peso-medio);
-}
-
-.indice-prancha-ficha {
-  color: var(--azul-frio-texto);
-}
-
-.indice-prancha:hover {
-  border-color: var(--tinta);
-}
-
-.indice-prancha:hover .indice-prancha-titulo a,
-.indice-prancha-titulo a:focus-visible,
-.indice-prancha-acoes a:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--foco);
-}
-
-.indice-prancha-acoes a:focus-visible {
-  outline: 2px solid var(--foco);
-  outline-offset: 2px;
-}
-
-@media (max-width: 40rem) {
-  .indice-prancha {
+@media (max-width: 760px) {
+  .indice-analises-lista {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .indice-prancha-visual {
-    border-right: 0;
-    border-bottom: 1px solid var(--linha);
+  .indice-cartao {
+    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-areas:
+      "midia id"
+      "titulo titulo"
+      "resumo resumo"
+      "acoes acoes";
+    column-gap: var(--esp-4);
+    padding: var(--esp-5);
   }
 
-  .indice-prancha-texto {
-    padding: var(--esp-4) var(--esp-5);
+  .indice-cartao-titulo {
+    font-size: 1.2rem;
+  }
+
+  .indice-cartao-resumo {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
   }
 }
 
