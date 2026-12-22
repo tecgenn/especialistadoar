@@ -1,5 +1,5 @@
 ---
-import { imagemDaAnalise } from "../conteudo/imagens.ts";
+import { imagemPadraoDoCartao } from "../conteudo/imagens.ts";
 import {
   type BlocoDestaquePorCapacidade,
   formatarCapacidade,
@@ -29,11 +29,12 @@ const multiplasCapacidades = blocos.length > 1;
 const capacidadeUnica = blocos[0]?.capacidadeBtu;
 const idDoPainel = (capacidadeBtu: number) => `capacidade-${capacidadeBtu}`;
 
+const imagemPadrao = imagemPadraoDoCartao();
 const pranchas = blocos.map((bloco) => ({
   bloco,
   cartoes: bloco.cartoes.map((cartao) => ({
     cartao,
-    imagem: imagemDaAnalise(cartao.analise.imagem),
+    imagem: imagemPadrao,
   })),
 }));
 ---

@@ -1,7 +1,6 @@
 ---
 import { getImage, Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
-import { focoDaImagem } from "../../lib/analises.ts";
 import {
   areaOpticaDoLogo,
   type CartaoDeAparelho,
@@ -35,7 +34,9 @@ import LogoMarca from "../primitivos/LogoMarca.astro";
  * A foto aceita duas leituras (ticket 120): a padrão da vitrine, que carrega
  * conforme o `loading` pedido, e a do hero, `apenasDesktop`. Nesta, o `<picture>`
  * só resolve a imagem real acima de 64 rem e o fallback abaixo disso é um GIF
- * transparente embutido — o mobile não baixa a foto que nunca vai ver.
+ * transparente embutido — o mobile não baixa a foto que nunca vai ver. A imagem
+ * é a padrão decorativa (ticket 149): `alt=""`, `aria-hidden="true"` e sem o
+ * `imagemAlt`/`imagemFoco` da Análise.
  */
 interface Props {
   cartao: CartaoDeAparelho;
@@ -43,7 +44,7 @@ interface Props {
   imagem?: ImageMetadata;
   /** A foto inicial do hero: `eager`, `fetchpriority="low"` e `async`. */
   fotoInicial?: boolean;
-  /** Só carrega a foto real a partir de 64 rem (hero). */
+  /** Só carrega a imagem padrão a partir de 64 rem (hero). */
   apenasDesktop?: boolean;
   /** `sizes` da foto; o padrão é o quadro de 84 px do cartão. */
   tamanhos?: string;
@@ -99,23 +100,23 @@ const atributosDoGetImage =
             />
             <img
               src={GIF_TRANSPARENTE}
-              alt={analise.imagemAlt ?? ""}
+              alt=""
+              aria-hidden="true"
               {...atributosDoGetImage}
               loading={fotoInicial ? "eager" : "lazy"}
               fetchpriority={fotoInicial ? "low" : undefined}
               decoding="async"
-              style={`object-position:${focoDaImagem(analise)}`}
             />
           </picture>
         ) : (
           <Image
             src={imagem}
-            alt={analise.imagemAlt ?? ""}
+            alt=""
+            aria-hidden="true"
             widths={[168, 252, 336]}
             sizes={tamanhos}
             loading={fotoInicial ? "eager" : "lazy"}
             decoding="async"
-            style={`object-position:${focoDaImagem(analise)}`}
           />
         )}
       </span>

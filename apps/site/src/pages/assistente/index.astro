@@ -5,7 +5,7 @@ import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
 import Assistente from "../../components/Assistente.tsx";
 import { carregarAnalises } from "../../conteudo/analises.ts";
 import { carregarFiltros } from "../../conteudo/filtros.ts";
-import { imagemDaAnalise } from "../../conteudo/imagens.ts";
+import { imagemPadraoDoCartao } from "../../conteudo/imagens.ts";
 import { ofertasPublicadas } from "../../conteudo/ofertas.ts";
 import { lerSelecao } from "../../conteudo/selecao.ts";
 import Base from "../../layouts/Base.astro";
@@ -23,11 +23,11 @@ import {
   validarSelecao,
 } from "../../lib/selecao.ts";
 
-// Os cartões do resultado (tickets 42 e 122) são montados no build com a mesma
-// lista de Aparelhos em destaque por capacidade da home (`destaques` da
+// Os cartões do resultado (tickets 42, 122 e 149) são montados no build com a
+// mesma lista de Aparelhos em destaque por capacidade da home (`destaques` da
 // seleção, com a regra automática quando não há lista). A ilha recebe o mapa
-// capacidade → cartão já com a imagem otimizada e só consulta pelo valor
-// recomendado, sem nenhuma chamada de rede no cliente.
+// capacidade → cartão já com a imagem padrão otimizada e só consulta pelo
+// valor recomendado, sem nenhuma chamada de rede no cliente.
 const dataset = consultaJson as ItemConsulta[];
 const { analises } = await carregarAnalises();
 const ofertas = ofertasPublicadas();
@@ -54,45 +54,43 @@ const itensPorId = new Map(dataset.map((item) => [item.id, item]));
 
 // O cartão da grade 1/2/4 usa o quadro de 84 px do formato compacto.
 const TAMANHOS_DA_FOTO_ASSISTENTE = "84px";
+const fotoPadrao = await getImage({
+  src: imagemPadraoDoCartao(),
+  widths: [168, 252, 336],
+  format: "webp",
+});
+const imagemDoCartao = {
+  src: fotoPadrao.src,
+  srcSet: fotoPadrao.srcSet.attribute,
+  sizes: TAMANHOS_DA_FOTO_ASSISTENTE,
+  largura: Number(fotoPadrao.attributes.width),
+  altura: Number(fotoPadrao.attributes.height),
+};
 
 const cartoes = new Map<number, CartaoComImagem[]>();
 for (const capacidadeBtu of CAPACIDADES_COMERCIAIS) {
-  const daCapacidade = await Promise.all(
-    destaquesPorCapacidade(indiceDestaques, capacidadeBtu, selecao).map(
-      async (destaque): Promise<CartaoComImagem | undefined> => {
-        const item = itensPorId.get(destaque.aparelhoId);
-        const metadados = imagemDaAnalise(destaque.analise.imagem);
-        if (item === undefined || metadados === undefined) {
-          return undefined;
-        }
-        const foto = await getImage({
-          src: metadados,
-          widths: [168, 252, 336],
-          format: "webp",
-        });
-        return {
-          cartao: cartaoDoItem({
-            item,
-            analise: {
-              url: destaque.analise.url,
-              titulo: destaque.analise.titulo,
-              imagemAlt: destaque.analise.imagemAlt,
-              imagemFoco: destaque.analise.imagemFoco,
-            },
-            ofertas: destaque.ofertas,
-            formato: "compacto",
-          }),
-          imagem: {
-            src: foto.src,
-            srcSet: foto.srcSet.attribute,
-            sizes: TAMANHOS_DA_FOTO_ASSISTENTE,
-            largura: Number(foto.attributes.width),
-            altura: Number(foto.attributes.height),
-          },
-        };
-      },
-    ),
-  );
+  const daCapacidade = destaquesPorCapacidade(
+    indiceDestaques,
+    capacidadeBtu,
+    selecao,
+  ).map((destaque): CartaoComImagem | undefined => {
+    const item = itensPorId.get(destaque.aparelhoId);
+    if (item === undefined) {
+      return undefined;
+    }
+    return {
+      cartao: cartaoDoItem({
+        item,
+        analise: {
+          url: destaque.analise.url,
+          titulo: destaque.analise.titulo,
+        },
+        ofertas: destaque.ofertas,
+        formato: "compacto",
+      }),
+      imagem: imagemDoCartao,
+    };
+  });
   const cartoesDaCapacidade = daCapacidade.filter(
     (cartao): cartao is CartaoComImagem => cartao !== undefined,
   );

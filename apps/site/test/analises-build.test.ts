@@ -11,7 +11,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import { type AnaliseFrontmatter, FOCO_PADRAO } from "../src/lib/analises.ts";
+import type { AnaliseFrontmatter } from "../src/lib/analises.ts";
 import { formatarFaixa } from "../src/lib/ficha.ts";
 import { formatarCapacidade, formatarClasse } from "../src/lib/home.ts";
 import { ICONES } from "../src/lib/icones.ts";
@@ -1363,8 +1363,40 @@ interface CartaoDestaqueEsperado {
   capacidadeBtu: number;
   /** As URLs das Ofertas do Aparelho, na ordem do arquivo. */
   ofertas: string[];
-  /** O `object-position` aplicado à foto. */
-  foco: string;
+  /** O texto alternativo da abertura: não aparece em nenhum cartão. */
+  imagemAlt?: string;
+}
+
+/**
+ * A foto decorativa dos cartões (ticket 149): a imagem padrão única, com
+ * `alt=""` e `aria-hidden="true"`, sem `object-position` nem o `imagemAlt` da
+ * Análise. Devolve o `src` para conferir que todos os cartões usam o mesmo
+ * arquivo.
+ */
+function conferirImagemPadraoDoCartao(
+  htmlDoCartao: string,
+  imagemAltDaAnalise?: string,
+): string {
+  expect(htmlDoCartao).toContain('class="cartao-aparelho-foto"');
+  const foto =
+    /<span class="cartao-aparelho-foto"[^>]*>[\s\S]*?<img\b[^>]*>/.exec(
+      htmlDoCartao,
+    )?.[0];
+  expect(foto, "foto do cartão ausente").toBeDefined();
+  const img = /<img\b[^>]*>/.exec(foto ?? "")?.[0] ?? "";
+  // O Astro serializa `alt=""` como `alt`; em qualquer forma, o alt é vazio.
+  expect(img).toMatch(/\balt(?:=""|\s|>)/);
+  expect(img).not.toMatch(/\balt="[^"]+"/);
+  expect(img).toContain('aria-hidden="true"');
+  expect(img).not.toContain("object-position");
+  expect(htmlDoCartao).not.toContain("object-position");
+  if (imagemAltDaAnalise !== undefined) {
+    expect(htmlDoCartao).not.toContain(imagemAltDaAnalise);
+  }
+  const src = /\bsrc="([^"]+)"/.exec(img)?.[1];
+  expect(src, "src da imagem padrão ausente").toBeDefined();
+  expect(src).toContain("/ar-condicionado-padrao.");
+  return src as string;
 }
 
 function conferirAparelhosEmDestaque(
@@ -1442,6 +1474,7 @@ function conferirAparelhosEmDestaque(
   expect(posicoes.every((posicao) => posicao >= 0)).toBe(true);
   expect(posicoes).toEqual([...posicoes].sort((a, b) => a - b));
 
+  const imagensPadrao = new Set<string>();
   for (const esperadoDoCartao of esperado.cartoes) {
     const cartao = cartoes.find((htmlCartao) =>
       htmlCartao.includes(`href="/analises/${esperadoDoCartao.slug}/"`),
@@ -1462,8 +1495,8 @@ function conferirAparelhosEmDestaque(
     expect(htmlCartao).not.toContain('class="cartao-aparelho-titulo"');
     expect(texto).not.toContain(esperadoDoCartao.titulo);
     expect(htmlCartao).not.toContain(esperadoDoCartao.descricao);
-    expect(htmlCartao).toMatch(
-      new RegExp(`style="[^"]*object-position:${esperadoDoCartao.foco}"`),
+    imagensPadrao.add(
+      conferirImagemPadraoDoCartao(htmlCartao, esperadoDoCartao.imagemAlt),
     );
 
     // O cartão compacto põe marca e modelo ao lado da foto; a placa 2×2 traz
@@ -1536,6 +1569,7 @@ function conferirAparelhosEmDestaque(
     expect(htmlCartao).toContain('d="M5 12h14M13 6l6 6-6 6"');
     expect(htmlCartao).not.toContain("→");
   }
+  expect(imagensPadrao.size).toBe(1);
 
   const css = cssDaPagina(html);
   // Grade 1/2/4 colunas (ticket 129): um cartão abaixo de 640 px, dois entre
@@ -1814,6 +1848,7 @@ function conferirIndiceEditorial(
     expect(imagem).toContain('decoding="async"');
     const src = /\bsrc="([^"]+)"/.exec(imagem)?.[1];
     expect(src).toBeTruthy();
+    expect(src).toContain("/ar-condicionado-padrao.");
     imagensPadrao.add(src as string);
     if (analise.imagemAlt !== undefined) {
       expect(html).not.toContain(analise.imagemAlt);
@@ -2854,7 +2889,7 @@ describe("build com uma Análise de fixture", () => {
           marca: aparelho9000.marca,
           capacidadeBtu: 9000,
           ofertas: [ofertaOutraCapacidade.url],
-          foco: FOCO_PADRAO,
+          imagemAlt: valida9000.imagemAlt,
         },
         {
           aparelhoId: aparelho.id,
@@ -2864,7 +2899,7 @@ describe("build com uma Análise de fixture", () => {
           marca: aparelho.marca,
           capacidadeBtu: 12000,
           ofertas: [oferta.url, ofertaAmazon.url],
-          foco: FOCO_PADRAO,
+          imagemAlt: valida.imagemAlt,
         },
         {
           aparelhoId: greeAparelho.id,
@@ -2875,7 +2910,7 @@ describe("build com uma Análise de fixture", () => {
           logotipo: "Gree",
           capacidadeBtu: 12000,
           ofertas: [ofertaGree.url],
-          foco: "30% 40%",
+          imagemAlt: validaGree.imagemAlt,
         },
         {
           aparelhoId: aufitAparelho.id,
@@ -2885,7 +2920,7 @@ describe("build com uma Análise de fixture", () => {
           marca: aufitAparelho.marca,
           capacidadeBtu: 12000,
           ofertas: [ofertaAufit.url],
-          foco: FOCO_PADRAO,
+          imagemAlt: validaAufit.imagemAlt,
         },
         {
           aparelhoId: kianAparelho.id,
@@ -2895,7 +2930,7 @@ describe("build com uma Análise de fixture", () => {
           marca: kianAparelho.marca,
           capacidadeBtu: 12000,
           ofertas: [ofertaKian.url],
-          foco: FOCO_PADRAO,
+          imagemAlt: validaKian.imagemAlt,
         },
       ],
     });
@@ -2905,6 +2940,9 @@ describe("build com uma Análise de fixture", () => {
       expect(htmlHome).not.toContain(`href="/analises/${analise.slug}/"`);
     }
     expect(htmlHome).not.toContain(ofertaSemImagem.url);
+    // Nenhuma foto de abertura das Análises aparece nos cartões da home.
+    expect(htmlHome).not.toMatch(/\/_astro\/abertura\./);
+    expect(htmlHome).not.toContain("object-position");
     // Capacidade só com Oferta não vira bloco nem publica o link comercial.
     expect(htmlHome).not.toContain(ofertaSemDestaque.url);
 
@@ -2952,6 +2990,9 @@ describe("build com uma Análise de fixture", () => {
       validaKian,
     ]) {
       expect(htmlAssistente).toContain(`/analises/${analise.slug}/`);
+      if (analise.imagemAlt !== undefined) {
+        expect(htmlAssistente).not.toContain(analise.imagemAlt);
+      }
     }
     for (const ofertaDoCartao of [
       ofertaOutraCapacidade,
@@ -2968,7 +3009,8 @@ describe("build com uma Análise de fixture", () => {
     expect(htmlAssistente).not.toContain(ofertaSemDestaque.url);
     expect(htmlAssistente).not.toContain(`/analises/${ausente.slug}/`);
     // Quatro cartões de 12.000 e um de 9.000, todos no formato `compacto` e
-    // com a foto resolvida no build.
+    // com a imagem padrão decorativa resolvida no build — a mesma em todos,
+    // sem a foto de abertura nem os campos da Análise.
     expect(
       htmlAssistente.match(/&quot;formato&quot;:\[0,&quot;compacto&quot;\]/g) ??
         [],
@@ -2976,6 +3018,24 @@ describe("build com uma Análise de fixture", () => {
     expect(htmlAssistente.match(/&quot;imagem&quot;:\[/g) ?? []).toHaveLength(
       5,
     );
+    const imagensDosCartoes = [
+      ...htmlAssistente.matchAll(
+        /&quot;imagem&quot;:\[0,\{&quot;src&quot;:\[0,&quot;([^&]+)&quot;\]/g,
+      ),
+    ].map((achado) => achado[1] ?? "");
+    expect(imagensDosCartoes).toHaveLength(5);
+    for (const src of imagensDosCartoes) {
+      expect(src).toContain("/_astro/ar-condicionado-padrao.");
+    }
+    expect(new Set(imagensDosCartoes).size).toBe(1);
+    expect(htmlAssistente).toContain("&quot;sizes&quot;:[0,&quot;84px&quot;]");
+    expect(htmlAssistente).toContain(
+      "&quot;srcSet&quot;:[0,&quot;/_astro/ar-condicionado-padrao.",
+    );
+    expect(htmlAssistente).not.toContain("&quot;imagemAlt&quot;");
+    expect(htmlAssistente).not.toContain("&quot;imagemFoco&quot;");
+    expect(htmlAssistente).not.toContain("object-position");
+    expect(htmlAssistente).not.toMatch(/\/_astro\/abertura\./);
     expect(htmlAssistente).not.toContain("analises.json");
     expect(htmlAssistente).not.toContain("ofertas.json");
 
@@ -3380,12 +3440,23 @@ describe("build com o cartão do hero (ticket 120)", () => {
       expect(trecho).toContain('rel="sponsored nofollow noopener"');
       expect(trecho).toContain('target="_blank"');
       expect(trecho).toContain("link de afiliado");
-      // A foto do hero é desktop-only: abaixo de 64 rem o `<img>` é o GIF
-      // transparente e a imagem real só existe no `<source>`.
+      // A foto do hero é desktop-only e usa a imagem padrão decorativa:
+      // abaixo de 64 rem o `<img>` é o GIF transparente e a imagem real só
+      // existe no `<source>`.
       expect(trecho).toContain('src="data:image/gif;base64,');
       expect(trecho).toContain('media="(min-width: 64rem)"');
       expect(trecho).toContain('type="image/webp"');
       expect(trecho).toContain('sizes="(min-width: 64rem) 20rem, 0px"');
+      expect(trecho).toMatch(
+        /srcset="[^"]*\/ar-condicionado-padrao\.[^"]*\.webp[^"]*"/,
+      );
+      expect(trecho).toMatch(
+        /<img src="data:image\/gif;base64,[^"]*" alt="" aria-hidden="true"/,
+      );
+      expect(trecho).not.toContain("object-position");
+      expect(trecho).not.toContain(
+        `Abertura do cartão de ${capacidadeBtu} BTU/h`,
+      );
     }
 
     const inicial = trechoDoItem(12000);

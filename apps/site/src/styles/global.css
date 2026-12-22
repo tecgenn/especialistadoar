@@ -4387,8 +4387,8 @@ main.principal-capa {
 }
 
 /* O cartão do hero só existe no desktop (ticket 120). Abaixo de 64 rem ele não
-   ocupa espaço e a foto real nem é resolvida; o mobile continua com o console
-   e a prova de confiança na ordem atual. */
+   ocupa espaço e a imagem padrão decorativa nem é baixada; o mobile continua
+   com o console e a prova de confiança na ordem atual. */
 .home-hero-cartao {
   display: none;
 }

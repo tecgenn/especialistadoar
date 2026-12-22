@@ -5,8 +5,6 @@ import {
   type Analise,
   type AnaliseFrontmatter,
   aparelhosDaAnalise,
-  FOCO_PADRAO,
-  focoDaImagem,
   indexarAnalises,
   linksDaTabelaPorCapacidade,
   listaAnalisesJson,
@@ -236,13 +234,7 @@ describe("montarAnalises", () => {
   });
 });
 
-describe("ponto focal da imagem de abertura", () => {
-  it("usa o centro quando o campo opcional não existe", () => {
-    expect(FOCO_PADRAO).toBe("50% 50%");
-    expect(focoDaImagem({})).toBe("50% 50%");
-    expect(focoDaImagem({ imagemFoco: "50% 35%" })).toBe("50% 35%");
-  });
-
+describe("ponto focal legado da imagem de abertura", () => {
   it("recusa foco fora do formato ou da faixa de 0 a 100", () => {
     for (const imagemFoco of ["50%", "50% 35px", "120% 50%", "-10% 50%"]) {
       expect(() => validarAnalises([analise({ imagemFoco })])).toThrow(

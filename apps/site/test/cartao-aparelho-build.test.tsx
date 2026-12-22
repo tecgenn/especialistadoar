@@ -97,13 +97,22 @@ describe("Cartão de Aparelho no build", () => {
   it("renderiza o formato compacto com foto, identidade, placa 2×2, ações e Oferta", () => {
     const cartao = cartaoDe("compacto");
 
-    // Foto quadrada de 84 px no CSS, com `alt` real e o foco da Análise
-    // aplicado como `object-position`.
+    // Foto quadrada de 84 px no CSS: a imagem padrão decorativa, com `alt`
+    // vazio e `aria-hidden`, sem o `imagemAlt`/`imagemFoco` da Análise.
     expect(cartao).toContain('class="cartao-aparelho-foto"');
-    expect(cartao).toContain("<img");
-    expect(cartao).toContain('alt="Unidade interna do LG Dual Inverter"');
-    expect(cartao).toMatch(/style="[^"]*object-position:50% 40%/);
-    expect(cartao).toContain('sizes="84px"');
+    const foto =
+      /<span class="cartao-aparelho-foto">[\s\S]*?(<img\b[^>]*>)/.exec(
+        cartao,
+      )?.[1] ?? "";
+    expect(foto).toContain("<img");
+    expect(foto).toMatch(/\bsrc="[^"]*ar-condicionado-padrao\.[^"]*"/);
+    expect(foto).toMatch(/\balt(?:=""|\s|>)/);
+    expect(foto).not.toMatch(/\balt="[^"]+"/);
+    expect(foto).toContain('aria-hidden="true"');
+    expect(foto).not.toContain("object-position");
+    expect(cartao).not.toContain("object-position");
+    expect(cartao).not.toContain("Unidade interna do LG Dual Inverter");
+    expect(foto).toContain('sizes="84px"');
 
     // A identidade traz marca e modelo fora da placa.
     expect(cartao).toContain('class="cartao-aparelho-ident"');

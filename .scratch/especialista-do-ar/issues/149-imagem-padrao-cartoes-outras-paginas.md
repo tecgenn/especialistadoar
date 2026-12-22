@@ -6,12 +6,12 @@
 
 **Skills:** `impeccable` — `reference/craft-floor.md`, `reference/polish.md` e `reference/adapt.md`. `prototype` — variante D aprovada em `.scratch/prototipo-fase17/`. `agent-browser` — QA em navegador real nas seis larguras.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Home (Aparelhos em destaque), hero, Assistente e Cartão de Aparelho (Astro e ilha) usam a imagem padrão decorativa, com `alt=""` e `aria-hidden="true"`.
-- [ ] Dimensões, recortes, posições, markup e estados dos cartões dessas páginas ficam preservados; a foto de abertura não aparece em cartão fora da Análise.
-- [ ] A abertura do artigo e o `og:image` das Análises continuam usando a imagem da Análise; `imagem`/`imagemAlt` e os assets das duas Análises atuais seguem intactos.
-- [ ] A elegibilidade de destaque e o cartão esmaecido do hero não mudam; o cartão de Aparelho continua com o mesmo HTML e a mesma foto de 84 px (ou o formato que já usa), só trocando a origem da imagem.
-- [ ] Cartões não dependem mais de `imagemFoco`/`imagemAlt` da Análise; o tipo do Cartão de Aparelho mantém a compatibilidade necessária e o contrato do build aceita `imagemFoco` em Análises antigas.
-- [ ] Testes de build, ilhas e tokens cobrindo a imagem padrão nos cartões, a ausência da imagem da Análise nos cartões e a preservação da abertura/`og:image`; `DESIGN.md` atualizado; QA nas seis larguras sem overflow; `pnpm build`, `pnpm build:site`, `pnpm lint`, `pnpm typecheck` e a suíte focada verdes.
-- [ ] `Ticket: 149` na última linha do commit.
+- [x] Home (Aparelhos em destaque), hero, Assistente e Cartão de Aparelho (Astro e ilha) usam a imagem padrão decorativa, com `alt=""` e `aria-hidden="true"`.
+- [x] Dimensões, recortes, posições, markup e estados dos cartões dessas páginas ficam preservados; a foto de abertura não aparece em cartão fora da Análise.
+- [x] A abertura do artigo e o `og:image` das Análises continuam usando a imagem da Análise; `imagem`/`imagemAlt` e os assets das duas Análises atuais seguem intactos.
+- [x] A elegibilidade de destaque e o cartão esmaecido do hero não mudam; o cartão de Aparelho continua com o mesmo HTML e a mesma foto de 84 px (ou o formato que já usa), só trocando a origem da imagem.
+- [x] Cartões não dependem mais de `imagemFoco`/`imagemAlt` da Análise; o tipo do Cartão de Aparelho mantém a compatibilidade necessária e o contrato do build aceita `imagemFoco` em Análises antigas.
+- [x] Testes de build, ilhas e tokens cobrindo a imagem padrão nos cartões, a ausência da imagem da Análise nos cartões e a preservação da abertura/`og:image`; `DESIGN.md` atualizado; QA nas seis larguras sem overflow; `pnpm build`, `pnpm build:site`, `pnpm lint`, `pnpm typecheck` e a suíte focada verdes.
+- [x] `Ticket: 149` na última linha do commit.

@@ -80,10 +80,9 @@ const trilha = [
 
 const url = new URL(analise.url, Astro.site).href;
 
-// A imagem de abertura da Análise é a única imagem real do site: ela abre o
-// destaque da home e o índice, e é a única que pode virar `og:image` (ticket 86)
-// — sempre absoluta, no tamanho grande que as redes sociais pedem. Sem ela, a
-// página não anuncia imagem nenhuma.
+// A imagem de abertura da Análise abre o artigo e é a única que pode virar
+// `og:image` (ticket 86) — sempre absoluta, no tamanho grande que as redes
+// sociais pedem. Sem ela, a página não anuncia imagem nenhuma.
 const LARGURA_OG = 1200;
 const abertura = imagemDaAnalise(analise.imagem);
 const larguraOg =

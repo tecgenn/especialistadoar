@@ -39,11 +39,15 @@ const base: CartaoDeAparelho = {
 afterEach(cleanup);
 
 describe("Cartão de Aparelho na ilha", () => {
-  it("renderiza foto, placa 2×2, ações e Oferta no formato compacto", () => {
+  it("renderiza a foto padrão decorativa, a placa 2×2, ações e Oferta no formato compacto", () => {
     const { container } = render(
       <CartaoAparelhoIsla
         cartao={base}
-        imagem={{ src: "/_astro/foto.webp", largura: 720, altura: 480 }}
+        imagem={{
+          src: "/_astro/ar-condicionado-padrao.webp",
+          largura: 720,
+          altura: 480,
+        }}
       />,
     );
     const cartao = container.querySelector(".cartao-aparelho--compacto");
@@ -53,13 +57,15 @@ describe("Cartão de Aparelho na ilha", () => {
       ".cartao-aparelho-foto img",
     );
     expect(foto).not.toBeNull();
-    expect(foto?.getAttribute("src")).toBe("/_astro/foto.webp");
-    expect(foto?.getAttribute("alt")).toBe(
-      "Unidade interna do LG Dual Inverter",
+    expect(foto?.getAttribute("src")).toBe(
+      "/_astro/ar-condicionado-padrao.webp",
     );
+    expect(foto?.getAttribute("alt")).toBe("");
+    expect(foto?.getAttribute("aria-hidden")).toBe("true");
     expect(foto?.getAttribute("loading")).toBe("lazy");
     expect(foto?.getAttribute("decoding")).toBe("async");
-    expect(foto?.style.objectPosition).toBe("50% 40%");
+    expect(foto?.getAttribute("style")).toBeNull();
+    expect(foto?.style.objectPosition).toBe("");
 
     expect(container.querySelector(".cartao-aparelho-ident")).not.toBeNull();
     expect(screen.getByText("S3NQ09AA31F+S3UQ09AA31F")).toBeTruthy();

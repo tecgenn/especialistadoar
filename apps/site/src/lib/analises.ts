@@ -30,18 +30,17 @@ export interface AnaliseFrontmatter {
   data: string;
   /**
    * A imagem de abertura, com caminho relativo a `src/assets` (ex.:
-   * `analises/<pasta>/abertura.webp`) — a mesma foto que abre o artigo. A home
-   * usa essa imagem real no destaque (ticket 71). Opcional: sem ela, o destaque
-   * fica só com título, data e texto.
+   * `analises/<pasta>/abertura.webp`) — a foto que abre o artigo e vira o
+   * `og:image`. Os cartões usam a imagem padrão decorativa (tickets 148 e 149).
+   * Opcional: sem ela, o artigo fica só com título, data e texto.
    */
   imagem?: string;
   /** O texto alternativo da imagem de abertura; obrigatório quando há imagem. */
   imagemAlt?: string;
   /**
-   * O ponto focal da imagem de abertura, no formato `object-position`
-   * (`"50% 60%"`). Opcional: sem ele, vale `"50% 50%"`. A home aplica o mesmo
-   * valor no cartão de destaque (ticket 114); o índice de Análises usa a
-   * imagem padrão decorativa (ticket 148).
+   * O ponto focal legado da imagem de abertura, no formato `object-position`
+   * (`"50% 60%"`). Continua aceito e validado para as Análises antigas, mas os
+   * cartões usam a imagem padrão decorativa (tickets 148 e 149) e não o leem.
    */
   imagemFoco?: string;
 }
@@ -64,17 +63,6 @@ export function aparelhosDaAnalise(
 const FORMATO_APARELHO_ID = /^ap-[0-9a-f]{12}$/;
 const FORMATO_DATA = /^\d{4}-\d{2}-\d{2}$/;
 const FORMATO_FOCO = /^(\d{1,3})% (\d{1,3})%$/;
-
-/** O ponto focal padrão da imagem de abertura. */
-export const FOCO_PADRAO = "50% 50%";
-
-/**
- * O `object-position` da imagem de abertura: o campo opcional ou o centro.
- * O build valida o formato antes de publicar; o componente não recalcula.
- */
-export function focoDaImagem(analise: Pick<Analise, "imagemFoco">): string {
-  return analise.imagemFoco ?? FOCO_PADRAO;
-}
 
 function campoEmBranco(valor: unknown): boolean {
   return typeof valor !== "string" || valor.trim() === "";
