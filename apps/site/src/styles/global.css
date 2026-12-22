@@ -1781,7 +1781,9 @@ main.principal-capa {
 
 .indice-cartao-marca {
   color: var(--tinta);
+  font-size: 0.8rem;
   font-weight: 600;
+  line-height: 1.25;
   text-transform: uppercase;
 }
 
@@ -2747,8 +2749,116 @@ main.principal-capa {
 /* Análise editorial (ticket 83): o `main` já limita a coluna a 68ch; aqui a
    tipografia faz o resto. A serifa explica, a grotesca opera os subtítulos e o
    mono mede a data, o tempo de leitura e as legendas. */
+/* Análise editorial (tickets 83 e 150): largura de shell com artigo de teto de
+   74 rem; no desktop, duas colunas — a leitura de 68 ch e a lateral sticky de
+   15 rem separadas por 48 px. O cabeçalho ocupa a largura toda. */
 .analise-artigo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  column-gap: 48px;
+  width: 100%;
+  max-width: 74rem;
+  margin-inline: auto;
   padding-block: var(--esp-8) var(--esp-10);
+}
+
+.analise-topo {
+  grid-column: 1 / -1;
+}
+
+.analise-principal {
+  min-width: 0;
+  max-width: var(--largura-leitura);
+}
+
+.analise-lateral {
+  position: sticky;
+  top: calc(var(--altura-cabecalho-total) + var(--esp-5));
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-6);
+}
+
+.analise-lateral-bloco {
+  padding-top: var(--esp-4);
+  border-top: 1px solid var(--linha);
+}
+
+.analise-lateral-rotulo {
+  margin: 0 0 10px;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.analise-lateral-indice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--fonte-interface);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.analise-lateral-indice a {
+  color: var(--grafite);
+  text-decoration: none;
+}
+
+.analise-lateral-indice a:hover {
+  color: var(--azul-frio-texto);
+  text-decoration: underline;
+  text-decoration-color: var(--foco);
+}
+
+.analise-lateral-fatos {
+  display: grid;
+  gap: var(--esp-3);
+  margin: 0;
+  font-family: var(--fonte-interface);
+  font-size: 0.82rem;
+}
+
+.analise-lateral-fatos div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-4);
+}
+
+.analise-lateral-fatos dt {
+  flex-shrink: 0;
+  color: var(--mudo);
+}
+
+.analise-lateral-fatos dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  text-align: right;
+}
+
+@media (max-width: 56.25rem) {
+  .analise-artigo {
+    display: block;
+    max-width: var(--largura-leitura);
+  }
+
+  .analise-lateral {
+    display: none;
+  }
+
+  .analise-principal {
+    max-width: none;
+  }
 }
 
 .analise-trilha {
@@ -2782,30 +2892,35 @@ main.principal-capa {
   line-height: var(--entrelinha-rotulo);
 }
 
-/* Aviso de transparência (ticket 47): bloco de nota com hairline ciano à
-   esquerda. Sem raio, sem ícone e sem cor de alerta — é uma nota, não um selo. */
+/* Aviso de transparência (ticket 150): discreto, sem caixa, sem fundo e sem
+   borda; vive em --mudo e em corpo menor, com o rótulo no mesmo peso discreto. */
 .analise-nota {
+  max-width: var(--largura-leitura);
   margin-block: 0 var(--esp-7);
-  padding: var(--esp-4) var(--esp-5);
+  padding: 0;
   border: 0;
-  border-left: 2px solid var(--foco);
   border-radius: 0;
-  background: var(--superficie);
+  background: transparent;
+  color: var(--mudo);
+  font-family: var(--fonte-interface);
+  font-size: 0.78rem;
+  line-height: 1.55;
 }
 
 .analise-nota p {
   margin: 0;
-  font-family: var(--fonte-interface);
-  font-size: var(--texto-pequeno);
-  line-height: var(--entrelinha-pequena);
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
 }
 
 .analise-nota p + p {
-  margin-top: var(--esp-2);
+  margin-top: var(--esp-1);
 }
 
 .analise-nota strong {
-  font-weight: var(--peso-semi);
+  color: var(--grafite);
+  font-weight: 500;
 }
 
 .analise-corpo {

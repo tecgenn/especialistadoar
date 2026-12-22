@@ -6,14 +6,14 @@
 
 **Skills:** `impeccable` — `reference/layout.md`, `reference/polish.md` e `reference/craft-floor.md`. `prototype` — variante B aprovada em `.scratch/prototipo-fase17/`. `agent-browser` — QA em navegador real nas seis larguras.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Artigo em duas colunas no desktop (principal de 68 ch, lateral de 15 rem, vão de 48 px, teto de 74 rem); cabeçalho na largura toda; lateral sticky alinhada abaixo do cabeçalho.
-- [ ] "Neste artigo" lista os H2 do corpo na ordem, com âncoras que levam aos títulos reais; "Dados do aparelho" mostra marca, modelo, capacidade, Classe e tensão da base publicada e travessão para dado ausente; com Aparelho fora da base, a lateral mostra só "Neste artigo".
-- [ ] Lateral oculta no celular e abaixo do ponto de corte; artigo volta à coluna única com teto de 68 ch; zero overflow horizontal em 320/390/768/1024/1440/1920 px.
-- [ ] Aviso de transparência discreto (`0.78rem`, `--mudo`, sem fundo, sem borda lateral, sem caixa), com o texto atual, `role="note"` e `aria-label` mantidos; o termo "Aviso de transparência" mantém peso discreto.
-- [ ] Conteúdo, ordem, figuras internas, seção de dados oficiais, CTAs, JSON-LD, abertura e `og:image` preservados; estados degradados (Aparelho ausente, ausência de Oferta) continuam como hoje.
-- [ ] Foco visível nos links da lateral e no restante do artigo; navegação por teclado e leitor de tela com rótulos claros (`nav`/`aside` com nome acessível).
-- [ ] `DESIGN.md` atualizado no mesmo commit: grade, lateral, dados do aparelho, aviso discreto e largura; textos antigos sobre o aviso em bloco de nota saem.
-- [ ] Testes de build/Análises cobrindo a grade, as duas colunas, "Neste artigo", "Dados do aparelho", ocultação no celular, CSS do aviso discreto e estados degradados; `pnpm build`, `pnpm build:site`, `pnpm lint`, `pnpm typecheck` e a suíte focada verdes.
-- [ ] `Ticket: 150` na última linha do commit.
+- [x] Artigo em duas colunas no desktop (principal de 68 ch, lateral de 15 rem, vão de 48 px, teto de 74 rem); cabeçalho na largura toda; lateral sticky alinhada abaixo do cabeçalho.
+- [x] "Neste artigo" lista os H2 do corpo na ordem, com âncoras que levam aos títulos reais; "Dados do aparelho" mostra marca, modelo, capacidade, Classe e tensão da base publicada e travessão para dado ausente; com Aparelho fora da base, a lateral mostra só "Neste artigo".
+- [x] Lateral oculta no celular e abaixo do ponto de corte; artigo volta à coluna única com teto de 68 ch; zero overflow horizontal em 320/390/768/1024/1440/1920 px.
+- [x] Aviso de transparência discreto (`0.78rem`, `--mudo`, sem fundo, sem borda lateral, sem caixa), com o texto atual, `role="note"` e `aria-label` mantidos; o termo "Aviso de transparência" mantém peso discreto.
+- [x] Conteúdo, ordem, figuras internas, seção de dados oficiais, CTAs, JSON-LD, abertura e `og:image` preservados; estados degradados (Aparelho ausente, ausência de Oferta) continuam como hoje.
+- [x] Foco visível nos links da lateral e no restante do artigo; navegação por teclado e leitor de tela com rótulos claros (`nav`/`aside` com nome acessível).
+- [x] `DESIGN.md` atualizado no mesmo commit: grade, lateral, dados do aparelho, aviso discreto e largura; textos antigos sobre o aviso em bloco de nota saem.
+- [x] Testes de build/Análises cobrindo a grade, as duas colunas, "Neste artigo", "Dados do aparelho", ocultação no celular, CSS do aviso discreto e estados degradados; `pnpm build`, `pnpm build:site`, `pnpm lint`, `pnpm typecheck` e a suíte focada verdes.
+- [x] `Ticket: 150` na última linha do commit.

@@ -950,9 +950,16 @@ function conferirHomeHub(html: string): void {
   expect(css).toMatch(/outline:\s*2px solid var\(--foco\)/);
   expect(css).toMatch(/outline-color:\s*var\(--marfim\)/);
   expect(css).not.toMatch(/outline:\s*2px solid var\(--primaria\)/);
-  // O marcador da linha analisada usa o mesmo ciano de 2 px do foco (ticket
-  // 102); o antigo traço de 3 px em azul-frio não pode voltar.
-  expect(css).toMatch(/border-left:\s*2px solid var\(--foco\)/);
+  // O marcador da linha analisada usa o ciano do foco (ticket 127) e o
+  // primitivo de aviso mantém a hairline ciano de 2 px; o antigo traço de
+  // 3 px em azul-frio não pode voltar. O aviso de transparência da Análise
+  // deixou de ser bloco com borda no ticket 150.
+  expect(css).toMatch(
+    /\.consulta \.tabela-aparelhos tbody tr\.linha-analisado td:first-child\{[^}]*border-inline-start:3px solid var\(--foco\)/,
+  );
+  expect(css).toMatch(
+    /\.aviso\{[^}]*border-inline-start:2px solid var\(--foco\)/,
+  );
   expect(css).not.toMatch(/border-left:\s*3px solid var\(--primaria\)/);
   expect(css).toMatch(/min-height:\s*44px/);
   // Texto 6/12 e console 6/12 no desktop, ambos em minmax(0, …).
@@ -1948,6 +1955,15 @@ function conferirIndiceEditorial(
     "letter-spacing:.06em",
     "font-variant-numeric:tabular-nums",
   ]);
+  // A marca fica um pouco maior que a capacidade (ticket 150, ajuste pedido):
+  // mesmo mono, 0,8 rem e entrelinha 1,25, sem sair da linha de meta.
+  conterDeclaracoes(css, ".indice-cartao-marca", [
+    "color:var(--tinta)",
+    "font-size:.8rem",
+    "font-weight:600",
+    "line-height:1.25",
+    "text-transform:uppercase",
+  ]);
   conterDeclaracoes(css, ".indice-cartao-modelo", [
     "font-family:var(--fonte-mono)",
     "font-size:.76rem",
@@ -2040,7 +2056,7 @@ ${corpo}
  */
 function conferirTemplateEditorial(
   html: string,
-  esperado: { url: string; titulo: string },
+  esperado: { url: string; titulo: string; aparelhoId: string },
 ): void {
   const inicio = html.indexOf('<article class="analise-artigo">');
   expect(inicio, "artigo editorial ausente").toBeGreaterThan(-1);
@@ -2109,6 +2125,72 @@ function conferirTemplateEditorial(
   expect(artigo).toContain('href="/aparelhos/"');
   expect(artigo).toContain("<blockquote>");
 
+  // Layout B (ticket 150): cabeçalho na largura toda, coluna principal de
+  // leitura e lateral com "Neste artigo" (H2 reais, na ordem) e "Dados do
+  // aparelho" (base publicada, travessão para dado ausente).
+  expect(artigo).toContain('<div class="analise-topo">');
+  expect(artigo).toContain('<div class="analise-principal">');
+  expect(artigo).toContain(
+    '<aside class="analise-lateral" aria-label="Apoio à leitura">',
+  );
+  expect(artigo.indexOf("analise-topo")).toBeLessThan(
+    artigo.indexOf("analise-principal"),
+  );
+  expect(artigo.indexOf("analise-principal")).toBeLessThan(
+    artigo.indexOf("analise-lateral"),
+  );
+  expect(artigo.indexOf("analise-nota")).toBeLessThan(
+    artigo.indexOf("analise-principal"),
+  );
+  expect(artigo.indexOf("analise-titulo")).toBeLessThan(
+    artigo.indexOf("analise-nota"),
+  );
+
+  const lateral =
+    /<aside class="analise-lateral"[\s\S]*?<\/aside>/.exec(artigo)?.[0] ?? "";
+  const navNesteArtigo =
+    /<nav class="analise-lateral-bloco" aria-labelledby="analise-lateral-neste-artigo">([\s\S]*?)<\/nav>/.exec(
+      lateral,
+    )?.[1] ?? "";
+  expect(navNesteArtigo).toContain(
+    '<p class="analise-lateral-rotulo" id="analise-lateral-neste-artigo">Neste artigo</p>',
+  );
+  const linksDoIndice = [
+    ...navNesteArtigo.matchAll(/<a href="#([^"]+)">([^<]+)<\/a>/g),
+  ].map((achado) => ({ slug: achado[1], texto: achado[2] }));
+  const h2DoCorpo = [
+    ...artigo.matchAll(/<h2 id="([^"]+)"[^>]*>([^<]+)<\/h2>/g),
+  ].map((achado) => ({ slug: achado[1], texto: achado[2] }));
+  expect(h2DoCorpo.length).toBeGreaterThan(0);
+  expect(linksDoIndice).toEqual(h2DoCorpo);
+  expect(linksDoIndice.map((link) => link.texto)).not.toContain("Um detalhe");
+
+  const dados = dadosDaLateralNaBase(esperado.aparelhoId);
+  expect(dados, "Aparelho da fixture ausente da base").toBeDefined();
+  const secaoDados =
+    /<section class="analise-lateral-bloco" aria-labelledby="analise-lateral-dados">[\s\S]*?<\/section>/.exec(
+      lateral,
+    )?.[0] ?? "";
+  expect(secaoDados).toContain("Dados do aparelho");
+  const textoDados = textoVisivel(secaoDados);
+  for (const rotulo of ["Marca", "Modelo", "Capacidade", "Classe", "Tensão"]) {
+    expect(textoDados).toContain(rotulo);
+  }
+  for (const valor of [
+    dados?.marca as string,
+    dados?.modelo as string,
+    dados?.capacidade as string,
+    dados?.classe as string,
+    dados?.tensao as string,
+  ]) {
+    expect(textoDados).toContain(valor);
+  }
+  // Dado ausente vira travessão nas duas pontas do contrato (capacidade,
+  // Classe e tensão), como na ficha e na comparação.
+  expect(formatarFaixa([], " BTU/h")).toBe("—");
+  expect(formatarClasse([])).toBe("—");
+  expect(formatarFaixa([], " V")).toBe("—");
+
   // A tabela do corpo continua tabela, com cabeçalhos escopados e uma região
   // de rolagem rotulada e focável no celular (ticket 87).
   const tabelaCorpo = /<section class="analise-tabela"[\s\S]*?<\/section>/.exec(
@@ -2161,9 +2243,66 @@ function conferirTemplateEditorial(
     "font-family:var(--fonte-mono)",
     "font-variant-numeric:tabular-nums",
   ]);
+  // Layout B (ticket 150): grade de duas colunas no desktop, cabeçalho na
+  // largura toda, leitura em 68 ch e lateral sticky de 15 rem com vão de 48 px.
+  conterDeclaracoes(css, ".analise-artigo", [
+    "display:grid",
+    "width:100%",
+    "max-width:74rem",
+    "margin-inline:auto",
+    "column-gap:48px",
+  ]);
+  expect(css).toMatch(
+    /\.analise-artigo\{[^}]*grid-template-columns:minmax\(0,1fr\) 15rem/,
+  );
+  conterDeclaracoes(css, ".analise-topo", ["grid-column:1/-1"]);
+  conterDeclaracoes(css, ".analise-principal", [
+    "min-width:0",
+    "max-width:var(--largura-leitura)",
+  ]);
+  conterDeclaracoes(css, ".analise-lateral", [
+    "position:sticky",
+    "align-self:start",
+    "flex-direction:column",
+  ]);
+  conterDeclaracoes(css, ".analise-lateral-indice", [
+    "flex-direction:column",
+    "font-size:.82rem",
+  ]);
+  conterDeclaracoes(css, ".analise-lateral-fatos dd", [
+    "font-variant-numeric:tabular-nums",
+    "font-weight:500",
+    "text-align:right",
+  ]);
+  // Abaixo de 56,25 rem a lateral some e o artigo volta à coluna única de 68 ch.
+  const colunaUnica = css.slice(css.indexOf("@media (width<=56.25rem)"));
+  expect(colunaUnica.indexOf("@media (width<=56.25rem)")).toBeGreaterThan(-1);
+  expect(colunaUnica).toMatch(
+    /^@media \(width<=56\.25rem\)\{[^@]*\.analise-artigo\{[^}]*display:block/,
+  );
+  expect(colunaUnica).toMatch(
+    /\.analise-artigo\{[^}]*max-width:var\(--largura-leitura\)/,
+  );
+  expect(colunaUnica).toMatch(/\.analise-lateral\{[^}]*display:none/);
+  expect(colunaUnica).toMatch(/\.analise-principal\{[^}]*max-width:none/);
+
+  // O aviso de transparência é discreto (ticket 150): 0,78 rem em --mudo, sem
+  // fundo, sem borda lateral e sem caixa; o rótulo mantém peso discreto.
   conterDeclaracoes(css, ".analise-nota", [
-    "border-left:2px solid var(--foco)",
+    "max-width:var(--largura-leitura)",
+    "padding:0",
+    "border:0",
     "border-radius:0",
+    "color:var(--mudo)",
+    "font-size:.78rem",
+    "line-height:1.55",
+  ]);
+  const regraNota = regraCss(css, ".analise-nota");
+  expect(regraNota).not.toContain("border-left:2px solid var(--foco)");
+  expect(regraNota).not.toContain("background:var(--superficie)");
+  conterDeclaracoes(css, ".analise-nota strong", [
+    "color:var(--grafite)",
+    "font-weight:500",
   ]);
   conterDeclaracoes(css, ".analise-corpo", [
     "font-family:var(--fonte-leitura)",
@@ -2281,8 +2420,60 @@ function dadosDoAparelhoNaBase(
   };
 }
 
+/** Dados que a lateral da Análise publica, lidos da base (ticket 150). */
+function dadosDaLateralNaBase(id: string):
+  | {
+      marca: string;
+      modelo: string;
+      capacidade: string;
+      classe: string;
+      tensao: string;
+    }
+  | undefined {
+  const aparelho = aparelhosDaBase().find((item) => item.id === id);
+  if (aparelho === undefined) {
+    return undefined;
+  }
+  const itens = JSON.parse(
+    readFileSync(join(dataBuildDir, "consulta.json"), "utf8"),
+  ) as Array<{
+    id: string;
+    capacidadesBtu: number[];
+    classes: string[];
+    tensoes: number[];
+  }>;
+  const item = itens.find((candidato) => candidato.id === id);
+  const numero = new Intl.NumberFormat("pt-BR");
+  const faixa = (valores: readonly number[], sufixo: string): string => {
+    const primeiro = valores.at(0);
+    const ultimo = valores.at(-1);
+    if (primeiro === undefined || ultimo === undefined) {
+      return "—";
+    }
+    const texto =
+      primeiro === ultimo
+        ? numero.format(primeiro)
+        : `${numero.format(primeiro)} – ${numero.format(ultimo)}`;
+    return `${texto}${sufixo}`;
+  };
+  const classes = item?.classes ?? [];
+  const primeiraClasse = classes.at(0);
+  const ultimaClasse = classes.at(-1);
+  return {
+    marca: aparelho.marca,
+    modelo: aparelho.modelo,
+    capacidade: faixa(item?.capacidadesBtu ?? [], " BTU/h"),
+    classe:
+      primeiraClasse === undefined || ultimaClasse === undefined
+        ? "—"
+        : primeiraClasse === ultimaClasse
+          ? primeiraClasse
+          : `${primeiraClasse} – ${ultimaClasse}`,
+    tensao: faixa(item?.tensoes ?? [], " V"),
+  };
+}
+
 /**
- * As duas leituras técnicas que a placa do cartão de destaque imprime, no mesmo
  * formato da ficha — lidas do `consulta.json` publicado para o teste não repetir
  * número.
  */
@@ -2632,7 +2823,10 @@ describe("build com uma Análise de fixture", () => {
     )) {
       writeFileSync(
         join(fixtureBase, `${analise.slug}.mdx`),
-        mdx(analise, `Corpo editorial da fixture: ${analise.titulo}`),
+        mdx(
+          analise,
+          `## Uma seção\n\nCorpo editorial da fixture: ${analise.titulo}`,
+        ),
       );
     }
 
@@ -2641,13 +2835,14 @@ describe("build com uma Análise de fixture", () => {
     const htmlValida = lerHtml("analises", valida.slug);
     conferirShell(htmlValida, {
       ativo: "Análises",
-      largura: "leitura",
+      largura: "shell",
       tipoOg: "article",
       imagemSocial: true,
     });
     conferirTemplateEditorial(htmlValida, {
       url: `https://especialista-do-ar.pages.dev/analises/${valida.slug}/`,
       titulo: valida.titulo,
+      aparelhoId: valida.aparelhoId,
     });
     expect(htmlValida).toContain(
       `<h1 class="analise-titulo">${valida.titulo}</h1>`,
@@ -3115,6 +3310,16 @@ describe("build com uma Análise de fixture", () => {
     expect(htmlAusente).not.toContain("Ver ficha técnica");
     expect(htmlAusente).not.toContain("Onde comprar");
     expect(htmlAusente).not.toContain('rel="sponsored');
+    // Sem Aparelho na base, a lateral mostra só "Neste artigo": os links
+    // vêm dos H2 reais do corpo e "Dados do aparelho" some (ticket 150).
+    const lateralAusente =
+      /<aside class="analise-lateral"[\s\S]*?<\/aside>/.exec(
+        htmlAusente,
+      )?.[0] ?? "";
+    expect(lateralAusente).toContain("Neste artigo");
+    expect(lateralAusente).toMatch(/href="#uma-seção"/);
+    expect(lateralAusente).not.toContain("Dados do aparelho");
+    expect(lateralAusente).not.toContain("analise-lateral-fatos");
     // O banner de transparência aparece em toda Análise e o Aparelho Ausente
     // não tem ficha: os CTAs levam à tabela e ao Assistente.
     expect(textoDaPagina(htmlAusente)).toContain("Aviso de transparência");

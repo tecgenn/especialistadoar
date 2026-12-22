@@ -13,15 +13,17 @@ files it touched, the checks it ran and the discussion live in the ticket and in
 ## Frontier
 
 Em 2026-12-22, a **Fase 17** está aberta com a spec `.scratch/especialista-do-ar/spec-fase17.md`
-e o ticket **#150** (Análise B com índice e dados) `ready-for-agent` e desbloqueado;
-**#151** (cartão de Oferta 2 e Oferta do meio), **#152** (fluxo `local/` com
-briefing/checklist) e **#153** (guia e templates variados) seguem em cadeia de bloqueio.
+e o ticket **#151** (cartão de Oferta 2 e Oferta do meio) `ready-for-agent` e
+desbloqueado depois de **#150** (`done`); **#152** (fluxo `local/` com
+briefing/checklist) e **#153** (guia e templates variados) seguem em cadeia de bloqueio
+(#152 bloqueado por #151, #153 por #152).
 O **ticket de fechamento** da Fase 17 (QA final, sincronização de documentação e status
 da spec) fica pendente para depois de #150–#153, previsto como #154; não foi criado nesta
-rodada. O último entregue foi **#149** (`done`) — Imagem padrão nos cartões da home, hero,
-Assistente e Cartão de Aparelho; antes dele, **#148** (`done`) — Página `/analises/` na
-variante D com imagem padrão; e **#147** (`done`) — Identidade Brisa Azul (variante B) e
-botões unificados (Unificado 3), extensão da Fase 16, com spec em
+rodada. O último entregue foi **#150** (`done`) — Análise individual na variante B com
+índice lateral, dados do aparelho e aviso discreto; antes dele, **#149** (`done`) — Imagem
+padrão nos cartões da home, hero, Assistente e Cartão de Aparelho; **#148** (`done`) —
+Página `/analises/` na variante D com imagem padrão; e **#147** (`done`) — Identidade Brisa
+Azul (variante B) e botões unificados (Unificado 3), extensão da Fase 16, com spec em
 `.scratch/especialista-do-ar/spec-fase16.md` e protótipo descartável em
 `.scratch/prototipo-cores/` fora do build.
 
@@ -134,6 +136,7 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **147** (2026-12-21) — Identidade Brisa Azul e botões unificados (Unificado 3): todo o site passa ao acento azul-céu `#38BDF8` com tinta `#082F49` (logotipo `#7DD3FC` → `#38BDF8`, "do Ar", menu, cabeçalho, slider, checks e links do rodapé) e à família azul-gelo nos controles selecionados (`#E0F2FE`, borda 2 px `#0284C7`, hover `#F0F9FF`, ativo `#BAE6FD`); botões primários e secundários seguem o Unificado 3 em todas as rotas e cartões, o hero usa imagem só no desktop com gradiente CSS e cor sólida no mobile, o rodapé vira cor sólida `#082F49`, o lead do hero muda para "Encontre o ar-condicionado ideal, compare modelos e escolha o mais eficiente para seu ambiente." e no mobile título e lead diminuem para o simulador aparecer cedo; `DESIGN.md` e os testes do contrato são atualizados no mesmo commit.
 - **148** (2026-12-22) — Página `/analises/` na variante D com imagem padrão: `/analises/` passa à largura de shell com teto de 74 rem e grade de duas colunas (uma abaixo de 760 px), cartões D minerais com imagem padrão `.webp` decorativa 4:3 de 128 px (104 px no celular), marca/capacidade e modelo em mono ao lado do título, resumo na largura toda (até 3 linhas no desktop, sem corte no celular), ações de 44 px (`Ler análise →` primário e `Ficha técnica` secundário), sem ordinal nem legenda de prancha, preservando o estado degradado "Fora da tabela atual"; `imagemDaAnalise` continua na abertura e no `og:image`, e `DESIGN.md` e os testes do índice foram atualizados no mesmo commit.
 - **149** (2026-12-22) — Imagem padrão nos cartões da home, hero, Assistente e Cartão de Aparelho: todos os cartões fora de `/analises/` passam à imagem padrão decorativa (`alt=""`, `aria-hidden="true"`), sem `object-position` nem `imagemAlt`/`imagemFoco` da Análise, preservando o quadro de 84 px, o `<picture>` desktop-only do hero e a abertura/`og:image` das Análises; `DESIGN.md` e os testes foram atualizados no mesmo commit.
+- **150** (2026-12-22) — Análise individual na variante B com índice, dados do aparelho e aviso discreto: a página passa à largura de shell com artigo de teto de 74 rem, cabeçalho na largura toda e, no desktop, duas colunas (leitura de 68 ch e lateral sticky de 15 rem com "Neste artigo" a partir dos H2 reais e "Dados do aparelho" da base publicada, oculta abaixo de 900 px), com o aviso de transparência discreto em 0.78 rem `--mudo` sem caixa; a marca do cartão D do índice sobe para 0.8 rem; `DESIGN.md` e os testes foram atualizados no mesmo commit.
 
 ## Out of ticket
 
