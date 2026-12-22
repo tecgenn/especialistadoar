@@ -141,6 +141,7 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 
 ### Passos de alinhamento
 
+- **2026-12-22** — Revisão de documentação do ticket 149: `docs/agents/architecture.md` e `CONTEXT.md` sincronizados com a imagem padrão decorativa dos cartões, os campos legados `imagemAlt`/`imagemFoco` não lidos e a abertura/`og:image` das Análises preservados em `imagemDaAnalise`.
 - **2026-12-16** — Comparação sem matriz: a tabela `.comparar-matriz` sai de `/comparar/` (CSS, dica de rolagem e testes removidos); os três atributos que só ela trazia — Função, Tensão e Consumo anual — passam para o bloco `.comparar-cartao-dados` de cada cartão `slot`, entre a placa 2×2 (inalterada em todos os formatos) e as ações; a frase de diferença e os avisos continuam abaixo dos cartões; `DESIGN.md`, `CONTEXT.md` e `architecture.md` atualizados.
 - **2026-12-09** (`9e3a010`, `7924ec8`) — Excluir Análise no `pnpm selecao` (remove MDX, pasta de imagens, Ofertas e posições; exige o slug digitado), imagem do rodapé em `loading="lazy"` e a referência `Ticket: 113` errada do commit do rodapé corrigida.
 - **2026-12-08** (`c085fc9`) — Cartão do hero estica até a linha do console (delta 0 em 1024–1920 px), prova de confiança na última linha e foto como única peça elástica; as tentativas descartadas foram refeitas do zero sobre `49ffa1f`.
