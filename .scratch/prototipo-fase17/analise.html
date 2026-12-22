@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Análise individual — Protótipo Fase 17</title>
+<link rel="stylesheet" href="proto-base.css">
+<link rel="stylesheet" href="proto.css">
+<script>document.documentElement.dataset.menu = "js";</script>
+</head>
+<body data-largura="leitura">
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<header class="site-header"><div class="shell site-header-inner"><a class="marca" href="#"><svg class="marca-logo-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><linearGradient id="marca-gelo" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7DD3FC"></stop><stop offset="100%" stop-color="#38BDF8"></stop></linearGradient><mask id="marca-esquerda" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect width="48" height="48" fill="#fff"></rect><g fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"><path d="M8 16.5h7.2a2.2 2.2 0 1 0 0-4.4"></path><path d="M7.2 24h12"></path><path d="M8 31.5h8a2.2 2.2 0 1 1 0 4.4"></path></g></mask><mask id="marca-direita" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect width="48" height="48" fill="#fff"></rect><g transform="translate(34.4 24)" fill="#000"><circle r="1.4"></circle><path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(-90)"></path><path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(-30)"></path><path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(30)"></path><path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(90)"></path><path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(150)"></path><path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(210)"></path></g></mask></defs><path d="M23.2 4H14Q4 4 4 14V34Q4 44 14 44H23.2Z" fill="#FFFFFF" mask="url(#marca-esquerda)"></path><path d="M24.8 4H34Q44 4 44 14V34Q44 44 34 44H24.8Z" fill="url(#marca-gelo)" mask="url(#marca-direita)"></path></svg><span class="marca-nome"><span>Especialista</span> <span class="marca-do-ar">do Ar</span></span></a><button type="button" class="menu-botao" data-menu-botao aria-expanded="false" aria-controls="menu-navegacao" aria-label="Abrir menu de navegação"><svg class="icone icone-abrir" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h16"></path></svg><svg class="icone icone-fechar" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button><nav class="site-nav" id="menu-navegacao" aria-label="Navegação principal"><ul class="menu-secoes"><li><a href="#"><svg class="icone" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"></path><path d="M6 11h12"></path><path d="M7 18c0 1.5 1 2 1 3"></path><path d="M12 18c0 1.5 1 2 1 3"></path><path d="M17 18c0 1.5 1 2 1 3"></path></svg><span class="site-nav-rotulo">Aparelhos</span></a></li><li><a href="#"><svg class="icone" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 5.5h7v13h-7z"></path><path d="M13.5 5.5h7v13h-7z"></path></svg><span class="site-nav-rotulo">Comparar</span></a></li><li><a href="#"><svg class="icone" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"></path><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"></path></svg><span class="site-nav-rotulo">Assistente</span></a></li><li><a href="#" aria-current="page"><svg class="icone" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h9l4 4v14H6z"></path><path d="M15 3v4h4"></path><path d="M9 12h7"></path><path d="M9 16h5"></path></svg><span class="site-nav-rotulo">Análises</span></a></li></ul><a class="menu-busca" href="#"><svg class="icone" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z"></path><path d="m16.2 16.2 4.8 4.8"></path></svg><span>Buscar aparelhos</span></a><ul class="menu-institucional"><li><a href="#">Contato</a></li><li><a href="#">Política de Privacidade</a></li><li><a href="#">Termos de Uso</a></li></ul></nav></div></header>
+
+<p class="proto-aviso-proto" style="max-width:78rem;margin:16px auto 0;padding-inline:var(--calha)">
+  Protótipo descartável — análise individual. Use as setas para trocar a página (A/B/C) e os botões 1/2/3 para trocar o cartão de oferta. Títulos e conteúdo são os da análise publicada.
+</p>
+<section data-proto-panel="B" data-proto-nome="Duas colunas com índice lateral (escolhida)">
+<main id="conteudo" tabindex="-1" class="proto-analise-b">
+  <div class="proto-b-cabecalho">
+    
+<nav class="trilha analise-trilha" aria-label="Trilha de navegação">
+  <ol>
+    <li><a href="#">Início</a></li>
+    <li><a href="analises.html">Análises</a></li>
+    <li><span aria-current="page">Samsung WindFree AI Pro 12.000 BTUs: vale a pena?</span></li>
+  </ol>
+</nav>
+
+    
+<header class="analise-cabecalho">
+  <h1 class="analise-titulo">Samsung WindFree AI Pro 12.000 BTUs: vale a pena?</h1>
+  <p class="analise-meta"><time datetime="2026-11-06">2026-11-06</time><span aria-hidden="true">·</span><span>8 min de leitura</span></p>
+</header>
+
+    
+<aside class="proto-nota" role="note" aria-label="Aviso de transparência">
+  <strong>Aviso de transparência.</strong> Este artigo contém links de afiliados. Podemos receber uma comissão pelas compras realizadas através desses links, sem custo adicional para você.
+</aside>
+
+  </div>
+  <div class="proto-b-principal">
+    <div class="proto-oferta-slot" data-proto-oferta-variant="2" data-proto-oferta-nome="Mineral com modelo em mono">
+<section class="proto-oferta proto-oferta--2" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+<div class="proto-oferta-slot" data-proto-oferta-variant="1" data-proto-oferta-nome="Faixa dividida" hidden>
+<section class="proto-oferta proto-oferta--1" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+<div class="proto-oferta-slot" data-proto-oferta-variant="3" data-proto-oferta-nome="Cartão técnico com marca em pílula" hidden>
+<section class="proto-oferta proto-oferta--3" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+    <div class="analise-corpo"><figure class="analise-figura"><img src="assets/analise/abertura.webp" alt="Unidade interna do split Samsung WindFree AI Pro 12.000 BTUs, na cor branca" loading="eager" decoding="async" width="2736" height="2188"><figcaption><p>O F-AR60H12D1AW é um split hi-wall de 12.000 BTU/h, ciclo frio e 220 V.</p></figcaption></figure>
+<h2 id="vale-a-pena-o-windfree-ai-pro-12000-btus">Vale a pena o WindFree AI Pro 12.000 BTUs?</h2>
+<p>Sim, mas com condições. É um split de ciclo frio com bom desempenho de eficiência (Classe A, IDRS 7,00 no INMETRO) e dois diferenciais reais: o modo WindFree, que tira o jato de ar frio direto do corpo, e o SmartThings, que conecta o aparelho ao celular. A garantia de 10 anos cobre apenas o compressor, não todo o aparelho.</p>
+<p>Este modelo faz sentido para quem tem 220 V no ponto de instalação, quer um ambiente de até cerca de 12 m² a 18 m² climatizado sem vento direto, e vai usar a automação no dia a dia. Não é para quem precisa de quente e frio, espera economia garantida de 30% ou 77%, ou quer Dry Comfort e Freeze Wash — esses dois últimos não existem neste SKU de 12.000 BTUs.</p>
+<h2 id="o-que-os-dados-oficiais-mostram">O que os dados oficiais mostram</h2>
+<p>O código comercial na loja é F-AR60H12D1AW. O registro do INMETRO usa outro par: AR60H12D1CWNAZ (interna) + AR60H12D1CWXAZ (externa). São o mesmo aparelho, com códigos diferentes de cada lado. Para conferir a etiqueta, vale o registro do INMETRO; para procurar o produto na loja, vale o F-AR60H12D1AW.</p>
+<section class="analise-tabela" tabindex="0" aria-label="Dados oficiais e Samsung; role horizontalmente para ver todas as colunas"><table><caption>Dado, INMETRO e Samsung</caption><thead><tr><th scope="col">Dado</th><th scope="col">INMETRO</th><th scope="col">Samsung</th></tr></thead><tbody><tr><th scope="row">Capacidade nominal</th><td>12.000 BTU/h (3.520 W)</td><td>12.000 BTU/h (3,52 kW)</td></tr><tr><th scope="row">Capacidade mínima</th><td>não informa</td><td>3.500 BTU/h</td></tr><tr><th scope="row">Capacidade máxima</th><td>não informa</td><td>14.000 BTU/h</td></tr><tr><th scope="row">IDRS</th><td>7,00 Wh/Wh</td><td>7,0 Wh/Wh</td></tr><tr><th scope="row">Classe energética</th><td>A</td><td>A</td></tr><tr><th scope="row">Consumo anual</th><td>416 kWh</td><td>não informa</td></tr><tr><th scope="row">Tensão</th><td>220 V (mono ou bifásico)</td><td>220 V, 1 fase</td></tr><tr><th scope="row">Refrigerante</th><td>R32, 430 g</td><td>R32, 0,43 kg</td></tr><tr><th scope="row">Consumo em resfriamento</th><td>não informa</td><td>1.150 W</td></tr><tr><th scope="row">Ruído (interna)</th><td>não informa</td><td>40 / 21 dBA</td></tr><tr><th scope="row">Ruído (externa)</th><td>não informa</td><td>50 dBA</td></tr></tbody></table></section>
+<p>A divergência está na fase. O INMETRO registra 220 V como monofásico ou bifásico; a Samsung informa monofásico. A capacidade não muda, mas a instalação muda: a fase e o disjuntor precisam ser conferidos na etiqueta e no manual antes da compra.</p>
+<p>Na carga total a 35 °C, o aparelho consome 1.150 W para entregar 3.520 W de refrigeração. Na carga parcial a 35 °C, cai para 360 W; a 29 °C, para 237 W. Como o compressor é inverter (tipo BLDC), a maior parte do tempo ele trabalha longe do máximo. É por isso que o IDRS de 7,00 fica acima do EER nominal de 3,06: o índice sazonal pesa as condições de carga parcial.</p>
+<h2 id="windfree-o-que-muda-no-vento">WindFree: o que muda no vento</h2>
+<figure class="analise-figura"><img src="assets/analise/windfree.webp" alt="Painel do Samsung WindFree AI Pro com as saídas de ar do modo WindFree" decoding="async" width="2736" height="2188"><figcaption><p>No modo WindFree, o ar sai por microfuros do painel em vez de um jato único.</p></figcaption></figure>
+<p>O WindFree espalha o ar por milhares de microfuros no painel. A ideia é tirar o jato frio da frente de quem está no ambiente, mantendo a temperatura. O ar continua circulando; o que muda é a velocidade e a direção. Quem se incomoda com vento direto tende a gostar. Quem espera um aparelho que não faça vento nenhum vai estranhar a promessa.</p>
+<p>A Samsung anuncia redução de consumo com o modo WindFree, mas o percentual depende do cenário de comparação. O dado comparável entre aparelhos é o consumo do INMETRO (416 kWh/ano), que está na tabela acima.</p>
+<h3 id="windfree-inteligente-e-ai-auto-cooling">WindFree inteligente e AI Auto Cooling</h3>
+<p>A inteligência artificial analisa o padrão de uso e as condições do ambiente. O aparelho pode iniciar o Resfriamento Rápido e, depois de reduzir a temperatura, alternar para o modo WindFree. O sistema busca adaptar o funcionamento às preferências de uso ao longo do tempo.</p>
+<h2 id="ai-energy-mode-o-que-é-dado-e-o-que-é-alegação">AI Energy Mode: o que é dado e o que é alegação</h2>
+<figure class="analise-figura"><img src="assets/analise/conectividade.webp" alt="Recursos de inteligência artificial e conectividade do Samsung WindFree AI Pro 12.000 BTUs" decoding="async" width="2736" height="2188"><figcaption><p>O AI Energy Mode ajusta o compressor a partir do uso e das condições do ambiente.</p></figcaption></figure>
+<p>O AI Energy Mode analisa padrões de uso e condições do ambiente para ajustar a frequência do compressor. A Samsung anuncia redução de até 30% no consumo. O “até” faz o trabalho pesado: o percentual depende de configuração, ambiente e cenário de comparação, e não há ensaio independente deste modelo que confirme o número.</p>
+<p>A Samsung também anuncia resfriamento até 43% mais rápido com o modo Resfriamento Rápido em comparação com o modo convencional. Também é alegação da fabricante.</p>
+<p>O número que você pode usar para comparar com outro aparelho é o IDRS 7,00 e os 416 kWh por ano do INMETRO. O resto é recurso de conforto e automação, não economia comprovada.</p>
+<h2 id="quanto-consome-de-verdade">Quanto consome de verdade</h2>
+<figure class="analise-figura"><img src="assets/analise/energia.webp" alt="Economia de energia do Samsung WindFree AI Pro 12.000 BTUs" decoding="async" width="2736" height="2188"><figcaption><p>O INMETRO declara 416 kWh por ano para o ciclo de 2.080 horas.</p></figcaption></figure>
+<p>O INMETRO declara 416 kWh por ano para o ciclo de 2.080 horas. Com uma tarifa de R$ 0,90 por kWh, isso dá cerca de R$ 374 por ano, ou R$ 31 por mês. A conta é uma estimativa: troque a tarifa pela da sua conta para chegar ao seu número.</p>
+<p>Para comparar com modelos de outras capacidades, use o consumo por 1.000 BTU/h: 416 kWh divididos por 12 dão 34,7 kWh por 1.000 BTU/h. É uma forma melhor de comparar do que olhar só o total anual.</p>
+<p>O consumo real depende de isolamento, insolação, temperatura ajustada, tempo ligado e manutenção. O número do INMETRO serve para comparar aparelhos, não para prever a conta.</p>
+<p>A potência em espera é de 2 W. É pouco, mas soma ao longo do ano, principalmente em quem deixa o aparelho em standby fora do verão.</p>
+</div>
+    <div class="proto-oferta-slot" data-proto-oferta-variant="2" data-proto-oferta-nome="Mineral com modelo em mono">
+<section class="proto-oferta proto-oferta--2" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+<div class="proto-oferta-slot" data-proto-oferta-variant="1" data-proto-oferta-nome="Faixa dividida" hidden>
+<section class="proto-oferta proto-oferta--1" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+<div class="proto-oferta-slot" data-proto-oferta-variant="3" data-proto-oferta-nome="Cartão técnico com marca em pílula" hidden>
+<section class="proto-oferta proto-oferta--3" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+    <div class="analise-corpo"><h2 id="smartthings-o-que-dá-para-automatizar">SmartThings: o que dá para automatizar</h2>
+<figure class="analise-figura"><img src="assets/analise/controle.webp" alt="Controle do Samsung WindFree AI Pro 12.000 BTUs pelo celular" decoding="async" width="2736" height="2188"><figcaption><p>O controle pelo aplicativo e os comandos de voz passam pelo SmartThings.</p></figcaption></figure>
+<p>O aparelho tem Wi-Fi e funciona pelo aplicativo SmartThings. Dá para ligar, desligar, mudar a temperatura e acompanhar o consumo. A Samsung também lista comandos por Bixby, Alexa e Google Assistente.</p>
+<p>Os recursos de automação são o que separam este modelo de um split comum:</p>
+<ul>
+<li><strong>Pet Care:</strong> programa a climatização para horários e temperaturas, com opções de acordo com a pelagem do animal. Não monitora a saúde do animal; só controla a climatização.</li>
+<li><strong>Climatização de Boas-Vindas:</strong> usa a localização do celular para ligar ou desligar o aparelho conforme a distância de casa. Depende de permissões de localização e conexão.</li>
+<li><strong>Map View:</strong> mostra os dispositivos conectados numa representação 3D da residência.</li>
+<li><strong>SmartThings Energy:</strong> acompanha o consumo de energia em tempo real e permite configurar limites com notificações.</li>
+<li><strong>Home Care:</strong> usa IA para identificar comportamentos anormais do equipamento e apoiar a manutenção preventiva. Não substitui avaliação técnica presencial.</li>
+</ul>
+<p>Cada um depende de conta Samsung, dispositivos compatíveis e conexão.</p>
+<h2 id="durabilidade-proteção-e-qualidade-do-ar">Durabilidade, proteção e qualidade do ar</h2>
+<figure class="analise-figura"><img src="assets/analise/durabilidade.webp" alt="Unidade externa do split Samsung WindFree AI Pro 12.000 BTUs" decoding="async" width="2736" height="2188"><figcaption><p>A condensadora tem serpentina de cobre e proteção anticorrosiva Blue Fin Dura+.</p></figcaption></figure>
+<p>A condensadora tem serpentina de cobre e revestimento Blue Fin Dura+, que a Samsung diz ter passado por 500 horas de teste de névoa salina. Faz diferença em região litorânea, onde a corrosão costuma matar o aparelho antes da hora.</p>
+<p>O Triple Protector Plus protege contra picos e flutuações de energia, segundo a Samsung, e a fabricante diz que ele dispensa estabilizador externo. Não trate isso como motivo para abrir mão da proteção elétrica que o manual e a norma local exigem.</p>
+<p>O R32 tem GWP 675, abaixo do R410A (2.090) e do R22 (1.810) nos números que a Samsung usa. O fluido não é recarregável em casa: a carga de 430 g é selada e a manutenção exige técnico.</p>
+<p>O filtro de cobre antibacteriano é removível e lavável. A Samsung atribui à malha até 99% de eliminação de bactérias, uma medição que não cobre vírus, fungos ou todos os alérgenos. O Auto Clean deixa o ventilador rodando depois do desligamento para secar o trocador, o que ajuda a reduzir mofo e odores.</p>
+<p>O painel frontal pode ser removido sem ferramentas, facilitando a limpeza externa, e tem estabilizantes UV para ajudar a evitar o amarelamento.</p>
+<p>A garantia de 10 anos é do compressor, não do aparelho inteiro. Vale ler o certificado vigente antes de contar com ela.</p>
+<h2 id="pontos-de-atenção-antes-de-comprar">Pontos de atenção antes de comprar</h2>
+<ul>
+<li>É um aparelho de ciclo frio. Não existe versão quente/frio com esse código.</li>
+<li>A alimentação é 220 V, 60 Hz. O INMETRO lista monofásico ou bifásico; a Samsung informa monofásico. Confirme a fase na instalação.</li>
+<li>12.000 BTU/h não é uma medida universal. Área, insolação, pé-direito, número de pessoas e equipamentos mudam o cálculo. Use a capacidade como ponto de partida, não como regra por metragem.</li>
+<li>O ruído de 21 dBA é a condição baixa da evaporadora. No máximo, a Samsung declara 40 dBA; a condensadora fica em 50 dBA.</li>
+<li>Dry Comfort e Freeze Wash não são deste SKU. A Samsung restringe os dois ao modelo de 24.000 BTU/h (AR60H24D1AW/AZ). Não conte com eles.</li>
+<li>A nota 4,1/5 com 10 avaliações foi a exibida na página oficial em 6 de novembro de 2026. Ela pode agrupar avaliações de outras capacidades e muda com o tempo.</li>
+<li>A disponibilidade e as condições mudam; confira na loja.</li>
+</ul>
+<h2 id="perguntas-rápidas">Perguntas rápidas</h2>
+<h3 id="o-windfree-ai-pro-12000-btus-é-quente-e-frio">O WindFree AI Pro 12.000 BTUs é quente e frio?</h3>
+<p>Não. É um split de ciclo frio, com função Frio no registro do INMETRO.</p>
+<h3 id="qual-é-a-tensão-do-f-ar60h12d1aw">Qual é a tensão do F-AR60H12D1AW?</h3>
+<p>220 V, 60 Hz. O INMETRO registra monofásico ou bifásico; a Samsung informa monofásico.</p>
+<h3 id="quanto-o-aparelho-consome">Quanto o aparelho consome?</h3>
+<p>416 kWh por ano no ciclo do INMETRO, com IDRS 7,00 e Classe A. Na carga total a 35 °C, a potência é de 1.150 W.</p>
+<h3 id="é-silencioso">É silencioso?</h3>
+<p>A evaporadora é declarada em 40 dBA no máximo e 21 dBA na condição baixa. A condensadora fica em 50 dBA.</p>
+<h3 id="tem-wi-fi">Tem Wi-Fi?</h3>
+<p>Sim. Funciona pelo SmartThings, com controle pelo celular e comandos por voz (Bixby, Alexa e Google Assistente).</p>
+<h3 id="tem-dry-comfort-e-freeze-wash">Tem Dry Comfort e Freeze Wash?</h3>
+<p>Não. A Samsung restringe os dois recursos ao modelo de 24.000 BTU/h (AR60H24D1AW/AZ).</p>
+<h3 id="a-garantia-é-de-10-anos">A garantia é de 10 anos?</h3>
+<p>De 10 anos no compressor, sujeita aos termos da Samsung. O aparelho inteiro não tem essa cobertura.</p>
+<h3 id="o-modo-windfree-elimina-completamente-o-vento">O modo WindFree elimina completamente o vento?</h3>
+<p>Não. O ar continua circulando por milhares de microfuros; o que muda é a velocidade e a direção, evitando o jato frio direto.</p>
+<h3 id="o-que-é-o-idrs">O que é o IDRS?</h3>
+<p>É o Índice de Desempenho de Refrigeração Sazonal, declarado pelo INMETRO. Quanto maior, mais eficiente. Neste modelo é 7,00 Wh/Wh, Classe A.</p>
+<h2 id="veredito">Veredito</h2>
+<p>O WindFree AI Pro 12.000 BTUs faz sentido para quem tem 220 V no ponto de instalação, quer um split de ciclo frio para um ambiente compatível com 12.000 BTU/h, se incomoda com vento direto e vai usar o modo WindFree, e aproveita a automação no dia a dia.</p>
+<p>Não é a escolha para quem precisa de quente e frio, espera 10 anos de garantia no aparelho todo, quer economia garantida de 30% ou 77%, ou precisa de Dry Comfort ou Freeze Wash.</p>
+<p>Se o seu caso é o primeiro grupo, o próximo passo é conferir a <a href="/aparelhos/ap-adc70ca55429/">ficha técnica do modelo</a> e comparar com <a href="/aparelhos/?btu=12000">outros aparelhos de 12.000 BTUs</a>. O link abaixo leva ao modelo na loja.</p>
+<p>Fontes: página oficial da Samsung consultada em 6/11/2026 e registro INMETRO 012321/2024, na Versão da tabela de 12/10/2026.</p></div>
+    
+<section class="cta-cartao">
+  <div class="cta-cartao-cabecalho"><h2 class="cta-cartao-titulo">Calcular os BTUs do meu ambiente</h2></div>
+  <p class="cta-cartao-descricao">Responda em três etapas e veja a capacidade ideal, com a conta aberta.</p>
+  <div class="cta-cartao-acoes"><a class="botao botao-secundario" href="#">Abrir o Assistente</a></div>
+</section>
+
+    
+<section class="analise-ficha">
+  <h2>Dados oficiais do INMETRO</h2>
+  <p>A ficha técnica de Samsung F-AR60H12D1AW traz os Valores oficiais — capacidade, consumo, IDRS e tensão.</p>
+  <p><a href="#">Ver ficha técnica</a></p>
+</section>
+
+    <div class="proto-oferta-slot" data-proto-oferta-variant="2" data-proto-oferta-nome="Mineral com modelo em mono">
+<section class="proto-oferta proto-oferta--2" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Confira a tensão e a instalação antes de comprar na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+<div class="proto-oferta-slot" data-proto-oferta-variant="1" data-proto-oferta-nome="Faixa dividida" hidden>
+<section class="proto-oferta proto-oferta--1" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Confira a tensão e a instalação antes de comprar na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+<div class="proto-oferta-slot" data-proto-oferta-variant="3" data-proto-oferta-nome="Cartão técnico com marca em pílula" hidden>
+<section class="proto-oferta proto-oferta--3" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Confira a tensão e a instalação antes de comprar na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+    
+<section class="cta-cartao">
+  <div class="cta-cartao-cabecalho"><h2 class="cta-cartao-titulo">Continue a pesquisa</h2></div>
+  <p class="cta-cartao-descricao">Confira os números oficiais e compare com aparelhos da mesma capacidade.</p>
+  <div class="cta-cartao-acoes">
+    <a class="botao botao-secundario" href="#">Ver ficha técnica</a>
+    <a class="botao botao-secundario" href="#">Ver aparelhos de 12.000 BTU/h</a>
+  </div>
+</section>
+
+  </div>
+  <aside class="proto-b-lateral" aria-label="Apoio à leitura">
+    <div class="proto-lateral-bloco">
+      <p class="proto-lateral-rotulo">Neste artigo</p>
+      <ol class="proto-lateral-indice"><li><a href="#vale-a-pena-o-windfree-ai-pro-12000-btus">Vale a pena o WindFree AI Pro 12.000 BTUs?</a></li><li><a href="#o-que-os-dados-oficiais-mostram">O que os dados oficiais mostram</a></li><li><a href="#windfree-o-que-muda-no-vento">WindFree: o que muda no vento</a></li><li><a href="#ai-energy-mode-o-que-é-dado-e-o-que-é-alegação">AI Energy Mode: o que é dado e o que é alegação</a></li><li><a href="#quanto-consome-de-verdade">Quanto consome de verdade</a></li><li><a href="#smartthings-o-que-dá-para-automatizar">SmartThings: o que dá para automatizar</a></li><li><a href="#durabilidade-proteção-e-qualidade-do-ar">Durabilidade, proteção e qualidade do ar</a></li><li><a href="#pontos-de-atenção-antes-de-comprar">Pontos de atenção antes de comprar</a></li><li><a href="#perguntas-rápidas">Perguntas rápidas</a></li><li><a href="#veredito">Veredito</a></li></ol>
+    </div>
+    <div class="proto-lateral-bloco">
+      <p class="proto-lateral-rotulo">Aparelho</p>
+      
+<dl class="proto-lateral-fatos">
+  <div><dt>Marca</dt><dd>Samsung</dd></div>
+  <div><dt>Modelo</dt><dd>F-AR60H12D1AW</dd></div>
+  <div><dt>Capacidade</dt><dd>12.000 BTU/h</dd></div>
+  <div><dt>Classe</dt><dd>A</dd></div>
+  <div><dt>Tensão</dt><dd>220 V</dd></div>
+</dl>
+<p class="proto-oferta-frase" style="margin-top:10px"><a href="#" style="color:var(--azul-frio-texto)">Ver ficha técnica →</a></p>
+    </div>
+  </aside>
+</main></section>
+<section data-proto-panel="A" data-proto-nome="Coluna única compacta" hidden>
+<main id="conteudo" tabindex="-1" class="proto-analise-a">
+  
+<nav class="trilha analise-trilha" aria-label="Trilha de navegação">
+  <ol>
+    <li><a href="#">Início</a></li>
+    <li><a href="analises.html">Análises</a></li>
+    <li><span aria-current="page">Samsung WindFree AI Pro 12.000 BTUs: vale a pena?</span></li>
+  </ol>
+</nav>
+
+  
+<header class="analise-cabecalho">
+  <h1 class="analise-titulo">Samsung WindFree AI Pro 12.000 BTUs: vale a pena?</h1>
+  <p class="analise-meta"><time datetime="2026-11-06">2026-11-06</time><span aria-hidden="true">·</span><span>8 min de leitura</span></p>
+</header>
+
+  
+<aside class="proto-nota" role="note" aria-label="Aviso de transparência">
+  <strong>Aviso de transparência.</strong> Este artigo contém links de afiliados. Podemos receber uma comissão pelas compras realizadas através desses links, sem custo adicional para você.
+</aside>
+
+  <div class="proto-oferta-slot" data-proto-oferta-variant="2" data-proto-oferta-nome="Mineral com modelo em mono">
+<section class="proto-oferta proto-oferta--2" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+<div class="proto-oferta-slot" data-proto-oferta-variant="1" data-proto-oferta-nome="Faixa dividida" hidden>
+<section class="proto-oferta proto-oferta--1" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+<div class="proto-oferta-slot" data-proto-oferta-variant="3" data-proto-oferta-nome="Cartão técnico com marca em pílula" hidden>
+<section class="proto-oferta proto-oferta--3" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+  <div class="analise-corpo"><figure class="analise-figura"><img src="assets/analise/abertura.webp" alt="Unidade interna do split Samsung WindFree AI Pro 12.000 BTUs, na cor branca" loading="eager" decoding="async" width="2736" height="2188"><figcaption><p>O F-AR60H12D1AW é um split hi-wall de 12.000 BTU/h, ciclo frio e 220 V.</p></figcaption></figure>
+<h2 id="vale-a-pena-o-windfree-ai-pro-12000-btus">Vale a pena o WindFree AI Pro 12.000 BTUs?</h2>
+<p>Sim, mas com condições. É um split de ciclo frio com bom desempenho de eficiência (Classe A, IDRS 7,00 no INMETRO) e dois diferenciais reais: o modo WindFree, que tira o jato de ar frio direto do corpo, e o SmartThings, que conecta o aparelho ao celular. A garantia de 10 anos cobre apenas o compressor, não todo o aparelho.</p>
+<p>Este modelo faz sentido para quem tem 220 V no ponto de instalação, quer um ambiente de até cerca de 12 m² a 18 m² climatizado sem vento direto, e vai usar a automação no dia a dia. Não é para quem precisa de quente e frio, espera economia garantida de 30% ou 77%, ou quer Dry Comfort e Freeze Wash — esses dois últimos não existem neste SKU de 12.000 BTUs.</p>
+<h2 id="o-que-os-dados-oficiais-mostram">O que os dados oficiais mostram</h2>
+<p>O código comercial na loja é F-AR60H12D1AW. O registro do INMETRO usa outro par: AR60H12D1CWNAZ (interna) + AR60H12D1CWXAZ (externa). São o mesmo aparelho, com códigos diferentes de cada lado. Para conferir a etiqueta, vale o registro do INMETRO; para procurar o produto na loja, vale o F-AR60H12D1AW.</p>
+<section class="analise-tabela" tabindex="0" aria-label="Dados oficiais e Samsung; role horizontalmente para ver todas as colunas"><table><caption>Dado, INMETRO e Samsung</caption><thead><tr><th scope="col">Dado</th><th scope="col">INMETRO</th><th scope="col">Samsung</th></tr></thead><tbody><tr><th scope="row">Capacidade nominal</th><td>12.000 BTU/h (3.520 W)</td><td>12.000 BTU/h (3,52 kW)</td></tr><tr><th scope="row">Capacidade mínima</th><td>não informa</td><td>3.500 BTU/h</td></tr><tr><th scope="row">Capacidade máxima</th><td>não informa</td><td>14.000 BTU/h</td></tr><tr><th scope="row">IDRS</th><td>7,00 Wh/Wh</td><td>7,0 Wh/Wh</td></tr><tr><th scope="row">Classe energética</th><td>A</td><td>A</td></tr><tr><th scope="row">Consumo anual</th><td>416 kWh</td><td>não informa</td></tr><tr><th scope="row">Tensão</th><td>220 V (mono ou bifásico)</td><td>220 V, 1 fase</td></tr><tr><th scope="row">Refrigerante</th><td>R32, 430 g</td><td>R32, 0,43 kg</td></tr><tr><th scope="row">Consumo em resfriamento</th><td>não informa</td><td>1.150 W</td></tr><tr><th scope="row">Ruído (interna)</th><td>não informa</td><td>40 / 21 dBA</td></tr><tr><th scope="row">Ruído (externa)</th><td>não informa</td><td>50 dBA</td></tr></tbody></table></section>
+<p>A divergência está na fase. O INMETRO registra 220 V como monofásico ou bifásico; a Samsung informa monofásico. A capacidade não muda, mas a instalação muda: a fase e o disjuntor precisam ser conferidos na etiqueta e no manual antes da compra.</p>
+<p>Na carga total a 35 °C, o aparelho consome 1.150 W para entregar 3.520 W de refrigeração. Na carga parcial a 35 °C, cai para 360 W; a 29 °C, para 237 W. Como o compressor é inverter (tipo BLDC), a maior parte do tempo ele trabalha longe do máximo. É por isso que o IDRS de 7,00 fica acima do EER nominal de 3,06: o índice sazonal pesa as condições de carga parcial.</p>
+<h2 id="windfree-o-que-muda-no-vento">WindFree: o que muda no vento</h2>
+<figure class="analise-figura"><img src="assets/analise/windfree.webp" alt="Painel do Samsung WindFree AI Pro com as saídas de ar do modo WindFree" decoding="async" width="2736" height="2188"><figcaption><p>No modo WindFree, o ar sai por microfuros do painel em vez de um jato único.</p></figcaption></figure>
+<p>O WindFree espalha o ar por milhares de microfuros no painel. A ideia é tirar o jato frio da frente de quem está no ambiente, mantendo a temperatura. O ar continua circulando; o que muda é a velocidade e a direção. Quem se incomoda com vento direto tende a gostar. Quem espera um aparelho que não faça vento nenhum vai estranhar a promessa.</p>
+<p>A Samsung anuncia redução de consumo com o modo WindFree, mas o percentual depende do cenário de comparação. O dado comparável entre aparelhos é o consumo do INMETRO (416 kWh/ano), que está na tabela acima.</p>
+<h3 id="windfree-inteligente-e-ai-auto-cooling">WindFree inteligente e AI Auto Cooling</h3>
+<p>A inteligência artificial analisa o padrão de uso e as condições do ambiente. O aparelho pode iniciar o Resfriamento Rápido e, depois de reduzir a temperatura, alternar para o modo WindFree. O sistema busca adaptar o funcionamento às preferências de uso ao longo do tempo.</p>
+<h2 id="ai-energy-mode-o-que-é-dado-e-o-que-é-alegação">AI Energy Mode: o que é dado e o que é alegação</h2>
+<figure class="analise-figura"><img src="assets/analise/conectividade.webp" alt="Recursos de inteligência artificial e conectividade do Samsung WindFree AI Pro 12.000 BTUs" decoding="async" width="2736" height="2188"><figcaption><p>O AI Energy Mode ajusta o compressor a partir do uso e das condições do ambiente.</p></figcaption></figure>
+<p>O AI Energy Mode analisa padrões de uso e condições do ambiente para ajustar a frequência do compressor. A Samsung anuncia redução de até 30% no consumo. O “até” faz o trabalho pesado: o percentual depende de configuração, ambiente e cenário de comparação, e não há ensaio independente deste modelo que confirme o número.</p>
+<p>A Samsung também anuncia resfriamento até 43% mais rápido com o modo Resfriamento Rápido em comparação com o modo convencional. Também é alegação da fabricante.</p>
+<p>O número que você pode usar para comparar com outro aparelho é o IDRS 7,00 e os 416 kWh por ano do INMETRO. O resto é recurso de conforto e automação, não economia comprovada.</p>
+<h2 id="quanto-consome-de-verdade">Quanto consome de verdade</h2>
+<figure class="analise-figura"><img src="assets/analise/energia.webp" alt="Economia de energia do Samsung WindFree AI Pro 12.000 BTUs" decoding="async" width="2736" height="2188"><figcaption><p>O INMETRO declara 416 kWh por ano para o ciclo de 2.080 horas.</p></figcaption></figure>
+<p>O INMETRO declara 416 kWh por ano para o ciclo de 2.080 horas. Com uma tarifa de R$ 0,90 por kWh, isso dá cerca de R$ 374 por ano, ou R$ 31 por mês. A conta é uma estimativa: troque a tarifa pela da sua conta para chegar ao seu número.</p>
+<p>Para comparar com modelos de outras capacidades, use o consumo por 1.000 BTU/h: 416 kWh divididos por 12 dão 34,7 kWh por 1.000 BTU/h. É uma forma melhor de comparar do que olhar só o total anual.</p>
+<p>O consumo real depende de isolamento, insolação, temperatura ajustada, tempo ligado e manutenção. O número do INMETRO serve para comparar aparelhos, não para prever a conta.</p>
+<p>A potência em espera é de 2 W. É pouco, mas soma ao longo do ano, principalmente em quem deixa o aparelho em standby fora do verão.</p>
+</div>
+  <div class="proto-oferta-slot" data-proto-oferta-variant="2" data-proto-oferta-nome="Mineral com modelo em mono">
+<section class="proto-oferta proto-oferta--2" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+<div class="proto-oferta-slot" data-proto-oferta-variant="1" data-proto-oferta-nome="Faixa dividida" hidden>
+<section class="proto-oferta proto-oferta--1" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+<div class="proto-oferta-slot" data-proto-oferta-variant="3" data-proto-oferta-nome="Cartão técnico com marca em pílula" hidden>
+<section class="proto-oferta proto-oferta--3" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+  <div class="analise-corpo"><h2 id="smartthings-o-que-dá-para-automatizar">SmartThings: o que dá para automatizar</h2>
+<figure class="analise-figura"><img src="assets/analise/controle.webp" alt="Controle do Samsung WindFree AI Pro 12.000 BTUs pelo celular" decoding="async" width="2736" height="2188"><figcaption><p>O controle pelo aplicativo e os comandos de voz passam pelo SmartThings.</p></figcaption></figure>
+<p>O aparelho tem Wi-Fi e funciona pelo aplicativo SmartThings. Dá para ligar, desligar, mudar a temperatura e acompanhar o consumo. A Samsung também lista comandos por Bixby, Alexa e Google Assistente.</p>
+<p>Os recursos de automação são o que separam este modelo de um split comum:</p>
+<ul>
+<li><strong>Pet Care:</strong> programa a climatização para horários e temperaturas, com opções de acordo com a pelagem do animal. Não monitora a saúde do animal; só controla a climatização.</li>
+<li><strong>Climatização de Boas-Vindas:</strong> usa a localização do celular para ligar ou desligar o aparelho conforme a distância de casa. Depende de permissões de localização e conexão.</li>
+<li><strong>Map View:</strong> mostra os dispositivos conectados numa representação 3D da residência.</li>
+<li><strong>SmartThings Energy:</strong> acompanha o consumo de energia em tempo real e permite configurar limites com notificações.</li>
+<li><strong>Home Care:</strong> usa IA para identificar comportamentos anormais do equipamento e apoiar a manutenção preventiva. Não substitui avaliação técnica presencial.</li>
+</ul>
+<p>Cada um depende de conta Samsung, dispositivos compatíveis e conexão.</p>
+<h2 id="durabilidade-proteção-e-qualidade-do-ar">Durabilidade, proteção e qualidade do ar</h2>
+<figure class="analise-figura"><img src="assets/analise/durabilidade.webp" alt="Unidade externa do split Samsung WindFree AI Pro 12.000 BTUs" decoding="async" width="2736" height="2188"><figcaption><p>A condensadora tem serpentina de cobre e proteção anticorrosiva Blue Fin Dura+.</p></figcaption></figure>
+<p>A condensadora tem serpentina de cobre e revestimento Blue Fin Dura+, que a Samsung diz ter passado por 500 horas de teste de névoa salina. Faz diferença em região litorânea, onde a corrosão costuma matar o aparelho antes da hora.</p>
+<p>O Triple Protector Plus protege contra picos e flutuações de energia, segundo a Samsung, e a fabricante diz que ele dispensa estabilizador externo. Não trate isso como motivo para abrir mão da proteção elétrica que o manual e a norma local exigem.</p>
+<p>O R32 tem GWP 675, abaixo do R410A (2.090) e do R22 (1.810) nos números que a Samsung usa. O fluido não é recarregável em casa: a carga de 430 g é selada e a manutenção exige técnico.</p>
+<p>O filtro de cobre antibacteriano é removível e lavável. A Samsung atribui à malha até 99% de eliminação de bactérias, uma medição que não cobre vírus, fungos ou todos os alérgenos. O Auto Clean deixa o ventilador rodando depois do desligamento para secar o trocador, o que ajuda a reduzir mofo e odores.</p>
+<p>O painel frontal pode ser removido sem ferramentas, facilitando a limpeza externa, e tem estabilizantes UV para ajudar a evitar o amarelamento.</p>
+<p>A garantia de 10 anos é do compressor, não do aparelho inteiro. Vale ler o certificado vigente antes de contar com ela.</p>
+<h2 id="pontos-de-atenção-antes-de-comprar">Pontos de atenção antes de comprar</h2>
+<ul>
+<li>É um aparelho de ciclo frio. Não existe versão quente/frio com esse código.</li>
+<li>A alimentação é 220 V, 60 Hz. O INMETRO lista monofásico ou bifásico; a Samsung informa monofásico. Confirme a fase na instalação.</li>
+<li>12.000 BTU/h não é uma medida universal. Área, insolação, pé-direito, número de pessoas e equipamentos mudam o cálculo. Use a capacidade como ponto de partida, não como regra por metragem.</li>
+<li>O ruído de 21 dBA é a condição baixa da evaporadora. No máximo, a Samsung declara 40 dBA; a condensadora fica em 50 dBA.</li>
+<li>Dry Comfort e Freeze Wash não são deste SKU. A Samsung restringe os dois ao modelo de 24.000 BTU/h (AR60H24D1AW/AZ). Não conte com eles.</li>
+<li>A nota 4,1/5 com 10 avaliações foi a exibida na página oficial em 6 de novembro de 2026. Ela pode agrupar avaliações de outras capacidades e muda com o tempo.</li>
+<li>A disponibilidade e as condições mudam; confira na loja.</li>
+</ul>
+<h2 id="perguntas-rápidas">Perguntas rápidas</h2>
+<h3 id="o-windfree-ai-pro-12000-btus-é-quente-e-frio">O WindFree AI Pro 12.000 BTUs é quente e frio?</h3>
+<p>Não. É um split de ciclo frio, com função Frio no registro do INMETRO.</p>
+<h3 id="qual-é-a-tensão-do-f-ar60h12d1aw">Qual é a tensão do F-AR60H12D1AW?</h3>
+<p>220 V, 60 Hz. O INMETRO registra monofásico ou bifásico; a Samsung informa monofásico.</p>
+<h3 id="quanto-o-aparelho-consome">Quanto o aparelho consome?</h3>
+<p>416 kWh por ano no ciclo do INMETRO, com IDRS 7,00 e Classe A. Na carga total a 35 °C, a potência é de 1.150 W.</p>
+<h3 id="é-silencioso">É silencioso?</h3>
+<p>A evaporadora é declarada em 40 dBA no máximo e 21 dBA na condição baixa. A condensadora fica em 50 dBA.</p>
+<h3 id="tem-wi-fi">Tem Wi-Fi?</h3>
+<p>Sim. Funciona pelo SmartThings, com controle pelo celular e comandos por voz (Bixby, Alexa e Google Assistente).</p>
+<h3 id="tem-dry-comfort-e-freeze-wash">Tem Dry Comfort e Freeze Wash?</h3>
+<p>Não. A Samsung restringe os dois recursos ao modelo de 24.000 BTU/h (AR60H24D1AW/AZ).</p>
+<h3 id="a-garantia-é-de-10-anos">A garantia é de 10 anos?</h3>
+<p>De 10 anos no compressor, sujeita aos termos da Samsung. O aparelho inteiro não tem essa cobertura.</p>
+<h3 id="o-modo-windfree-elimina-completamente-o-vento">O modo WindFree elimina completamente o vento?</h3>
+<p>Não. O ar continua circulando por milhares de microfuros; o que muda é a velocidade e a direção, evitando o jato frio direto.</p>
+<h3 id="o-que-é-o-idrs">O que é o IDRS?</h3>
+<p>É o Índice de Desempenho de Refrigeração Sazonal, declarado pelo INMETRO. Quanto maior, mais eficiente. Neste modelo é 7,00 Wh/Wh, Classe A.</p>
+<h2 id="veredito">Veredito</h2>
+<p>O WindFree AI Pro 12.000 BTUs faz sentido para quem tem 220 V no ponto de instalação, quer um split de ciclo frio para um ambiente compatível com 12.000 BTU/h, se incomoda com vento direto e vai usar o modo WindFree, e aproveita a automação no dia a dia.</p>
+<p>Não é a escolha para quem precisa de quente e frio, espera 10 anos de garantia no aparelho todo, quer economia garantida de 30% ou 77%, ou precisa de Dry Comfort ou Freeze Wash.</p>
+<p>Se o seu caso é o primeiro grupo, o próximo passo é conferir a <a href="/aparelhos/ap-adc70ca55429/">ficha técnica do modelo</a> e comparar com <a href="/aparelhos/?btu=12000">outros aparelhos de 12.000 BTUs</a>. O link abaixo leva ao modelo na loja.</p>
+<p>Fontes: página oficial da Samsung consultada em 6/11/2026 e registro INMETRO 012321/2024, na Versão da tabela de 12/10/2026.</p></div>
+  
+<section class="cta-cartao">
+  <div class="cta-cartao-cabecalho"><h2 class="cta-cartao-titulo">Calcular os BTUs do meu ambiente</h2></div>
+  <p class="cta-cartao-descricao">Responda em três etapas e veja a capacidade ideal, com a conta aberta.</p>
+  <div class="cta-cartao-acoes"><a class="botao botao-secundario" href="#">Abrir o Assistente</a></div>
+</section>
+
+  
+<section class="analise-ficha">
+  <h2>Dados oficiais do INMETRO</h2>
+  <p>A ficha técnica de Samsung F-AR60H12D1AW traz os Valores oficiais — capacidade, consumo, IDRS e tensão.</p>
+  <p><a href="#">Ver ficha técnica</a></p>
+</section>
+
+  <div class="proto-oferta-slot" data-proto-oferta-variant="2" data-proto-oferta-nome="Mineral com modelo em mono">
+<section class="proto-oferta proto-oferta--2" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Confira a tensão e a instalação antes de comprar na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+<div class="proto-oferta-slot" data-proto-oferta-variant="1" data-proto-oferta-nome="Faixa dividida" hidden>
+<section class="proto-oferta proto-oferta--1" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Confira a tensão e a instalação antes de comprar na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+<div class="proto-oferta-slot" data-proto-oferta-variant="3" data-proto-oferta-nome="Cartão técnico com marca em pílula" hidden>
+<section class="proto-oferta proto-oferta--3" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Confira a tensão e a instalação antes de comprar na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+  
+<section class="cta-cartao">
+  <div class="cta-cartao-cabecalho"><h2 class="cta-cartao-titulo">Continue a pesquisa</h2></div>
+  <p class="cta-cartao-descricao">Confira os números oficiais e compare com aparelhos da mesma capacidade.</p>
+  <div class="cta-cartao-acoes">
+    <a class="botao botao-secundario" href="#">Ver ficha técnica</a>
+    <a class="botao botao-secundario" href="#">Ver aparelhos de 12.000 BTU/h</a>
+  </div>
+</section>
+
+</main></section>
+<section data-proto-panel="C" data-proto-nome="Dossiê largo com faixa de dados" hidden>
+<main id="conteudo" tabindex="-1" class="proto-analise-c">
+  <div class="proto-c-cabecalho">
+    
+<nav class="trilha analise-trilha" aria-label="Trilha de navegação">
+  <ol>
+    <li><a href="#">Início</a></li>
+    <li><a href="analises.html">Análises</a></li>
+    <li><span aria-current="page">Samsung WindFree AI Pro 12.000 BTUs: vale a pena?</span></li>
+  </ol>
+</nav>
+
+    
+<header class="analise-cabecalho">
+  <h1 class="analise-titulo">Samsung WindFree AI Pro 12.000 BTUs: vale a pena?</h1>
+  <p class="analise-meta"><time datetime="2026-11-06">2026-11-06</time><span aria-hidden="true">·</span><span>8 min de leitura</span></p>
+</header>
+
+    <dl class="proto-c-fatos">
+      <div><dt>Marca</dt><dd>Samsung</dd></div>
+      <div><dt>Modelo</dt><dd>F-AR60H12D1AW</dd></div>
+      <div><dt>Capacidade</dt><dd>12.000 BTU/h</dd></div>
+      <div><dt>Classe</dt><dd>A</dd></div>
+      <div><dt>Tensão</dt><dd>220 V</dd></div>
+    </dl>
+  </div>
+  <div class="proto-c-conteudo">
+<aside class="proto-nota" role="note" aria-label="Aviso de transparência">
+  <strong>Aviso de transparência.</strong> Este artigo contém links de afiliados. Podemos receber uma comissão pelas compras realizadas através desses links, sem custo adicional para você.
+</aside>
+</div>
+  <div class="proto-oferta-slot" data-proto-oferta-variant="2" data-proto-oferta-nome="Mineral com modelo em mono">
+<section class="proto-oferta proto-oferta--2" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+<div class="proto-oferta-slot" data-proto-oferta-variant="1" data-proto-oferta-nome="Faixa dividida" hidden>
+<section class="proto-oferta proto-oferta--1" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+<div class="proto-oferta-slot" data-proto-oferta-variant="3" data-proto-oferta-nome="Cartão técnico com marca em pílula" hidden>
+<section class="proto-oferta proto-oferta--3" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+  <div class="proto-c-conteudo"><div class="analise-corpo"><figure class="analise-figura"><img src="assets/analise/abertura.webp" alt="Unidade interna do split Samsung WindFree AI Pro 12.000 BTUs, na cor branca" loading="eager" decoding="async" width="2736" height="2188"><figcaption><p>O F-AR60H12D1AW é um split hi-wall de 12.000 BTU/h, ciclo frio e 220 V.</p></figcaption></figure>
+<h2 id="vale-a-pena-o-windfree-ai-pro-12000-btus">Vale a pena o WindFree AI Pro 12.000 BTUs?</h2>
+<p>Sim, mas com condições. É um split de ciclo frio com bom desempenho de eficiência (Classe A, IDRS 7,00 no INMETRO) e dois diferenciais reais: o modo WindFree, que tira o jato de ar frio direto do corpo, e o SmartThings, que conecta o aparelho ao celular. A garantia de 10 anos cobre apenas o compressor, não todo o aparelho.</p>
+<p>Este modelo faz sentido para quem tem 220 V no ponto de instalação, quer um ambiente de até cerca de 12 m² a 18 m² climatizado sem vento direto, e vai usar a automação no dia a dia. Não é para quem precisa de quente e frio, espera economia garantida de 30% ou 77%, ou quer Dry Comfort e Freeze Wash — esses dois últimos não existem neste SKU de 12.000 BTUs.</p>
+<h2 id="o-que-os-dados-oficiais-mostram">O que os dados oficiais mostram</h2>
+<p>O código comercial na loja é F-AR60H12D1AW. O registro do INMETRO usa outro par: AR60H12D1CWNAZ (interna) + AR60H12D1CWXAZ (externa). São o mesmo aparelho, com códigos diferentes de cada lado. Para conferir a etiqueta, vale o registro do INMETRO; para procurar o produto na loja, vale o F-AR60H12D1AW.</p>
+<section class="analise-tabela" tabindex="0" aria-label="Dados oficiais e Samsung; role horizontalmente para ver todas as colunas"><table><caption>Dado, INMETRO e Samsung</caption><thead><tr><th scope="col">Dado</th><th scope="col">INMETRO</th><th scope="col">Samsung</th></tr></thead><tbody><tr><th scope="row">Capacidade nominal</th><td>12.000 BTU/h (3.520 W)</td><td>12.000 BTU/h (3,52 kW)</td></tr><tr><th scope="row">Capacidade mínima</th><td>não informa</td><td>3.500 BTU/h</td></tr><tr><th scope="row">Capacidade máxima</th><td>não informa</td><td>14.000 BTU/h</td></tr><tr><th scope="row">IDRS</th><td>7,00 Wh/Wh</td><td>7,0 Wh/Wh</td></tr><tr><th scope="row">Classe energética</th><td>A</td><td>A</td></tr><tr><th scope="row">Consumo anual</th><td>416 kWh</td><td>não informa</td></tr><tr><th scope="row">Tensão</th><td>220 V (mono ou bifásico)</td><td>220 V, 1 fase</td></tr><tr><th scope="row">Refrigerante</th><td>R32, 430 g</td><td>R32, 0,43 kg</td></tr><tr><th scope="row">Consumo em resfriamento</th><td>não informa</td><td>1.150 W</td></tr><tr><th scope="row">Ruído (interna)</th><td>não informa</td><td>40 / 21 dBA</td></tr><tr><th scope="row">Ruído (externa)</th><td>não informa</td><td>50 dBA</td></tr></tbody></table></section>
+<p>A divergência está na fase. O INMETRO registra 220 V como monofásico ou bifásico; a Samsung informa monofásico. A capacidade não muda, mas a instalação muda: a fase e o disjuntor precisam ser conferidos na etiqueta e no manual antes da compra.</p>
+<p>Na carga total a 35 °C, o aparelho consome 1.150 W para entregar 3.520 W de refrigeração. Na carga parcial a 35 °C, cai para 360 W; a 29 °C, para 237 W. Como o compressor é inverter (tipo BLDC), a maior parte do tempo ele trabalha longe do máximo. É por isso que o IDRS de 7,00 fica acima do EER nominal de 3,06: o índice sazonal pesa as condições de carga parcial.</p>
+<h2 id="windfree-o-que-muda-no-vento">WindFree: o que muda no vento</h2>
+<figure class="analise-figura"><img src="assets/analise/windfree.webp" alt="Painel do Samsung WindFree AI Pro com as saídas de ar do modo WindFree" decoding="async" width="2736" height="2188"><figcaption><p>No modo WindFree, o ar sai por microfuros do painel em vez de um jato único.</p></figcaption></figure>
+<p>O WindFree espalha o ar por milhares de microfuros no painel. A ideia é tirar o jato frio da frente de quem está no ambiente, mantendo a temperatura. O ar continua circulando; o que muda é a velocidade e a direção. Quem se incomoda com vento direto tende a gostar. Quem espera um aparelho que não faça vento nenhum vai estranhar a promessa.</p>
+<p>A Samsung anuncia redução de consumo com o modo WindFree, mas o percentual depende do cenário de comparação. O dado comparável entre aparelhos é o consumo do INMETRO (416 kWh/ano), que está na tabela acima.</p>
+<h3 id="windfree-inteligente-e-ai-auto-cooling">WindFree inteligente e AI Auto Cooling</h3>
+<p>A inteligência artificial analisa o padrão de uso e as condições do ambiente. O aparelho pode iniciar o Resfriamento Rápido e, depois de reduzir a temperatura, alternar para o modo WindFree. O sistema busca adaptar o funcionamento às preferências de uso ao longo do tempo.</p>
+<h2 id="ai-energy-mode-o-que-é-dado-e-o-que-é-alegação">AI Energy Mode: o que é dado e o que é alegação</h2>
+<figure class="analise-figura"><img src="assets/analise/conectividade.webp" alt="Recursos de inteligência artificial e conectividade do Samsung WindFree AI Pro 12.000 BTUs" decoding="async" width="2736" height="2188"><figcaption><p>O AI Energy Mode ajusta o compressor a partir do uso e das condições do ambiente.</p></figcaption></figure>
+<p>O AI Energy Mode analisa padrões de uso e condições do ambiente para ajustar a frequência do compressor. A Samsung anuncia redução de até 30% no consumo. O “até” faz o trabalho pesado: o percentual depende de configuração, ambiente e cenário de comparação, e não há ensaio independente deste modelo que confirme o número.</p>
+<p>A Samsung também anuncia resfriamento até 43% mais rápido com o modo Resfriamento Rápido em comparação com o modo convencional. Também é alegação da fabricante.</p>
+<p>O número que você pode usar para comparar com outro aparelho é o IDRS 7,00 e os 416 kWh por ano do INMETRO. O resto é recurso de conforto e automação, não economia comprovada.</p>
+<h2 id="quanto-consome-de-verdade">Quanto consome de verdade</h2>
+<figure class="analise-figura"><img src="assets/analise/energia.webp" alt="Economia de energia do Samsung WindFree AI Pro 12.000 BTUs" decoding="async" width="2736" height="2188"><figcaption><p>O INMETRO declara 416 kWh por ano para o ciclo de 2.080 horas.</p></figcaption></figure>
+<p>O INMETRO declara 416 kWh por ano para o ciclo de 2.080 horas. Com uma tarifa de R$ 0,90 por kWh, isso dá cerca de R$ 374 por ano, ou R$ 31 por mês. A conta é uma estimativa: troque a tarifa pela da sua conta para chegar ao seu número.</p>
+<p>Para comparar com modelos de outras capacidades, use o consumo por 1.000 BTU/h: 416 kWh divididos por 12 dão 34,7 kWh por 1.000 BTU/h. É uma forma melhor de comparar do que olhar só o total anual.</p>
+<p>O consumo real depende de isolamento, insolação, temperatura ajustada, tempo ligado e manutenção. O número do INMETRO serve para comparar aparelhos, não para prever a conta.</p>
+<p>A potência em espera é de 2 W. É pouco, mas soma ao longo do ano, principalmente em quem deixa o aparelho em standby fora do verão.</p>
+</div></div>
+  <div class="proto-oferta-slot" data-proto-oferta-variant="2" data-proto-oferta-nome="Mineral com modelo em mono">
+<section class="proto-oferta proto-oferta--2" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+<div class="proto-oferta-slot" data-proto-oferta-variant="1" data-proto-oferta-nome="Faixa dividida" hidden>
+<section class="proto-oferta proto-oferta--1" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+<div class="proto-oferta-slot" data-proto-oferta-variant="3" data-proto-oferta-nome="Cartão técnico com marca em pílula" hidden>
+<section class="proto-oferta proto-oferta--3" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+  <div class="proto-c-conteudo">
+    <div class="analise-corpo"><h2 id="smartthings-o-que-dá-para-automatizar">SmartThings: o que dá para automatizar</h2>
+<figure class="analise-figura"><img src="assets/analise/controle.webp" alt="Controle do Samsung WindFree AI Pro 12.000 BTUs pelo celular" decoding="async" width="2736" height="2188"><figcaption><p>O controle pelo aplicativo e os comandos de voz passam pelo SmartThings.</p></figcaption></figure>
+<p>O aparelho tem Wi-Fi e funciona pelo aplicativo SmartThings. Dá para ligar, desligar, mudar a temperatura e acompanhar o consumo. A Samsung também lista comandos por Bixby, Alexa e Google Assistente.</p>
+<p>Os recursos de automação são o que separam este modelo de um split comum:</p>
+<ul>
+<li><strong>Pet Care:</strong> programa a climatização para horários e temperaturas, com opções de acordo com a pelagem do animal. Não monitora a saúde do animal; só controla a climatização.</li>
+<li><strong>Climatização de Boas-Vindas:</strong> usa a localização do celular para ligar ou desligar o aparelho conforme a distância de casa. Depende de permissões de localização e conexão.</li>
+<li><strong>Map View:</strong> mostra os dispositivos conectados numa representação 3D da residência.</li>
+<li><strong>SmartThings Energy:</strong> acompanha o consumo de energia em tempo real e permite configurar limites com notificações.</li>
+<li><strong>Home Care:</strong> usa IA para identificar comportamentos anormais do equipamento e apoiar a manutenção preventiva. Não substitui avaliação técnica presencial.</li>
+</ul>
+<p>Cada um depende de conta Samsung, dispositivos compatíveis e conexão.</p>
+<h2 id="durabilidade-proteção-e-qualidade-do-ar">Durabilidade, proteção e qualidade do ar</h2>
+<figure class="analise-figura"><img src="assets/analise/durabilidade.webp" alt="Unidade externa do split Samsung WindFree AI Pro 12.000 BTUs" decoding="async" width="2736" height="2188"><figcaption><p>A condensadora tem serpentina de cobre e proteção anticorrosiva Blue Fin Dura+.</p></figcaption></figure>
+<p>A condensadora tem serpentina de cobre e revestimento Blue Fin Dura+, que a Samsung diz ter passado por 500 horas de teste de névoa salina. Faz diferença em região litorânea, onde a corrosão costuma matar o aparelho antes da hora.</p>
+<p>O Triple Protector Plus protege contra picos e flutuações de energia, segundo a Samsung, e a fabricante diz que ele dispensa estabilizador externo. Não trate isso como motivo para abrir mão da proteção elétrica que o manual e a norma local exigem.</p>
+<p>O R32 tem GWP 675, abaixo do R410A (2.090) e do R22 (1.810) nos números que a Samsung usa. O fluido não é recarregável em casa: a carga de 430 g é selada e a manutenção exige técnico.</p>
+<p>O filtro de cobre antibacteriano é removível e lavável. A Samsung atribui à malha até 99% de eliminação de bactérias, uma medição que não cobre vírus, fungos ou todos os alérgenos. O Auto Clean deixa o ventilador rodando depois do desligamento para secar o trocador, o que ajuda a reduzir mofo e odores.</p>
+<p>O painel frontal pode ser removido sem ferramentas, facilitando a limpeza externa, e tem estabilizantes UV para ajudar a evitar o amarelamento.</p>
+<p>A garantia de 10 anos é do compressor, não do aparelho inteiro. Vale ler o certificado vigente antes de contar com ela.</p>
+<h2 id="pontos-de-atenção-antes-de-comprar">Pontos de atenção antes de comprar</h2>
+<ul>
+<li>É um aparelho de ciclo frio. Não existe versão quente/frio com esse código.</li>
+<li>A alimentação é 220 V, 60 Hz. O INMETRO lista monofásico ou bifásico; a Samsung informa monofásico. Confirme a fase na instalação.</li>
+<li>12.000 BTU/h não é uma medida universal. Área, insolação, pé-direito, número de pessoas e equipamentos mudam o cálculo. Use a capacidade como ponto de partida, não como regra por metragem.</li>
+<li>O ruído de 21 dBA é a condição baixa da evaporadora. No máximo, a Samsung declara 40 dBA; a condensadora fica em 50 dBA.</li>
+<li>Dry Comfort e Freeze Wash não são deste SKU. A Samsung restringe os dois ao modelo de 24.000 BTU/h (AR60H24D1AW/AZ). Não conte com eles.</li>
+<li>A nota 4,1/5 com 10 avaliações foi a exibida na página oficial em 6 de novembro de 2026. Ela pode agrupar avaliações de outras capacidades e muda com o tempo.</li>
+<li>A disponibilidade e as condições mudam; confira na loja.</li>
+</ul>
+<h2 id="perguntas-rápidas">Perguntas rápidas</h2>
+<h3 id="o-windfree-ai-pro-12000-btus-é-quente-e-frio">O WindFree AI Pro 12.000 BTUs é quente e frio?</h3>
+<p>Não. É um split de ciclo frio, com função Frio no registro do INMETRO.</p>
+<h3 id="qual-é-a-tensão-do-f-ar60h12d1aw">Qual é a tensão do F-AR60H12D1AW?</h3>
+<p>220 V, 60 Hz. O INMETRO registra monofásico ou bifásico; a Samsung informa monofásico.</p>
+<h3 id="quanto-o-aparelho-consome">Quanto o aparelho consome?</h3>
+<p>416 kWh por ano no ciclo do INMETRO, com IDRS 7,00 e Classe A. Na carga total a 35 °C, a potência é de 1.150 W.</p>
+<h3 id="é-silencioso">É silencioso?</h3>
+<p>A evaporadora é declarada em 40 dBA no máximo e 21 dBA na condição baixa. A condensadora fica em 50 dBA.</p>
+<h3 id="tem-wi-fi">Tem Wi-Fi?</h3>
+<p>Sim. Funciona pelo SmartThings, com controle pelo celular e comandos por voz (Bixby, Alexa e Google Assistente).</p>
+<h3 id="tem-dry-comfort-e-freeze-wash">Tem Dry Comfort e Freeze Wash?</h3>
+<p>Não. A Samsung restringe os dois recursos ao modelo de 24.000 BTU/h (AR60H24D1AW/AZ).</p>
+<h3 id="a-garantia-é-de-10-anos">A garantia é de 10 anos?</h3>
+<p>De 10 anos no compressor, sujeita aos termos da Samsung. O aparelho inteiro não tem essa cobertura.</p>
+<h3 id="o-modo-windfree-elimina-completamente-o-vento">O modo WindFree elimina completamente o vento?</h3>
+<p>Não. O ar continua circulando por milhares de microfuros; o que muda é a velocidade e a direção, evitando o jato frio direto.</p>
+<h3 id="o-que-é-o-idrs">O que é o IDRS?</h3>
+<p>É o Índice de Desempenho de Refrigeração Sazonal, declarado pelo INMETRO. Quanto maior, mais eficiente. Neste modelo é 7,00 Wh/Wh, Classe A.</p>
+<h2 id="veredito">Veredito</h2>
+<p>O WindFree AI Pro 12.000 BTUs faz sentido para quem tem 220 V no ponto de instalação, quer um split de ciclo frio para um ambiente compatível com 12.000 BTU/h, se incomoda com vento direto e vai usar o modo WindFree, e aproveita a automação no dia a dia.</p>
+<p>Não é a escolha para quem precisa de quente e frio, espera 10 anos de garantia no aparelho todo, quer economia garantida de 30% ou 77%, ou precisa de Dry Comfort ou Freeze Wash.</p>
+<p>Se o seu caso é o primeiro grupo, o próximo passo é conferir a <a href="/aparelhos/ap-adc70ca55429/">ficha técnica do modelo</a> e comparar com <a href="/aparelhos/?btu=12000">outros aparelhos de 12.000 BTUs</a>. O link abaixo leva ao modelo na loja.</p>
+<p>Fontes: página oficial da Samsung consultada em 6/11/2026 e registro INMETRO 012321/2024, na Versão da tabela de 12/10/2026.</p></div>
+    
+<section class="cta-cartao">
+  <div class="cta-cartao-cabecalho"><h2 class="cta-cartao-titulo">Calcular os BTUs do meu ambiente</h2></div>
+  <p class="cta-cartao-descricao">Responda em três etapas e veja a capacidade ideal, com a conta aberta.</p>
+  <div class="cta-cartao-acoes"><a class="botao botao-secundario" href="#">Abrir o Assistente</a></div>
+</section>
+
+    
+<section class="analise-ficha">
+  <h2>Dados oficiais do INMETRO</h2>
+  <p>A ficha técnica de Samsung F-AR60H12D1AW traz os Valores oficiais — capacidade, consumo, IDRS e tensão.</p>
+  <p><a href="#">Ver ficha técnica</a></p>
+</section>
+
+  </div>
+  <div class="proto-oferta-slot" data-proto-oferta-variant="2" data-proto-oferta-nome="Mineral com modelo em mono">
+<section class="proto-oferta proto-oferta--2" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Confira a tensão e a instalação antes de comprar na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+<div class="proto-oferta-slot" data-proto-oferta-variant="1" data-proto-oferta-nome="Faixa dividida" hidden>
+<section class="proto-oferta proto-oferta--1" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Confira a tensão e a instalação antes de comprar na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+<div class="proto-oferta-slot" data-proto-oferta-variant="3" data-proto-oferta-nome="Cartão técnico com marca em pílula" hidden>
+<section class="proto-oferta proto-oferta--3" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Confira a tensão e a instalação antes de comprar na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section></div>
+  <div class="proto-c-conteudo">
+<section class="cta-cartao">
+  <div class="cta-cartao-cabecalho"><h2 class="cta-cartao-titulo">Continue a pesquisa</h2></div>
+  <p class="cta-cartao-descricao">Confira os números oficiais e compare com aparelhos da mesma capacidade.</p>
+  <div class="cta-cartao-acoes">
+    <a class="botao botao-secundario" href="#">Ver ficha técnica</a>
+    <a class="botao botao-secundario" href="#">Ver aparelhos de 12.000 BTU/h</a>
+  </div>
+</section>
+</div>
+</main></section>
+<div class="proto-barra" role="region" aria-label="Seletor de variantes do protótipo">
+  <button type="button" data-proto-prev aria-label="Variante anterior">←</button>
+  <span class="proto-barra-rotulo" data-proto-rotulo>Página: A</span>
+  <button type="button" data-proto-next aria-label="Próxima variante">→</button>
+  <span class="proto-barra-sep" aria-hidden="true"></span>
+  <span class="proto-barra-grupo">
+    <button type="button" data-proto-set-variant="D" aria-pressed="true">D</button>
+    <button type="button" data-proto-set-variant="A" aria-pressed="false">A</button>
+    <button type="button" data-proto-set-variant="B" aria-pressed="false">B</button>
+    <button type="button" data-proto-set-variant="C" aria-pressed="false">C</button>
+  </span>
+  <span class="proto-barra-sep" aria-hidden="true"></span>
+  <span class="proto-barra-grupo">
+    <button type="button" data-proto-set-oferta="1" aria-pressed="true">Oferta 1</button>
+    <button type="button" data-proto-set-oferta="2" aria-pressed="false">Oferta 2</button>
+    <button type="button" data-proto-set-oferta="3" aria-pressed="false">Oferta 3</button>
+  </span>
+  <span class="proto-barra-sep" aria-hidden="true"></span>
+  <a href="index.html">Início</a>
+  <a href="analises.html">Análises</a>
+</div>
+
+<footer class="site-footer" data-superficie="escura"><div class="shell site-footer-grid"><div class="rodape-bloco rodape-proveniencia"><p class="rodape-rotulo">Proveniência</p><p>Base construída a partir da exportação oficial de produtos do INMETRO, sob a Portaria INMETRO 269/2021. Os cálculos de custo usam o ciclo de referência de 2.080 h/ano.</p><p class="rodape-versao">Versão da tabela: f54badb067ee · obtida em 2026-11-25 · 6169 Linhas da tabela.</p></div><nav class="rodape-bloco rodape-institucional" aria-label="Páginas institucionais"><p class="rodape-rotulo">Institucional</p><ul><li><a href="#">Contato</a></li><li><a href="#">Política de Privacidade</a></li><li><a href="#">Termos de Uso</a></li></ul></nav><div class="rodape-bloco rodape-transparencia"><p class="rodape-rotulo">Transparência</p><p>O Especialista do Ar é um projeto técnico e editorial independente. Não é filiado ao INMETRO nem ao Procel e não vende produtos diretamente.</p><p>Alguns aparelhos possuem links de afiliados, pelos quais podemos receber comissão em caso de compra, sem custo adicional ao visitante. Esses links não representam recomendação ou garantia de compra. A monetização ajuda a manter o projeto.</p></div></div></footer>
+<script>
+      (() => {
+        const raiz = document.documentElement;
+        const botao = document.querySelector("[data-menu-botao]");
+        const painel = document.getElementById("menu-navegacao");
+        if (!botao || !painel) return;
+
+        const ROTULO_ABRIR = "Abrir menu de navegação";
+        const ROTULO_FECHAR = "Fechar menu de navegação";
+        const aberto = () => raiz.dataset.menuAberto === "sim";
+
+        const definir = (estado, devolverFoco) => {
+          raiz.dataset.menuAberto = estado ? "sim" : "nao";
+          botao.setAttribute("aria-expanded", estado ? "true" : "false");
+          botao.setAttribute(
+            "aria-label",
+            estado ? ROTULO_FECHAR : ROTULO_ABRIR,
+          );
+          if (!estado && devolverFoco) botao.focus();
+        };
+
+        botao.addEventListener("click", () => {
+          if (aberto()) {
+            definir(false, true);
+            return;
+          }
+          definir(true, false);
+          const primeiro = painel.querySelector("a");
+          if (primeiro) requestAnimationFrame(() => primeiro.focus());
+        });
+
+        document.addEventListener("keydown", (evento) => {
+          if (evento.key === "Escape" && aberto()) definir(false, true);
+        });
+
+        // Toque ou clique fora do cabeçalho fecha sem roubar o foco de quem
+        // tocou. O clique no próprio botão é ignorado aqui: quem alterna é o
+        // listener de `click` acima.
+        document.addEventListener("pointerdown", (evento) => {
+          if (!aberto() || !(evento.target instanceof Element)) return;
+          const alvo = evento.target;
+          if (alvo.closest("#menu-navegacao") || alvo.closest("[data-menu-botao]")) {
+            return;
+          }
+          definir(false, false);
+        });
+
+        painel.addEventListener("click", (evento) => {
+          if (!aberto() || !(evento.target instanceof Element)) return;
+          if (evento.target.closest("a")) definir(false, false);
+        });
+
+        // Ao passar para o desktop, o painel deixa de existir no layout e o
+        // estado não pode continuar "aberto".
+        window
+          .matchMedia("(min-width: 56.25rem)")
+          .addEventListener("change", (evento) => {
+            if (evento.matches && aberto()) definir(false, false);
+          });
+      })();
+    </script>
+<script src="proto.js"></script>
+</body>
+</html>

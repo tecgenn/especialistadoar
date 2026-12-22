@@ -12,10 +12,17 @@ files it touched, the checks it ran and the discussion live in the ticket and in
 
 ## Frontier
 
-Nenhum ticket `ready-for-agent` no tracker local em 2026-12-21. O último entregue foi
+Em 2026-12-22, a **Fase 17** está aberta com a spec `.scratch/especialista-do-ar/spec-fase17.md`
+e os tickets `ready-for-agent` **#148–#153** (página `/analises/` D e imagem padrão; imagem
+padrão nos demais cartões; Análise B com índice e dados; cartão de Oferta 2 e Oferta do meio;
+fluxo `local/` com briefing/checklist; guia e templates variados). O **ticket de fechamento**
+da Fase 17 (QA final, sincronização de documentação e status da spec) fica pendente para
+depois de #148–#153, previsto como #154; não foi criado nesta rodada. O último entregue foi
 **#147** (`done`) — Identidade Brisa Azul (variante B) e botões unificados (Unificado 3):
 extensão da Fase 16, com spec em `.scratch/especialista-do-ar/spec-fase16.md` e protótipo
 descartável em `.scratch/prototipo-cores/` fora do build.
+
+Antes disso, nenhum ticket `ready-for-agent` no tracker local em 2026-12-21.
 
 The **Fase 16 (Ciano Profundo)** closed at **#145** on
 2026-12-19, with the Assistente extension **#146** on 2026-12-20 and the Brisa Azul
