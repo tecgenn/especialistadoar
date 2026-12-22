@@ -3,7 +3,7 @@ import { URL_DOS_LOGOS_DAS_MARCAS } from "../urls-dos-logos-das-marcas.ts";
 
 type Props = {
   marca: string;
-  /** A área-alvo em px² (o cartão passa 1320 ou 900). */
+  /** A área-alvo em px² (o cartão passa 1120 ou 760). */
   area?: number;
 };
 

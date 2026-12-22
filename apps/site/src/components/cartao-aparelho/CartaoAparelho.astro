@@ -25,7 +25,7 @@ import LogoMarca from "../primitivos/LogoMarca.astro";
 /**
  * O **Cartão de Aparelho** no build (ticket 119): a implementação fina em Astro
  * do contrato de `lib/cartao-aparelho.ts`. A folha de estilo é a mesma da ilha
- * React; este arquivo só monta o HTML — foto quadrada (só no formato
+ * React; este arquivo só monta o HTML — imagem padrão 4:3 (só no formato
  * `compacto`), identidade (marca e modelo), placa 2×2 de dados técnicos, as
  * duas ações de leitura e a faixa da Oferta. O `slot` recebe o conteúdo próprio
  * de cada formato (custo, "Trocar" e "Remover" na Comparação). Nenhuma cor,
@@ -46,7 +46,7 @@ interface Props {
   fotoInicial?: boolean;
   /** Só carrega a imagem padrão a partir de 64 rem (hero). */
   apenasDesktop?: boolean;
-  /** `sizes` da foto; o padrão é o quadro de 84 px do cartão. */
+  /** `sizes` da foto; o padrão é a imagem de 84 px do cartão. */
   tamanhos?: string;
 }
 

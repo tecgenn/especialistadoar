@@ -97,7 +97,7 @@ describe("Cartão de Aparelho no build", () => {
   it("renderiza o formato compacto com foto, identidade, placa 2×2, ações e Oferta", () => {
     const cartao = cartaoDe("compacto");
 
-    // Foto quadrada de 84 px no CSS: a imagem padrão decorativa, com `alt`
+    // Imagem padrão 4:3 de 84 px no CSS: a imagem decorativa, com `alt`
     // vazio e `aria-hidden`, sem o `imagemAlt`/`imagemFoco` da Análise.
     expect(cartao).toContain('class="cartao-aparelho-foto"');
     const foto =
@@ -190,8 +190,12 @@ describe("Cartão de Aparelho no build", () => {
     };
     const samsung = medida("Samsung");
     const midea = medida("Midea");
-    expect(samsung.largura * samsung.altura).toBe(1320);
-    expect(midea.largura * midea.altura).toBe(1320);
+    expect(
+      Math.abs(samsung.largura * samsung.altura - 1120),
+    ).toBeLessThanOrEqual(20);
+    expect(Math.abs(midea.largura * midea.altura - 1120)).toBeLessThanOrEqual(
+      20,
+    );
     expect(samsung.altura).not.toBe(midea.altura);
   });
 

@@ -95,7 +95,7 @@ export function classesDoCartao(cartao: CartaoDeAparelho): string {
 
 /**
  * A área-alvo do logo da Marca no cartão (ticket 128): o cartão com foto usa
- * 1320 px² e o cartão sem foto, 900 px². O componente não escolhe tamanho à
+ * 1120 px² e o cartão sem foto, 760 px². O componente não escolhe tamanho à
  * mão: passa a área para `tamanhoOpticoDoLogo`.
  */
 export function areaOpticaDoLogo(cartao: CartaoDeAparelho): number {

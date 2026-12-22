@@ -1611,13 +1611,16 @@ function conferirAparelhosEmDestaque(
   expect(css).not.toContain(".cartao-aparelho--retrato");
   expect(css).not.toContain(".cartao-aparelho-faixa");
   expect(css).not.toContain(".cartao-aparelho-tipo");
-  // A foto ocupa um quadro quadrado de 84 px e mostra o arquivo inteiro,
-  // qualquer que seja a proporção da imagem reexportada depois.
+  // A imagem padrão ocupa um quadro 4:3 de 84 px, sem padding, e mostra o
+  // arquivo inteiro.
   conterDeclaracoes(css, ".cartao-aparelho-foto", [
     "width:84px",
-    "height:84px",
+    "aspect-ratio:4/3",
     "background:var(--giz)",
   ]);
+  const regraFoto = regraCss(css, ".cartao-aparelho-foto").join(";");
+  expect(regraFoto).not.toContain("padding");
+  expect(regraFoto).not.toContain("height:84px");
   conterDeclaracoes(css, ".cartao-aparelho-foto img", ["object-fit:contain"]);
   // A placa 2×2 tem células giz separadas por hairline sobre o mineral, com o
   // par rótulo/valor em mono.

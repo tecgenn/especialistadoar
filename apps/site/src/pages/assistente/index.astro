@@ -52,7 +52,7 @@ const indiceDestaques = {
 };
 const itensPorId = new Map(dataset.map((item) => [item.id, item]));
 
-// O cartão da grade 1/2/4 usa o quadro de 84 px do formato compacto.
+// O cartão da grade 1/2/4 usa a imagem padrão 4:3 de 84 px do formato compacto.
 const TAMANHOS_DA_FOTO_ASSISTENTE = "84px";
 const fotoPadrao = await getImage({
   src: imagemPadraoDoCartao(),

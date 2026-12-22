@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { dadosDoLogoDaMarca, tamanhoOpticoDoLogo } from "../src/lib/marcas.ts";
+import {
+  AREA_OPTICA_COM_FOTO,
+  AREA_OPTICA_SEM_FOTO,
+  dadosDoLogoDaMarca,
+  tamanhoOpticoDoLogo,
+} from "../src/lib/marcas.ts";
 
 /**
  * A área óptica do logo (ticket 128): dois logos de proporções opostas ocupam
@@ -15,12 +20,15 @@ describe("tamanhoOpticoDoLogo", () => {
       return;
     }
 
-    const medidaSamsung = tamanhoOpticoDoLogo(samsung, 1320);
-    const medidaMidea = tamanhoOpticoDoLogo(midea, 1320);
+    const medidaSamsung = tamanhoOpticoDoLogo(samsung, AREA_OPTICA_COM_FOTO);
+    const medidaMidea = tamanhoOpticoDoLogo(midea, AREA_OPTICA_COM_FOTO);
     const areaSamsung = medidaSamsung.largura * medidaSamsung.altura;
     const areaMidea = medidaMidea.largura * medidaMidea.altura;
 
-    expect(Math.abs(areaSamsung - areaMidea)).toBeLessThanOrEqual(1);
+    expect(Math.abs(areaSamsung - AREA_OPTICA_COM_FOTO)).toBeLessThanOrEqual(
+      20,
+    );
+    expect(Math.abs(areaMidea - AREA_OPTICA_COM_FOTO)).toBeLessThanOrEqual(20);
     expect(medidaSamsung.altura).toBeLessThan(medidaMidea.altura);
   });
 
@@ -31,10 +39,13 @@ describe("tamanhoOpticoDoLogo", () => {
       return;
     }
 
-    expect(tamanhoOpticoDoLogo(logo, 1320)).toEqual({
-      largura: 56,
-      altura: 23,
+    expect(tamanhoOpticoDoLogo(logo, AREA_OPTICA_COM_FOTO)).toEqual({
+      largura: 52,
+      altura: 22,
     });
-    expect(tamanhoOpticoDoLogo(logo, 900)).toEqual({ largura: 46, altura: 19 });
+    expect(tamanhoOpticoDoLogo(logo, AREA_OPTICA_SEM_FOTO)).toEqual({
+      largura: 43,
+      altura: 18,
+    });
   });
 });

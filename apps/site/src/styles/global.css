@@ -4898,7 +4898,7 @@ main.principal-capa {
   /* O cartão é a única peça do hero que só existe no desktop: abaixo de 64 rem
      ele não ocupa espaço nem baixa a foto. Largura máxima de 20 rem para não
      competir com o console; usa o mesmo Cartão de Aparelho `compacto` da
-     vitrine, com a superfície mineral e o quadro de 84 px. O cartão estica para
+     vitrine, com a superfície mineral e a imagem padrão de 84 px. O cartão estica para
      preencher a linha da sobra, então a borda inferior dele fecha exatamente na
      borda inferior do console, qualquer que seja a altura que o console pedir.
      Os itens são absolutos (e não mais empilhados na grade) para não
@@ -5326,7 +5326,7 @@ main.principal-capa {
 }
 
 /* Os formatos (ticket 119). `compacto` é o cartão da vitrine da home, do hero e
-   do Assistente, com foto quadrada de 84 px ao lado da marca e do modelo.
+   do Assistente, com imagem padrão 4:3 de 84 px ao lado da marca e do modelo.
    `retangular` é o cartão denso do catálogo (ticket 130), sem foto, com
    cabeçalho de marca e modelo, a mesma placa 2×2, as ações em escala densa e a
    faixa da Oferta, sem repetir o título nem o selo da Análise. O `slot` é o da
@@ -5343,7 +5343,7 @@ main.principal-capa {
   padding: var(--esp-4);
 }
 
-/* O formato compacto (ticket 129, formato C): foto quadrada de 84 px ao lado
+/* O formato compacto (ticket 129, formato C): imagem padrão 4:3 de 84 px ao lado
    da marca e do modelo, placa 2×2 com os quatro dados técnicos, as duas ações
    e a faixa da Oferta no pé. A grade do cartão separa foto e identificação na
    primeira linha e empilha o resto. */
@@ -5390,10 +5390,10 @@ main.principal-capa {
   overflow-wrap: anywhere;
 }
 
-/* A foto vive num quadro quadrado de 84 px, independente da proporção do
-   arquivo: o cartão não muda de altura quando chega uma imagem nova. As fotos
-   atuais têm recortes diferentes; `contain` mostra a foto inteira em vez de
-   cortar o aparelho, e o fundo giz apaga a emenda do fundo branco da foto. */
+/* A imagem padrão dos cartões tem proporção 4:3: o quadro acompanha essa
+   proporção com 84 px de largura, sem padding, então a imagem preenche a área
+   e não sobra moldura branca ao redor. A altura fixa por `aspect-ratio` mantém
+   a linha do cartão estável; `contain` mostra o arquivo inteiro. */
 .cartao-aparelho-foto {
   grid-area: foto;
   align-self: center;
@@ -5401,8 +5401,7 @@ main.principal-capa {
   align-items: center;
   justify-content: center;
   width: 84px;
-  height: 84px;
-  padding: var(--esp-2);
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   border: 1px solid var(--linha);
   border-radius: var(--raio-sm);
