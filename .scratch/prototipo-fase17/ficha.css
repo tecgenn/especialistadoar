@@ -1,0 +1,593 @@
+/* PROTÓTIPO DESCARTAVEL — extensão da Fase 17: Ficha Técnica + rodapé.
+   Usa os tokens e primitivos reais do site (ficha-base.css), com as regras
+   próprias apenas para as variantes e para a proposta de rodapé. */
+
+/* A correção pedida: os campos da calculadora da ficha passam a 46 px. */
+.campo-entrada:has(+ .campo-sufixo),
+.campo-select {
+  padding-inline-end: 46px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.proto-ficha-painel > .proto-ficha {
+  padding-block-end: var(--esp-4);
+}
+
+.proto-aviso-ficha {
+  max-width: 82ch;
+  margin-block: 0 var(--esp-7);
+}
+
+/* --------------------------------------------------------------------------
+   Seção "Aparelhos em destaque" na ficha (id continua "ofertas")
+   -------------------------------------------------------------------------- */
+.ficha-destaques {
+  margin-block-start: var(--esp-8);
+  padding-block-start: var(--esp-5);
+  border-top: 1px solid var(--linha);
+}
+
+.ficha-destaques-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--esp-3) var(--esp-5);
+  margin-block-end: var(--esp-5);
+}
+
+.ficha-destaques-cabeca h2 {
+  margin: 0 0 var(--esp-2);
+}
+
+.ficha-destaques-lead {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--mudo);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
+}
+
+.ficha-destaques .home-destaques-ver-todos {
+  margin-block-start: var(--esp-5);
+}
+
+/* As ações do Cartão de Aparelho no protótipo não precisam de largura 100% */
+.proto-destaques-nota {
+  margin: var(--esp-5) 0 0;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   Rodapé proposto
+   -------------------------------------------------------------------------- */
+.site-footer a:focus-visible {
+  outline: 2px solid var(--foco-sobre-escuro);
+  outline-offset: 2px;
+}
+
+.proto-footer-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 64rem) {
+  .proto-footer-grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr) minmax(0, 1.05fr);
+    gap: var(--esp-8);
+  }
+}
+
+.rodape-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 var(--esp-2);
+  color: var(--giz);
+  font-family: var(--fonte-marca);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.rodape-marca-simbolo {
+  display: inline-flex;
+  flex: none;
+}
+
+.rodape-marca-svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+
+.rodape-marca-do-ar {
+  color: var(--brisa);
+}
+
+.rodape-proveniencia-texto {
+  max-width: 58ch;
+}
+
+.rodape-bloco p.rodape-fontes {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-3);
+  max-width: 62ch;
+  margin: 0;
+  color: var(--mudo-escuro);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
+}
+
+.rodape-fontes .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-block-start: 2px;
+  color: var(--brisa);
+}
+
+/* A linha da Versão da tabela vive aqui, sem competing com o texto principal.
+   Opacidade 0.6 sobre texto giz: 5,94:1 sobre o azul profundo (AA). */
+.rodape-base-dados {
+  display: grid;
+  gap: 6px;
+  margin-block-start: var(--esp-2);
+  padding-block-start: var(--esp-4);
+  border-top: 1px solid var(--linha-escura);
+  opacity: 0.6;
+}
+
+.rodape-base-dados p,
+.rodape-bloco .rodape-base-dados p.rodape-rotulo {
+  margin: 0;
+  color: var(--giz);
+}
+
+.rodape-bloco .rodape-base-dados .rodape-rotulo {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  line-height: var(--entrelinha-rotulo);
+  text-transform: uppercase;
+}
+
+.rodape-bloco p.rodape-base-dados .rodape-versao {
+  color: var(--giz);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-unidade);
+  line-height: 1.5;
+}
+
+/* Página de demonstração do rodapé */
+.proto-rodape-wrap {
+  padding-bottom: var(--esp-6);
+}
+
+.proto-rodape-etiqueta {
+  margin: 0;
+  padding: var(--esp-4) var(--calha);
+  background: var(--papel);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.proto-rodape-etiqueta--nova {
+  border-top: 1px solid var(--linha);
+  color: var(--tinta);
+}
+
+.proto-rodape-demo .site-footer {
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Variante 1 — Dossiê com índice lateral sticky
+   -------------------------------------------------------------------------- */
+.proto-v1-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-7);
+  margin-block-start: var(--esp-6);
+}
+
+@media (min-width: 64rem) {
+  .proto-v1-grade {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: var(--esp-8);
+    align-items: start;
+  }
+}
+
+.proto-v1-lateral {
+  display: grid;
+  gap: var(--esp-5);
+  min-width: 0;
+  padding-block-end: var(--esp-4);
+  border-bottom: 1px solid var(--linha);
+}
+
+@media (min-width: 64rem) {
+  .proto-v1-lateral {
+    position: sticky;
+    top: calc(var(--altura-cabecalho-total) + var(--esp-5));
+    max-height: calc(100dvh - var(--altura-cabecalho-total) - var(--esp-7));
+    overflow-y: auto;
+    padding-block-end: 0;
+    padding-inline-end: var(--esp-5);
+    border-bottom: 0;
+    border-inline-end: 1px solid var(--linha);
+  }
+}
+
+.proto-v1-indice ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--esp-3);
+  margin: var(--esp-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 64rem) {
+  .proto-v1-indice ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.proto-v1-indice li {
+  margin: 0;
+}
+
+.proto-v1-indice a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--esp-3);
+  border-inline-start: 2px solid transparent;
+  color: var(--grafite);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.proto-v1-indice a:hover {
+  color: var(--tinta);
+}
+
+.proto-v1-indice a[aria-current] {
+  border-inline-start-color: var(--foco);
+  color: var(--tinta);
+  font-weight: var(--peso-medio);
+}
+
+.proto-v1-indice a:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.proto-v1-nota {
+  margin: 0;
+  padding-inline: var(--esp-3);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: 0.68rem;
+  line-height: 1.55;
+}
+
+.proto-v1-nota span {
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+}
+
+.proto-v1-corpo {
+  min-width: 0;
+}
+
+.proto-v1-corpo > .ficha-leituras {
+  margin-block: 0 var(--esp-7);
+}
+
+.proto-v1-corpo > section {
+  margin-block-start: var(--esp-8);
+  padding-block-start: var(--esp-5);
+  border-top: 1px solid var(--linha);
+}
+
+.proto-v1-corpo > section > h2 {
+  margin-block-end: var(--esp-5);
+}
+
+.proto-v1-corpo > section:first-of-type {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-top: 0;
+}
+
+/* Na coluna mais estreita do dossiê, a vitrine fica 2×2 (1 col no celular). */
+.proto-ficha--v1 .home-destaques-cartoes {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 40rem) {
+  .proto-ficha--v1 .home-destaques-cartoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Variante 2 — Painel de instrumento em grade de dados
+   -------------------------------------------------------------------------- */
+.proto-v2-painel {
+  margin-block: var(--esp-6) var(--esp-6);
+  padding: var(--esp-5);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-lg);
+  background: var(--giz);
+}
+
+.proto-v2-painel-rotulo {
+  margin: 0 0 var(--esp-3);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  text-transform: uppercase;
+}
+
+.proto-v2-painel .ficha-leituras {
+  gap: 0;
+  margin: 0;
+}
+
+@media (max-width: 39.99rem) {
+  .proto-v2-painel .ficha-leituras {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .proto-v2-painel .ficha-leituras > li + li {
+    margin-block-start: var(--esp-4);
+    padding-block-start: var(--esp-4);
+    border-block-start: 1px solid var(--linha);
+  }
+
+  .proto-v2-painel .ficha-leituras > li {
+    padding-inline: 0;
+  }
+}
+
+@media (min-width: 40rem) {
+  .proto-v2-painel .ficha-leituras > li + li {
+    padding-inline-start: var(--esp-5);
+    border-inline-start: 1px solid var(--linha);
+  }
+}
+
+.proto-v2-indice {
+  margin-block-end: var(--esp-7);
+  padding-block: var(--esp-4);
+  border-block: 1px solid var(--linha);
+}
+
+.proto-v2-indice .ficha-indice-rotulo {
+  margin: 0 0 var(--esp-2);
+}
+
+.proto-v2-indice ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 var(--esp-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: secao;
+}
+
+@media (min-width: 40rem) {
+  .proto-v2-indice ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .proto-v2-indice ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.proto-v2-indice li {
+  margin: 0;
+  counter-increment: secao;
+  border-block-end: 1px solid var(--linha);
+}
+
+.proto-v2-indice a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  min-height: 44px;
+  color: var(--grafite);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  text-decoration: none;
+}
+
+.proto-v2-indice a::after {
+  content: counter(secao, decimal-leading-zero);
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.proto-v2-indice a:hover,
+.proto-v2-indice a:focus-visible {
+  color: var(--tinta);
+}
+
+.proto-v2-indice a:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.proto-v2-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 var(--esp-8);
+  align-items: start;
+}
+
+@media (min-width: 56.25rem) {
+  .proto-v2-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.proto-v2-col {
+  min-width: 0;
+}
+
+.proto-v2-col > section {
+  margin-block-start: var(--esp-7);
+  padding-block-start: var(--esp-5);
+  border-top: 1px solid var(--linha);
+}
+
+.proto-v2-col > section:first-child {
+  margin-block-start: var(--esp-2);
+}
+
+.proto-v2-col > section > h2 {
+  margin-block-end: var(--esp-5);
+}
+
+.proto-v2-col .ficha-resumo > div,
+.proto-v2-col .ficha-especificacoes > div {
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+  gap: var(--esp-1) var(--esp-4);
+}
+
+@media (max-width: 39.99rem) {
+  .proto-v2-col .ficha-resumo > div,
+  .proto-v2-col .ficha-especificacoes > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Variante 3 — Ficha em abas com resumo fixo
+   -------------------------------------------------------------------------- */
+.proto-ficha--v3 .ficha-identidade h1 {
+  font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+.proto-v3-fita {
+  margin-block: var(--esp-6);
+  padding-block: var(--esp-5);
+  border-block: 1px solid var(--linha);
+}
+
+.proto-v3-fita .ficha-leituras {
+  margin: 0;
+}
+
+@media (max-width: 39.99rem) {
+  .proto-v3-fita .ficha-leituras {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--esp-5);
+  }
+}
+
+.proto-v3-abas {
+  margin-block-start: var(--esp-6);
+}
+
+.proto-v3-aba-lista {
+  display: flex;
+  gap: var(--esp-1);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-block-end: 1px solid var(--linha);
+  scrollbar-width: thin;
+}
+
+.proto-v3-aba {
+  flex: none;
+  min-height: 44px;
+  padding: 0 var(--esp-5);
+  border: 0;
+  border-block-end: 2px solid transparent;
+  background: transparent;
+  color: var(--grafite);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-medio);
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    color var(--mov-hover) var(--curva),
+    border-color var(--mov-hover) var(--curva);
+}
+
+.proto-v3-aba:hover {
+  color: var(--tinta);
+}
+
+.proto-v3-aba[aria-selected="true"] {
+  border-block-end-color: var(--brisa);
+  color: var(--tinta);
+  font-weight: var(--peso-semi);
+}
+
+.proto-v3-aba:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.proto-v3-paineis {
+  margin-block-start: var(--esp-6);
+}
+
+.proto-v3-painel > section {
+  margin-block-start: var(--esp-7);
+  padding-block-start: var(--esp-5);
+  border-top: 1px solid var(--linha);
+}
+
+.proto-v3-painel > section:first-child {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-top: 0;
+}
+
+.proto-v3-painel > section > h2 {
+  margin-block-end: var(--esp-5);
+}
+
+.proto-v3-painel .variante:first-of-type {
+  margin-block-start: 0;
+}
+
+.proto-ficha--v3 > .ficha-destaques {
+  margin-block-start: var(--esp-8);
+}

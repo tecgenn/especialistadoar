@@ -1,0 +1,18 @@
+# 157 — Fechamento da Fase 17: QA, documentação e status
+
+**What to build:** declarar a Fase 17 fechada depois de validar que todas as partes funcionam juntas no build publicado: `/analises/` na variante D, a Análise individual na variante B (três cartões de Oferta e aviso discreto), a imagem padrão em todos os cartões, o cartão de Oferta 2, o fluxo `pnpm selecao` → Nova Análise em `local/` (briefing, pausa, checklist, limpeza), os guias/templates, a Ficha Técnica (variante 3 em abas, seção "Aparelhos em destaque", campo de 46 px) e o rodapé novo (marca, proveniência, favicon e informações da base de dados), sem rota nem arquivo de protótipo servido. QA final em navegador real, documentação sincronizada e status da spec em `done`.
+
+**Blocked by:** 154 — Ficha Técnica: campo de 46 px e seção Aparelhos em destaque; 155 — Ficha Técnica: variante 3 em abas com resumo fixo; 156 — Rodapé: proveniência reformulada, marca, favicon e informações da base. (Os tickets #148–#153 já estão `done`.)
+
+**Skills:** `impeccable` — `reference/critique.md`, `reference/audit.md` e o comando `/impeccable doctor`; `agent-browser` — QA em navegador real nas seis larguras.
+
+**Status:** ready-for-agent
+
+- [ ] QA visual em navegador real nas seis larguras (320/390/768/1024/1440/1920 px) em `/analises/`, nas duas Análises publicadas, na home, no hero, no Assistente, nos cartões de Aparelho, na ficha (variante 3, 46 px, Aparelhos em destaque) e no rodapé em pelo menos duas rotas, sem overflow horizontal.
+- [ ] Conferir: grade D 2/1; lateral da Análise B sticky no desktop e oculta no celular; três cartões de Oferta (topo, meio e fim) com as frases corretas; imagem padrão decorativa em todos os cartões e abertura/`og:image` preservados nas Análises.
+- [ ] Conferir na ficha: seção `id="ofertas"` com título "Aparelhos em destaque" e o índice com o mesmo nome; cartões idênticos à home para a capacidade exata, até 4, sem destaque especial no Aparelho da ficha; seção ausente sem destaque e com capacidades divergentes; Oferta própria só no cartão do destaque; seção fora da impressão; campo/select da ficha em 46 px; abas acessíveis por teclado, âncoras antigas abrindo a aba certa, fallback sem JavaScript e impressão com todas as seções.
+- [ ] Conferir o rodapé: símbolo da marca com ids únicos, frase PBE/INMETRO/Portaria 269/2021, ícone de cadeado, link `gov.br/inmetro` com `rel="noopener"`, bloco "Informações da base de dados" com opacidade 0.6 e contraste AA, linha `Versão: f54badb067ee · Atualizada em 25/11/2026 · 6.169 registros` derivada do manifest, grade 1.45fr/0.75fr/1.05fr no desktop e empilhamento no celular; `favicon.ico`/SVG linkado em todas as rotas.
+- [ ] Rodar o fluxo `pnpm selecao` completo em `local/` (briefing, pausa, checklist, validação de título e de marcador, gravação e pergunta de limpeza); confirmar que `.scratch/prototipo-fase17/` fica fora do build e que `local/` não tem arquivos de trabalho versionados.
+- [ ] Rodar `pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test`; regenerar e commitar artefatos derivados se mudarem.
+- [ ] Rodar `/impeccable doctor` e confirmar que não sobrou achado pendente (ou registrar o que restar e por quê); rodar `/impeccable critique` em `/analises/`, em uma Análise publicada e na ficha depois da implementação, corrigindo os achados de prioridade alta antes de fechar.
+- [ ] Sincronizar `DESIGN.md`, `CONTEXT.md`, `docs/agents/architecture.md`, `docs/agents/project-state.md`, `README.md` e o status de `.scratch/especialista-do-ar/spec-fase17.md` para `done`, sem deixar contradições; `Ticket: 157` na última linha do commit.

@@ -11,10 +11,14 @@ cd .scratch/prototipo-fase17 && python3 -m http.server 4400
 
 Abra no navegador:
 
-- `http://127.0.0.1:4400/` — hub com os três links
+- `http://127.0.0.1:4400/` — hub com os links
 - `http://127.0.0.1:4400/analises.html` — página de análises
 - `http://127.0.0.1:4400/analise.html` — análise individual
 - `http://127.0.0.1:4400/oferta.html` — as 3 variações do cartão de oferta, lado a lado
+- `http://127.0.0.1:4400/ficha.html` — **extensão da Fase 17**: 4 versões da Ficha Técnica (`?variant=atual|1|2|3`), com a seção Aparelhos em destaque, o campo de 46 px e o rodapé novo
+- `http://127.0.0.1:4400/rodape.html` — **extensão da Fase 17**: rodapé atual e proposta, em sequência
+
+Para regerar as páginas da extensão: `python3 .scratch/prototipo-fase17/build_ficha.py`.
 
 Cada página tem a barra flutuante inferior para trocar as variantes (setas do
 teclado `←`/`→` também trocam; a URL fica com `?variant=A|B|C`, e a análise
@@ -120,6 +124,84 @@ comprar na loja."), para comparar as duas opções de texto.
 Abra `analises.html` e `analise.html` sem parâmetros para ver exatamente essas
 escolhas (ou use `?variant=D` e `?variant=B&oferta=2`). As alternativas A/B/C e
 Oferta 1/3 continuam na barra inferior para comparar.
+
+## Extensão da Fase 17 — Ficha Técnica e rodapé
+
+### Ficha Técnica — 4 versões (`ficha.html`)
+
+Todas as versões usam a ficha real da SAMSUNG (12.000 BTU/h, com análise e Oferta)
+e já trazem as mudanças pedidas na extensão: a seção `id="ofertas"` passa a se
+chamar **Aparelhos em destaque** e mostra os **4 cartões** da capacidade do
+aparelho (o mesmo Cartão de Aparelho `compacto` da home; 1 cartão real + 3 de
+exemplo para testar a grade); o campo da calculadora com sufixo e o select usam
+**46 px** de `padding-inline-end`; o rodapé é o proposto. A calculadora aparece
+com os valores do build, mas não recalcula neste protótipo (sem hidratação).
+
+- **Atual:** o datasheet linear de hoje, com a faixa de índice sticky, as três
+  leituras no topo e as seções empilhadas na largura do shell. Serve de
+  referência; a única diferença são as mudanças pedidas.
+- **Variante 1 — Dossiê com índice lateral sticky:** o índice "Nesta ficha" sai
+  da faixa horizontal e vira uma coluna fixa à esquerda (15 rem) com a nota de
+  linhas da tabela; as leituras e as seções ficam na coluna principal, com a
+  vitrine em 2×2. No celular a lateral vira uma lista em duas colunas acima do
+  conteúdo.
+- **Variante 2 — Painel de instrumento em grade de dados:** as três leituras
+  moram num painel giz com hairline e raio de 14 px; o índice vira uma grade
+  numerada `01`–`08` em 3 colunas; Resumo/Especificações/Registros e
+  Entenda/Proveniência/Análise ficam lado a lado em duas colunas, enquanto
+  Consumo e custo, Condições de ensaio e Aparelhos em destaque continuam em
+  largura total.
+- **Variante 3 — Ficha em abas com resumo fixo:** H1 maior, leituras numa fita
+  de largura total e abas `Resumo · Consumo e custo · Condições e registros ·
+  Leia a análise` (setas/Home/End no teclado); Aparelhos em destaque ficam
+  sempre abaixo das abas.
+
+### Rodapé (`rodape.html`)
+
+A proposta mantém as três colunas (Proveniência mais larga, Institucional e
+Transparência) e reescreve a coluna de Proveniência:
+
+- símbolo da marca do cabeçalho + "Especialista do Ar" (Manrope 700, "do Ar" em
+  azul-céu);
+- frase PBE/INMETRO/Portaria 269/2021;
+- ícone de cadeado (traço de 1,5 px, não emoji) + a linha de fontes públicas
+  oficiais com o link `gov.br/inmetro`;
+- bloco **INFORMAÇÕES DA BASE DE DADOS** com `opacity: 0.6` no texto branco
+  (5,94:1 sobre o azul profundo, AA) e a linha
+  `Versão: f54badb067ee · Atualizada em 25/11/2026 · 6.169 registros` (data
+  convertida de `2026-11-25` e contagem no formato pt-BR).
+
+O próximo `favicon.ico` sai do mesmo símbolo da marca (o site hoje não publica
+favicon); o protótipo já usa `favicon.svg` na aba.
+
+### Decisões fechadas no grill (2026-12-23)
+
+- **Variante escolhida da Ficha Técnica: 3 — Ficha em abas com resumo fixo.**
+  O `ficha.html` já abre nela; Atual, 1 e 2 continuam na barra para comparação.
+- A seção `#ofertas` da ficha mostra os Aparelhos em destaque da mesma
+  capacidade exata em **toda ficha** que tenha ao menos um destaque naquela
+  capacidade; sem destaque, a seção não renderiza. Um aparelho com capacidades
+  divergentes nas Variantes não escolhe uma capacidade arbitrária: a seção fica
+  fora.
+- A lista é **idêntica à da home** (mesma seleção, mesma ordem, mesmos cartões),
+  sem destacar o cartão do aparelho da ficha.
+- A Oferta própria do aparelho deixa de ter uma faixa separada; quando o
+  aparelho é um destaque, a Oferta dele aparece no próprio cartão.
+- A seção de Aparelhos em destaque **não é impressa**; o papel fica só com o
+  datasheet oficial.
+- O padding de **46 px** fica num override **só da calculadora da ficha**; a
+  Comparação continua com o override dela e o Assistente mantém 40 px (sufixos
+  curtos `m²` e `m`).
+- O rodapé substitui a linha antiga "Versão da tabela: …" pelo bloco novo; a
+  frase de proveniência antiga e a menção a 2.080 h/ano saem da coluna (ficam
+  nos textos das seções e da metodologia). Coluna de Proveniência mais larga
+  no desktop, como no protótipo.
+- O bloco "Informações da base de dados" usa `opacity: 0.6` com texto branco
+  (5,94:1 sobre o azul profundo, AA).
+- O símbolo do rodapé e o favicon reutilizam o logotipo SVG do cabeçalho; no
+  HTML real os ids do SVG precisam ser únicos (o protótipo já os renomeia).
+- Numeração dos tickets: **#154** (ficha: destaques + 46 px), **#155** (ficha:
+  variante 3 em abas), **#156** (rodapé + favicon) e **#157** (fechamento).
 
 ## Arquivos
 
