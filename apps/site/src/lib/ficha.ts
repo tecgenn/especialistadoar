@@ -346,13 +346,25 @@ export const SECOES_DA_FICHA: readonly SecaoDaFicha[] = [
   { id: "especificacoes", rotulo: "Especificações" },
   { id: "registros", rotulo: "Registros" },
   { id: "proveniencia", rotulo: "Proveniência" },
-  { id: "ofertas", rotulo: "Ofertas" },
+  { id: "ofertas", rotulo: "Aparelhos em destaque" },
 ];
 
 /**
+ * A capacidade exata do Aparelho quando todas as Variantes declaram a mesma;
+ * `undefined` quando não há capacidade ou quando as Variantes divergem (a
+ * ficha não escolhe uma capacidade arbitrária para a vitrine).
+ */
+export function capacidadeUnicaDaFicha(
+  variantes: readonly Variante[],
+): number | undefined {
+  const capacidades = resumoDaFicha(agruparVariantes(variantes)).capacidadesBtu;
+  return capacidades.length === 1 ? capacidades[0] : undefined;
+}
+
+/**
  * O índice de seções com âncoras apenas para as seções que existem na página —
- * sem Oferta publicada não há link para "Ofertas", e um Aparelho sem
- * Especificações ou sem Registros não ganha âncora vazia.
+ * sem Aparelhos em destaque não há link para "Aparelhos em destaque", e um
+ * Aparelho sem Especificações ou sem Registros não ganha âncora vazia.
  */
 export function indiceDaFicha(presentes: ReadonlySet<string>): SecaoDaFicha[] {
   return SECOES_DA_FICHA.filter((secao) => presentes.has(secao.id)).map(

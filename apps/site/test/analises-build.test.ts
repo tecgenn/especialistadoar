@@ -3135,25 +3135,82 @@ describe("build com uma Análise de fixture", () => {
       expect(htmlFicha).toContain(`href="${ofertaPublicada.url}"`);
     }
     expect(htmlFicha).toContain('rel="sponsored nofollow noopener"');
-    // A seção "Ofertas" entra no índice de seções (ticket 62) e é uma seção do
-    // datasheet com âncora (ticket 76).
+    // A seção id="ofertas" deixou de ser a faixa "Ofertas" e passou a ser a
+    // vitrine "Aparelhos em destaque" (ticket 154): a mesma seleção, ordem e
+    // cartões da home para a capacidade exata do Aparelho.
     expect(htmlFicha).toContain('href="#ofertas"');
     expect(htmlFicha).toContain(
-      '<section class="ofertas" id="ofertas" tabindex="-1">',
+      '<section id="ofertas" class="ficha-destaques" tabindex="-1" aria-labelledby="ficha-destaques-titulo">',
     );
+    expect(htmlFicha).toContain(
+      '<h2 id="ficha-destaques-titulo">Aparelhos em destaque</h2>',
+    );
+    expect(htmlFicha).not.toContain('<section class="ofertas"');
+    const inicioIndiceFicha = htmlFicha.indexOf('<nav class="ficha-indice"');
+    const indiceFicha = htmlFicha.slice(
+      inicioIndiceFicha,
+      htmlFicha.indexOf("</nav>", inicioIndiceFicha),
+    );
+    expect(indiceFicha).toContain(
+      '<a href="#ofertas" data-secao="ofertas">Aparelhos em destaque</a>',
+    );
+    const inicioDestaquesFicha = htmlFicha.indexOf('<section id="ofertas"');
+    const destaquesFicha = htmlFicha.slice(
+      inicioDestaquesFicha,
+      htmlFicha.indexOf("</section>", inicioDestaquesFicha),
+    );
+    expect(destaquesFicha).toContain(
+      '<p class="home-destaques-rotulo">12.000 BTU/h</p>',
+    );
+    expect(
+      destaquesFicha.match(/class="home-destaque-cartao"/g) ?? [],
+    ).toHaveLength(4);
+    expect(
+      destaquesFicha.match(/cartao-aparelho cartao-aparelho--compacto/g) ?? [],
+    ).toHaveLength(4);
+    expect(destaquesFicha).toContain("Ver todos de 12.000 BTU/h");
+    expect(destaquesFicha).toContain('href="/aparelhos/?btu=12000"');
+    expect(destaquesFicha).not.toContain("aria-current");
+    const modelosDaFicha = [
+      ...destaquesFicha.matchAll(
+        /<p class="cartao-aparelho-modelo">([\s\S]*?)<\/p>/g,
+      ),
+    ].map((achado) => achado[1]);
+    expect(modelosDaFicha).toEqual([
+      aparelho.modelo,
+      greeAparelho.modelo,
+      aufitAparelho.modelo,
+      kianAparelho.modelo,
+    ]);
     // A Análise é editorial e vem depois da Proveniência, separada do dado
-    // oficial por hairline; a faixa de Ofertas fecha a leitura depois dela.
+    // oficial por hairline; a vitrine de destaques fecha a leitura depois dela.
     expect(htmlFicha).toContain(
       '<section id="analise" tabindex="-1" class="analise-destaque">',
     );
     expect(htmlFicha).toContain('class="ficha-analise-link"');
     const posicaoProveniencia = htmlFicha.indexOf('<section id="proveniencia"');
     const posicaoAnalise = htmlFicha.indexOf('<section id="analise"');
-    const posicaoOfertasFicha = htmlFicha.indexOf('<section class="ofertas"');
+    const posicaoOfertasFicha = htmlFicha.indexOf('<section id="ofertas"');
     expect(posicaoAnalise).toBeGreaterThan(posicaoProveniencia);
     expect(posicaoOfertasFicha).toBeGreaterThan(posicaoAnalise);
-    expect(cssDaPagina(htmlFicha)).toMatch(
+    const cssDaFicha = cssDaPagina(htmlFicha);
+    expect(cssDaFicha).toMatch(
       /\.aparelho>section\{[^}]*border-top:1px solid var\(--linha\)/,
+    );
+    // O override de 46 px vive só no escopo da ficha: a regra primitiva segue
+    // 40 px, a Comparação mantém o override dela e o Assistente fica em 40 px.
+    expect(cssDaFicha).toContain(
+      ".aparelho .campo-entrada:has(+.campo-sufixo),.aparelho .campo-select{padding-inline-end:46px}",
+    );
+    expect(cssDaFicha).toContain(
+      ".campo-entrada:has(+.campo-sufixo),.campo-select{padding-inline-end:40px}",
+    );
+    expect(cssDaFicha).toContain(
+      ".comparar-painel-custo .campo-entrada:has(+.campo-sufixo){padding-inline-end:46px}",
+    );
+    // A vitrine de destaques não é impressa: o papel fica só com o datasheet.
+    expect(cssDaFicha).toMatch(
+      /\.skip-link,\.site-header,\.site-footer,[^{]*\.ficha-destaques[^{]*\{display:none!important\}/,
     );
     // A faixa não tem mais parágrafo de apresentação: título e lista de Ofertas.
     // O aviso de afiliado não está no texto visível (ticket 108); ele fica no
@@ -3674,9 +3731,13 @@ describe("build com uma Análise de fixture", () => {
     expect(ficha).toMatch(
       /<a href="\/aparelhos\/\?marca=[^"]+" data-astro-prefetch>/,
     );
-    // A Oferta é um link externo/comercial: prefetch desligado explicitamente.
+    // A Oferta (ticket 154) vive no cartão do próprio Aparelho: são links
+    // externos/comerciais, com prefetch desligado explicitamente.
     expect(ficha).toMatch(
-      /<a class="oferta-cartao[^>]*href="https:\/\/[^"]+"[^>]*data-astro-prefetch="false"/,
+      /<a class="cartao-aparelho-oferta-loja"[^>]*data-astro-prefetch="false"/,
+    );
+    expect(ficha).toMatch(
+      /<a class="cartao-aparelho-oferta-cta"[^>]*data-astro-prefetch="false"/,
     );
 
     // Análise: “Ver ficha técnica” é navegação; a Oferta continua de fora.
@@ -4615,8 +4676,9 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     expect(cssDaFicha).toMatch(/\.calculadora \.campo-entrada\{[^}]*border:0/);
     expect(cssDaFicha).toMatch(/\.ficha-impressao\{[^}]*display:block/);
 
-    // O índice só lista seções que existem e leva às âncoras certas; o Gree não
-    // tem Oferta, então não há entrada para "Ofertas".
+    // O índice só lista seções que existem e leva às âncoras certas; o Gree
+    // (7.500 BTU/h) não tem destaque nessa capacidade, então não há entrada
+    // para "Aparelhos em destaque".
     expect(htmlGree).toContain('<nav class="ficha-indice"');
     expect(htmlGree).toContain('aria-current="location"');
     for (const ancora of [
@@ -4658,6 +4720,18 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     expect(secaoEntenda).toContain("5,7");
     expect(secaoEntenda).toContain("Cancelado");
     expect(secaoEntenda).toContain("Inativo");
+
+    // Capacidades divergentes: mesmo com uma das capacidades tendo destaque, a
+    // ficha não escolhe uma capacidade arbitrária e deixa a vitrine fora.
+    const capacidades = capacidadesPorId();
+    const divergenteId = [...capacidades.entries()].find(
+      ([, lista]) => lista.length > 1 && lista.includes(12000),
+    )?.[0];
+    expect(divergenteId).toBeDefined();
+    const htmlDivergente = lerHtml("aparelhos", divergenteId as string);
+    expect(htmlDivergente).not.toContain('class="ficha-destaques"');
+    expect(htmlDivergente).not.toContain('href="#ofertas"');
+    expect(htmlDivergente).not.toContain("Aparelhos em destaque");
 
     // A ficha de duas Variantes repete o topo com os mesmos dados: a Classe vira
     // faixa e as três leituras continuam lá, com âncoras e seção atual.

@@ -1,26 +1,32 @@
 ---
 import aparelhosJson from "@dados/aparelhos.json";
+import consultaJson from "@dados/consulta.json";
 import manifestJson from "@dados/manifest.json";
+import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
 import {
   type Aparelho,
   type Manifest,
   versaoAtualDo,
 } from "@especialista-do-ar/pipeline";
 import CalculadoraCusto from "../../components/CalculadoraCusto.tsx";
-import OfertaFaixa from "../../components/OfertaFaixa.astro";
+import FichaDestaques from "../../components/FichaDestaques.astro";
 import EtiquetaClasse from "../../components/primitivos/EtiquetaClasse.astro";
 import Icone from "../../components/primitivos/Icone.astro";
 import Leitura from "../../components/primitivos/Leitura.astro";
 import Trilha from "../../components/primitivos/Trilha.astro";
 import { carregarAnalises } from "../../conteudo/analises.ts";
+import { carregarFiltros } from "../../conteudo/filtros.ts";
 import { marcaCatalogoDo } from "../../conteudo/marcas-catalogo.ts";
-import { ofertasDoAparelho } from "../../conteudo/ofertas.ts";
+import { ofertasPublicadas } from "../../conteudo/ofertas.ts";
+import { lerSelecao } from "../../conteudo/selecao.ts";
 import { carregarTarifas } from "../../conteudo/tarifas.ts";
 import Base from "../../layouts/Base.astro";
 import { type Analise, mapaPorAparelho } from "../../lib/analises.ts";
+import { CAPACIDADES_COMERCIAIS } from "../../lib/assistente.ts";
 import { HORAS_ANO } from "../../lib/custo.ts";
 import {
   agruparVariantes,
+  capacidadeUnicaDaFicha,
   descreverCapacidade,
   EXPLICADORES_DA_FICHA,
   etiquetasDaFicha,
@@ -32,7 +38,16 @@ import {
   resumoDaFicha,
   titulosDosBlocos,
 } from "../../lib/ficha.ts";
-import type { Oferta } from "../../lib/ofertas.ts";
+import {
+  type BlocoDestaquePorCapacidade,
+  capacidadesComDestaque,
+} from "../../lib/home.ts";
+import { indexarOfertas } from "../../lib/ofertas.ts";
+import {
+  CAPACIDADE_INICIAL_HERO,
+  criarContextoSelecao,
+  validarSelecao,
+} from "../../lib/selecao.ts";
 import { jsonLdDaTrilha } from "../../lib/seo.ts";
 
 export async function getStaticPaths() {
@@ -40,25 +55,60 @@ export async function getStaticPaths() {
   // O link de volta depende do mapa `aparelhoId → Análise` construído no build.
   const { analises } = await carregarAnalises();
   const analisePorAparelho = mapaPorAparelho(analises);
-  return aparelhos.map((aparelho) => ({
-    params: { id: aparelho.id },
-    props: {
-      aparelho,
-      // As Ofertas vêm do glue do site, que valida o insumo (inclusive Oferta
-      // órfã) no primeiro uso do build — ver `conteudo/ofertas.ts` e ADR-0010.
-      ofertas: ofertasDoAparelho(aparelho.id),
-      analise: analisePorAparelho.get(aparelho.id),
+
+  // A vitrine "Aparelhos em destaque" da ficha usa a mesma seleção, ordem e
+  // cartões da home (ticket 154): a mesma validação da seleção site-only e os
+  // mesmos blocos por capacidade exata. É montada uma vez para todas as fichas.
+  const dataset = consultaJson as ItemConsulta[];
+  const filtros = carregarFiltros();
+  const ofertas = ofertasPublicadas();
+  const { selecao } = validarSelecao(
+    lerSelecao(),
+    criarContextoSelecao({
+      dataset,
+      analises,
+      ofertas,
+      capacidadesDestaques: filtros.btus,
+      capacidadesComerciais: CAPACIDADES_COMERCIAIS,
+      capacidadeInicialHero: CAPACIDADE_INICIAL_HERO,
+    }),
+  );
+  const blocosDestaque = capacidadesComDestaque(
+    {
+      dataset,
+      analisesPorAparelho: analisePorAparelho,
+      ofertasPorAparelho: indexarOfertas(ofertas),
     },
-  }));
+    filtros,
+    selecao,
+  );
+  const destaquePorCapacidade = new Map(
+    blocosDestaque.map((bloco) => [bloco.capacidadeBtu, bloco]),
+  );
+
+  return aparelhos.map((aparelho) => {
+    const capacidade = capacidadeUnicaDaFicha(aparelho.variantes);
+    return {
+      params: { id: aparelho.id },
+      props: {
+        aparelho,
+        analise: analisePorAparelho.get(aparelho.id),
+        destaques:
+          capacidade === undefined
+            ? undefined
+            : destaquePorCapacidade.get(capacidade),
+      },
+    };
+  });
 }
 
 interface Props {
   aparelho: Aparelho;
-  ofertas: Oferta[];
   analise: Analise | undefined;
+  destaques: BlocoDestaquePorCapacidade | undefined;
 }
 
-const { aparelho, ofertas, analise } = Astro.props;
+const { aparelho, analise, destaques } = Astro.props;
 
 // A Marca de catálogo (ADR-0016) é o agrupamento curado usado pelo filtro e pelo
 // link "Ver outros aparelhos da marca". A ficha continua exibindo a Marca
@@ -117,7 +167,9 @@ const secoesPresentes = new Set([
   ...(identificacao.length > 0 ? ["especificacoes"] : []),
   ...(aparelho.registros.length > 0 ? ["registros"] : []),
   "proveniencia",
-  ...(ofertas.length > 0 ? ["ofertas"] : []),
+  ...(destaques !== undefined && destaques.cartoes.length > 0
+    ? ["ofertas"]
+    : []),
 ]);
 const indice = indiceDaFicha(secoesPresentes);
 
@@ -431,7 +483,11 @@ const jsonLd = jsonLdDaTrilha(trilha, Astro.url.href, Astro.site);
       ) : null
     }
 
-    <OfertaFaixa ofertas={ofertas} id="ofertas" />
+    {
+      destaques !== undefined && destaques.cartoes.length > 0 ? (
+        <FichaDestaques bloco={destaques} />
+      ) : null
+    }
 
     <p class="ficha-outros">
       <a

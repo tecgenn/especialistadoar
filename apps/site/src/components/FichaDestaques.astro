@@ -1,0 +1,59 @@
+---
+import { imagemPadraoDoCartao } from "../conteudo/imagens.ts";
+import {
+  type BlocoDestaquePorCapacidade,
+  formatarCapacidade,
+} from "../lib/home.ts";
+import CartaoAparelho from "./cartao-aparelho/CartaoAparelho.astro";
+
+/**
+ * A seção "Aparelhos em destaque" da ficha técnica (ticket 154): os mesmos
+ * cartões, seleção e ordem da home para a capacidade exata do Aparelho, até
+ * quatro, sem destacar o próprio Aparelho. O `id="ofertas"` antigo é mantido
+ * como âncora do índice. A seção não é impressa.
+ */
+interface Props {
+  bloco: BlocoDestaquePorCapacidade;
+}
+
+const { bloco } = Astro.props;
+const imagemPadrao = imagemPadraoDoCartao();
+const capacidade = formatarCapacidade(bloco.capacidadeBtu);
+---
+
+<section
+  id="ofertas"
+  class="ficha-destaques"
+  tabindex="-1"
+  aria-labelledby="ficha-destaques-titulo"
+>
+  <div class="ficha-destaques-cabeca">
+    <div>
+      <h2 id="ficha-destaques-titulo">Aparelhos em destaque</h2>
+      <p class="intro ficha-destaques-lead">
+        Modelos com análise publicada, por capacidade.
+      </p>
+    </div>
+    <p class="home-destaques-rotulo">{capacidade}</p>
+  </div>
+  <ul class="home-destaques-cartoes">
+    {
+      bloco.cartoes.map((cartao) => (
+        <li class="home-destaque-cartao">
+          <CartaoAparelho
+            cartao={{ ...cartao, formato: "compacto" }}
+            imagem={imagemPadrao}
+          />
+        </li>
+      ))
+    }
+  </ul>
+  <a
+    class="home-destaques-ver-todos"
+    href={`/aparelhos/?btu=${bloco.capacidadeBtu}`}
+    data-astro-prefetch
+  >
+    <span>Ver todos de {capacidade}</span>
+    <span aria-hidden="true">→</span>
+  </a>
+</section>

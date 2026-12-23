@@ -7,6 +7,7 @@ import type {
 import { describe, expect, it } from "vitest";
 import {
   agruparVariantes,
+  capacidadeUnicaDaFicha,
   descreverCapacidade,
   EXPLICADORES_DA_FICHA,
   etiquetasDaFicha,
@@ -360,7 +361,7 @@ describe("indiceDaFicha", () => {
     ]);
   });
 
-  it("inclui Ofertas e Registros só quando presentes", () => {
+  it("inclui Aparelhos em destaque e Registros só quando presentes", () => {
     const completo = indiceDaFicha(
       new Set([
         "resumo",
@@ -384,9 +385,38 @@ describe("indiceDaFicha", () => {
       "proveniencia",
       "ofertas",
     ]);
+    expect(completo.at(-1)).toEqual({
+      id: "ofertas",
+      rotulo: "Aparelhos em destaque",
+    });
     expect(indiceDaFicha(new Set(["resumo"]))).toEqual([
       { id: "resumo", rotulo: "Resumo" },
     ]);
+    expect(indiceDaFicha(new Set(["proveniencia", "ofertas"])).at(-1)).toEqual({
+      id: "ofertas",
+      rotulo: "Aparelhos em destaque",
+    });
+  });
+});
+
+describe("capacidadeUnicaDaFicha", () => {
+  it("devolve a capacidade exata quando todas as Variantes concordam", () => {
+    expect(
+      capacidadeUnicaDaFicha([
+        variante({ dados: dados({ capacidadeNominalBtu: 12000 }) }),
+        variante({ dados: dados({ capacidadeNominalBtu: 12000 }) }),
+      ]),
+    ).toBe(12000);
+  });
+
+  it("devolve undefined quando as Variantes divergem ou não declaram", () => {
+    expect(
+      capacidadeUnicaDaFicha([
+        variante({ dados: dados({ capacidadeNominalBtu: 9000 }) }),
+        variante({ dados: dados({ capacidadeNominalBtu: 12000 }) }),
+      ]),
+    ).toBeUndefined();
+    expect(capacidadeUnicaDaFicha([variante()])).toBeUndefined();
   });
 });
 

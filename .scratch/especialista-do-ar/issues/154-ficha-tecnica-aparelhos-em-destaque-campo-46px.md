@@ -6,13 +6,13 @@
 
 **Skills:** `impeccable` — `reference/craft-floor.md`, `reference/layout.md` e `reference/polish.md`. `ui-ux-pro-max` — `scripts/search.py "datasheet section cards grid hierarchy" --domain ux`. `prototype` — `.scratch/prototipo-fase17/ficha.html` e `ficha.css`. `agent-browser` — QA em navegador real nas seis larguras.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Override de 46 px aplicado só à calculadora da ficha; campo com sufixo e `.campo-select` da ficha computam 46 px; a regra primitiva permanece 40 px, a Comparação continua com 46 px e o Assistente com 40 px.
-- [ ] A seção `id="ofertas"` tem `h2` "Aparelhos em destaque" e o índice da ficha usa o mesmo nome; a capacidade aparece como rótulo estático em mono e o bloco fecha com "Ver todos de N BTU/h →" para a tabela filtrada por `btu`.
-- [ ] Os cartões são os mesmos da home para a capacidade exata (mesma seleção/ordem, até 4, Cartão de Aparelho compacto com imagem padrão decorativa `alt=""`, placa 2×2, ações e faixa da Oferta), em grade 4/2/1, sem marca especial no cartão do Aparelho da ficha.
-- [ ] A seção aparece em toda ficha cuja capacidade exata tenha ao menos um Aparelho em destaque; fica ausente quando não há destaque e quando o Aparelho tem mais de uma capacidade distinta nas Variantes; nenhum título ou grade vazia é renderizado.
-- [ ] A Oferta própria deixa de ter faixa separada na ficha e aparece só no cartão quando o Aparelho é um destaque; a seção "Leia a análise" permanece; o componente de faixa de Ofertas continua sendo usado na Análise.
-- [ ] A seção não sai na impressão (`@media print`); o cabeçalho de impressão e as demais seções preservam o comportamento atual.
-- [ ] Sem overflow horizontal em 320/390/768/1024/1440/1920 px; foco visível e alvos de 44 px nos cartões/links.
-- [ ] Testes de build/CSS atualizados (seção nova, ausência nos casos sem destaque e capacidades divergentes, 46 px só na ficha, impressão oculta); `DESIGN.md` atualizado no mesmo commit; `pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test` verdes; `Ticket: 154` na última linha do commit.
+- [x] Override de 46 px aplicado só à calculadora da ficha; campo com sufixo e `.campo-select` da ficha computam 46 px; a regra primitiva permanece 40 px, a Comparação continua com 46 px e o Assistente com 40 px.
+- [x] A seção `id="ofertas"` tem `h2` "Aparelhos em destaque" e o índice da ficha usa o mesmo nome; a capacidade aparece como rótulo estático em mono e o bloco fecha com "Ver todos de N BTU/h →" para a tabela filtrada por `btu`.
+- [x] Os cartões são os mesmos da home para a capacidade exata (mesma seleção/ordem, até 4, Cartão de Aparelho compacto com imagem padrão decorativa `alt=""`, placa 2×2, ações e faixa da Oferta), em grade 4/2/1, sem marca especial no cartão do Aparelho da ficha.
+- [x] A seção aparece em toda ficha cuja capacidade exata tenha ao menos um Aparelho em destaque; fica ausente quando não há destaque e quando o Aparelho tem mais de uma capacidade distinta nas Variantes; nenhum título ou grade vazia é renderizado.
+- [x] A Oferta própria deixa de ter faixa separada na ficha e aparece só no cartão quando o Aparelho é um destaque; a seção "Leia a análise" permanece; o componente de faixa de Ofertas continua sendo usado na Análise.
+- [x] A seção não sai na impressão (`@media print`); o cabeçalho de impressão e as demais seções preservam o comportamento atual.
+- [x] Sem overflow horizontal em 320/390/768/1024/1440/1920 px; foco visível e alvos de 44 px nos cartões/links.
+- [x] Testes de build/CSS atualizados (seção nova, ausência nos casos sem destaque e capacidades divergentes, 46 px só na ficha, impressão oculta); `DESIGN.md` atualizado no mesmo commit; `pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test` verdes; `Ticket: 154` na última linha do commit.

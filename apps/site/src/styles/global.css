@@ -1363,6 +1363,14 @@ main.principal-capa {
   font-size: var(--texto-pequeno);
 }
 
+/* Na ficha, os campos com sufixo decorativo (h, dias) e o select de Estado
+   (UF) usam 46 px de padding-inline-end (ticket 154); a regra primitiva segue
+   com 40 px, a Comparação mantém o override dela e o Assistente fica em 40 px. */
+.aparelho .campo-entrada:has(+ .campo-sufixo),
+.aparelho .campo-select {
+  padding-inline-end: 46px;
+}
+
 @media (max-width: 40rem) {
   .calculadora {
     grid-template-columns: 1fr;
@@ -2384,6 +2392,35 @@ main.principal-capa {
   font-family: var(--fonte-interface);
   font-size: var(--texto-ui);
   font-weight: var(--peso-medio);
+}
+
+/* Aparelhos em destaque na ficha (ticket 154): a mesma vitrine da home para a
+   capacidade exata do Aparelho, com a capacidade como rótulo estático em mono
+   e a saída para a tabela filtrada. O id da seção segue "ofertas". */
+.ficha-destaques-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--esp-3) var(--esp-5);
+  margin-block-end: var(--esp-5);
+}
+
+.ficha-destaques-cabeca h2 {
+  margin: 0 0 var(--esp-2);
+}
+
+.ficha-destaques-lead {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--mudo);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
+}
+
+.ficha-destaques .home-destaques-ver-todos {
+  margin-block-start: var(--esp-5);
 }
 
 /* Topo da ficha (ticket 62): as âncoras do índice não podem esconder o título
@@ -6749,6 +6786,7 @@ main.principal-capa {
   .trilha,
   .ficha-acoes,
   .ficha-indice,
+  .ficha-destaques,
   .ficha-outros {
     display: none !important;
   }

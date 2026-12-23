@@ -359,8 +359,13 @@ nova exportação CSV
   `apps/site/ofertas.json` (insumo curado do site, nunca na base servida), são
   validadas no build do site (glue `src/conteudo/ofertas.ts`) e renderizadas por
   componentes reutilizáveis (`OfertaCartao`/`OfertaFaixa`, que recebem `Oferta[]`
-  ou um `aparelhoId`) na ficha do Aparelho, na Análise e nos destaques da home —
-  separadas dos dados técnicos; na Análise, o cartão comercial usa `OfertaCta`
+  ou um `aparelhoId`) na Análise e dentro dos cartões das vitrines — separadas
+  dos dados técnicos. Na ficha (ticket 154), a seção `id="ofertas"` é
+  **Aparelhos em destaque** (`FichaDestaques`), com os mesmos cartões, seleção e
+  ordem da home para a capacidade exata do Aparelho (`capacidadeUnicaDaFicha`),
+  sem destacar o próprio Aparelho e fora da impressão; a Oferta própria aparece
+  só no cartão quando o Aparelho é um destaque, e a faixa `OfertaFaixa` deixou
+  de ser usada lá. Na Análise, o cartão comercial usa `OfertaCta`
   na variante 2 (ticket 151) no topo e no fim, e o componente de MDX `OfertaMeio`
   resolve o mesmo cartão no meio do corpo a partir do `aparelhoId`; os cartões
   genéricos continuam vindo de `CtaCartao`. A faixa aceita um
