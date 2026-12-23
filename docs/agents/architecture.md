@@ -360,8 +360,10 @@ nova exportação CSV
   validadas no build do site (glue `src/conteudo/ofertas.ts`) e renderizadas por
   componentes reutilizáveis (`OfertaCartao`/`OfertaFaixa`, que recebem `Oferta[]`
   ou um `aparelhoId`) na ficha do Aparelho, na Análise e nos destaques da home —
-  separadas dos dados técnicos; os cartões de CTA da Análise vêm de `CtaCartao`
-  e, quando há Oferta, de `OfertaCta` (ticket 47). A faixa aceita um
+  separadas dos dados técnicos; na Análise, o cartão comercial usa `OfertaCta`
+  na variante 2 (ticket 151) no topo e no fim, e o componente de MDX `OfertaMeio`
+  resolve o mesmo cartão no meio do corpo a partir do `aparelhoId`; os cartões
+  genéricos continuam vindo de `CtaCartao`. A faixa aceita um
   `nivelTitulo` para acompanhar a hierarquia da página que a recebe. `pnpm verificar-links` confere os links sob demanda e imprime
   URL/loja/motivo dos quebrados, sem falhar. Ver ADR-0010 e ADR-0014.
 - **Seleção de vitrines** — `apps/site/selecao.json`, site-only como os demais
@@ -429,11 +431,14 @@ nova exportação CSV
   e o site segue com as páginas da base (hoje 2.431: 2.423 fichas + `/` + `/aparelhos/` + `/assistente/` + `/comparar/` + as três institucionais + o `404.html`). Com ≥ 1, o índice, o menu, o inventário
   `analises.json` (na raiz do site, com slug/url/aparelhoId/título/descrição/data),
   o JSON-LD aparecem automaticamente; a ficha ganha "Leia a análise",
-  a Análise abre com o banner de transparência e ganha **3 cartões de CTA**
-  (ficha técnica no topo, Assistente depois do corpo e "Continue a pesquisa" no
-  fim) ou **4** quando há Oferta ("Ver oferta" no topo e "Onde comprar" no fim);
-  sem Oferta, os cartões levam à ficha, ao Assistente e à tabela, e com o
-  Aparelho Ausente, à tabela e ao índice de Análises — e a home mostra o
+  a Análise abre com o banner de transparência e ganha **3 cartões de CTA** sem
+  Oferta (ficha técnica no topo, Assistente depois do corpo e "Continue a
+  pesquisa" no fim, que levam à ficha, ao Assistente e à tabela); com Oferta, o
+  topo e o fim viram cartões de Oferta da variante 2 e o corpo recebe o terceiro
+  em `OfertaMeio`, no ponto marcado no MDX — três cartões de Oferta ao todo
+  (topo, meio e fim), mantendo Assistente e "Continue a pesquisa". Com o
+  Aparelho Ausente, os cartões de Oferta somem e os genéricos levam à tabela e ao
+  índice de Análises — e a home mostra o
   **Aparelho em destaque** (`HomeDestaques`, montado no build — o cliente não
   baixa `analises.json` nem `ofertas.json`): só com Análise e Oferta, com a
   Análise como leitura e a Oferta como ação. A ilha da tabela recebe no build o
@@ -561,8 +566,10 @@ Ver ADR-0003 e ADR-0011.
   `lib/ofertas.ts` (ticket 106). `lib/lojas.ts` normaliza o nome da loja e
   devolve a chave e as medidas do SVG; os dois traçados oficiais vivem em
   `src/assets/lojas/{mercado-livre,amazon}.svg` e entram como badge colorido,
-  com “Ver oferta” fora dele e o aviso no `title`/nome acessível. Os cartões de
-  CTA da Análise vêm de `CtaCartao`/`OfertaCta` (ticket 47).
+  com “Ver oferta” fora dele e o aviso no `title`/nome acessível. Na Análise, o
+  cartão comercial da variante 2 vem de `OfertaCta` — no topo e no fim pelo
+  template e no meio por `OfertaMeio` (tickets 47 e 151) —, e os cartões
+  genéricos continuam vindo de `CtaCartao`.
 - **CI/CD:** GitHub Actions (`.github/workflows/ci.yml` + `publish.yml`), matrix
   Linux + Windows. O Linux é a referência e o Windows é **não-bloqueante**,
   porque falhas específicas de plataforma não devem travar o merge (decisão do
