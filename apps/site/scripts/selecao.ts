@@ -22,7 +22,6 @@ import {
   pastaDeImagensDaAnalise,
   reconhecerLinkDeAfiliado,
   resumirPacote,
-  SECAO_ABERTURA,
   separarLinks,
   validarLink,
 } from "../src/lib/criacao-analise.ts";

@@ -239,8 +239,12 @@ function tituloDoH2(linha: string): string | undefined {
   return encontrado === null ? undefined : limparMarkup(encontrado[1] ?? "");
 }
 
+function arquivoPulado(arquivo: string, pular: ReadonlySet<string>): boolean {
+  return pular.has(arquivo) || pular.has(nomeDoArquivo(arquivo));
+}
+
 function estaPulada(imagem: ImagemDossie, pular: ReadonlySet<string>): boolean {
-  return pular.has(imagem.arquivo) || pular.has(nomeDoArquivo(imagem.arquivo));
+  return arquivoPulado(imagem.arquivo, pular);
 }
 
 /** `true` quando a data existe no calendário (não só no formato). */
@@ -394,6 +398,7 @@ function lerImagens(
   valor: unknown,
   arquivos: ReadonlySet<string>,
   permitirAusentes: boolean,
+  pular: ReadonlySet<string> = new Set<string>(),
 ): ImagemDossie[] {
   if (!Array.isArray(valor) || valor.length === 0) {
     throw new Error(
@@ -416,7 +421,11 @@ function lerImagens(
       );
     }
     const arquivo = validarCaminhoDaImagem(bruto.arquivo, onde);
-    if (!permitirAusentes && !arquivos.has(arquivo)) {
+    if (
+      !permitirAusentes &&
+      !arquivoPulado(arquivo, pular) &&
+      !arquivos.has(arquivo)
+    ) {
       throw new Error(
         `Dossiê: ${onde}: a imagem não existe na pasta: ${arquivo}. Confira o caminho e o nome do arquivo.`,
       );
@@ -859,6 +868,7 @@ export function construirPacote(
     dossieBruto.imagens,
     contexto.arquivos,
     opcoes.permitirAusentes === true,
+    pular,
   );
   const abertura = lerAbertura(
     dossieBruto.imagem,

@@ -589,6 +589,178 @@ describe("wizard da Nova Análise (ticket 124)", () => {
     rmSync(pasta, { recursive: true, force: true });
   });
 
+  it("fluxo com briefing: grava links, data e orientação, pausa e segue após o agente gerar os arquivos", async () => {
+    const pasta = mkdtempSync(join(tmpdir(), "wizard-152-briefing-"));
+    const { diario, perguntas, pausas, informes } = diarioDe(
+      [
+        "https://www.amazon.com.br/dp/B0GQJP852H, https://loja-qualquer.com.br/p", // links
+        "", // data: mantém a do dossiê
+      ],
+      () => {
+        writeFileSync(
+          join(pasta, "dossie.json"),
+          JSON.stringify(
+            {
+              aparelhoId: A,
+              slug: "marca-modelo-12000-analise",
+              titulo: "Marca Modelo 12.000 BTUs: o que muda no dia a dia",
+              descricao: "Análise com os dados do INMETRO.",
+              data: "2026-12-09",
+              imagem: "abertura.webp",
+              imagemAlt: "Unidade interna branca do split, vista de frente",
+              imagens: [
+                {
+                  arquivo: "abertura.webp",
+                  secao: "Abertura",
+                  alt: "Unidade interna branca do split, vista de frente",
+                  prompt: "Foto frontal do split, fundo claro.",
+                },
+              ],
+            },
+            null,
+            2,
+          ),
+        );
+        writeFileSync(
+          join(pasta, "corpo.md"),
+          [
+            "## Vale a pena?",
+            "",
+            "Vale para quem tem 220 V no ponto.",
+            "",
+            "{{oferta}}",
+            "",
+            "## O que os dados mostram",
+            "",
+            "O IDRS é 7,00.",
+            "",
+          ].join("\n"),
+        );
+        writeFileSync(join(pasta, "abertura.webp"), "RIFF\u0000WEBP");
+      },
+    );
+
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, pastaLocal: pasta },
+      diario,
+    );
+    expect(resultado.tipo).toBe("pronto");
+    if (resultado.tipo !== "pronto") {
+      return;
+    }
+    expect(perguntas[0]).toContain("Links do produto");
+    expect(pausas).toHaveLength(1);
+    expect(pausas[0]).toContain("dossie.json");
+    const briefing = readFileSync(join(pasta, "briefing.md"), "utf8");
+    expect(briefing).toContain("https://www.amazon.com.br/dp/B0GQJP852H");
+    expect(briefing).toContain("https://loja-qualquer.com.br/p");
+    expect(briefing).toContain("Orientação para o agente");
+    expect(briefing).toContain("{{oferta}}");
+    expect(informes.join("\n")).toContain(
+      "Link de afiliado reconhecido: Amazon",
+    );
+    expect(existsSync(join(pasta, ".gitkeep"))).toBe(true);
+    expect(resultado.pacote.oferta).toMatchObject({
+      loja: "Amazon",
+      url: "https://www.amazon.com.br/dp/B0GQJP852H",
+    });
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("checklist: imagem ausente pulada com p sai do MDX, das cópias e não quebra a validação final", async () => {
+    const pasta = mkdtempSync(join(tmpdir(), "wizard-152-pular-"));
+    writeFileSync(join(pasta, "abertura.webp"), "RIFF\u0000WEBP");
+    writeFileSync(
+      join(pasta, "dossie.json"),
+      JSON.stringify(
+        {
+          aparelhoId: A,
+          slug: "marca-modelo-12000-analise",
+          titulo: "Marca Modelo 12.000 BTUs: o que muda no dia a dia",
+          descricao: "Análise com os dados do INMETRO.",
+          data: "2026-12-09",
+          imagem: "abertura.webp",
+          imagemAlt: "Unidade interna branca do split, vista de frente",
+          imagens: [
+            {
+              arquivo: "abertura.webp",
+              secao: "Abertura",
+              alt: "Unidade interna branca do split, vista de frente",
+              prompt: "Foto frontal do split, fundo claro.",
+            },
+            {
+              arquivo: "fluxo-de-ar.webp",
+              secao: "Vale a pena?",
+              alt: "Saídas de ar do painel do split",
+              prompt: "Close no painel com o fluxo de ar.",
+            },
+          ],
+        },
+        null,
+        2,
+      ),
+    );
+    writeFileSync(
+      join(pasta, "corpo.md"),
+      [
+        "## Vale a pena?",
+        "",
+        "Vale para quem tem 220 V no ponto.",
+        "",
+        "{{imagem:fluxo-de-ar.webp}}",
+        "",
+        "{{oferta}}",
+        "",
+        "## O que os dados mostram",
+        "",
+        "O IDRS é 7,00.",
+        "",
+      ].join("\n"),
+    );
+
+    const { diario, avisos, informes } = diarioDe([
+      "", // loja (mantém a sugerida pela URL)
+      "", // data (mantém a do dossiê)
+      "p", // pula a figura do corpo ausente
+    ]);
+
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, url: "https://amzn.to/45abcde" },
+      diario,
+    );
+    expect(resultado.tipo).toBe("pronto");
+    if (resultado.tipo !== "pronto") {
+      return;
+    }
+    expect(informes.join("\n")).toContain("Figura pulada: fluxo-de-ar.webp");
+    expect(resultado.pacote.copias.map((copia) => copia.destino)).toEqual([
+      "abertura.webp",
+    ]);
+    expect(resultado.pacote.figurasNoCorpo).toBe(0);
+    expect(resultado.pacote.mdx).not.toContain("fluxo-de-ar.webp");
+    expect(resultado.pacote.mdx).not.toContain("{{imagem:");
+    expect(resultado.pacote.avisos).toEqual([]);
+    expect(avisos).toEqual([]);
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("--sim roda sem perguntar na pasta explícita pronta", async () => {
+    const pasta = pastaDeDossie({
+      titulo: "Marca Modelo 12.000 BTUs: o que muda no dia a dia",
+    });
+    const { diario, perguntas } = diarioDe([]);
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, url: "https://amzn.to/45abcde", sim: true },
+      diario,
+    );
+    expect(resultado.tipo).toBe("pronto");
+    expect(perguntas).toEqual([]);
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
   it("respostaDeLimpeza trata sim/s como verdadeiro e Enter/não como falso", () => {
     expect(respostaDeLimpeza("s")).toBe(true);
     expect(respostaDeLimpeza("sim")).toBe(true);
