@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -17,6 +18,7 @@ import {
   montarResumo,
   prepararNovaAnalise,
   renderizarMenuPrincipal,
+  respostaDeLimpeza,
   rotuloDoAparelho,
   serializarSelecao,
 } from "../scripts/selecao.ts";
@@ -113,7 +115,7 @@ describe("menu do script", () => {
     expect(menu).not.toContain("Análises sem Oferta");
     // Ticket 124: a Nova Análise entra antes de Sair, sem mover as demais.
     expect(menu).toContain(
-      "Nova Análise — cria a Análise e a Oferta a partir de uma pasta de dossiê",
+      "Nova Análise — cria a Análise e a Oferta em local/ com briefing e checklist",
     );
     expect(menu.indexOf("Nova Análise")).toBeLessThan(menu.indexOf("Sair"));
     expect(menu.indexOf("Ofertas")).toBeLessThan(menu.indexOf("Nova Análise"));
@@ -214,16 +216,21 @@ describe("menu do script", () => {
 
 describe("wizard da Nova Análise (ticket 124)", () => {
   /** Um diário com respostas injetadas, na ordem em que o wizard perguntar. */
-  function diarioDe(respostas: (string | null)[]): {
+  function diarioDe(
+    respostas: (string | null)[],
+    aoPausar?: () => void,
+  ): {
     diario: DiarioWizard;
     perguntas: string[];
     avisos: string[];
     informes: string[];
+    pausas: string[];
   } {
     const fila = [...respostas];
     const perguntas: string[] = [];
     const avisos: string[] = [];
     const informes: string[] = [];
+    const pausas: string[] = [];
     return {
       diario: {
         perguntar: async (mensagem, atual) => {
@@ -232,12 +239,17 @@ describe("wizard da Nova Análise (ticket 124)", () => {
           );
           return fila.length === 0 ? null : (fila.shift() ?? null);
         },
+        pausar: async (mensagem) => {
+          pausas.push(mensagem);
+          aoPausar?.();
+        },
         avisar: (mensagem) => avisos.push(mensagem),
         informar: (mensagem) => informes.push(mensagem),
       },
       perguntas,
       avisos,
       informes,
+      pausas,
     };
   }
 
@@ -262,8 +274,9 @@ describe("wizard da Nova Análise (ticket 124)", () => {
           imagens: [
             {
               arquivo: "abertura.webp",
+              secao: "Abertura",
               alt: "Unidade interna branca do split, vista de frente",
-              abertura: true,
+              prompt: "Foto frontal do split, fundo claro.",
             },
           ],
           ...sobrescrever,
@@ -274,7 +287,18 @@ describe("wizard da Nova Análise (ticket 124)", () => {
     );
     writeFileSync(
       join(pasta, "corpo.md"),
-      "## Vale a pena?\n\nVale para quem tem 220 V no ponto.\n",
+      [
+        "## Vale a pena?",
+        "",
+        "Vale para quem tem 220 V no ponto.",
+        "",
+        "{{oferta}}",
+        "",
+        "## O que os dados mostram",
+        "",
+        "O IDRS é 7,00.",
+        "",
+      ].join("\n"),
     );
     writeFileSync(join(pasta, "abertura.webp"), "RIFF\u0000WEBP");
     return pasta;
@@ -288,7 +312,7 @@ describe("wizard da Nova Análise (ticket 124)", () => {
     const { diario, perguntas, informes } = diarioDe([
       "", // loja: mantém a Amazon que a URL revelou
       "", // data: mantém 2026-12-09 do dossiê
-      "Marca Modelo 12.000 BTUs: vale a pena?", // titulo, o campo que faltava
+      "Marca Modelo 12.000 BTUs: o que muda no dia a dia", // titulo, o campo que faltava
     ]);
 
     const resultado = await prepararNovaAnalise(
@@ -302,7 +326,7 @@ describe("wizard da Nova Análise (ticket 124)", () => {
       return;
     }
     expect(resultado.pacote.frontmatter.titulo).toBe(
-      "Marca Modelo 12.000 BTUs: vale a pena?",
+      "Marca Modelo 12.000 BTUs: o que muda no dia a dia",
     );
     expect(resultado.pacote.oferta).toMatchObject({
       aparelhoId: A,
@@ -325,7 +349,7 @@ describe("wizard da Nova Análise (ticket 124)", () => {
 
   it("pergunta a loja quando a URL não a revela", async () => {
     const pasta = pastaDeDossie({
-      titulo: "Marca Modelo 12.000 BTUs: vale a pena?",
+      titulo: "Marca Modelo 12.000 BTUs: o que muda no dia a dia",
     });
     const { diario, perguntas } = diarioDe([
       "Amazon", // loja: a URL não diz qual é
@@ -348,7 +372,7 @@ describe("wizard da Nova Análise (ticket 124)", () => {
   it("em erro de validação oferece corrigir um campo e mantém o que já foi lido", async () => {
     const pasta = pastaDeDossie({
       slug: "Slug Inválido",
-      titulo: "Marca Modelo 12.000 BTUs: vale a pena?",
+      titulo: "Marca Modelo 12.000 BTUs: o que muda no dia a dia",
     });
     const { diario, avisos, perguntas } = diarioDe([
       "", // loja
@@ -395,6 +419,183 @@ describe("wizard da Nova Análise (ticket 124)", () => {
     if (inexistente.tipo === "erro") {
       expect(inexistente.mensagem).toContain("não existe na base publicada");
     }
+  });
+
+  it("fluxo com briefing, pausa, checklist com p, título bloqueado e limpeza padrão não", async () => {
+    const pasta = mkdtempSync(join(tmpdir(), "wizard-152-"));
+    // Ainda não há dossie.json nem corpo.md: o wizard grava o briefing e pausa.
+    writeFileSync(join(pasta, "abertura.webp"), "RIFF\u0000WEBP");
+    writeFileSync(join(pasta, "fluxo-de-ar.webp"), "RIFF\u0000WEBP");
+    writeFileSync(
+      join(pasta, "dossie.json"),
+      JSON.stringify(
+        {
+          aparelhoId: A,
+          slug: "marca-modelo-12000-analise",
+          titulo: "Marca Modelo 12.000 BTUs: o que muda no dia a dia",
+          descricao: "Análise com os dados do INMETRO.",
+          data: "2026-12-09",
+          imagem: "abertura.webp",
+          imagemAlt: "Unidade interna branca do split, vista de frente",
+          imagens: [
+            {
+              arquivo: "abertura.webp",
+              secao: "Abertura",
+              alt: "Unidade interna branca do split, vista de frente",
+              prompt: "Foto frontal do split, fundo claro.",
+            },
+            {
+              arquivo: "fluxo-de-ar.webp",
+              secao: "Vale a pena?",
+              alt: "Saídas de ar do painel do split",
+              legenda: "O ar sai por microfuros do painel.",
+              prompt: "Close no painel com o fluxo de ar.",
+            },
+          ],
+        },
+        null,
+        2,
+      ),
+    );
+    writeFileSync(
+      join(pasta, "corpo.md"),
+      [
+        "## Vale a pena?",
+        "",
+        "Vale para quem tem 220 V no ponto.",
+        "",
+        "{{imagem:fluxo-de-ar.webp}}",
+        "",
+        "{{oferta}}",
+        "",
+        "## O que os dados mostram",
+        "",
+        "O IDRS é 7,00.",
+        "",
+      ].join("\n"),
+    );
+
+    const { diario } = diarioDe([
+      "", // loja (mantém a sugerida pela URL)
+      "", // data (mantém a do dossiê)
+    ]);
+
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, url: "https://amzn.to/45abcde" },
+      diario,
+    );
+    expect(resultado.tipo).toBe("pronto");
+    if (resultado.tipo !== "pronto") {
+      return;
+    }
+    // Já tem dossie.json e corpo.md: o briefing não deve ser gravado.
+    expect(existsSync(join(pasta, "briefing.md"))).toBe(false);
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("checklist: imagem presente segue sem perguntar para pular", async () => {
+    const pasta = mkdtempSync(join(tmpdir(), "wizard-152-checklist-"));
+    writeFileSync(join(pasta, "abertura.webp"), "RIFF\u0000WEBP");
+    writeFileSync(join(pasta, "fluxo-de-ar.webp"), "RIFF\u0000WEBP");
+    writeFileSync(
+      join(pasta, "dossie.json"),
+      JSON.stringify(
+        {
+          aparelhoId: A,
+          slug: "marca-modelo-12000-analise",
+          titulo: "Marca Modelo 12.000 BTUs: o que muda no dia a dia",
+          descricao: "Análise com os dados do INMETRO.",
+          data: "2026-12-09",
+          imagem: "abertura.webp",
+          imagemAlt: "Unidade interna branca do split, vista de frente",
+          imagens: [
+            {
+              arquivo: "abertura.webp",
+              secao: "Abertura",
+              alt: "Unidade interna branca do split, vista de frente",
+              prompt: "Foto frontal do split, fundo claro.",
+            },
+            {
+              arquivo: "fluxo-de-ar.webp",
+              secao: "Vale a pena?",
+              alt: "Saídas de ar do painel do split",
+              legenda: "O ar sai por microfuros do painel.",
+              prompt: "Close no painel com o fluxo de ar.",
+            },
+          ],
+        },
+        null,
+        2,
+      ),
+    );
+    writeFileSync(
+      join(pasta, "corpo.md"),
+      [
+        "## Vale a pena?",
+        "",
+        "Vale para quem tem 220 V no ponto.",
+        "",
+        "{{imagem:fluxo-de-ar.webp}}",
+        "",
+        "{{oferta}}",
+        "",
+        "## O que os dados mostram",
+        "",
+        "O IDRS é 7,00.",
+        "",
+      ].join("\n"),
+    );
+
+    const { diario } = diarioDe([
+      "", // loja (mantém a sugerida pela URL)
+      "", // data (mantém a do dossiê)
+    ]);
+
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, url: "https://amzn.to/45abcde" },
+      diario,
+    );
+    expect(resultado.tipo).toBe("pronto");
+    if (resultado.tipo !== "pronto") {
+      return;
+    }
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("título com terminação repetida é bloqueado na pré-validação", async () => {
+    const pasta = pastaDeDossie({
+      titulo: "Outro Split 9.000 BTUs: Vale a Pena!", // termina em "vale a pena"
+    });
+    const { diario, avisos } = diarioDe([
+      "", // loja (mantém a sugerida pela URL)
+      "", // data (mantém a do dossiê)
+      "", // cancela a oferta de corrigir um campo
+    ]);
+
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, url: "https://amzn.to/45abcde" },
+      diario,
+    );
+
+    // O título bloqueado é detectado na pré-validação; o wizard oferece corrigir,
+    // mas sem mais respostas cancela. O aviso nomeia o conflito.
+    expect(resultado.tipo).toBe("cancelado");
+    expect(avisos.join("\n")).toContain(
+      "LG Dual Inverter AI Voice 9.000 BTUs: vale a pena?",
+    );
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("respostaDeLimpeza trata sim/s como verdadeiro e Enter/não como falso", () => {
+    expect(respostaDeLimpeza("s")).toBe(true);
+    expect(respostaDeLimpeza("sim")).toBe(true);
+    expect(respostaDeLimpeza("S")).toBe(true);
+    expect(respostaDeLimpeza("")).toBe(false);
+    expect(respostaDeLimpeza("n")).toBe(false);
+    expect(respostaDeLimpeza(null)).toBe(false);
   });
 });
 

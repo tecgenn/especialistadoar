@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { emitKeypressEvents } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -9,13 +9,21 @@ import {
 } from "../src/lib/analises.ts";
 import { CAPACIDADES_COMERCIAIS } from "../src/lib/assistente.ts";
 import {
+  ARQUIVO_BRIEFING,
+  ARQUIVO_CORPO,
+  ARQUIVO_DOSSIE,
   construirPacote,
   lojaPorUrl,
+  montarBriefing,
   normalizarLoja,
   ofertasComNovaOferta,
+  PASTA_TRABALHO_LOCAL,
   type PacoteAnalise,
   pastaDeImagensDaAnalise,
+  reconhecerLinkDeAfiliado,
   resumirPacote,
+  SECAO_ABERTURA,
+  separarLinks,
   validarLink,
 } from "../src/lib/criacao-analise.ts";
 import { type FiltrosCurados, validarFiltros } from "../src/lib/filtros.ts";
@@ -46,9 +54,14 @@ import {
 import {
   conflitosDeImagens,
   excluirArquivosDaAnalise,
+  garantirPastaTrabalho,
+  gravarBriefing,
   gravarPacote,
   hojeIso,
   lerDossieDaPasta,
+  limparPastaDeTrabalho,
+  listarArquivosDaPasta,
+  temDossieECorpo,
 } from "./criacao-analise.ts";
 
 /**
@@ -268,7 +281,7 @@ export const OPCOES_PRINCIPAIS: readonly OpcaoMenu[] = [
   {
     id: "6",
     rotulo: "Nova Análise",
-    ajuda: "cria a Análise e a Oferta a partir de uma pasta de dossiê",
+    ajuda: "cria a Análise e a Oferta em local/ com briefing e checklist",
   },
   {
     id: "7",
@@ -1170,8 +1183,10 @@ const CAMPOS_CORRIGIVEIS = [
 ] as const;
 
 interface OpcoesNovaAnalise {
-  /** A pasta do dossiê, quando vem por argumento. */
+  /** A pasta do dossiê, quando vem por argumento (caminho explícito). */
   pasta?: string;
+  /** Override da pasta padrão `local/` do repositório (usado nos testes). */
+  pastaLocal?: string;
   /** O link de afiliado, quando vem por argumento. */
   url?: string;
   /** A loja informada por argumento. */
@@ -1187,6 +1202,8 @@ interface OpcoesNovaAnalise {
 export interface DiarioWizard {
   /** Pergunta um valor; `null` é cancelamento (Esc). */
   perguntar(mensagem: string, atual?: string): Promise<string | null>;
+  /** Pausa com Enter (briefing → agente → dossiê/corpo). */
+  pausar(mensagem: string): Promise<void>;
   /** Mostra um erro de validação (a mensagem já diz o que fazer). */
   avisar(mensagem: string): void;
   /** Mostra o progresso: o Aparelho detectado e o campo que falta. */
@@ -1199,6 +1216,8 @@ export type PreparoDaAnalise =
       tipo: "pronto";
       /** A pasta do dossiê já resolvida (origem das imagens). */
       pasta: string;
+      /** `true` quando a pasta de trabalho é a `local/` do repositório. */
+      pastaLocal: boolean;
       pacote: PacoteAnalise;
       conflitos: string[];
       ofertas: Oferta[];
@@ -1256,15 +1275,71 @@ async function conduzirNovaAnalise(
     return resposta;
   };
 
-  let pasta = opcoes.pasta;
-  if (pasta === undefined) {
-    const resposta = await pedir(
-      "Pasta do dossiê (com dossie.json, corpo.md e as imagens .webp)",
-    );
-    if (resposta.trim() === "") {
-      throw new Error("Informe o caminho da pasta do dossiê.");
+  const pastaPadrao = resolve(
+    opcoes.pastaLocal ?? join(REPO_DIR, PASTA_TRABALHO_LOCAL),
+  );
+  const pasta =
+    opcoes.pasta === undefined ? pastaPadrao : resolve(opcoes.pasta);
+  const pastaLocal = pasta === pastaPadrao;
+  garantirPastaTrabalho(pasta, { gitkeep: pastaLocal });
+
+  let linkDetectado: { url: string; loja: string } | undefined;
+
+  if (!temDossieECorpo(pasta)) {
+    if (opcoes.sim === true) {
+      throw new Error(
+        `--sim não pergunta nada e o briefing ainda não foi gerado: crie ${ARQUIVO_DOSSIE} e ${ARQUIVO_CORPO} em ${pasta} antes de rodar com --sim.`,
+      );
     }
-    pasta = resolve(resposta.trim());
+    const respostaLinks = (
+      await pedir(
+        "Links do produto (um ou mais, separados por vírgula; inclua o link de afiliado do Mercado Livre ou da Amazon)",
+      )
+    ).trim();
+    if (respostaLinks === "") {
+      throw new Error(
+        "Informe ao menos um link do produto para o script gravar o briefing.",
+      );
+    }
+    const links = separarLinks(respostaLinks);
+    if (opcoes.url === undefined) {
+      const reconhecido = reconhecerLinkDeAfiliado(links);
+      if (reconhecido !== undefined) {
+        linkDetectado = reconhecido;
+        diario.informar(
+          `Link de afiliado reconhecido: ${reconhecido.loja} — ${reconhecido.url}`,
+        );
+      } else {
+        const url = (
+          await pedir("Link de afiliado (https do Mercado Livre ou da Amazon)")
+        ).trim();
+        const sugestao = lojaPorUrl(url) ?? "";
+        const respostaLoja = (
+          await pedir(
+            "Loja (Mercado Livre ou Amazon)",
+            sugestao === "" ? undefined : sugestao,
+          )
+        ).trim();
+        const loja = respostaLoja === "" ? sugestao : respostaLoja;
+        linkDetectado = validarLink({ url, loja });
+      }
+    }
+    const caminhoBriefing = gravarBriefing(
+      pasta,
+      montarBriefing({
+        links,
+        data: hojeIso(),
+        pasta,
+        linkAfiliado: linkDetectado,
+      }),
+    );
+    diario.informar(`Briefing gravado: ${caminhoBriefing}`);
+    diario.informar(
+      `Peça ao agente no chat para ler ${ARQUIVO_BRIEFING}, identificar o Aparelho e o \`aparelhoId\` (pnpm aparelho:buscar), buscar a ficha técnica e gerar ${ARQUIVO_DOSSIE} e ${ARQUIVO_CORPO} em ${pasta}. O script não chama LLM/API nem acessa a rede.`,
+    );
+    await diario.pausar(
+      `Pressione Enter quando ${ARQUIVO_DOSSIE} e ${ARQUIVO_CORPO} estiverem prontos em ${pasta}.`,
+    );
   }
 
   const lido = lerDossieDaPasta(pasta);
@@ -1289,15 +1364,31 @@ async function conduzirNovaAnalise(
   }
   diario.informar(`Aparelho: ${rotuloDoAparelho(aparelho)} (${aparelho.id})`);
 
-  let url =
-    opcoes.url ??
-    (await pedir("Link de afiliado (https do Mercado Livre ou da Amazon)"));
-  const sugestaoDeLoja = normalizarLoja(opcoes.loja) ?? lojaPorUrl(url) ?? "";
-  const respostaLoja = (
-    await pedir("Loja (Mercado Livre ou Amazon)", sugestaoDeLoja)
-  ).trim();
-  const loja = respostaLoja === "" ? sugestaoDeLoja : respostaLoja;
-  validarLink({ url, loja });
+  let url: string;
+  let loja: string | undefined;
+  if (opcoes.url !== undefined) {
+    url = opcoes.url;
+    const sugestaoDeLoja = normalizarLoja(opcoes.loja) ?? lojaPorUrl(url) ?? "";
+    const respostaLoja = (
+      await pedir("Loja (Mercado Livre ou Amazon)", sugestaoDeLoja)
+    ).trim();
+    loja = respostaLoja === "" ? sugestaoDeLoja : respostaLoja;
+    validarLink({ url, loja });
+  } else if (linkDetectado !== undefined) {
+    url = linkDetectado.url;
+    loja = linkDetectado.loja;
+    validarLink({ url, loja });
+  } else {
+    url = (
+      await pedir("Link de afiliado (https do Mercado Livre ou da Amazon)")
+    ).trim();
+    const sugestaoDeLoja = normalizarLoja(opcoes.loja) ?? lojaPorUrl(url) ?? "";
+    const respostaLoja = (
+      await pedir("Loja (Mercado Livre ou Amazon)", sugestaoDeLoja)
+    ).trim();
+    loja = respostaLoja === "" ? sugestaoDeLoja : respostaLoja;
+    validarLink({ url, loja });
+  }
 
   const dataNoDossie =
     typeof dossie.data === "string" ? dossie.data.trim() : "";
@@ -1321,11 +1412,18 @@ async function conduzirNovaAnalise(
     dossie[chave] = await pedir(rotulo);
   }
 
+  const analisesPublicadas = lerAnalisesDiretorio(CAMINHOS.analises);
   const contexto = {
     aparelhos: ambiente.dataset,
     slugsExistentes: readdirSync(CAMINHOS.analises)
       .filter((nome) => nome.endsWith(".mdx"))
       .map((nome) => nome.replace(/\.mdx$/, "")),
+    titulosExistentes: analisesPublicadas
+      .filter((analise) => (analise.titulo ?? "").trim() !== "")
+      .map((analise) => ({
+        slug: analise.slug,
+        titulo: analise.titulo ?? "",
+      })),
     aparelhosComAnalise: new Set(
       ambiente.analises.map((analise) => analise.aparelhoId),
     ),
@@ -1337,12 +1435,18 @@ async function conduzirNovaAnalise(
 
   // Em erro, nada é gravado e o wizard oferece corrigir um campo, mantendo as
   // respostas já lidas. `--sim` não pergunta: o erro volta como resultado.
-  let pacote: PacoteAnalise | undefined;
+  let pacotePrevio: PacoteAnalise | undefined;
   let tentativas = 0;
-  while (pacote === undefined) {
+  while (pacotePrevio === undefined) {
     tentativas += 1;
     try {
-      pacote = construirPacote(dossie, lido.corpo, { url, loja }, contexto);
+      pacotePrevio = construirPacote(
+        dossie,
+        lido.corpo,
+        { url, loja },
+        contexto,
+        { permitirAusentes: true },
+      );
     } catch (causa) {
       diario.avisar(mensagemDaCausa(causa));
       if (opcoes.sim === true || tentativas >= 5) {
@@ -1376,9 +1480,106 @@ async function conduzirNovaAnalise(
     }
   }
 
+  // Checklist de imagens (ticket 152): uma por vez, abertura primeiro; se
+  // presente segue, se ausente espera arquivo + Enter, `p` pula só figura do
+  // corpo (a abertura é obrigatória).
+  const aberturaArquivo = pacotePrevio.dossie.imagem;
+  const ordenadas = [
+    ...pacotePrevio.dossie.imagens.filter(
+      (imagem) => imagem.arquivo === aberturaArquivo,
+    ),
+    ...pacotePrevio.dossie.imagens.filter(
+      (imagem) => imagem.arquivo !== aberturaArquivo,
+    ),
+  ];
+  const pular = new Set<string>();
+  for (const [indice, imagem] of ordenadas.entries()) {
+    const posicao = indice + 1;
+    const total = ordenadas.length;
+    const ehAbertura = imagem.arquivo === aberturaArquivo;
+    const presente = existsSync(join(pasta, imagem.arquivo));
+    diario.informar(
+      [
+        `Checklist de imagens — ${posicao}/${total}`,
+        `  arquivo: ${imagem.arquivo}`,
+        `  seção: ${imagem.secao}`,
+        `  descrição: ${imagem.alt}`,
+        ...(imagem.legenda === undefined
+          ? []
+          : [`  legenda: ${imagem.legenda}`]),
+        `  prompt: ${imagem.prompt}`,
+        presente ? "  presente na pasta — segue." : "  ausente na pasta.",
+      ].join("\n"),
+    );
+    if (presente) {
+      continue;
+    }
+    if (opcoes.sim === true) {
+      throw new Error(
+        ehAbertura
+          ? `Checklist: falta a imagem de abertura ${imagem.arquivo} em ${pasta}. A abertura é obrigatória.`
+          : `Checklist: falta a imagem ${imagem.arquivo} em ${pasta}. Coloque o arquivo na pasta e rode de novo.`,
+      );
+    }
+    for (;;) {
+      if (ehAbertura) {
+        const resposta = await diario.perguntar(
+          `Coloque ${imagem.arquivo} em ${pasta} e pressione Enter (a abertura é obrigatória e não pode ser pulada)`,
+        );
+        if (resposta === null) {
+          throw new CanceladoWizard();
+        }
+        if (existsSync(join(pasta, imagem.arquivo))) {
+          break;
+        }
+        diario.avisar(
+          resposta.trim().toLowerCase() === "p"
+            ? `A abertura ${imagem.arquivo} é obrigatória e não pode ser pulada.`
+            : `Ainda falta ${imagem.arquivo} em ${pasta}. Coloque o arquivo e pressione Enter.`,
+        );
+      } else {
+        const resposta = await diario.perguntar(
+          `Coloque ${imagem.arquivo} em ${pasta} e pressione Enter, ou digite p para pular esta figura`,
+        );
+        if (resposta === null) {
+          throw new CanceladoWizard();
+        }
+        if (resposta.trim().toLowerCase() === "p") {
+          pular.add(imagem.arquivo);
+          diario.informar(
+            `Figura pulada: ${imagem.arquivo} sai do corpo (figura, marcador e import) e não é copiada.`,
+          );
+          break;
+        }
+        if (existsSync(join(pasta, imagem.arquivo))) {
+          break;
+        }
+        diario.avisar(
+          `Ainda falta ${imagem.arquivo} em ${pasta}. Coloque o arquivo e pressione Enter, ou digite p para pular esta figura.`,
+        );
+      }
+    }
+  }
+
+  const contextoFinal = {
+    ...contexto,
+    arquivos: new Set(listarArquivosDaPasta(pasta)),
+  };
+  const pacote = construirPacote(
+    dossie,
+    lido.corpo,
+    { url, loja },
+    contextoFinal,
+    { pular },
+  );
+  for (const aviso of pacote.avisos) {
+    diario.avisar(aviso);
+  }
+
   return {
     tipo: "pronto",
     pasta,
+    pastaLocal,
     pacote,
     conflitos: conflitosDeImagens(pacote),
     ofertas: ofertasComNovaOferta(ambiente.ofertas, pacote.oferta),
@@ -1386,11 +1587,20 @@ async function conduzirNovaAnalise(
 }
 
 /**
- * Nova Análise (ticket 124): o wizard completo. Recebe a pasta de dossiê e o
- * link de afiliado, guia os campos que faltarem, mostra o resumo do que será
- * criado, grava com confirmação explícita e oferece uma vitrine no fim. O texto
- * da prosa vem do dossiê: o script não chama LLM/API, não faz rede e não
- * inventa texto, preço, dado nem imagem.
+ * Interpreta a confirmação de apagar os arquivos de `local/`: só `s`/`sim`
+ * apaga; Enter, Esc (`null`) ou qualquer outra resposta mantêm (padrão não).
+ */
+export function respostaDeLimpeza(resposta: string | null): boolean {
+  return resposta !== null && /^s(im)?$/i.test(resposta.trim());
+}
+
+/**
+ * Nova Análise (tickets 124 e 152): o wizard completo. Usa `local/` por
+ * padrão (ou a pasta explícita), grava o briefing, pausa para o agente gerar
+ * `dossie.json` e `corpo.md`, valida, conduz a checklist de imagens, mostra o
+ * resumo, grava com confirmação explícita, valida e pergunta se pode apagar os
+ * arquivos de `local/`. O texto da prosa vem do dossiê: o script não chama
+ * LLM/API, não faz rede e não inventa texto, preço, dado nem imagem.
  */
 async function menuNovaAnalise(
   ambiente: AmbienteSelecao,
@@ -1399,12 +1609,13 @@ async function menuNovaAnalise(
   process.stdout.write("\x1b[2J\x1b[H");
   console.log("Nova Análise");
   console.log(
-    "Monta a Análise (MDX), as imagens e a Oferta a partir de uma pasta de dossiê. Nada é gravado antes da confirmação.",
+    `Cria a Análise em ${PASTA_TRABALHO_LOCAL}/ (ou na pasta explícita): briefing, dossiê, checklist de imagens, MDX, imagens e Oferta. Nada é gravado antes da confirmação.`,
   );
   console.log("");
 
   const resultado = await prepararNovaAnalise(ambiente, opcoes, {
     perguntar,
+    pausar: (mensagem) => pausar(mensagem),
     avisar: (mensagem) => console.error(mensagem),
     informar: (mensagem) => console.log(mensagem),
   });
@@ -1422,7 +1633,7 @@ async function menuNovaAnalise(
     return;
   }
 
-  const { pacote, conflitos, ofertas, pasta } = resultado;
+  const { pacote, conflitos, ofertas, pasta, pastaLocal } = resultado;
   console.log("");
   console.log(resumirPacote(pacote, conflitos));
   console.log("");
@@ -1481,6 +1692,22 @@ async function menuNovaAnalise(
   );
   console.log(validacao);
   console.log(LEMBRETE_DE_CHECKS);
+
+  if (pastaLocal && opcoes.sim !== true) {
+    const limpeza = await perguntar(
+      "Apagar os arquivos de local/ agora? Digite s para apagar; Enter mantém (o .gitkeep fica)",
+    );
+    if (respostaDeLimpeza(limpeza)) {
+      const removidos = limparPastaDeTrabalho(pasta);
+      console.log(
+        removidos.length === 0
+          ? "Nada para apagar em local/."
+          : `Arquivos de local/ apagados: ${removidos.join(", ")} (.gitkeep mantido).`,
+      );
+    } else {
+      console.log("Arquivos de local/ mantidos.");
+    }
+  }
 
   if (opcoes.sim === true) {
     console.log(
@@ -1811,12 +2038,6 @@ async function executarComando(
       if (pasta === undefined) {
         throw new Error("nova-analise: informe o caminho da pasta do dossiê.");
       }
-      const url = lerFlag(resto, "--url");
-      if (url === undefined) {
-        throw new Error(
-          "nova-analise: informe --url com o link https de afiliado (Mercado Livre ou Amazon).",
-        );
-      }
       const sim = resto.includes("--sim");
       if (!sim && process.stdin.isTTY !== true) {
         throw new Error(
@@ -1825,7 +2046,7 @@ async function executarComando(
       }
       await menuNovaAnalise(ambiente, {
         pasta: resolve(pasta),
-        url,
+        url: lerFlag(resto, "--url"),
         loja: lerFlag(resto, "--loja"),
         sim,
       });

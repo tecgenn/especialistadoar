@@ -383,31 +383,25 @@ nova exportação CSV
   catálogo, barrado na hora com aviso que nomeia a tela, a posição e o limite — e aceita subcomandos não interativos (`listar`, `verificar-links`, `definir-hero`,
   `definir-destaques`, `definir-catalogo`, `editar-oferta`, `nova-analise`),
   sempre validando antes de gravar; não publica nem commita.
-- **Nova Análise (dossiê → MDX + assets + Oferta)** — o ticket 124 fecha o fluxo
+- **Nova Análise (dossiê → MDX + assets + Oferta)** — o ticket 152 fecha o fluxo
   de conteúdo num passo só, dentro do mesmo `pnpm selecao` (opção 6 no menu
-  principal, antes de Sair). O insumo é uma **pasta de dossiê** fora do site —
-  `dossie.json` (aparelhoId, slug, titulo, descricao, data, imagem, imagemAlt e
-  a lista `imagens` de `{ arquivo, alt, foco?, legenda?, abertura? }`),
-  `corpo.md` (a prosa, com `{{imagem:arquivo.webp}}` numa linha sozinha) e as
-  imagens WebP na mesma pasta ou em `imagens/` —, mais o link de afiliado. A
-  pasta é descartável: nada dela é publicado nem copiado inteiro; o que entra no
-  git é o MDX, as imagens sob `src/assets/analises/<slug>/` e a Oferta em
-  `ofertas.json` (a invariante é que a Análise nasce com a Oferta). A parte pura
-  fica em `src/lib/criacao-analise.ts` — validação (Aparelho na base, slug
-  único, nenhuma Análise/Oferta anterior para o Aparelho, arquivos presentes,
-  link https e loja reconhecida pela URL sem adivinhar, campos obrigatórios),
-  detecção da loja, montagem do frontmatter, do MDX (imports de `astro:assets`,
-  figura de abertura `eager` e figuras `lazy` no corpo) e da Oferta, além do
-  resumo do diff. O I/O vive em `scripts/criacao-analise.ts`
-  (`lerDossieDaPasta`, `gravarPacote` com raiz de site injetada — `apps/site` em
-  produção, um diretório temporário nos testes; cópia byte a byte; nenhuma
-  sobrescrita sem confirmação) e o wizard em `scripts/selecao.ts` conduz pasta →
-  Aparelho detectado → link/loja/data/campos faltantes → resumo → confirmação
-  explícita → validação local (contrato da Análise + `validarOfertas`) → oferta
-  de vitrine. O script não chama LLM/API, não faz rede, não roda o build e não
-  commita; a fronteira com a **seleção** é a de sempre: depois de gravar, o
-  Aparelho já tem Análise com imagem e Oferta, então é elegível às vitrines e o
-  wizard reusa as telas `menuHero`/`menuDestaques`/`menuCatalogo`. Documentos:
+  principal, antes de Sair). O insumo é a pasta de trabalho `local/` na raiz do
+  repositório (gitignored, exceto o versionado `local/.gitkeep`) ou um caminho
+  explícito. O wizard garante a pasta, grava `local/briefing.md` com links de
+  produto, data e orientação para o agente, pausa com Enter para o agente gerar
+  `local/dossie.json` e `local/corpo.md` (sem LLM/API/rede), depois valida o
+  contrato: `dossie.json` com `imagens` de `{ arquivo, secao, alt, legenda?,
+  prompt }` (abertura com `secao: "Abertura"`, sem `foco`), `corpo.md` com
+  `{{imagem:arquivo.webp}}` sozinho na linha sob o H2 declarado em `secao` e
+  exatamente um `{{oferta}}` entre a primeira e a última seção, título sem
+  terminação repetida de Análise publicada. A checklist de imagens roda uma por
+  vez (`p` pula só figura do corpo; abertura é obrigatória). A gravação só
+  acontece após resumo e confirmação explícita, produz MDX +
+  imagens sob `src/assets/analises/<slug>/` e Oferta em `ofertas.json`, valida
+  o contrato local, e pergunta se apaga os arquivos de `local/` (padrão não,
+  `.gitkeep` fica). A parte pura fica em `src/lib/criacao-analise.ts`; o I/O em
+  `scripts/criacao-analise.ts` e o wizard em `scripts/selecao.ts`. O script não
+  chama LLM/API, não faz rede, não roda o build e não commita. Documentos:
   `docs/templates/{dossie.json.template,corpo.md.template}` e o README.
 - **Excluir Análise (menu)** — o outro lado do fluxo, no mesmo `pnpm selecao`
   (opção 7). Remove o MDX, a pasta de imagens derivada do `imagem` do frontmatter

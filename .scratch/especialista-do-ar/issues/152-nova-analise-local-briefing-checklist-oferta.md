@@ -16,15 +16,15 @@ O script reconhece links de afiliado do Mercado Livre e da Amazon entre os links
 
 **Skills:** None — ticket de CLI/script e documentação.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `local/` na raiz fora do git, com `local/.gitkeep` versionado e o restante ignorado; caminho explícito continua aceito.
-- [ ] Fluxo linear: links do produto → `local/briefing.md` (links, data e orientação ao agente) → pausa com Enter → validação → checklist de imagens → resumo → confirmação → gravação → pergunta de limpeza com padrão não (só na `local/`; `.gitkeep` fica).
-- [ ] Script sem LLM/API/rede; reconhece links de afiliado ML/Amazon e, sem link reconhecido, pergunta link e loja; `--url`, `--loja` e `--sim` continuam funcionando na pasta explícita pronta.
-- [ ] `dossie.json` novo: `imagens` com `arquivo`, `secao`, `alt`, `legenda?`, `prompt`; abertura obrigatória; `foco` fora do fluxo novo e do MDX gerado; contrato do build continua aceitando `imagemFoco` em Análises antigas.
-- [ ] Checklist uma imagem por vez com nome, seção, descrição e prompt: presente segue; ausente espera arquivo + Enter; `p` pula e remove a figura, o marcador e o import só no corpo; abertura não pode ser pulada; arquivo fora da lista é ignorado.
-- [ ] Validação de figura: `{{imagem:...}}` sozinho na linha e sob o H2 declarado em `secao`; imagem declarada e não usada gera aviso e não é copiada; erros nomeiam arquivo/seção e acontecem antes de qualquer gravação.
-- [ ] `{{oferta}}`: um único marcador entre a primeira e a última seção; ausente vira inserção no ponto médio dos H2 com aviso; mais de um ou fora do meio é erro; no MDX vira a chamada ao componente da Oferta do meio.
-- [ ] Título novo bloqueado quando a terminação normalizada (sem caixa, acentos e pontuação) de 2+ palavras coincide com a de outra Análise publicada, com mensagem que nomeia o conflito; as duas Análises atuais continuam aceitas.
-- [ ] README atualizado com o fluxo completo (passo a passo, `local/`, briefing, `dossie.json`, checklist, `{{oferta}}`, título, limpeza, caminho explícito); testes puros/script cobrindo o fluxo com pasta temporária e wizard simulado; `pnpm build`, `pnpm build:site`, `pnpm lint`, `pnpm typecheck` e a suíte focada verdes; protótipo fora do build.
-- [ ] `Ticket: 152` na última linha do commit.
+- [x] `local/` na raiz fora do git, com `local/.gitkeep` versionado e o restante ignorado; caminho explícito continua aceito.
+- [x] Fluxo linear: links do produto → `local/briefing.md` (links, data e orientação ao agente) → pausa com Enter → validação → checklist de imagens → resumo → confirmação → gravação → pergunta de limpeza com padrão não (só na `local/`; `.gitkeep` fica).
+- [x] Script sem LLM/API/rede; reconhece links de afiliado ML/Amazon e, sem link reconhecido, pergunta link e loja; `--url`, `--loja` e `--sim` continuam funcionando na pasta explícita pronta.
+- [x] `dossie.json` novo: `imagens` com `arquivo`, `secao`, `alt`, `legenda?`, `prompt`; abertura obrigatória; `foco` fora do fluxo novo e do MDX gerado; contrato do build continua aceitando `imagemFoco` em Análises antigas.
+- [x] Checklist uma imagem por vez com nome, seção, descrição e prompt: presente segue; ausente espera arquivo + Enter; `p` pula e remove a figura, o marcador e o import só no corpo; abertura não pode ser pulada; arquivo fora da lista é ignorado.
+- [x] Validação de figura: `{{imagem:...}}` sozinho na linha e sob o H2 declarado em `secao`; imagem declarada e não usada gera aviso e não é copiada; erros nomeiam arquivo/seção e acontecem antes de qualquer gravação.
+- [x] `{{oferta}}`: um único marcador entre a primeira e a última seção; ausente vira inserção no ponto médio dos H2 com aviso; mais de um ou fora do meio é erro; no MDX vira a chamada ao componente da Oferta do meio.
+- [x] Título novo bloqueado quando a terminação normalizada (sem caixa, acentos e pontuação) de 2+ palavras coincide com a de outra Análise publicada, com mensagem que nomeia o conflito; as duas Análises atuais continuam aceitas.
+- [x] README atualizado com o fluxo completo (passo a passo, `local/`, briefing, `dossie.json`, checklist, `{{oferta}}`, título, limpeza, caminho explícito); testes puros/script cobrindo o fluxo com pasta temporária e wizard simulado; `pnpm build`, `pnpm build:site`, `pnpm lint`, `pnpm typecheck` e a suíte focada verdes; protótipo fora do build.
+- [x] `Ticket: 152` na última linha do commit.

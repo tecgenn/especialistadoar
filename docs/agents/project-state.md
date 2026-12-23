@@ -14,8 +14,7 @@ files it touched, the checks it ran and the discussion live in the ticket and in
 
 Em 2026-12-22, a **Fase 17** está aberta com a spec `.scratch/especialista-do-ar/spec-fase17.md`.
 O ticket **#152** (fluxo `local/` com briefing, pausa, checklist de imagens e `{{oferta}}`) está
-`ready-for-agent` e desbloqueado depois de **#151** (`done`); **#153** (guia e templates
-variados) segue `ready-for-agent`, bloqueado por #152. O **ticket de fechamento** da Fase 17
+`done`; **#153** (guia e templates variados) segue `ready-for-agent`, desbloqueado por #152. O **ticket de fechamento** da Fase 17
 (QA final, sincronização de documentação e status da spec) fica pendente para depois de
 #152–#153, previsto como #154; não foi criado nesta rodada.
 O último entregue foi **#151** (`done`) — Cartão de Oferta 2 (mineral com modelo em mono) e
@@ -138,6 +137,7 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **149** (2026-12-22) — Imagem padrão nos cartões da home, hero, Assistente e Cartão de Aparelho: todos os cartões fora de `/analises/` passam à imagem padrão decorativa (`alt=""`, `aria-hidden="true"`), sem `object-position` nem `imagemAlt`/`imagemFoco` da Análise, preservando o quadro de 84 px, o `<picture>` desktop-only do hero e a abertura/`og:image` das Análises; `DESIGN.md` e os testes foram atualizados no mesmo commit.
 - **150** (2026-12-22) — Análise individual na variante B com índice, dados do aparelho e aviso discreto: a página passa à largura de shell com artigo de teto de 74 rem, cabeçalho na largura toda e, no desktop, duas colunas (leitura de 68 ch e lateral sticky de 15 rem com "Neste artigo" a partir dos H2 reais e "Dados do aparelho" da base publicada, oculta abaixo de 900 px), com o aviso de transparência discreto em 0.78 rem `--mudo` sem caixa; a marca do cartão D do índice sobe para 0.8 rem; `DESIGN.md` e os testes foram atualizados no mesmo commit.
 - **151** (2026-12-22) — Cartão de Oferta 2 e Oferta do meio: o cartão comercial da Análise passa à variante mineral de três linhas (modelo em mono 600 com a marca em interface, frase por posição e barra em giz com o selo oficial da loja e o botão `Ver oferta →` em links próprios para a mesma URL), cada Oferta do Aparelho ganha seu par de selo e botão e as duas Análises publicadas passam a ter três cartões (topo, meio pelo componente `OfertaMeio` no MDX e fim), preservando os estados degradados; `DESIGN.md` e os testes foram atualizados no mesmo commit.
+- **152** (2026-12-22) — Nova Análise em `local/` com briefing, pausa, checklist e `{{oferta}}`: `pnpm selecao` → Nova Análise roda em fluxo linear na pasta `local/` (gitignored, exceto `local/.gitkeep`) ou em caminho explícito; grava `briefing.md` com links e data, pausa com Enter para o agente gerar `dossie.json`+`corpo.md`, valida contrato (`imagens` com `arquivo`/`secao`/`alt`/`legenda?`/`prompt`, sem `foco`; abertura obrigatória), checklist de imagens uma por vez (`p` pula só figura do corpo), valida `{{oferta}}` entre primeira e última seção (insere no ponto médio com aviso), bloqueia título com terminação repetida de Análise publicada, grava MDX+imagens+Oferta após confirmação e pergunta limpeza de `local/` (padrão não, `.gitkeep` fica); `--url`/`--loja`/`--sim` continuam no caminho explícito; reconhece links afiliado ML/Amazon; README atualizado com o fluxo completo.
 
 ## Out of ticket
 

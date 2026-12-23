@@ -14,3 +14,7 @@ __pycache__/
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+# Pasta de trabalho local da Nova Análise (só o .gitkeep é versionado)
+local/*
+!local/.gitkeep

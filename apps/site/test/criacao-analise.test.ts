@@ -13,18 +13,27 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   conflitosDeImagens,
   excluirArquivosDaAnalise,
+  garantirPastaTrabalho,
+  gravarBriefing,
   gravarPacote,
   hojeIso,
   lerDossieDaPasta,
+  limparPastaDeTrabalho,
+  listarArquivosDaPasta,
+  temDossieECorpo,
 } from "../scripts/criacao-analise.ts";
 import { validarAnalises } from "../src/lib/analises.ts";
 import {
   type ContextoDossie,
+  conflitoDeTerminacao,
   construirPacote,
   lojaPorUrl,
+  montarBriefing,
   ofertasComNovaOferta,
   pastaDeImagensDaAnalise,
+  reconhecerLinkDeAfiliado,
   resumirPacote,
+  separarLinks,
   validarLink,
 } from "../src/lib/criacao-analise.ts";
 import { type Oferta, validarOfertas } from "../src/lib/ofertas.ts";
@@ -56,11 +65,26 @@ afterEach(() => {
   }
 });
 
+const TITULO =
+  "Marca Modelo 12.000 BTUs: o split que seca o quarto sem barulho";
+const SECAO_FIGURA = "O que o split faz no quarto";
+
+const TITULOS_PUBLICADOS = [
+  {
+    slug: "lg-dual-inverter-ai-voice-9000-analise",
+    titulo: "LG Dual Inverter AI Voice 9.000 BTUs: vale a pena?",
+  },
+  {
+    slug: "samsung-windfree-ai-pro-12000-analise",
+    titulo: "Samsung WindFree AI Pro 12.000 BTUs: vale a pena?",
+  },
+];
+
 function dossie(sobrescrever: Record<string, unknown> = {}) {
   return {
     aparelhoId: APARELHO,
     slug: "marca-modelo-12000-analise",
-    titulo: "Marca Modelo 12.000 BTUs: vale a pena?",
+    titulo: TITULO,
     descricao: "Análise do modelo com os dados do INMETRO e as ressalvas.",
     data: "2026-12-09",
     imagem: "abertura.webp",
@@ -68,15 +92,17 @@ function dossie(sobrescrever: Record<string, unknown> = {}) {
     imagens: [
       {
         arquivo: "abertura.webp",
+        secao: "Abertura",
         alt: "Unidade interna branca do split, vista de frente",
         legenda: "O modelo de 12.000 BTU/h visto de frente.",
-        foco: "50% 60%",
-        abertura: true,
+        prompt: "Foto frontal da unidade interna branca do split, fundo claro.",
       },
       {
         arquivo: "fluxo-de-ar.webp",
+        secao: SECAO_FIGURA,
         alt: "Saídas de ar do painel do split",
         legenda: "O ar sai por microfuros do painel.",
+        prompt: "Close no painel do split com setas indicando o fluxo de ar.",
       },
     ],
     ...sobrescrever,
@@ -85,11 +111,13 @@ function dossie(sobrescrever: Record<string, unknown> = {}) {
 
 function corpoDeFixture(): string {
   return [
-    "## Vale a pena o modelo de 12.000 BTUs?",
+    `## ${SECAO_FIGURA}`,
     "",
     "Vale para quem tem 220 V no ponto e quer um split de ciclo frio.",
     "",
     "{{imagem:fluxo-de-ar.webp}}",
+    "",
+    "{{oferta}}",
     "",
     "O ar espalhado pelo painel é o diferencial do modelo.",
     "",
@@ -126,6 +154,7 @@ function contexto(
       },
     ],
     slugsExistentes: [],
+    titulosExistentes: TITULOS_PUBLICADOS,
     aparelhosComAnalise: new Set(),
     aparelhosComOferta: new Set(),
     ...resto,
@@ -177,13 +206,15 @@ describe("construirPacote", () => {
     expect(pacote.frontmatter).toEqual({
       aparelhoId: APARELHO,
       slug: "marca-modelo-12000-analise",
-      titulo: "Marca Modelo 12.000 BTUs: vale a pena?",
+      titulo: TITULO,
       descricao: "Análise do modelo com os dados do INMETRO e as ressalvas.",
       data: "2026-12-09",
       imagem: "assets/analises/marca-modelo-12000-analise/abertura.webp",
       imagemAlt: "Unidade interna branca do split, vista de frente",
-      imagemFoco: "50% 60%",
     });
+    expect(pacote.frontmatter.imagemFoco).toBeUndefined();
+    expect(pacote.mdx).not.toContain("imagemFoco:");
+    expect(pacote.mdx).not.toContain("foco:");
     expect(pacote.oferta).toEqual({
       aparelhoId: APARELHO,
       loja: "Amazon",
@@ -215,7 +246,13 @@ describe("construirPacote", () => {
     expect(pacote.mdx).toContain("<figcaption>");
     expect(pacote.mdx).toContain("O ar sai por microfuros do painel.");
     expect(pacote.mdx).toContain("## O que os dados oficiais mostram");
+    expect(pacote.mdx).toContain(
+      'import OfertaMeio from "../../components/OfertaMeio.astro";',
+    );
+    expect(pacote.mdx).toContain(`<OfertaMeio aparelhoId="${APARELHO}" />`);
     expect(pacote.mdx).not.toContain("{{imagem:");
+    expect(pacote.mdx).not.toContain("{{oferta}}");
+    expect(pacote.avisos).toEqual([]);
   });
 
   it("aceita imagem em imagens/ e achata o nome no destino", () => {
@@ -224,11 +261,15 @@ describe("construirPacote", () => {
         imagens: [
           {
             arquivo: "abertura.webp",
+            secao: "Abertura",
             alt: "Unidade interna branca do split, vista de frente",
+            prompt: "Foto frontal do split.",
           },
           {
             arquivo: "imagens/fluxo-de-ar.webp",
+            secao: SECAO_FIGURA,
             alt: "Saídas de ar do painel do split",
+            prompt: "Close no painel com o fluxo de ar.",
           },
         ],
       }),
@@ -358,10 +399,17 @@ describe("construirPacote", () => {
         dossie({
           imagem: "abertura.png",
           imagens: [
-            { arquivo: "abertura.png", alt: "Unidade interna branca" },
+            {
+              arquivo: "abertura.png",
+              secao: "Abertura",
+              alt: "Unidade interna branca",
+              prompt: "Foto frontal.",
+            },
             {
               arquivo: "fluxo-de-ar.webp",
+              secao: SECAO_FIGURA,
               alt: "Saídas de ar do painel do split",
+              prompt: "Close no painel.",
             },
           ],
         }),
@@ -373,7 +421,7 @@ describe("construirPacote", () => {
     expect(() =>
       construirPacote(
         dossie(),
-        "Texto.\n\n{{imagem:nao-declarada.webp}}\n",
+        `## ${SECAO_FIGURA}\n\nTexto.\n\n{{imagem:nao-declarada.webp}}\n\n{{oferta}}\n\n## Fim\n\nFim.\n`,
         link,
         contexto(),
       ),
@@ -384,7 +432,7 @@ describe("construirPacote", () => {
     expect(() =>
       construirPacote(
         dossie(),
-        "Texto com {{imagem:fluxo-de-ar.webp}} no meio.\n",
+        `## ${SECAO_FIGURA}\n\nTexto com {{imagem:fluxo-de-ar.webp}} no meio.\n\n{{oferta}}\n\n## Fim\n\nFim.\n`,
         link,
         contexto(),
       ),
@@ -392,7 +440,7 @@ describe("construirPacote", () => {
     expect(() =>
       construirPacote(
         dossie(),
-        "Texto.\n\n{{imagem:abertura.webp}}\n",
+        `## ${SECAO_FIGURA}\n\n{{imagem:abertura.webp}}\n\n{{oferta}}\n\n## Fim\n\nFim.\n`,
         link,
         contexto(),
       ),
@@ -404,11 +452,15 @@ describe("construirPacote", () => {
           imagens: [
             {
               arquivo: "abertura.webp",
+              secao: "Abertura",
               alt: "Unidade interna branca do split, vista de frente",
+              prompt: "Foto frontal.",
             },
             {
               arquivo: "fluxo-de-ar.webp",
+              secao: SECAO_FIGURA,
               alt: "Saídas de ar do painel do split",
+              prompt: "Close no painel.",
             },
           ],
         }),
@@ -431,6 +483,258 @@ describe("construirPacote", () => {
         contexto(),
       ),
     ).toThrow(/não bate com o `alt`/);
+  });
+
+  it("exige secao e prompt nas imagens, abertura obrigatória e recusa foco", () => {
+    const abertura = {
+      arquivo: "abertura.webp",
+      secao: "Abertura",
+      alt: "Unidade interna branca do split, vista de frente",
+      prompt: "Foto frontal.",
+    };
+    expect(() =>
+      construirPacote(
+        dossie({
+          imagens: [
+            { arquivo: "abertura.webp", alt: abertura.alt, prompt: "x" },
+          ],
+        }),
+        corpoDeFixture(),
+        link,
+        contexto(),
+      ),
+    ).toThrow(/`secao` é obrigatória/);
+    expect(() =>
+      construirPacote(
+        dossie({
+          imagens: [
+            { arquivo: "abertura.webp", secao: "Abertura", alt: abertura.alt },
+          ],
+        }),
+        corpoDeFixture(),
+        link,
+        contexto(),
+      ),
+    ).toThrow(/`prompt` é obrigatório/);
+    expect(() =>
+      construirPacote(
+        dossie({
+          imagens: [{ ...abertura, foco: "50% 60%" }],
+        }),
+        corpoDeFixture(),
+        link,
+        contexto(),
+      ),
+    ).toThrow(/`foco` não faz parte do fluxo novo/);
+    expect(() =>
+      construirPacote(
+        dossie({
+          imagem: "nao-declarada.webp",
+        }),
+        corpoDeFixture(),
+        link,
+        contexto({
+          arquivos: ["abertura.webp", "nao-declarada.webp", "fluxo-de-ar.webp"],
+        }),
+      ),
+    ).toThrow(/também precisa aparecer em `imagens`/);
+    expect(() =>
+      construirPacote(
+        dossie({
+          imagens: [
+            { ...abertura, secao: SECAO_FIGURA },
+            {
+              arquivo: "fluxo-de-ar.webp",
+              secao: SECAO_FIGURA,
+              alt: "Saídas de ar do painel do split",
+              prompt: "Close no painel.",
+            },
+          ],
+        }),
+        corpoDeFixture(),
+        link,
+        contexto(),
+      ),
+    ).toThrow(/precisa ter `secao` "Abertura"/);
+  });
+
+  it("valida placeholder sob o H2 declarado e avisa imagem declarada sem uso", () => {
+    const errado = corpoDeFixture().replace(
+      `## ${SECAO_FIGURA}`,
+      "## Outra seção qualquer",
+    );
+    expect(() => construirPacote(dossie(), errado, link, contexto())).toThrow(
+      /fluxo-de-ar\.webp.*"O que o split faz no quarto".*"Outra seção qualquer"/,
+    );
+    expect(() =>
+      construirPacote(
+        dossie(),
+        `Texto antes do H2.\n\n{{imagem:fluxo-de-ar.webp}}\n\n## Seção A\n\nTexto A.\n\n{{oferta}}\n\n## Seção B\n\nFim.\n`,
+        link,
+        contexto(),
+      ),
+    ).toThrow(/fora de uma seção H2/);
+
+    const pacote = construirPacote(
+      dossie({
+        imagens: [
+          ...dossie().imagens,
+          {
+            arquivo: "nao-usada.webp",
+            secao: SECAO_FIGURA,
+            alt: "Imagem que não entra no corpo",
+            prompt: "Foto de detalhe.",
+          },
+        ],
+      }),
+      corpoDeFixture(),
+      link,
+      contexto({
+        arquivos: [
+          "abertura.webp",
+          "fluxo-de-ar.webp",
+          "nao-usada.webp",
+          "extra-ignorado.webp",
+        ],
+      }),
+    );
+    expect(pacote.avisos.join("\n")).toContain("nao-usada.webp");
+    expect(pacote.avisos.join("\n")).toContain("não será copiada");
+    expect(pacote.copias.map((copia) => copia.destino)).toEqual([
+      "abertura.webp",
+      "fluxo-de-ar.webp",
+    ]);
+    expect(pacote.mdx).not.toContain("nao-usada.webp");
+    expect(pacote.mdx).not.toContain("extra-ignorado.webp");
+  });
+
+  it("valida o marcador {{oferta}} e insere no ponto médio quando falta", () => {
+    const semMarcador = corpoDeFixture().replace("\n\n{{oferta}}\n", "\n");
+    const pacote = construirPacote(dossie(), semMarcador, link, contexto());
+    expect(pacote.avisos.join("\n")).toMatch(
+      /faltava o marcador \{\{oferta\}\}/,
+    );
+    expect(pacote.avisos.join("\n")).toContain("ponto médio");
+    const chamada = `<OfertaMeio aparelhoId="${APARELHO}" />`;
+    expect(pacote.mdx).toContain(chamada);
+    expect(pacote.mdx.indexOf(chamada)).toBeLessThan(
+      pacote.mdx.indexOf("## O que os dados oficiais mostram"),
+    );
+
+    expect(() =>
+      construirPacote(
+        dossie(),
+        `{{oferta}}\n\n## Seção A\n\nTexto A.\n\n## Seção B\n\nTexto B.\n`,
+        link,
+        contexto(),
+      ),
+    ).toThrow(/entre a primeira e a última seção/);
+    expect(() =>
+      construirPacote(
+        dossie(),
+        `## Seção A\n\nTexto A.\n\n## Seção B\n\nTexto B.\n\n{{oferta}}\n`,
+        link,
+        contexto(),
+      ),
+    ).toThrow(/entre a primeira e a última seção/);
+    const dois = corpoDeFixture().replace(
+      "\n\n{{oferta}}\n",
+      "\n\n{{oferta}}\n\n{{oferta}}\n",
+    );
+    expect(() => construirPacote(dossie(), dois, link, contexto())).toThrow(
+      /uma única vez/,
+    );
+    expect(() =>
+      construirPacote(
+        dossie(),
+        `## ${SECAO_FIGURA}\n\nTexto {{oferta}} aqui.\n\n## Fim\n\nFim.\n`,
+        link,
+        contexto(),
+      ),
+    ).toThrow(/sozinho na linha/);
+    expect(() =>
+      construirPacote(dossie(), "## Seção única\n\nTexto.\n", link, contexto()),
+    ).toThrow(/menos de dois H2/);
+  });
+
+  it("pula figura do corpo com p sem copiar, importar nem quebrar a oferta", () => {
+    const pacote = construirPacote(
+      dossie(),
+      corpoDeFixture(),
+      link,
+      contexto(),
+      { pular: new Set(["fluxo-de-ar.webp"]) },
+    );
+    expect(pacote.copias).toEqual([
+      { origem: "abertura.webp", destino: "abertura.webp" },
+    ]);
+    expect(pacote.figurasNoCorpo).toBe(0);
+    expect(pacote.mdx).not.toContain("fluxo-de-ar.webp");
+    expect(pacote.mdx).not.toContain("{{imagem:");
+    expect(pacote.mdx).toContain(`<OfertaMeio aparelhoId="${APARELHO}" />`);
+    expect(pacote.avisos).toEqual([]);
+    expect(() =>
+      construirPacote(dossie(), corpoDeFixture(), link, contexto(), {
+        pular: new Set(["abertura.webp"]),
+      }),
+    ).toThrow(/abertura.*não pode ser pulada/);
+  });
+
+  it("bloqueia título com terminação repetida e nomeia a Análise em conflito", () => {
+    expect(() =>
+      construirPacote(
+        dossie({ titulo: "Outro Split 9.000 BTUs: Vale a Pena!" }),
+        corpoDeFixture(),
+        link,
+        contexto(),
+      ),
+    ).toThrow(/LG Dual Inverter AI Voice 9\.000 BTUs: vale a pena\?/);
+    expect(() =>
+      construirPacote(
+        dossie({ titulo: "Marca X: VALE A PENA" }),
+        corpoDeFixture(),
+        link,
+        contexto(),
+      ),
+    ).toThrow(/vale a pena/);
+    expect(() =>
+      construirPacote(
+        dossie({ titulo: "Marca X: silêncio no quarto" }),
+        corpoDeFixture(),
+        link,
+        contexto(),
+      ),
+    ).not.toThrow();
+    expect(() =>
+      construirPacote(
+        dossie({ titulo: "Marca X: com pena" }),
+        corpoDeFixture(),
+        link,
+        contexto(),
+      ),
+    ).not.toThrow();
+    expect(
+      conflitoDeTerminacao("Outro: vale a pena", TITULOS_PUBLICADOS),
+    ).toMatchObject({
+      sufixo: "vale a pena",
+      existente: { slug: "lg-dual-inverter-ai-voice-9000-analise" },
+    });
+    expect(
+      conflitoDeTerminacao("Outro: silêncio no quarto", TITULOS_PUBLICADOS),
+    ).toBeUndefined();
+  });
+
+  it("mantém o contrato do build aceitando imagemFoco em Análise antiga", () => {
+    const pacote = construirPacote(
+      dossie(),
+      corpoDeFixture(),
+      link,
+      contexto(),
+    );
+    expect(pacote.frontmatter.imagemFoco).toBeUndefined();
+    expect(() =>
+      validarAnalises([{ ...pacote.frontmatter, imagemFoco: "50% 60%" }]),
+    ).not.toThrow();
   });
 });
 
@@ -653,5 +957,90 @@ describe("resumo e utilitários", () => {
 
   it("formata a data de hoje em YYYY-MM-DD", () => {
     expect(hojeIso(new Date(2026, 11, 9))).toBe("2026-12-09");
+  });
+});
+
+describe("briefing e pasta de trabalho (ticket 152)", () => {
+  it("separa links por vírgula, ponto e vírgula, espaço e quebra de linha", () => {
+    expect(
+      separarLinks(
+        "https://a.com/1, https://b.com/2;\nhttps://c.com/3  https://d.com/4",
+      ),
+    ).toEqual([
+      "https://a.com/1",
+      "https://b.com/2",
+      "https://c.com/3",
+      "https://d.com/4",
+    ]);
+    expect(separarLinks("  \n ")).toEqual([]);
+  });
+
+  it("reconhece o primeiro link de afiliado válido entre os informados", () => {
+    expect(
+      reconhecerLinkDeAfiliado([
+        "https://loja-qualquer.com.br/p",
+        "https://meli.la/1xcRzDb",
+      ]),
+    ).toEqual({ url: "https://meli.la/1xcRzDb", loja: "Mercado Livre" });
+    expect(reconhecerLinkDeAfiliado(["https://amzn.to/45abcde"])).toEqual({
+      url: "https://amzn.to/45abcde",
+      loja: "Amazon",
+    });
+    expect(
+      reconhecerLinkDeAfiliado(["https://loja-qualquer.com.br/p"]),
+    ).toBeUndefined();
+    expect(reconhecerLinkDeAfiliado([])).toBeUndefined();
+    // Link que se diz Mercado Livre mas aponta para outro host é ignorado.
+    expect(
+      reconhecerLinkDeAfiliado(["http://meli.la/1xcRzDb"]),
+    ).toBeUndefined();
+  });
+
+  it("monta o briefing com links, data, instruções e sem conteúdo do agente", () => {
+    const briefing = montarBriefing({
+      links: ["https://loja.com/p", "https://meli.la/1xcRzDb"],
+      data: "2026-12-10",
+      pasta: "/tmp/pasta-de-trabalho",
+    });
+    expect(briefing).toContain("2026-12-10");
+    expect(briefing).toContain("- https://loja.com/p");
+    expect(briefing).toContain("- https://meli.la/1xcRzDb");
+    expect(briefing).toContain("pnpm aparelho:buscar");
+    expect(briefing).toContain("dossie.json");
+    expect(briefing).toContain("corpo.md");
+    expect(briefing).toContain("{{oferta}}");
+    expect(briefing).toContain("{{imagem:arquivo.webp}}");
+    expect(briefing).toContain('"Abertura"');
+    expect(briefing).toContain("/tmp/pasta-de-trabalho");
+  });
+
+  it("cria a pasta de trabalho, detecta o par dossiê/corpo e limpa preservando o .gitkeep", () => {
+    const base = temporario();
+    const pasta = join(base, "nova-pasta", "aninhada");
+    expect(temDossieECorpo(pasta)).toBe(false);
+    garantirPastaTrabalho(pasta, { gitkeep: true });
+    expect(existsSync(join(pasta, ".gitkeep"))).toBe(true);
+    expect(temDossieECorpo(pasta)).toBe(false);
+
+    writeFileSync(join(pasta, "dossie.json"), "{}");
+    writeFileSync(join(pasta, "corpo.md"), "## Seção\n");
+    expect(temDossieECorpo(pasta)).toBe(true);
+
+    gravarBriefing(pasta, "# briefing\n");
+    expect(readFileSync(join(pasta, "briefing.md"), "utf8")).toBe(
+      "# briefing\n",
+    );
+    expect(listarArquivosDaPasta(pasta)).toEqual([
+      ".gitkeep",
+      "briefing.md",
+      "corpo.md",
+      "dossie.json",
+    ]);
+
+    const removidos = limparPastaDeTrabalho(pasta);
+    expect(removidos).toEqual(["briefing.md", "corpo.md", "dossie.json"]);
+    expect(existsSync(join(pasta, ".gitkeep"))).toBe(true);
+    expect(listarArquivosDaPasta(pasta)).toEqual([".gitkeep"]);
+    expect(limparPastaDeTrabalho(join(base, "nao-existe"))).toEqual([]);
   });
 });

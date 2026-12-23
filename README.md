@@ -143,50 +143,80 @@ veja [Criar uma Análise a partir de um dossiê](#criar-uma-análise-a-partir-de
 
 ## Criar uma Análise a partir de um dossiê
 
-O `pnpm selecao` → **Nova Análise** monta o pacote de publicação a partir de uma
-**pasta de dossiê**: `dossie.json`, `corpo.md` e as imagens `.webp`. A prosa é
-escrita fora do script (pelo responsável, a partir dos dados oficiais); o script
-não chama LLM nem API e não inventa texto, preço, dado ou imagem. Ele só valida,
-copia e monta.
+O `pnpm selecao` → **Nova Análise** monta o pacote de publicação a partir de
+`local/` na raiz do repositório (ou de uma pasta explícita). O fluxo é linear:
 
-A pasta é um **insumo de trabalho**: pode ficar em qualquer lugar, não precisa
-estar no repositório e **não é publicada**. O que é versionado é o MDX, as
-imagens escolhidas em `src/assets/analises/<slug>/` e a Oferta em `ofertas.json`.
-Os modelos completos estão em [`docs/templates/dossie.json.template`](docs/templates/dossie.json.template)
-e [`docs/templates/corpo.md.template`](docs/templates/corpo.md.template).
+1. Garante a pasta de trabalho; se `dossie.json` + `corpo.md` já existem, pula
+   o briefing.
+2. Pergunta os **links do produto** (um ou mais, separados por vírgula, ponto e
+   vírgula, espaço ou quebra de linha; inclua o link de afiliado) e grava
+   `local/briefing.md` com links, data e orientação para o agente.
+3. **Pausa com Enter** enquanto você pede ao agente no chat para gerar
+   `local/dossie.json` e `local/corpo.md`. O script **não chama LLM nem API**,
+   não faz rede e não inventa texto, preço, dado ou imagem.
+4. Valida o contrato e as novas regras: `imagens` com `arquivo`, `secao`, `alt`,
+   `legenda?` e `prompt` (sem `foco` no fluxo novo); cada `{{imagem:...}}`
+   sozinho na linha e sob o H2 declarado em `secao`; imagem declarada sem uso
+   gera aviso e não é copiada.
+5. Mostra a **checklist de imagens** uma por vez (nome, seção, descrição,
+   prompt): presente segue, ausente espera o arquivo + Enter, `p` pula só a
+   figura do corpo (a abertura é obrigatória e não pode ser pulada).
+6. Valida `{{oferta}}` no `corpo.md`: exatamente um, entre a primeira e a
+   última seção; se faltar, insere no ponto médio dos H2 com aviso; mais de um
+   ou fora do meio é erro. No MDX o marcador vira a chamada ao componente da
+   Oferta do meio.
+7. Bloqueia título novo cuja terminação normalizada de 2+ palavras coincida
+   com a de outra Análise publicada (nomeia o conflito).
+8. Mostra o resumo, pede confirmação explícita e grava MDX + imagens + Oferta.
+9. Pergunta se pode apagar os arquivos de `local/` — padrão **não**, só para a
+   pasta padrão, preservando o `.gitkeep`.
+
+A pasta de trabalho padrão é `local/` (fora do git; só `local/.gitkeep` é
+versionado). Caminho explícito continua aceito:
+
+```bash
+pnpm build                # a base servida precisa estar atualizada (aparelhoId)
+pnpm selecao              # menu → "Nova Análise" (usa local/)
+# ou, por argumento:
+pnpm selecao nova-analise ~/dossies/springer-12000 --url https://… [--loja "Amazon"] [--sim]
+```
+
+Com `--sim` o wizard não pergunta nada: exige pasta pronta com dossie+corpo+imagens,
+valida e grava. Sem link de afiliado reconhecido entre os links, o script pergunta
+link e loja como antes. `--url` e `--loja` continuam funcionando no caminho
+explícito.
+
+`local/` na raiz do repositório:
 
 ```
-springer-12000/            # a pasta de trabalho (fora do repositório, de preferência)
-├── dossie.json            # metadados + lista de imagens
-├── corpo.md               # a prosa, com os placeholders {{imagem:arquivo.webp}}
-├── abertura.webp
-└── fluxo-de-ar.webp       # ou imagens/fluxo-de-ar.webp
+local/                    # pasta de trabalho padrão (fora do git)
+├── .gitkeep              # versionado; nunca apagado
+├── briefing.md           # gravado pelo script (links, data, orientação)
+├── dossie.json           # gerado pelo agente após o briefing
+├── corpo.md              # gerado pelo agente após o briefing
+├── abertura.webp         # imagem de abertura
+└── fluxo-de-ar.webp      # ou imagens/fluxo-de-ar.webp
 ```
 
 **`dossie.json`** — `aparelhoId` (`ap-<12 hex>`), `slug`, `titulo`, `descricao`,
 `data` (YYYY-MM-DD), `imagem` (a abertura) e `imagemAlt`, mais `imagens`: a lista
-de `{ arquivo, alt, foco?, legenda?, abertura? }`. Só os arquivos listados em
-`imagens` são copiados, e a abertura precisa estar na lista com o mesmo `alt` de
-`imagemAlt`. `foco` ("50% 60%") vale só na abertura. As imagens precisam ser
-WebP; o script copia os bytes, sem recomprimir.
+de `{ arquivo, secao, alt, legenda?, prompt }`. Para a abertura, `secao` é
+`"Abertura"` e o `arquivo` deve coincidir com `imagem`. Só os arquivos listados
+em `imagens` são copiados. `foco` não faz parte do fluxo novo nem do MDX gerado;
+o contrato do build ainda aceita `imagemFoco` em Análises antigas.
 
 **`corpo.md`** — a prosa da Análise. A **abertura é inserida pelo script no
 topo**; as outras figuras entram pelo placeholder `{{imagem:fluxo-de-ar.webp}}`,
-numa linha sozinha. O placeholder com arquivo não declarado, inline no meio do
-parágrafo ou apontando a abertura é recusado antes de qualquer escrita.
-
-```bash
-pnpm build                # a base servida precisa estar atualizada (aparelhoId)
-pnpm selecao              # menu → "Nova Análise"
-# ou, por argumento:
-pnpm selecao nova-analise ~/dossies/springer-12000 --url https://… [--loja "Amazon"]
-```
+numa linha sozinha e sob o H2 declarado em `secao`. Exatamente um marcador
+`{{oferta}}` fica entre a primeira e a última seção. O placeholder com arquivo
+não declarado, inline no meio do parágrafo, apontando a abertura, ou fora de uma
+seção H2 é recusado antes de qualquer escrita.
 
 O wizard mostra o **Aparelho detectado** (marca, modelo, capacidade) e pergunta
-— ou confirma — a pasta, o **link de afiliado**, a **loja** (Mercado Livre ou
-Amazon: reconhecida pela URL; se não der, pergunta em vez de adivinhar) e a
-**data** (padrão hoje), mais os campos que faltarem no `dossie.json`, um a um.
-Depois valida tudo **antes de escrever**: Aparelho na base, `slug` único, nenhuma
+— ou confirma — o **link de afiliado**, a **loja** (Mercado Livre ou Amazon:
+reconhecida pela URL; se não der, pergunta em vez de adivinhar) e a **data**
+(padrão hoje), mais os campos que faltarem no `dossie.json`, um a um. Depois
+valida tudo **antes de escrever**: Aparelho na base, `slug` único, nenhuma
 Análise nem Oferta anterior para o mesmo `aparelhoId`, `corpo.md` e todas as
 imagens presentes, link https das duas lojas e os campos obrigatórios do
 frontmatter. Em erro, nada é gravado e a mensagem nomeia o campo ou arquivo e o
@@ -198,7 +228,7 @@ uma confirmação explícita:
 
 - cria `src/content/analises/<slug>.mdx`, com frontmatter, imports do
   `astro:assets`, a figura de abertura e o corpo com os placeholders trocados
-  por figuras;
+  por figuras, e a importação e chamada do `OfertaMeio`;
 - copia as imagens para `src/assets/analises/<slug>/` (sem sobrescrever arquivo
   existente sem confirmação);
 - acrescenta a Oferta `{ aparelhoId, loja, url }` ao fim do `ofertas.json`, sem
