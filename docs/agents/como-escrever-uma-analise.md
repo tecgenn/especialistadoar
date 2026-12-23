@@ -13,8 +13,21 @@ O ciclo é aditivo: uma Análise nunca é apagada. Se o Aparelho sair da tabela,
 ## Onde fica
 
 - Arquivo: `apps/site/src/content/analises/<slug>.mdx` (um MDX por Análise)
-- Template da página: `apps/site/src/pages/analises/[slug].astro` — já monta banner de transparência, CTAs de oferta/ficha/Assistente, seção de dados oficiais e JSON-LD
+- Template da página: `apps/site/src/pages/analises/[slug].astro` — já monta banner de transparência, cartões do topo e do fim, CTA do Assistente, seção de dados oficiais e JSON-LD
 - Validador de contrato: `apps/site/src/lib/analises.ts` (`validarAnalises`, `montarAnalises`)
+- Modelos de dossiê e corpo: `docs/templates/dossie.json.template` e `docs/templates/corpo.md.template`
+
+## Fluxo de criação (`local/` + `pnpm selecao`)
+
+O caminho recomendado é o **Nova Análise** do `pnpm selecao`, que roda em `local/` na raiz do repositório (fora do git, exceto `local/.gitkeep`) ou numa pasta explícita:
+
+1. O script pergunta os links do produto e grava `local/briefing.md` com links, data e orientação ao agente.
+2. O agente (humano ou IA) lê o briefing e gera `local/dossie.json` e `local/corpo.md` seguindo este guia e os dois templates.
+3. O script valida o contrato antes de gravar: `imagens` com `arquivo`, `secao`, `alt`, `legenda?` e `prompt`; abertura em `secao: "Abertura"`; cada `{{imagem:arquivo.webp}}` sozinho na linha e sob o H2 declarado em `secao`; exatamente um `{{oferta}}` entre a primeira e a última seção; título com terminação própria (regra abaixo).
+4. Roda a checklist de imagens uma por vez: presente segue; ausente espera o arquivo + Enter; `p` pula só a figura do corpo (a abertura não pode ser pulada).
+5. Mostra o resumo, confirma, grava MDX + imagens + Oferta em `ofertas.json`, valida o contrato local e pergunta se apaga os arquivos de `local/` (padrão **não**).
+
+O script **não chama LLM nem API**, não faz rede e não inventa texto, preço, dado ou imagem: ele valida, copia e monta o que o agente escreveu. A gravação só acontece depois da confirmação.
 
 ## Frontmatter (obrigatório)
 
@@ -35,24 +48,70 @@ Regras:
 - `slug`: vira a URL `/analises/<slug>/`. Deve ser único, sem `/`.
 - `data`: `YYYY-MM-DD`. Ordena as análises da mais recente para a mais antiga.
 - `imagem`: caminho relativo a `src/assets`. Opcional; se houver, `imagemAlt` é obrigatório.
-- Não repita Oferta nem CTA no corpo do MDX: o template já monta todos os cartões comerciais (topo, Assistente após o corpo, fim).
+- O script grava `imagem` e `imagemAlt` a partir da abertura declarada em `imagens`. O MDX não traz campo de foco de imagem: `foco` não faz parte do fluxo novo de criação e é recusado no `dossie.json`.
 
 ## Imagens
 
-- Guardar em `src/assets/analises/<slug>/`
-- Usar o componente `Image` do Astro (`astro:assets`) com `alt`, `widths={[480, 720, 1080, 1440]}`, `sizes="(min-width: 68rem) 60rem, 100vw"`.
-- Cada figura deve ter `<figcaption>` descritivo.
-- Classe CSS da figura: `analise-figura`.
+- No dossiê (`local/` ou pasta explícita), cada imagem é `.webp` e entra em `imagens` no `dossie.json` com `arquivo`, `secao`, `alt`, `legenda?` e `prompt`. A abertura usa `secao: "Abertura"` e o mesmo `arquivo` de `imagem`; o `alt` da abertura é igual ao `imagemAlt`.
+- Só os arquivos listados em `imagens` são copiados para `src/assets/analises/<slug>/`; imagem declarada e não usada no corpo gera aviso e não é copiada. Arquivo fora da lista é ignorado.
+- A abertura **não** entra no `corpo.md`: o script a coloca no topo do artigo.
+- As outras figuras entram no `corpo.md` pelo placeholder `{{imagem:arquivo.webp}}`, numa linha sozinha, sob o H2 cujo texto está em `secao`. O placeholder inline no meio do parágrafo, apontando a abertura, fora de uma seção H2 ou em seção diferente da declarada é recusado.
+- No MDX gerado, cada figura vira `<figure class="analise-figura">` com o componente `Image` do Astro (`astro:assets`), `widths={[480, 720, 1080, 1440]}`, `sizes="(min-width: 68rem) 60rem, 100vw"`, `loading="eager"` na abertura e `lazy` nas demais, e `<figcaption>` quando houver `legenda`.
+- A checklist do wizard mostra nome, seção, descrição e prompt, uma imagem por vez.
+
+## Títulos
+
+O título é o H1 da Análise e também a chave social. Ele deve ter personalidade, estar ligado ao aparelho (marca, modelo, capacidade ou um traço real do produto) e não usar fórmula pronta.
+
+- **Saia da fórmula "vale a pena?":** não use "Vale a pena?" nem uma pergunta pronta como título nem como H2 de abertura. A pergunta pode ser respondida no lead, com palavras próprias, sem virar molde.
+- **Exemplos de títulos variados** (troque pelos dados reais do Aparelho):
+  - `Marca Modelo 9.000 BTUs: ar para o quarto pequeno com 220 V`
+  - `Marca Modelo 12.000 BTUs: o IDRS alto explicado em três números`
+  - `Marca Modelo 24.000 BTUs: capacidade de sala grande sem vento direto no sofá`
+  - `Marca Modelo 18.000 BTUs: o split que seca o quarto sem barulho`
+- **Regra de terminação repetida:** o script bloqueia um título novo cuja terminação normalizada (sem caixa, acentos nem pontuação) de **2 ou mais palavras** coincida com a de outra Análise publicada, nomeando a Análise em conflito. As duas Análises já publicadas mantêm os títulos atuais; a regra vale para título novo. Por isso, não termine um título novo com "vale a pena" — dê a ele uma terminação própria.
+- O slug acompanha o título sem a fórmula: minúsculas, números e hífens simples (ex.: `marca-modelo-12000-analise`).
+
+## Estrutura do corpo: núcleo fixo + 3 a 6 seções variáveis
+
+Toda Análise tem um **núcleo fixo** (o que o leitor sempre encontra) e **3 a 6 seções variáveis** escolhidas conforme o aparelho e o que a decisão de compra pede. Não copie a sequência de H2 de outra Análise publicada: cada aparelho tem seu próprio ângulo e suas próprias seções.
+
+### Núcleo fixo
+
+1. **Resposta direta no lead** — o primeiro H2 responde à pergunta de compra em linguagem direta: para quem faz sentido, para quem não faz e quais condições pesam (tensão, ciclo, capacidade, consumo). Sem a fórmula "vale a pena?" no título nem no H2.
+2. **O que os dados oficiais mostram** — os números do INMETRO: consumo anual, IDRS, Classe, Registro, código do modelo e divergências relevantes entre loja e registro (fase, tensão, capacidade). Dado oficial, alegação de fabricante e estimativa editorial ficam separados.
+3. **Veredito** — para quem faz sentido, para quem não faz e o próximo passo (ficha técnica e recorte de capacidade).
+4. **Fontes** — página oficial consultada com data, Registro INMETRO e Versão da tabela.
+
+### Seções variáveis (3 a 6)
+
+Escolha de 3 a 6 entre os temas que realmente pesam para aquele aparelho, na ordem que a leitura pede. Exemplos de temas (não é uma lista fixa nem obrigatória, e a ordem muda de Análise para Análise):
+
+- o recurso que define o produto (fluxo de ar, filtro, modo de energia, tecnologia do compressor);
+- consumo e energia com conta aberta (kWh × tarifa, consumo por 1.000 BTU/h);
+- conectividade e automação, com ressalvas de conta e compatibilidade;
+- durabilidade, proteção e qualidade do ar;
+- pontos de atenção antes de comprar;
+- perguntas rápidas (FAQ) com respostas diretas.
+
+Escreva uma seção por ideia que pesa na decisão, com figura e legenda quando houver imagem. Não repita a sequência de H2 de outra Análise: se uma Análise já segue "WindFree → conectividade → durabilidade", a próxima pode seguir "dados oficiais → consumo → instalação 220 V → pontos de atenção", por exemplo.
+
+### Marcador da Oferta do meio (`{{oferta}}`)
+
+- No `corpo.md`, exatamente **um** marcador `{{oferta}}`, sozinho na linha, entre a primeira e a última seção (pelo menos um H2 antes e um depois). Ele fica no meio do corpo.
+- Se faltar, o script insere no ponto médio dos H2 com aviso; mais de um marcador ou fora do meio é erro.
+- No MDX, o marcador vira a chamada `<OfertaMeio aparelhoId="..." />`. Não escreva cartões de Oferta nem CTA à mão no corpo.
 
 ## O que o template já monta (não repita no MDX)
 
 - Banner de transparência (links de afiliado / aviso de comissão)
-- CTA 1 (topo): Oferta quando houver, senão ficha técnica, senão tabela
-- CTA 2 (após o corpo): Assistente ("Calcular os BTUs do meu ambiente")
-- CTA 3 (fim): Oferta ("Onde comprar") quando houver
-- CTA 4 (fim): ficha técnica + links da tabela por capacidade
+- Cartão do topo: Oferta quando houver, senão ficha técnica, senão tabela
+- CTA do Assistente ("Calcular os BTUs do meu ambiente"), logo depois do corpo
 - Seção "Dados oficiais do INMETRO" (quando o Aparelho está na base)
+- Cartão do fim: Oferta ("Onde comprar") quando houver, mais "Continue a pesquisa" (ficha técnica e links da tabela por capacidade)
 - JSON-LD de `Article`
+
+A Oferta do meio é a única peça comercial que vem do corpo, pelo marcador `{{oferta}}` (ou `<OfertaMeio />` no MDX). As três Ofertas da página (topo, meio e fim) usam o cartão mineral e os mesmos rótulos e logos.
 
 ## Convenções de afiliado e Oferta
 
@@ -62,19 +121,6 @@ Per `CONTEXT.md` (entidade **Oferta**):
 - Divulgação em dois níveis: junto do link (tooltip e nome acessível) e institucional (banner de transparência da Análise, Termos de Uso e bloco "Transparência com o Leitor" do rodapé de todas as páginas).
 - O CTA fica na ficha, na Análise, nos destaques da home e no cartão do modelo na Comparação — **nunca na matriz de atributos**.
 - Não prometer preço, desconto, economia ou prazo no texto editorial.
-
-## Estrutura recomendada do corpo
-
-1. **Lead / resposta direta** — vale a pena? para quem? condições.
-2. **O que os dados oficiais mostram** — tabela comparativa INMETRO × fabricante, código comercial vs código de registro, divergências relevantes (fase, tensão).
-3. **Principais recursos** — um por seção, com figura e legenda. Diferenciar dado oficial, alegação de fabricante e ensaio independente.
-4. **Consumo e energia** — IDRS, Classe, consumo anual do INMETRO, conta aberta (estimativa, não promessa), consumo por 1.000 BTU/h para comparação.
-5. **Conectividade / automação** — SmartThings, recursos listados com ressalvas (permissões, conta, dispositivos compatíveis).
-6. **Durabilidade, proteção e qualidade do ar** — Blue Fin, Triple Protector, refrigerante, filtro, Auto Clean, garantia (especificar o que a garantia cobre e o que não cobre).
-7. **Pontos de atenção antes de comprar** — lista de limitações reais (ciclo frio, tensão, dimensionamento, ruído, recursos ausentes neste SKU, nota de consumidores dinâmica).
-8. **Perguntas rápidas (FAQ)** — respostas diretas, depois explicação. Incluir intenções de busca comuns (é quente/frio?, tensão?, consumo?, silencioso?, Wi-Fi?, garantia?).
-9. **Veredito** — para quem faz sentido, para quem não faz sentido, próximo passo (link para ficha e para recorte de capacidade).
-10. **Fontes** — página oficial consultada com data, registro INMETRO, Versão da tabela.
 
 ## Regras editoriais de integridade
 
@@ -95,9 +141,9 @@ O `.agents/skills/` já tem as skills certas para cada etapa de uma Análise. Us
 | Etapa da Análise | Skill | Para quê |
 |---|---|---|
 | Estratégia de conteúdo e estrutura | `content-strategy` | Definir o ângulo editorial, a hierarquia de informações e o que o comprador precisa saber para decidir. |
-| Reescrita do corpo | `copywriting` | Escrever persuasivo sem soar como IA: voz humana, CTA natural, prova social, anti-superlativo vazio. |
+| Reescrita do corpo | `copywriting` | Escrever com voz própria, CTA natural, prova social, sem superlativo vazio. |
 | Otimização para busca e IA | `seo-audit` | Verificar intenção de busca, entidades, FAQ, metadados, JSON-LD e legibilidade para LLM. |
-| Polimento final | `humanizer` | Remover tom robótico, contrações naturais, fluência brasileira, evitar "não é X, é Y" e listas forçadas. |
+| Polimento final | `humanizer` | Remover tom robótico e frases feitas, manter fluência brasileira, evitar "não é X, é Y" e listas forçadas. |
 | Revisão de qualidade | `impeccable` | Detectar problemas de UX, acessibilidade, contraste, foco, alvos de toque e polimento da página publicada. |
 | Descobrir outras skills | `find-skills` | Localizar e instalar skills adicionais quando precisar de uma capacidade que não esteja nesta lista. |
 | Forma dos textos | `writing-shape`, `writing-beats`, `writing-fragments` | Ritmo, parágrafos curtos, fragmentos úteis e variação de frase para leitura fácil. |
@@ -110,7 +156,7 @@ O `.agents/skills/` já tem as skills certas para cada etapa de uma Análise. Us
 
 Escreva para o possível comprador, não para a fabricante:
 
-- **Resposta direta primeiro:** comece com "vale a pena?" e diga sim/não com condições logo no lead. O leitor decide nos primeiros parágrafos.
+- **Resposta direta primeiro:** diga sim, não ou "com condições" logo no lead, com o motivo em seguida. O leitor decide nos primeiros parágrafos.
 - **Benefício sobre recurso:** não liste apenas "tem Wi-Fi"; diga o que isso resolve (controlar do celular, ligar antes de chegar em casa).
 - **Prova social com honestidade:** cite a nota do consumidor (4,1/5, 10 avaliações) com a data da consulta e o aviso de que pode agrupar variantes — nunca invente depoimentos.
 - **Contraste, não superlativo:** evite "o melhor", "campeão", "incrível". Use "faz sentido para X, não para Y" e liste para quem não serve (veredito).
@@ -123,7 +169,7 @@ Escreva para o possível comprador, não para a fabricante:
 
 - Responder primeiro de forma direta, depois explicar os critérios.
 - Diferenciar claramente especificações oficiais, alegações de marketing, avaliações de consumidores e testes independentes.
-- Cobrir as intenções de busca típicas: "é bom?", "vale a pena?", "é econômico?", "é silencioso?", "consumo", "quente e frio?", diferença entre tecnologias.
+- Cobrir as intenções de busca típicas no texto ("é bom?", "vale a pena?", "é econômico?", "é silencioso?", "consumo", "quente e frio?", diferença entre tecnologias) sem transformar o título ou o H2 de abertura numa fórmula pronta.
 - Incluir entidades e termos relacionados (marca, nome comercial, código do modelo, capacidade, ciclo, conectividade, tecnologias, refrigerante, classificações).
 - O JSON-LD de `Article` é gerado automaticamente pelo template.
 - Use as perguntas rápidas (FAQ) para capturar featured snippets e respostas de IA: cada resposta começa direta e depois explica.
@@ -136,6 +182,7 @@ Escreva para o possível comprador, não para a fabricante:
 - `pnpm test`, `pnpm typecheck`, `pnpm lint`
 - Conferir que a imagem abre e o `alt` está preenchido
 - Conferir o `aparelhoId` com `pnpm aparelho:buscar`
+- No fluxo `local/`, o próprio script valida dossiê e corpo antes de gravar e roda a validação local do contrato de Análise e Oferta; os checks completos continuam sendo a porta de entrada do PR.
 
 ## Commit
 
@@ -143,4 +190,4 @@ Mensagem em inglês, com a referência do ticket na última linha: `Ticket: NN` 
 
 ## Exemplo de referência
 
-A Análise publicada `samsung-windfree-ai-pro-12000-analise` sobre o Samsung WindFree AI Pro 12.000 BTUs (`ap-adc70ca55429`) segue este modelo.
+A Análise publicada `samsung-windfree-ai-pro-12000-analise` sobre o Samsung WindFree AI Pro 12.000 BTUs (`ap-adc70ca55429`) segue o núcleo fixo e as regras de integridade. O título dela é um dos dois títulos antigos com a fórmula "vale a pena?"; títulos novos devem usar outra terminação e outra forma.

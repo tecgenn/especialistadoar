@@ -155,9 +155,8 @@ O `pnpm selecao` → **Nova Análise** monta o pacote de publicação a partir d
    `local/dossie.json` e `local/corpo.md`. O script **não chama LLM nem API**,
    não faz rede e não inventa texto, preço, dado ou imagem.
 4. Valida o contrato e as novas regras: `imagens` com `arquivo`, `secao`, `alt`,
-   `legenda?` e `prompt` (sem `foco` no fluxo novo); cada `{{imagem:...}}`
-   sozinho na linha e sob o H2 declarado em `secao`; imagem declarada sem uso
-   gera aviso e não é copiada.
+   `legenda?` e `prompt`; cada `{{imagem:...}}` sozinho na linha e sob o H2
+   declarado em `secao`; imagem declarada sem uso gera aviso e não é copiada.
 5. Mostra a **checklist de imagens** uma por vez (nome, seção, descrição,
    prompt): presente segue, ausente espera o arquivo + Enter, `p` pula só a
    figura do corpo (a abertura é obrigatória e não pode ser pulada).
@@ -202,8 +201,9 @@ local/                    # pasta de trabalho padrão (fora do git)
 `data` (YYYY-MM-DD), `imagem` (a abertura) e `imagemAlt`, mais `imagens`: a lista
 de `{ arquivo, secao, alt, legenda?, prompt }`. Para a abertura, `secao` é
 `"Abertura"` e o `arquivo` deve coincidir com `imagem`. Só os arquivos listados
-em `imagens` são copiados. `foco` não faz parte do fluxo novo nem do MDX gerado;
-o contrato do build ainda aceita `imagemFoco` em Análises antigas.
+em `imagens` são copiados. O `titulo` precisa de uma terminação própria: as 2+
+palavras finais não podem coincidir com as de outra Análise publicada. Modelo em
+`docs/templates/dossie.json.template`.
 
 **`corpo.md`** — a prosa da Análise. A **abertura é inserida pelo script no
 topo**; as outras figuras entram pelo placeholder `{{imagem:fluxo-de-ar.webp}}`,
@@ -331,8 +331,8 @@ vivem em `apps/site/src/content/analises/` — nada dela entra em `data/build/`:
 ```mdx
 ---
 aparelhoId: ap-c8637455a11e
-slug: britania-bac24fc-vale-a-pena
-titulo: "Britânia BAC24FC: vale a pena para 24.000 BTU?"
+slug: britania-bac24fc-analise
+titulo: "Britânia BAC24FC: o que conferir antes de instalar os 24.000 BTU/h"
 descricao: "Uma leitura editorial do Britânia BAC24FC."
 data: 2026-10-20
 ---
@@ -346,12 +346,27 @@ Texto editorial, com números próprios...
 - `slug` vira a URL e precisa ser único, sem `/`.
 - `data` pode ficar sem aspas; o build normaliza para `YYYY-MM-DD`.
 - Imagens entram pelo componente de imagem do Astro (`astro:assets`), com `alt`.
-- O **template da Análise monta os CTAs** — o MDX não repete Oferta nem CTA.
+- O **título** tem personalidade, fica ligado ao aparelho e não usa fórmula
+  pronta de pergunta no fim. A terminação (2+ palavras finais normalizadas) não
+  pode repetir a de outra Análise publicada — o script bloqueia e nomeia o
+  conflito.
+- O corpo tem o **núcleo fixo** — resposta direta no lead, dados oficiais do
+  INMETRO, veredito e fontes — mais **3 a 6 seções variáveis** conforme o
+  aparelho, sem repetir a sequência de H2 de outra Análise.
+- O **template da Análise monta** o banner de transparência, os cartões do topo
+  e do fim, o CTA do Assistente e a seção de dados oficiais; no corpo, a Oferta
+  do meio entra pelo marcador `{{oferta}}` do `corpo.md` (que vira
+  `<OfertaMeio aparelhoId="..." />` no MDX). Não escreva cartões de Oferta nem
+  CTA à mão.
 
-O caminho recomendado é não escrever este arquivo à mão: um dossiê + o
-`pnpm selecao` → **Nova Análise** gera o MDX, copia as imagens e cria a Oferta no
-mesmo passo, com o frontmatter validado (veja "Criar uma Análise a partir de
-um dossiê", acima).
+O caminho recomendado é não escrever este arquivo à mão: o `pnpm selecao` →
+**Nova Análise** parte de `local/` (briefing → pausa para o agente gerar
+`dossie.json` e `corpo.md` → validação → checklist de imagens → gravação)
+e gera o MDX, copia as imagens e cria a Oferta no mesmo passo, com o frontmatter
+validado. O guia normativo é
+[`docs/agents/como-escrever-uma-analise.md`](docs/agents/como-escrever-uma-analise.md),
+com modelos em [`docs/templates/`](docs/templates/) (veja "Criar uma Análise a
+partir de um dossiê", acima).
 
 ## Comparar aparelhos
 

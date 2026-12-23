@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   conflitosDeImagens,
@@ -1042,5 +1043,73 @@ describe("briefing e pasta de trabalho (ticket 152)", () => {
     expect(existsSync(join(pasta, ".gitkeep"))).toBe(true);
     expect(listarArquivosDaPasta(pasta)).toEqual([".gitkeep"]);
     expect(limparPastaDeTrabalho(join(base, "nao-existe"))).toEqual([]);
+  });
+});
+
+describe("templates de dossiê e corpo (ticket 153)", () => {
+  const raizRepo = fileURLToPath(new URL("../../../", import.meta.url));
+  const lerTemplate = (nome: string): string =>
+    readFileSync(join(raizRepo, "docs", "templates", nome), "utf8");
+  const semComentariosJson = (texto: string): string =>
+    texto
+      .split(/\r?\n/)
+      .filter((linha) => !linha.trim().startsWith("//"))
+      .join("\n");
+
+  it("o exemplo de dossiê e corpo passa no contrato da Nova Análise", () => {
+    const dossieTemplate = JSON.parse(
+      semComentariosJson(lerTemplate("dossie.json.template")),
+    ) as Record<string, unknown>;
+    const imagens = dossieTemplate.imagens as {
+      arquivo: string;
+      secao: string;
+      alt: string;
+      prompt: string;
+      foco?: unknown;
+    }[];
+
+    expect(dossieTemplate).not.toHaveProperty("foco");
+    expect(String(dossieTemplate.titulo)).not.toMatch(/vale a pena\?/i);
+    expect(imagens.length).toBeGreaterThanOrEqual(2);
+    for (const imagem of imagens) {
+      expect(imagem.secao).not.toBe("");
+      expect(imagem.prompt).not.toBe("");
+      expect(imagem).not.toHaveProperty("foco");
+    }
+
+    const corpo = lerTemplate("corpo.md.template").replace(
+      /<!--[\s\S]*?-->/g,
+      "",
+    );
+    expect(corpo).toContain("{{oferta}}");
+    expect(corpo).toContain("{{imagem:fluxo-de-ar.webp}}");
+
+    const pacote = construirPacote(
+      dossieTemplate,
+      corpo,
+      link,
+      contexto({
+        aparelhos: [
+          {
+            id: String(dossieTemplate.aparelhoId),
+            marca: "MARCA",
+            modelo: "MODELO",
+            capacidadesBtu: [12000],
+          },
+        ],
+        arquivos: imagens.map((imagem) => imagem.arquivo),
+      }),
+    );
+
+    expect(pacote.avisos).toEqual([]);
+    expect(pacote.figurasNoCorpo).toBe(imagens.length - 1);
+    expect(pacote.copias.map((copia) => copia.destino)).toEqual(
+      imagens.map((imagem) => imagem.arquivo),
+    );
+    expect(pacote.mdx).toContain(
+      `<OfertaMeio aparelhoId="${dossieTemplate.aparelhoId}" />`,
+    );
+    expect(pacote.mdx).not.toContain("imagemFoco:");
+    expect(pacote.mdx).not.toContain("foco:");
   });
 });

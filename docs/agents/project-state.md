@@ -12,21 +12,20 @@ files it touched, the checks it ran and the discussion live in the ticket and in
 
 ## Frontier
 
-Em 2026-12-22, a **Fase 17** está aberta com a spec `.scratch/especialista-do-ar/spec-fase17.md`.
-O ticket **#152** (fluxo `local/` com briefing, pausa, checklist de imagens e `{{oferta}}`) está
-`done`; **#153** (guia e templates variados) segue `ready-for-agent`, desbloqueado por #152. O **ticket de fechamento** da Fase 17
+Em 2026-12-23, a **Fase 17** segue aberta com a spec `.scratch/especialista-do-ar/spec-fase17.md`.
+Os tickets **#152** (fluxo `local/` com briefing, pausa, checklist de imagens e `{{oferta}}`)
+e **#153** (guia, templates e estrutura editorial variada) estão `done`. Não há ticket
+`ready-for-agent` quente no tracker local. O **ticket de fechamento** da Fase 17
 (QA final, sincronização de documentação e status da spec) fica pendente para depois de
 #152–#153, previsto como #154; não foi criado nesta rodada.
-O último entregue foi **#151** (`done`) — Cartão de Oferta 2 (mineral com modelo em mono) e
-Oferta do meio no MDX; antes dele, **#150** (`done`) — Análise individual na variante B com
-índice lateral, dados do aparelho e aviso discreto; **#149** (`done`) — Imagem padrão nos
-cartões da home, hero, Assistente e Cartão de Aparelho; **#148** (`done`) — Página
-`/analises/` na variante D com imagem padrão; e **#147** (`done`) — Identidade Brisa Azul
-(variante B) e botões unificados (Unificado 3), extensão da Fase 16, com spec em
-`.scratch/especialista-do-ar/spec-fase16.md` e protótipo descartável em
-`.scratch/prototipo-cores/` fora do build.
-
-Antes disso, nenhum ticket `ready-for-agent` no tracker local em 2026-12-21.
+O último entregue foi **#153** (`done`) — guia, templates de dossiê/corpo e seção de escrita do
+README com núcleo fixo + 3–6 seções variáveis, títulos fora da fórmula, `{{oferta}}` no meio e
+`foco` fora do fluxo novo; antes dele, **#152** (`done`) — Nova Análise em `local/` com
+briefing, pausa, checklist de imagens e `{{oferta}}`; **#151** (`done`) — Cartão de Oferta 2
+(mineral com modelo em mono) e Oferta do meio no MDX; **#150** (`done`) — Análise individual
+na variante B com índice lateral, dados do aparelho e aviso discreto; **#149** (`done`) —
+Imagem padrão nos cartões da home, hero, Assistente e Cartão de Aparelho; e **#148**
+(`done`) — Página `/analises/` na variante D com imagem padrão.
 
 The **Fase 16 (Ciano Profundo)** closed at **#145** on
 2026-12-19, with the Assistente extension **#146** on 2026-12-20 and the Brisa Azul
@@ -138,6 +137,7 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **150** (2026-12-22) — Análise individual na variante B com índice, dados do aparelho e aviso discreto: a página passa à largura de shell com artigo de teto de 74 rem, cabeçalho na largura toda e, no desktop, duas colunas (leitura de 68 ch e lateral sticky de 15 rem com "Neste artigo" a partir dos H2 reais e "Dados do aparelho" da base publicada, oculta abaixo de 900 px), com o aviso de transparência discreto em 0.78 rem `--mudo` sem caixa; a marca do cartão D do índice sobe para 0.8 rem; `DESIGN.md` e os testes foram atualizados no mesmo commit.
 - **151** (2026-12-22) — Cartão de Oferta 2 e Oferta do meio: o cartão comercial da Análise passa à variante mineral de três linhas (modelo em mono 600 com a marca em interface, frase por posição e barra em giz com o selo oficial da loja e o botão `Ver oferta →` em links próprios para a mesma URL), cada Oferta do Aparelho ganha seu par de selo e botão e as duas Análises publicadas passam a ter três cartões (topo, meio pelo componente `OfertaMeio` no MDX e fim), preservando os estados degradados; `DESIGN.md` e os testes foram atualizados no mesmo commit.
 - **152** (2026-12-22) — Nova Análise em `local/` com briefing, pausa, checklist e `{{oferta}}`: `pnpm selecao` → Nova Análise roda em fluxo linear na pasta `local/` (gitignored, exceto `local/.gitkeep`) ou em caminho explícito; grava `briefing.md` com links e data, pausa com Enter para o agente gerar `dossie.json`+`corpo.md`, valida contrato (`imagens` com `arquivo`/`secao`/`alt`/`legenda?`/`prompt`, sem `foco`; abertura obrigatória), checklist de imagens uma por vez (`p` pula só figura do corpo), valida `{{oferta}}` entre primeira e última seção (insere no ponto médio com aviso), bloqueia título com terminação repetida de Análise publicada, grava MDX+imagens+Oferta após confirmação e pergunta limpeza de `local/` (padrão não, `.gitkeep` fica); `--url`/`--loja`/`--sim` continuam no caminho explícito; reconhece links afiliado ML/Amazon; README atualizado com o fluxo completo.
+- **153** (2026-12-23) — Guia, templates e estrutura editorial variada: o guia normativo, os templates de dossiê/corpo e a seção de escrita do README passam a ensinar o núcleo fixo (resposta direta no lead, dados oficiais do INMETRO, veredito e fontes) mais 3–6 seções variáveis conforme o aparelho, sem repetir a sequência de H2 de outra Análise; saem a fórmula "vale a pena?" e a referência a `foco` do caminho novo; entram exemplos de títulos com personalidade e a regra de terminação repetida (2+ palavras), o marcador `{{oferta}}` no meio do corpo e imagens com `arquivo`/`secao`/`alt`/`legenda?`/`prompt`; um teste no seam de `construirPacote` valida os exemplos dos templates contra o contrato.
 
 ## Out of ticket
 

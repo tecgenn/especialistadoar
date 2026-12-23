@@ -5,39 +5,56 @@
 
   - A imagem de abertura NÃO entra aqui: o script a coloca no topo do artigo.
   - As outras figuras entram pelo placeholder {{imagem:arquivo.webp}}, numa
-    linha sozinha (sem texto antes ou depois). O arquivo precisa estar em
-    `imagens` no dossie.json. Ele pode usar o nome puro (`fluxo-de-ar.webp`) ou
-    o caminho da pasta (`imagens/fluxo-de-ar.webp`).
+    linha sozinha (sem texto antes ou depois), sob o H2 declarado em `secao`
+    no dossie.json. O arquivo pode usar o nome puro (`fluxo-de-ar.webp`) ou o
+    caminho da pasta (`imagens/fluxo-de-ar.webp`).
+  - Exatamente um marcador {{oferta}}, sozinho na linha, entre a primeira e a
+    última seção: o script o troca pelo componente da Oferta do meio.
+  - Estrutura variável: o núcleo fixo (resposta direta no lead, dados oficiais
+    do INMETRO, veredito e fontes) mais 3 a 6 seções conforme o aparelho, sem
+    repetir a sequência de H2 de outra Análise publicada.
+  - Título e H2 de abertura sem a fórmula "vale a pena?".
   - A prosa é escrita a partir dos dados oficiais: o script não chama LLM/API,
     não inventa texto, preço, dado nem imagem. Ele só copia e monta.
-  - Seções recomendadas abaixo. Ajuste o que a Análise pedir, mas mantenha o H2
-    de abertura decidindo a compra: é a primeira coisa que o leitor procura.
 -->
 
-## Vale a pena o Marca Modelo 12.000 BTUs?
+## Para quem o Marca Modelo 12.000 BTUs faz sentido
 
-Resposta direta nas primeiras linhas: para quem é, para quem não é, e o que a
-pessoa precisa saber antes de comprar (tensão, ciclo, capacidade e o dado de
-consumo do INMETRO).
-
-{{imagem:fluxo-de-ar.webp}}
+Resposta direta nas primeiras linhas: o split faz sentido para quem tem 220 V
+no ponto, quer um quarto de 12 m² a 18 m² climatizado e aceita ciclo frio. Não
+faz sentido para quem precisa de quente e frio ou espera economia garantida. O
+consumo oficial do INMETRO é o ponto de partida da conta.
 
 ## O que os dados oficiais mostram
 
 Os números do INMETRO — consumo anual, IDRS, Classe e o Registro — e a
 divergência entre o código da loja e o código do registro, quando houver.
 
-## Recursos que importam no dia a dia
+## O que o split faz no quarto
 
-Uma seção por recurso que pesa na decisão (fluxo de ar, filtro, conectividade,
-modo de energia), separando o que é dado verificável do que é alegação da
-fabricante.
+Uma seção sobre o que mais pesa neste aparelho: aqui, o fluxo de ar e o efeito
+dele no quarto. Separe o dado verificável da alegação da fabricante.
 
-{{imagem:conectividade.webp}}
+{{imagem:fluxo-de-ar.webp}}
 
-### Um recurso em detalhe
+### Um detalhe do recurso principal
 
 Subseção (H3) quando um recurso precisa de mais espaço.
+
+{{oferta}}
+
+## Consumo e energia em números
+
+A conta aberta: consumo anual do INMETRO, consumo por 1.000 BTU/h e a
+estimativa em reais com a tarifa da própria conta. Deixe claro que é uma
+estimativa, não promessa de economia.
+
+{{imagem:consumo.webp}}
+
+## Recursos que pesam no dia a dia
+
+Conectividade, filtro ou modo de energia, só quando existirem no SKU analisado;
+listados com ressalvas de conta, permissões e compatibilidade.
 
 ## Veredito
 
