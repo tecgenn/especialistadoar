@@ -9,11 +9,10 @@ import {
 } from "../../lib/cartao-aparelho.ts";
 import { formatarFaixa } from "../../lib/ficha.ts";
 import { formatarCapacidade } from "../../lib/home.ts";
-import { nomeDaLojaParaLeitura } from "../../lib/lojas.ts";
 import {
   ATRIBUTOS_OFERTA,
-  MARCADOR_OFERTA,
   nomeAcessivelDoBadgeDaLoja,
+  nomeAcessivelDoBotaoDaLoja,
 } from "../../lib/ofertas.ts";
 import { etiquetaDaClasse } from "../../lib/primitivos.ts";
 import EtiquetaClasseIsla from "../primitivos/EtiquetaClasseIsla.tsx";
@@ -171,7 +170,10 @@ export default function CartaoAparelhoIsla({
                 href={oferta.url}
                 {...ATRIBUTOS_OFERTA}
                 data-astro-prefetch="false"
-                aria-label={`${oferta.rotulo} — ${nomeDaLojaParaLeitura(oferta.loja)} — ${MARCADOR_OFERTA}`}
+                aria-label={nomeAcessivelDoBotaoDaLoja(
+                  oferta.loja,
+                  oferta.rotulo,
+                )}
               >
                 {oferta.rotulo}
                 <svg

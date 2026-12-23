@@ -3108,41 +3108,144 @@ main.principal-capa {
     flex-direction: column;
   }
 
-  .cta-cartao-acoes .botao,
-  .cta-ofertas .oferta-cartao {
+  .cta-cartao-acoes .botao {
     width: 100%;
   }
 }
 
-.cta-ofertas {
-  display: grid;
-  gap: var(--esp-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cta-ofertas li {
-  margin: 0;
-}
-
-/* O link de Oferta dentro do cartão é a ação do bloco: mesma forma do botão
-   secundário do sistema, com o marcador de afiliado na linha. */
-.cta-ofertas .oferta-cartao {
-  min-height: 44px;
-  padding: var(--esp-3) var(--esp-4);
+/* Cartão de Oferta da Análise — variante 2 (ticket 151): superfície mineral em
+   três linhas — modelo em mono com a marca, a frase da posição e a barra de
+   ação em giz com o selo oficial da loja à esquerda e o botão primário à
+   direita. Cada Oferta do Aparelho ganha seu par de links para a mesma URL;
+   foco visível em contorno ciano e nenhuma cor de promoção ou urgência. */
+.oferta-analise {
+  max-width: 100%;
+  margin-block: 32px;
+  padding: 16px 20px 18px;
   border: 1px solid var(--linha);
-  border-radius: var(--raio-xs);
-  background: var(--giz);
-  font-size: var(--texto-pequeno);
-  transition:
-    background-color var(--mov-hover) var(--curva),
-    border-color var(--mov-hover) var(--curva);
+  border-radius: var(--raio-lg);
+  background: var(--mineral);
+  font-family: var(--fonte-interface);
 }
 
-.cta-ofertas .oferta-cartao:hover {
-  border-color: var(--grafite);
-  background: var(--papel);
+.oferta-analise-inner {
+  display: grid;
+  gap: 6px;
+}
+
+.oferta-analise .oferta-analise-modelo {
+  margin: 0;
+  color: var(--tinta);
+  font-family: var(--fonte-mono);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+
+.oferta-analise .oferta-analise-marca {
+  margin-left: 6px;
+  color: var(--tinta);
+  font-family: var(--fonte-interface);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.oferta-analise .oferta-analise-frase {
+  margin: 0;
+  color: var(--grafite);
+  font-family: var(--fonte-interface);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.oferta-analise .oferta-analise-acao {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  min-height: 48px;
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--raio-md);
+  background: var(--giz);
+  box-shadow: 0 1px 0 var(--linha);
+}
+
+.oferta-analise .oferta-analise-loja {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border-right: 1px solid var(--linha);
+  background: var(--giz);
+  text-decoration: none;
+}
+
+.oferta-analise .oferta-analise-loja .loja-marca {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border-radius: var(--raio-xs);
+}
+
+.oferta-analise .oferta-analise-loja:focus-visible,
+.oferta-analise .oferta-analise-botao:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: -2px;
+}
+
+.oferta-analise .oferta-analise-botao {
+  flex: 1;
+  width: auto;
+  min-height: 48px;
+  margin: 0;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 0;
+  background: var(--azul-frio);
+  box-shadow: none;
+  color: var(--giz);
+  font-family: var(--fonte-interface);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.oferta-analise .oferta-analise-botao:hover,
+.oferta-analise .oferta-analise-botao:focus-visible {
+  border-radius: 0;
+  background: var(--selecao-fundo);
+  box-shadow: inset 0 0 0 1px var(--selecao-borda);
+  color: var(--brisa-tinta);
+}
+
+.oferta-analise .oferta-analise-botao:active {
+  background: var(--selecao-ativa);
+  box-shadow: inset 0 0 0 1px var(--selecao-borda);
+  color: var(--brisa-tinta);
+}
+
+@media (max-width: 420px) {
+  .oferta-analise {
+    padding: 14px;
+  }
+
+  .oferta-analise .oferta-analise-acao {
+    min-height: 46px;
+  }
+
+  .oferta-analise .oferta-analise-loja {
+    padding-inline: 10px;
+  }
+
+  .oferta-analise .oferta-analise-botao {
+    padding-inline: 10px;
+    font-size: 0.84rem;
+  }
 }
 
 /* Bloco de dados oficiais (ou de modelo ausente): hairline em cima e embaixo,

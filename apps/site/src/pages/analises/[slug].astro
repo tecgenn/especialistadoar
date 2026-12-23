@@ -25,11 +25,15 @@ import type { Analise } from "../../lib/analises.ts";
 import {
   linksDaTabelaPorCapacidade,
   tempoDeLeituraMinutos,
+  textoOuTravessao,
 } from "../../lib/analises.ts";
 import { formatarFaixa } from "../../lib/ficha.ts";
 import { EXPLICACAO_DO_RECORTE, formatarClasse } from "../../lib/home.ts";
-import type { Oferta } from "../../lib/ofertas.ts";
-import { ROTULO_OFERTA_PADRAO } from "../../lib/ofertas.ts";
+import {
+  FRASE_OFERTA_FIM,
+  FRASE_OFERTA_TOPO,
+  type Oferta,
+} from "../../lib/ofertas.ts";
 import { jsonLdDaTrilha } from "../../lib/seo.ts";
 
 export async function getStaticPaths() {
@@ -64,19 +68,24 @@ const capacidadesBtu = consulta?.capacidadesBtu ?? [];
 const versao = versaoAtualDo(manifestJson as Manifest);
 
 // Toda Análise publicada no build tem, no mínimo, três CTAs em cartão: o do
-// topo, o seguinte ao corpo (Assistente) e o do fim (Oferta quando houver +
-// ficha + tabela). Com Oferta são quatro cartões (topo e fim comerciais).
+// topo, o seguinte ao corpo (Assistente) e o do fim ("Continue a pesquisa").
+// Com Oferta, o topo e o fim viram cartões de Oferta e o MDX acrescenta o do
+// meio: três cartões comerciais ao longo da leitura.
 const ofertas: Oferta[] =
   aparelho === undefined ? [] : ofertasDoAparelho(aparelho.id);
 const linksTabela = linksDaTabelaPorCapacidade(capacidadesBtu);
 
 // A lateral só existe com Aparelho na base; fora dela, fica só "Neste artigo".
+const modeloDoAparelho =
+  aparelho === undefined ? "" : textoOuTravessao(aparelho.modelo);
+const marcaDoAparelho =
+  aparelho === undefined ? "" : textoOuTravessao(aparelho.marca);
 const dadosDoAparelho =
   aparelho === undefined
     ? undefined
     : {
-        marca: aparelho.marca.trim() === "" ? "—" : aparelho.marca,
-        modelo: aparelho.modelo.trim() === "" ? "—" : aparelho.modelo,
+        marca: marcaDoAparelho,
+        modelo: modeloDoAparelho,
         capacidade: formatarFaixa(capacidadesBtu, " BTU/h"),
         classe: formatarClasse(consulta?.classes ?? []),
         tensao: formatarFaixa(consulta?.tensoes ?? [], " V"),
@@ -201,10 +210,10 @@ const jsonLd: Record<string, unknown> = {
           </CtaCartao>
         ) : ofertas.length > 0 ? (
           <OfertaCta
-            titulo={ROTULO_OFERTA_PADRAO}
-            descricao="Onde encontrar este modelo — a compra acontece na loja."
+            modelo={modeloDoAparelho}
+            marca={marcaDoAparelho}
+            frase={FRASE_OFERTA_TOPO}
             ofertas={ofertas}
-            marca={aparelho.marca}
           />
         ) : (
           <CtaCartao
@@ -265,13 +274,13 @@ const jsonLd: Record<string, unknown> = {
       }
 
       {
-        // CTA 3 (fim): a Oferta, quando houver.
+        // CTA 3 (fim): a Oferta, quando houver, com a frase de orientação.
         ofertas.length > 0 ? (
           <OfertaCta
-            titulo="Onde comprar"
-            descricao="Confira a tensão e a instalação antes de comprar na loja."
+            modelo={modeloDoAparelho}
+            marca={marcaDoAparelho}
+            frase={FRASE_OFERTA_FIM}
             ofertas={ofertas}
-            marca={aparelho.marca}
           />
         ) : null
       }

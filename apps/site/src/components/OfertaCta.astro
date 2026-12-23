@@ -1,30 +1,69 @@
 ---
-import type { Oferta } from "../lib/ofertas.ts";
-import CtaCartao from "./CtaCartao.astro";
-import OfertaCartao from "./OfertaCartao.astro";
+import { nomeDaLojaParaLeitura } from "../lib/lojas.ts";
+import {
+  ATRIBUTOS_OFERTA,
+  nomeAcessivelDoBadgeDaLoja,
+  nomeAcessivelDoBotaoDaLoja,
+  type Oferta,
+  ROTULO_OFERTA_PADRAO,
+} from "../lib/ofertas.ts";
+import Icone from "./primitivos/Icone.astro";
+import LogoLoja from "./primitivos/LogoLoja.astro";
 
 /**
- * O cartão comercial de uma Análise: um `CtaCartao` com as Ofertas do Aparelho.
- * Existe para a Análise não repetir o mesmo bloco no topo e no fim (ticket 47).
- * Nunca é chamado com lista vazia — o template só o renderiza quando há Oferta.
- * O `marca` opcional põe o logotipo do produto no topo do cartão (ticket 114).
+ * O cartão de Oferta da Análise na variante 2 (ticket 151): superfície
+ * mineral, modelo em mono, frase da posição e barra de ação com o selo da loja
+ * e o botão primário. Cada Oferta do Aparelho ganha seu próprio par de links
+ * para a mesma URL — o selo e o botão —, sem link aninhado.
  */
 interface Props {
-  titulo: string;
-  descricao: string;
+  modelo: string;
+  marca: string;
+  frase: string;
   ofertas: Oferta[];
-  marca?: string;
 }
 
-const { titulo, descricao, ofertas, marca } = Astro.props;
+const { modelo, marca, frase, ofertas } = Astro.props;
 ---
 
-<CtaCartao titulo={titulo} descricao={descricao} marca={marca}>
-  <ul class="cta-ofertas">
-    {ofertas.map((oferta) => (
-      <li>
-        <OfertaCartao oferta={oferta} />
-      </li>
-    ))}
-  </ul>
-</CtaCartao>
+<section class="oferta-analise" aria-label={`Oferta — ${marca} ${modelo}`}>
+  <div class="oferta-analise-inner">
+    <p class="oferta-analise-modelo">
+      {modelo} <span class="oferta-analise-marca">{marca}</span>
+    </p>
+    <p class="oferta-analise-frase">{frase}</p>
+    {
+      ofertas.map((oferta) => {
+        const nomeDaLoja = nomeDaLojaParaLeitura(oferta.loja);
+        return (
+          <div class="oferta-analise-acao">
+            <a
+              class="oferta-analise-loja"
+              href={oferta.url}
+              {...ATRIBUTOS_OFERTA}
+              data-astro-prefetch="false"
+              aria-label={nomeAcessivelDoBadgeDaLoja(oferta.loja)}
+            >
+              <LogoLoja loja={oferta.loja} />
+              <span
+                class="oferta-cta-loja-impressao"
+                data-loja={nomeDaLoja}
+                aria-hidden="true"
+              />
+            </a>
+            <a
+              class="botao botao-primario oferta-analise-botao"
+              href={oferta.url}
+              {...ATRIBUTOS_OFERTA}
+              data-astro-prefetch="false"
+              aria-label={nomeAcessivelDoBotaoDaLoja(oferta.loja)}
+            >
+              {ROTULO_OFERTA_PADRAO}
+              <Icone nome="seta-direita" tamanho={16} />
+            </a>
+          </div>
+        );
+      })
+    }
+  </div>
+</section>

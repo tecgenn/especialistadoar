@@ -6,14 +6,14 @@
 
 **Skills:** `impeccable` — `reference/polish.md`, `reference/craft-floor.md` e `reference/audit.md`. `prototype` — variante 2 aprovada em `.scratch/prototipo-fase17/` (com topo/meio e frase atual no fim). `agent-browser` — QA em navegador real nas seis larguras.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Cartão de Oferta com superfície `--mineral`, hairline de 1 px e raio de 14 px: linha 1 com modelo em mono + marca; linha 2 com a frase da posição; linha 3 com barra `--giz`, selo oficial da loja à esquerda e botão `Ver oferta →` à direita.
-- [ ] Selo e botão levam à mesma URL, sem link aninhado, com `rel="sponsored nofollow noopener"`, `target="_blank"` e `data-astro-prefetch="false"`; nomes acessíveis próprios com loja e "link de afiliado"; rótulo visível `Ver oferta`.
-- [ ] Topo e meio usam "Onde encontrar este modelo — a compra acontece na loja."; o fim mantém "Confira a tensão e a instalação antes de comprar na loja.".
-- [ ] Cada Análise com Oferta renderiza três cartões (topo, meio e fim); o componente do meio resolve as Ofertas do `aparelhoId` no build; as duas Análises publicadas recebem o componente no meio do corpo sem alterar o texto do artigo.
-- [ ] Sem Oferta ou com Aparelho fora da base: o estado degradado é preservado, o componente do meio não renderiza nada e o CTA do topo cai no cartão de ficha/tabela como hoje; os cartões genéricos do Assistente, da ficha e de "Continue a pesquisa" ficam inalterados.
-- [ ] Mais de uma Oferta para o mesmo Aparelho continua sendo exibida no cartão (cada uma com seu selo e botão); impressão troca o selo pelo nome da loja em texto; foco visível e navegação por teclado preservados.
-- [ ] `DESIGN.md` atualizado no mesmo commit: cartão de Oferta 2, as três linhas, as frases por posição, os três cartões por Análise e o componente do meio; frases antigas do cartão de Oferta que ficarem contraditórias saem.
-- [ ] Testes de build/Ofertas cobrindo markup, links, atributos, nomes acessíveis, frases, três cartões e degradação; `pnpm build`, `pnpm build:site`, `pnpm lint`, `pnpm typecheck` e a suíte focada verdes.
-- [ ] `Ticket: 151` na última linha do commit.
+- [x] Cartão de Oferta com superfície `--mineral`, hairline de 1 px e raio de 14 px: linha 1 com modelo em mono + marca; linha 2 com a frase da posição; linha 3 com barra `--giz`, selo oficial da loja à esquerda e botão `Ver oferta →` à direita.
+- [x] Selo e botão levam à mesma URL, sem link aninhado, com `rel="sponsored nofollow noopener"`, `target="_blank"` e `data-astro-prefetch="false"`; nomes acessíveis próprios com loja e "link de afiliado"; rótulo visível `Ver oferta`.
+- [x] Topo e meio usam "Onde encontrar este modelo — a compra acontece na loja."; o fim mantém "Confira a tensão e a instalação antes de comprar na loja.".
+- [x] Cada Análise com Oferta renderiza três cartões (topo, meio e fim); o componente do meio resolve as Ofertas do `aparelhoId` no build; as duas Análises publicadas recebem o componente no meio do corpo sem alterar o texto do artigo.
+- [x] Sem Oferta ou com Aparelho fora da base: o estado degradado é preservado, o componente do meio não renderiza nada e o CTA do topo cai no cartão de ficha/tabela como hoje; os cartões genéricos do Assistente, da ficha e de "Continue a pesquisa" ficam inalterados.
+- [x] Mais de uma Oferta para o mesmo Aparelho continua sendo exibida no cartão (cada uma com seu selo e botão); impressão troca o selo pelo nome da loja em texto; foco visível e navegação por teclado preservados.
+- [x] `DESIGN.md` atualizado no mesmo commit: cartão de Oferta 2, as três linhas, as frases por posição, os três cartões por Análise e o componente do meio; frases antigas do cartão de Oferta que ficarem contraditórias saem.
+- [x] Testes de build/Ofertas cobrindo markup, links, atributos, nomes acessíveis, frases, três cartões e degradação; `pnpm build`, `pnpm build:site`, `pnpm lint`, `pnpm typecheck` e a suíte focada verdes.
+- [x] `Ticket: 151` na última linha do commit.

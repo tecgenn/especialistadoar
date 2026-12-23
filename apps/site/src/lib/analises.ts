@@ -50,6 +50,11 @@ export interface Analise extends AnaliseFrontmatter {
   url: string;
 }
 
+/** Texto do Aparelho na Análise: campo vazio vira travessão, nunca espaços. */
+export function textoOuTravessao(valor: string): string {
+  return valor.trim() === "" ? "—" : valor;
+}
+
 /**
  * Os Aparelhos citados por uma Análise: o principal primeiro, depois os
  * comparados. É a lista que a Análise usa para resolver as Ofertas do produto.

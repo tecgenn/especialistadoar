@@ -2,7 +2,7 @@
 import { nomeDaLojaParaLeitura } from "../../lib/lojas";
 import {
   ATRIBUTOS_OFERTA,
-  MARCADOR_OFERTA,
+  nomeAcessivelDoBotaoDaLoja,
   type OfertaExibida,
 } from "../../lib/ofertas";
 import LogoLoja from "./LogoLoja.astro";
@@ -20,7 +20,7 @@ const nomeDaLoja = nomeDaLojaParaLeitura(oferta.loja);
   href={oferta.url}
   {...ATRIBUTOS_OFERTA}
   data-astro-prefetch="false"
-  aria-label={`${oferta.rotulo} — ${nomeDaLoja} — ${MARCADOR_OFERTA}`}
+  aria-label={nomeAcessivelDoBotaoDaLoja(oferta.loja, oferta.rotulo)}
 >
   <span class="oferta-cta-conteudo">
     <LogoLoja loja={oferta.loja} />

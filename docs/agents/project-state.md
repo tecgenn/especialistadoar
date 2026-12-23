@@ -12,18 +12,18 @@ files it touched, the checks it ran and the discussion live in the ticket and in
 
 ## Frontier
 
-Em 2026-12-22, a **Fase 17** está aberta com a spec `.scratch/especialista-do-ar/spec-fase17.md`
-e o ticket **#151** (cartão de Oferta 2 e Oferta do meio) `ready-for-agent` e
-desbloqueado depois de **#150** (`done`); **#152** (fluxo `local/` com
-briefing/checklist) e **#153** (guia e templates variados) seguem em cadeia de bloqueio
-(#152 bloqueado por #151, #153 por #152).
-O **ticket de fechamento** da Fase 17 (QA final, sincronização de documentação e status
-da spec) fica pendente para depois de #150–#153, previsto como #154; não foi criado nesta
-rodada. O último entregue foi **#150** (`done`) — Análise individual na variante B com
-índice lateral, dados do aparelho e aviso discreto; antes dele, **#149** (`done`) — Imagem
-padrão nos cartões da home, hero, Assistente e Cartão de Aparelho; **#148** (`done`) —
-Página `/analises/` na variante D com imagem padrão; e **#147** (`done`) — Identidade Brisa
-Azul (variante B) e botões unificados (Unificado 3), extensão da Fase 16, com spec em
+Em 2026-12-22, a **Fase 17** está aberta com a spec `.scratch/especialista-do-ar/spec-fase17.md`.
+O ticket **#152** (fluxo `local/` com briefing, pausa, checklist de imagens e `{{oferta}}`) está
+`ready-for-agent` e desbloqueado depois de **#151** (`done`); **#153** (guia e templates
+variados) segue `ready-for-agent`, bloqueado por #152. O **ticket de fechamento** da Fase 17
+(QA final, sincronização de documentação e status da spec) fica pendente para depois de
+#152–#153, previsto como #154; não foi criado nesta rodada.
+O último entregue foi **#151** (`done`) — Cartão de Oferta 2 (mineral com modelo em mono) e
+Oferta do meio no MDX; antes dele, **#150** (`done`) — Análise individual na variante B com
+índice lateral, dados do aparelho e aviso discreto; **#149** (`done`) — Imagem padrão nos
+cartões da home, hero, Assistente e Cartão de Aparelho; **#148** (`done`) — Página
+`/analises/` na variante D com imagem padrão; e **#147** (`done`) — Identidade Brisa Azul
+(variante B) e botões unificados (Unificado 3), extensão da Fase 16, com spec em
 `.scratch/especialista-do-ar/spec-fase16.md` e protótipo descartável em
 `.scratch/prototipo-cores/` fora do build.
 
@@ -137,6 +137,7 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **148** (2026-12-22) — Página `/analises/` na variante D com imagem padrão: `/analises/` passa à largura de shell com teto de 74 rem e grade de duas colunas (uma abaixo de 760 px), cartões D minerais com imagem padrão `.webp` decorativa 4:3 de 128 px (104 px no celular), marca/capacidade e modelo em mono ao lado do título, resumo na largura toda (até 3 linhas no desktop, sem corte no celular), ações de 44 px (`Ler análise →` primário e `Ficha técnica` secundário), sem ordinal nem legenda de prancha, preservando o estado degradado "Fora da tabela atual"; `imagemDaAnalise` continua na abertura e no `og:image`, e `DESIGN.md` e os testes do índice foram atualizados no mesmo commit.
 - **149** (2026-12-22) — Imagem padrão nos cartões da home, hero, Assistente e Cartão de Aparelho: todos os cartões fora de `/analises/` passam à imagem padrão decorativa (`alt=""`, `aria-hidden="true"`), sem `object-position` nem `imagemAlt`/`imagemFoco` da Análise, preservando o quadro de 84 px, o `<picture>` desktop-only do hero e a abertura/`og:image` das Análises; `DESIGN.md` e os testes foram atualizados no mesmo commit.
 - **150** (2026-12-22) — Análise individual na variante B com índice, dados do aparelho e aviso discreto: a página passa à largura de shell com artigo de teto de 74 rem, cabeçalho na largura toda e, no desktop, duas colunas (leitura de 68 ch e lateral sticky de 15 rem com "Neste artigo" a partir dos H2 reais e "Dados do aparelho" da base publicada, oculta abaixo de 900 px), com o aviso de transparência discreto em 0.78 rem `--mudo` sem caixa; a marca do cartão D do índice sobe para 0.8 rem; `DESIGN.md` e os testes foram atualizados no mesmo commit.
+- **151** (2026-12-22) — Cartão de Oferta 2 e Oferta do meio: o cartão comercial da Análise passa à variante mineral de três linhas (modelo em mono 600 com a marca em interface, frase por posição e barra em giz com o selo oficial da loja e o botão `Ver oferta →` em links próprios para a mesma URL), cada Oferta do Aparelho ganha seu par de selo e botão e as duas Análises publicadas passam a ter três cartões (topo, meio pelo componente `OfertaMeio` no MDX e fim), preservando os estados degradados; `DESIGN.md` e os testes foram atualizados no mesmo commit.
 
 ## Out of ticket
 

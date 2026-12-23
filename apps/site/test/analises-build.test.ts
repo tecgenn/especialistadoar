@@ -19,7 +19,13 @@ import {
   ASSUNTOS_CONTATO,
   PAGINAS_INSTITUCIONAIS,
 } from "../src/lib/institucionais.ts";
-import type { Oferta } from "../src/lib/ofertas.ts";
+import {
+  FRASE_OFERTA_FIM,
+  FRASE_OFERTA_TOPO,
+  MARCADOR_OFERTA,
+  nomeAcessivelDoBadgeDaLoja,
+  type Oferta,
+} from "../src/lib/ofertas.ts";
 
 /**
  * Seam de build (a mais alta) da camada de Análises: um build real do Astro com
@@ -2770,10 +2776,13 @@ describe("build com uma Análise de fixture", () => {
         [
           'import { Image } from "astro:assets";',
           'import abertura from "../src/assets/analises/samsung-windfree-ai-pro-12000/abertura.webp";',
+          'import OfertaMeio from "../src/components/OfertaMeio.astro";',
           "",
-          // O MDX não repete o CTA de Oferta: os cartões são garantidos pelo
-          // template da Análise (ticket 47).
+          // O MDX recebe só a chamada da Oferta do meio (ticket 151); topo e
+          // fim são garantidos pelo template da Análise (ticket 47).
           "Corpo editorial da fixture, com números próprios.",
+          "",
+          `<OfertaMeio aparelhoId="${valida.aparelhoId}" />`,
           "",
           "## Uma seção",
           "",
@@ -2829,7 +2838,13 @@ describe("build com uma Análise de fixture", () => {
         join(fixtureBase, `${analise.slug}.mdx`),
         mdx(
           analise,
-          `## Uma seção\n\nCorpo editorial da fixture: ${analise.titulo}`,
+          [
+            'import OfertaMeio from "../src/components/OfertaMeio.astro";',
+            "",
+            `## Uma seção\n\nCorpo editorial da fixture: ${analise.titulo}`,
+            "",
+            `<OfertaMeio aparelhoId="${analise.aparelhoId}" />`,
+          ].join("\n"),
         ),
       );
     }
@@ -2892,11 +2907,17 @@ describe("build com uma Análise de fixture", () => {
       htmlValida.indexOf("analise-corpo"),
     );
 
-    // Com Oferta: quatro CTAs em cartão (topo, meio e dois no fim). Cada CTA é
-    // um cartão, nunca um link solto.
+    // Com Oferta: três cartões de Oferta (topo, meio e fim) e dois cartões
+    // genéricos (Assistente e "Continue a pesquisa").
     expect(htmlValida.match(/<section class="cta-cartao/g) ?? []).toHaveLength(
-      4,
+      2,
     );
+    const cartoesOferta = [
+      ...htmlValida.matchAll(
+        /<section class="oferta-analise"[\s\S]*?<\/section>/g,
+      ),
+    ].map((achado) => achado[0]);
+    expect(cartoesOferta).toHaveLength(3);
     expect(htmlValida).toContain("Ver oferta");
     expect(htmlValida).toContain("Calcular os BTUs do meu ambiente");
     expect(htmlValida).toContain(
@@ -2904,18 +2925,51 @@ describe("build com uma Análise de fixture", () => {
     );
     expect(htmlValida).not.toContain("cinco perguntas");
     expect(htmlValida).toContain('href="/assistente/"');
-    expect(htmlValida).toContain("Onde comprar");
-    // Ordem do template (ticket 83): Oferta no topo, Assistente, dados
-    // oficiais, Oferta no fim e a ação final de pesquisa.
-    const posicoesCta = [
-      htmlValida.indexOf("Ver oferta"),
-      htmlValida.indexOf("Calcular os BTUs do meu ambiente"),
-      htmlValida.indexOf("Dados oficiais do INMETRO"),
-      htmlValida.indexOf("Onde comprar"),
-      htmlValida.indexOf("Continue a pesquisa"),
-    ];
-    expect(posicoesCta.every((posicao) => posicao > -1)).toBe(true);
-    expect(posicoesCta).toEqual([...posicoesCta].sort((a, b) => a - b));
+    expect(htmlValida).not.toContain("Onde comprar");
+    // Frases por posição: topo e meio convidam a ver onde encontrar; o fim
+    // lembra da tensão e da instalação (ticket 151).
+    for (const indice of [0, 1]) {
+      expect(cartoesOferta[indice]).toContain(FRASE_OFERTA_TOPO);
+      expect(cartoesOferta[indice]).not.toContain(FRASE_OFERTA_FIM);
+    }
+    expect(cartoesOferta[2]).toContain(FRASE_OFERTA_FIM);
+    expect(cartoesOferta[2]).not.toContain(FRASE_OFERTA_TOPO);
+
+    const posicoesDosCartoes: number[] = [];
+    let cursor = 0;
+    for (const cartao of cartoesOferta) {
+      const posicao = htmlValida.indexOf(cartao, cursor);
+      expect(posicao).toBeGreaterThan(-1);
+      posicoesDosCartoes.push(posicao);
+      cursor = posicao + cartao.length;
+    }
+    // Ordem do template (ticket 83) com a Oferta do meio dentro do corpo:
+    // topo, corpo com a Oferta do meio, Assistente, dados oficiais, Oferta do
+    // fim e a ação final de pesquisa.
+    const posicaoCorpo = htmlValida.indexOf('<div class="analise-corpo">');
+    const posicaoAssistente = htmlValida.indexOf(
+      "Calcular os BTUs do meu ambiente",
+    );
+    const posicaoDados = htmlValida.indexOf("Dados oficiais do INMETRO");
+    const posicaoContinue = htmlValida.indexOf("Continue a pesquisa");
+    for (const posicao of [
+      posicaoCorpo,
+      posicaoAssistente,
+      posicaoDados,
+      posicaoContinue,
+    ]) {
+      expect(posicao).toBeGreaterThan(-1);
+    }
+    const posicaoCartaoTopo = posicoesDosCartoes[0] ?? -1;
+    const posicaoCartaoMeio = posicoesDosCartoes[1] ?? -1;
+    const posicaoCartaoFim = posicoesDosCartoes[2] ?? -1;
+    expect(posicaoCartaoTopo).toBeLessThan(posicaoCorpo);
+    expect(posicaoCartaoMeio).toBeGreaterThan(posicaoCorpo);
+    expect(posicaoCartaoMeio).toBeLessThan(posicaoAssistente);
+    expect(posicaoAssistente).toBeLessThan(posicaoDados);
+    expect(posicaoDados).toBeLessThan(posicaoCartaoFim);
+    expect(posicaoCartaoFim).toBeLessThan(posicaoContinue);
+
     for (const ofertaPublicada of ofertasFixture) {
       expect(htmlValida).toContain(`href="${ofertaPublicada.url}"`);
     }
@@ -2925,75 +2979,146 @@ describe("build com uma Análise de fixture", () => {
     // antigo (`.cta-acao`) não existe mais no HTML.
     expect(htmlValida).not.toContain('class="cta-acao"');
     expect(htmlValida).toContain('class="botao botao-secundario"');
-    // Os CTAs de produto identificam a Marca (ticket 114): o SPRINGER MIDEA
-    // não tem SVG e aparece em texto; os CTAs genéricos não ganham marca.
-    const ctasValida = [
+    // Os CTAs genéricos não ganham marca; a Oferta da Análise mostra a marca
+    // em texto, ao lado do modelo em mono (ticket 151).
+    const ctasGenericosValida = [
       ...htmlValida.matchAll(
         /<section class="cta-cartao">[\s\S]*?<\/section>/g,
       ),
     ].map((achado) => achado[0]);
-    const ctaOfertaValida = ctasValida.find((cta) =>
-      cta.includes("Ver oferta"),
-    );
-    expect(ctaOfertaValida).toContain(
-      'class="marca-logo-fallback">SPRINGER MIDEA<',
-    );
-    const ctaAssistenteValida = ctasValida.find((cta) =>
+    expect(ctasGenericosValida).toHaveLength(2);
+    const ctaAssistenteValida = ctasGenericosValida.find((cta) =>
       cta.includes("Calcular os BTUs do meu ambiente"),
     );
     expect(ctaAssistenteValida).not.toContain("marca-logo");
+    const ctaContinueValida = ctasGenericosValida.find((cta) =>
+      cta.includes("Continue a pesquisa"),
+    );
+    expect(ctaContinueValida).not.toContain("marca-logo");
 
-    // A Análise de uma Marca com SVG publica o desenho no CTA de produto.
+    const rotuloDoCartao = `aria-label="Oferta — ${aparelho.marca} ${aparelho.modelo}"`;
+    for (const cartao of cartoesOferta) {
+      expect(cartao).toContain(rotuloDoCartao);
+      expect(cartao).toContain(`>${aparelho.modelo}`);
+      expect(cartao).toContain(
+        `<span class="oferta-analise-marca">${aparelho.marca}</span>`,
+      );
+      expect(cartao).not.toContain("marca-logo");
+      const acoes = [
+        ...cartao.matchAll(/<div class="oferta-analise-acao">[\s\S]*?<\/div>/g),
+      ].map((achado) => achado[0]);
+      // Cada Oferta do Aparelho continua aparecendo, na ordem do arquivo, com
+      // seu selo e seu botão como links próprios para a mesma URL.
+      expect(acoes).toHaveLength(ofertasFixture.length);
+      for (const [indice, ofertaPublicada] of ofertasFixture.entries()) {
+        const acao = acoes[indice] ?? "";
+        expect(acao).toContain(
+          `class="loja-marca loja-marca--${ofertaPublicada.loja === "Mercado Livre" ? "mercado-livre" : "amazon"}"`,
+        );
+        expect(acao).toContain(
+          `aria-label="${nomeAcessivelDoBadgeDaLoja(ofertaPublicada.loja)}"`,
+        );
+        expect(acao).toContain(
+          `aria-label="Ver oferta — ${ofertaPublicada.loja} — ${MARCADOR_OFERTA}"`,
+        );
+        expect(acao).toContain(
+          `<span class="oferta-cta-loja-impressao" data-loja="${ofertaPublicada.loja}" aria-hidden="true"></span>`,
+        );
+        expect(acao.match(/<a /g) ?? []).toHaveLength(2);
+        const hrefs = [...acao.matchAll(/href="([^"]+)"/g)].map(
+          (achado) => achado[1],
+        );
+        expect(hrefs).toEqual([ofertaPublicada.url, ofertaPublicada.url]);
+        expect(
+          acao.match(/rel="sponsored nofollow noopener"/g) ?? [],
+        ).toHaveLength(2);
+        expect(acao.match(/target="_blank"/g) ?? []).toHaveLength(2);
+        expect(acao.match(/data-astro-prefetch="false"/g) ?? []).toHaveLength(
+          2,
+        );
+        expect(acao).not.toMatch(/<a\b[^>]*>(?:(?!<\/a>)[\s\S])*<a\b/);
+        // O selo tem o desenho oficial e o `title` de afiliado; o botão traz o
+        // rótulo canônico e a seta do sistema.
+        expect(acao).toContain('class="loja-logo"');
+        expect(acao).toContain(`alt="${ofertaPublicada.loja}"`);
+        expect(acao).toContain('title="link de afiliado"');
+        expect(acao).toContain("Ver oferta");
+        expect(acao).not.toContain(">link de afiliado<");
+      }
+    }
+    // A Análise de uma Marca com SVG (GREE) também mostra a marca em texto no
+    // cartão de Oferta, sem logo de marca dentro do cartão comercial.
     const htmlGreeAnalise = lerHtml("analises", validaGree.slug);
-    const ctaGree = [
+    const cartoesOfertaGree = [
       ...htmlGreeAnalise.matchAll(
-        /<section class="cta-cartao">[\s\S]*?<\/section>/g,
+        /<section class="oferta-analise"[\s\S]*?<\/section>/g,
       ),
-    ]
-      .map((achado) => achado[0])
-      .find((cta) => cta.includes("Ver oferta"));
-    expect(ctaGree).toContain('class="marca-logo-imagem"');
-    expect(ctaGree).toContain('alt="Gree"');
+    ].map((achado) => achado[0]);
+    expect(cartoesOfertaGree).toHaveLength(3);
+    for (const cartao of cartoesOfertaGree) {
+      expect(cartao).toContain(
+        `<span class="oferta-analise-marca">${greeAparelho.marca}</span>`,
+      );
+      expect(cartao).toContain(greeAparelho.modelo);
+      expect(cartao).not.toContain("marca-logo");
+    }
+    expect(htmlGreeAnalise.match(/rel="sponsored/g) ?? []).toHaveLength(6);
+
     // O CTA de Oferta leva ao link afiliado com o logotipo da loja e o nome
     // acessível completo; o aviso visível saiu do cartão (ticket 108) e ficou
     // no `title` do logo. As duas lojas usam o SVG oficial em cartão de marca.
     expect(htmlValida).toContain("link de afiliado");
-    const cartoesOferta = htmlValida.match(
-      /<a class="oferta-cartao oferta-cta oferta-cta--com-logo"[\s\S]*?<\/a>/g,
-    );
-    expect(cartoesOferta?.length).toBe(4);
-    const cartaoOferta = cartoesOferta?.[0] ?? "";
-    expect(cartaoOferta).toContain("Ver oferta");
-    expect(cartaoOferta).toContain('class="loja-logo"');
-    expect(cartaoOferta).toContain(
-      'class="loja-marca loja-marca--mercado-livre"',
-    );
-    expect(cartaoOferta).toContain('alt="Mercado Livre"');
-    expect(cartaoOferta).toMatch(/src="[^"]*mercado-livre[^"]*\.svg"/);
-    expect(cartaoOferta).toContain('title="link de afiliado"');
-    expect(cartaoOferta).not.toContain(">link de afiliado<");
-    expect(cartoesOferta?.[1]).toContain(
-      'class="loja-marca loja-marca--amazon"',
-    );
-    expect(cartoesOferta?.[1]).toContain('alt="Amazon"');
-    // O SVG da Amazon é inlinado como data URI; se o Vite parar de inlinar,
-    // o caminho termina em `amazon....svg`. As duas formas são oficiais.
-    const srcAmazon =
-      cartoesOferta?.[1]?.match(/<img class="loja-logo" src="([^"]+)"/)?.[1] ??
-      "";
-    expect(
-      /amazon[^"]*\.svg/.test(srcAmazon) ||
-        decodeURIComponent(srcAmazon).includes("<title>Amazon</title>"),
-    ).toBe(true);
-    expect(cartoesOferta?.[1]).toContain('title="link de afiliado"');
-    // Nenhum nome de loja aparece como texto visível: só no nome acessível.
+    // Nenhum nome de loja aparece como texto visível: só no nome acessível,
+    // no `data-loja` da impressão e no `alt` do logo.
     expect(htmlValida).not.toContain(">Mercado Livre<");
     expect(htmlValida).not.toContain(">Amazon<");
-    expect(cartaoOferta).toContain('rel="sponsored nofollow noopener"');
-    expect(cartaoOferta).toContain('target="_blank"');
-    // O MDX não repete a Oferta: só os dois cartões do template a exibem,
-    // cada um com as duas Ofertas do Aparelho (ticket 106).
-    expect(htmlValida.match(/rel="sponsored/g) ?? []).toHaveLength(4);
+    // Três cartões × duas Ofertas × dois links (selo e botão) = doze links.
+    expect(htmlValida.match(/rel="sponsored/g) ?? []).toHaveLength(12);
+    // O CSS publicado do cartão da Análise na variante 2 (ticket 151):
+    // mineral, modelo em mono 600 com marca em interface, barra em giz e o
+    // botão primário com foco visível e empilhamento abaixo de 420 px.
+    const cssValida = cssDaPagina(htmlValida);
+    conterDeclaracoes(cssValida, ".oferta-analise", [
+      "background:var(--mineral)",
+      "border:1px solid var(--linha)",
+      "border-radius:var(--raio-lg)",
+    ]);
+    conterDeclaracoes(cssValida, ".oferta-analise .oferta-analise-modelo", [
+      "font-family:var(--fonte-mono)",
+      "font-weight:600",
+    ]);
+    conterDeclaracoes(cssValida, ".oferta-analise .oferta-analise-marca", [
+      "font-family:var(--fonte-interface)",
+      "color:var(--tinta)",
+    ]);
+    conterDeclaracoes(cssValida, ".oferta-analise .oferta-analise-acao", [
+      "display:flex",
+      "background:var(--giz)",
+      "border-radius:var(--raio-md)",
+    ]);
+    conterDeclaracoes(cssValida, ".oferta-analise .oferta-analise-loja", [
+      "border-right:1px solid var(--linha)",
+    ]);
+    conterDeclaracoes(cssValida, ".oferta-analise .oferta-analise-botao", [
+      "flex:1",
+      "border-radius:0",
+      "background:var(--azul-frio)",
+    ]);
+    expect(cssValida).toContain(
+      ".oferta-analise .oferta-analise-loja:focus-visible,.oferta-analise .oferta-analise-botao:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}",
+    );
+    expect(cssValida).toContain(
+      ".oferta-analise .oferta-analise-botao:hover,.oferta-analise .oferta-analise-botao:focus-visible{",
+    );
+    expect(cssValida).toContain(
+      ".oferta-analise .oferta-analise-botao:active{background:var(--selecao-ativa)",
+    );
+    expect(cssValida).toContain("@media (width<=420px)");
+    // Na impressão o selo colorido some e o nome da loja aparece em texto.
+    expect(cssValida).toContain(".loja-marca{display:none!important}");
+    expect(cssValida).toContain(
+      '.oferta-cta-loja-impressao:before{content:"· " attr(data-loja)}',
+    );
     expect(htmlValida).not.toContain("Oferta no meio do texto");
     // A tabela filtrada pela capacidade do Aparelho.
     const capacidade = capacidadeDoAparelho(aparelho.id);
@@ -3314,6 +3439,8 @@ describe("build com uma Análise de fixture", () => {
     expect(htmlAusente).not.toContain("Ver ficha técnica");
     expect(htmlAusente).not.toContain("Onde comprar");
     expect(htmlAusente).not.toContain('rel="sponsored');
+    expect(htmlAusente).not.toContain('class="oferta-analise"');
+    expect(htmlAusente).not.toContain(FRASE_OFERTA_TOPO);
     // Sem Aparelho na base, a lateral mostra só "Neste artigo": os links
     // vêm dos H2 reais do corpo e "Dados do aparelho" some (ticket 150).
     const lateralAusente =
@@ -3354,6 +3481,20 @@ describe("build com uma Análise de fixture", () => {
     );
     expect(htmlSemOferta).not.toContain("Onde comprar");
     expect(htmlSemOferta).not.toContain('rel="sponsored');
+    // Sem Oferta, o topo cai no cartão de ficha técnica com a marca em texto
+    // (CONSUL não tem SVG), o componente do meio não renderiza nada e os
+    // cartões genéricos continuam iguais.
+    expect(htmlSemOferta).not.toContain('class="oferta-analise"');
+    expect(htmlSemOferta).not.toContain(FRASE_OFERTA_TOPO);
+    const ctaTopoSemOferta = [
+      ...htmlSemOferta.matchAll(
+        /<section class="cta-cartao">[\s\S]*?<\/section>/g,
+      ),
+    ]
+      .map((achado) => achado[0])
+      .find((cta) => cta.includes("Ver ficha técnica"));
+    expect(ctaTopoSemOferta).toContain('class="marca-logo-fallback">CONSUL<');
+    expect(htmlSemOferta).not.toContain("marca-logo-imagem");
     // Sem imagem de abertura, a Análise continua `article` e não anuncia
     // `og:image`: nenhuma imagem fictícia entra no lugar (ticket 86).
     expect(htmlSemOferta).toContain(
@@ -3544,7 +3685,10 @@ describe("build com uma Análise de fixture", () => {
       `<a href="/aparelhos/${aparelho.id}/" data-astro-prefetch>`,
     );
     expect(analise).toMatch(
-      /<a class="oferta-cartao[^>]*href="https:\/\/[^"]+"[^>]*data-astro-prefetch="false"/,
+      /<a class="oferta-analise-loja" href="https:\/\/[^"]+"[^>]*data-astro-prefetch="false"/,
+    );
+    expect(analise).toMatch(
+      /<a class="botao botao-primario oferta-analise-botao" href="https:\/\/[^"]+"[^>]*data-astro-prefetch="false"/,
     );
   }, 600_000);
 });
