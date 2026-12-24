@@ -6,7 +6,6 @@ import {
   linhaResumoDaRevisao,
   mensagemNomeInvalidoEmRaw,
   montarComandosGit,
-  nomeDoArquivoRaw,
   nomeInvalidoEmRaw,
   resolverCaminhoCsv,
   temExtensaoCsv,
@@ -60,12 +59,6 @@ describe("atualização da base: arquivo e destino", () => {
     expect(temExtensaoCsv("csv")).toBe(false);
   });
 
-  it("monta o nome canônico do snapshot", () => {
-    expect(nomeDoArquivoRaw("2026-11-25")).toBe(
-      "inmetro-export-2026-11-25.csv",
-    );
-  });
-
   it("resolve nome solto em data/raw/, relativo ao repo e caminho absoluto", () => {
     const repo = "/repo";
     const raw = join(repo, "data/raw");
@@ -103,14 +96,19 @@ describe("atualização da base: arquivo e destino", () => {
     ).toBe("/home/eu/Downloads/base.csv");
   });
 
-  it("recusa nome fora do padrão diretamente em data/raw/", () => {
+  it("recusa nome fora do padrão em qualquer ponto dentro de data/raw/", () => {
     const raw = "/repo/data/raw";
     expect(
       nomeInvalidoEmRaw(`${raw}/inmetro-export-2026-11-25.csv`, raw),
     ).toBeNull();
     expect(nomeInvalidoEmRaw(`${raw}/arquivo.csv`, raw)).toBe("arquivo.csv");
     expect(nomeInvalidoEmRaw("/repo/Downloads/arquivo.csv", raw)).toBeNull();
-    expect(nomeInvalidoEmRaw(`${raw}/sub/arquivo.csv`, raw)).toBeNull();
+    expect(nomeInvalidoEmRaw(`${raw}/sub/arquivo.csv`, raw)).toBe(
+      "sub/arquivo.csv",
+    );
+    expect(
+      nomeInvalidoEmRaw(`${raw}/antigos/inmetro-export-2026-01-01.csv`, raw),
+    ).toBe("antigos/inmetro-export-2026-01-01.csv");
     const mensagem = mensagemNomeInvalidoEmRaw("arquivo.csv");
     expect(mensagem).toContain("data/raw/inmetro-export-YYYY-MM-DD.csv");
     expect(mensagem).toContain('Mova "arquivo.csv" para fora de data/raw/');

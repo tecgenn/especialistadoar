@@ -11,7 +11,7 @@ import { join, relative, resolve } from "node:path";
 import { emitKeypressEvents } from "node:readline";
 import { fileURLToPath } from "node:url";
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
-import { runBuild } from "@especialista-do-ar/pipeline";
+import { nomeArquivoRaw, runBuild } from "@especialista-do-ar/pipeline";
 import {
   type AnaliseFrontmatter,
   validarAnalises,
@@ -25,7 +25,6 @@ import {
   linhaResumoDaRevisao,
   mensagemNomeInvalidoEmRaw,
   montarComandosGit,
-  nomeDoArquivoRaw,
   nomeInvalidoEmRaw,
   resolverCaminhoCsv,
   temExtensaoCsv,
@@ -1797,7 +1796,7 @@ async function conduzirAtualizacaoBase(
   while (escolhaDestino === undefined) {
     const csv = await pedirCsv();
     const obtidoEm = await pedirData(csv);
-    const destinoRelativo = `data/raw/${nomeDoArquivoRaw(obtidoEm)}`;
+    const destinoRelativo = `data/raw/${nomeArquivoRaw(obtidoEm)}`;
     diario.informar(`Destino: ${destinoRelativo}`);
     let confirmado = false;
     for (;;) {
@@ -1824,7 +1823,7 @@ async function conduzirAtualizacaoBase(
     }
   }
   const { csv, obtidoEm } = escolhaDestino;
-  const destinoRelativo = `data/raw/${nomeDoArquivoRaw(obtidoEm)}`;
+  const destinoRelativo = `data/raw/${nomeArquivoRaw(obtidoEm)}`;
 
   let resultado: ResumoDoBuild;
   try {
@@ -1945,7 +1944,9 @@ async function menuAtualizarBase(): Promise<void> {
   });
 
   if (resultado.tipo === "cancelado") {
-    console.log("Atualização interrompida.");
+    console.log(
+      "Atualização interrompida. Nada foi commitado; se o build chegou a rodar, data/raw/, data/build/ e reports/ já foram gravados — desfaça com git restore/git clean se não quiser mantê-los.",
+    );
     return;
   }
   if (resultado.tipo === "erro") {

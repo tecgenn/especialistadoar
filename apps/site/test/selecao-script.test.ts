@@ -1072,6 +1072,26 @@ describe("wizard da atualização da base (ticket 158)", () => {
     expect(existsSync(fora)).toBe(true);
   });
 
+  it("recusa CSV em subpasta de data/raw/ sem apagar nem renomear", async () => {
+    const repo = repoComRaw();
+    const dentro = join(repo, "data/raw/antigos/arquivo.csv");
+    mkdirSync(join(repo, "data/raw/antigos"), { recursive: true });
+    writeFileSync(dentro, "coluna\nvalor\n");
+    const executarBuild = vi.fn();
+    const { diario, avisos } = diarioDe([dentro, null]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      executarBuild,
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado).toEqual({ tipo: "cancelado" });
+    expect(avisos.join("\n")).toContain('Mova "antigos/arquivo.csv"');
+    expect(executarBuild).not.toHaveBeenCalled();
+    expect(existsSync(dentro)).toBe(true);
+  });
+
   it("repergunta data inválida e usa hoje quando o nome não tem data", async () => {
     const repo = repoComRaw();
     const csv = arquivoCsv(repo, "inmetro.csv");

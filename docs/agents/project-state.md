@@ -41,7 +41,12 @@ variante D com imagem padrão.
 Depois do fechamento, o ticket extra **#158** (`done`, 2026-12-24) adicionou a
 opção **Atualizar base de aparelhos (.csv)** no `pnpm selecao` — wizard que
 registra o CSV pelo pipeline, roda o build, mostra o Relatório de revisão e
-imprime os comandos git sugeridos, sem abrir nova fase nem spec nova.
+imprime os comandos git sugeridos, sem abrir nova fase nem spec nova. Em
+seguida, o ticket **#159** (`done`, 2026-12-24) aplicou as três correções
+recomendadas pelo code review do #158: o pipeline reexporta
+`PADRAO_NOME_RAW`/`nomeArquivoRaw` (fim da duplicação no site), o wizard recusa
+CSV em **qualquer ponto** dentro de `data/raw/` fora do canônico direto, e o
+cancelamento com `Esc` explica o que o build já gravou (mensagem e README).
 
 Não há ticket `ready-for-agent` aberto no tracker local.
 
@@ -161,6 +166,7 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **156** (2026-12-23) — Rodapé: proveniência reformulada, marca, favicon e informações da base: o rodapé global passa à proposta aprovada no protótipo — símbolo da marca com ids únicos, "Especialista do Ar" em Manrope 700 com "do Ar" em `--brisa`, frase PBE/INMETRO/Portaria 269/2021, linha de fontes com cadeado de traço e link gov.br/inmetro, e o bloco "Informações da base de dados" com a versão derivada do manifest; publicação de favicon.ico/favicon.svg e links no `<head>` global de todas as rotas, incluindo o 404.
 - **157** (2026-12-24) — Fechamento da Fase 17: QA em navegador real nas seis larguras (320/390/768/1024/1440/1920 px) em oito rotas (zero overflow horizontal, favicon linkado), conferência das variantes D/B, dos três cartões de Oferta, imagem padrão, ficha em abas com seção "Aparelhos em destaque" e campos de 46 px, rodapé novo; fluxo `pnpm selecao` → Nova Análise executado de ponta a ponta em `local/` (briefing, pausa, título bloqueado e corrigido, `p` na checklist, aviso de `{{oferta}}`, gravação e limpeza com `.gitkeep`); `/impeccable doctor` sem achado `auto` e `/impeccable critique` sem P0/P1; documentação sincronizada e artefatos sem mudança.
 - **158** (2026-12-24) — Atalho de atualização da base no `pnpm selecao`: a opção 8 **Atualizar base de aparelhos (.csv)** guia a exportação nova do INMETRO — CSV fora de `data/raw/` (ou `inmetro-export-YYYY-MM-DD.csv` dentro dela; outro nome é recusado sem apagar/renomear), data de obtenção sugerida do nome (`YYYY-MM-DD` ou `DD-MM-YYYY`, senão hoje), destino confirmado, `runBuild` com `source`/`obtidoEm` (o pipeline grava o snapshot canônico), resumo do Relatório de revisão com confirmação `s` obrigatória, lembrete opcional de Exceções/Vínculos com o sha256 completo e comandos `git add`/`git commit` em inglês a partir do `git status --porcelain` (só leitura; nunca executados), mais o lembrete de PR/merge; regras puras em `src/lib/atualizacao-base.ts`, wizard com costura `executarAtualizacaoBase` em `scripts/selecao.ts`, testes puros e de wizard, README, `ci-cd-setup.md` §1.4 e `architecture.md` sincronizados.
+- **159** (2026-12-24) — Correções do code review do ticket 158: o index do pipeline reexporta `PADRAO_NOME_RAW` e `nomeArquivoRaw` e a lib do site perde as cópias (o padrão canônico volta a ter uma fonte de verdade, e o wizard usa `nomeArquivoRaw` do pacote); `nomeInvalidoEmRaw` recusa qualquer CSV dentro de `data/raw/` — inclusive em subpastas — que não seja o canônico direto, devolvendo o caminho relativo na mensagem; a mensagem de cancelamento com `Esc` e o passo 4 do README explicam que nada foi commitado e que `data/raw/`, `data/build/` e `reports/` já podem ter sido gravados (`git restore`/`git clean` para desfazer); testes puros e de wizard atualizados, artefatos derivados sem mudança.
 
 ## Out of ticket
 

@@ -1,15 +1,21 @@
-import { basename, dirname, join, resolve } from "node:path";
+import {
+  basename,
+  dirname,
+  isAbsolute,
+  join,
+  relative,
+  resolve,
+} from "node:path";
+import { PADRAO_NOME_RAW } from "@especialista-do-ar/pipeline";
 
 /**
- * Regras puras da **Atualização da base de aparelhos** (ticket 158): o que o
- * wizard do `pnpm selecao` valida e mostra antes e depois de rodar o pipeline.
- * Nada aqui lê arquivo, executa build ou toca no git — isso fica no script.
- * O padrão de nome repete o do pipeline (`packages/pipeline/src/ingest.ts`):
- * o pipeline continua sendo quem grava o snapshot e recusa sobrescrita.
+ * Regras puras da **Atualização da base de aparelhos** (tickets 158 e 159): o
+ * que o wizard do `pnpm selecao` valida e mostra antes e depois de rodar o
+ * pipeline. Nada aqui lê arquivo, executa build ou toca no git — isso fica no
+ * script. O padrão canônico de nome vem do próprio pipeline
+ * (`PADRAO_NOME_RAW`), que continua sendo quem grava o snapshot e recusa
+ * sobrescrita.
  */
-
-/** Nome canônico do snapshot bruto em data/raw/ (mesmo padrão do pipeline). */
-export const PADRAO_NOME_RAW = /^inmetro-export-(\d{4}-\d{2}-\d{2})\.csv$/;
 
 /** Os arquivos da camada curada que também podem mudar com a base. */
 export const ARQUIVOS_CURADOS = [
@@ -19,10 +25,6 @@ export const ARQUIVOS_CURADOS = [
 ] as const;
 
 const PREFIXOS_DO_BUILD = ["data/raw/", "data/build/", "reports/"] as const;
-
-export function nomeDoArquivoRaw(obtidoEm: string): string {
-  return `inmetro-export-${obtidoEm}.csv`;
-}
 
 function ehDataReal(ano: number, mes: number, dia: number): boolean {
   if (mes < 1 || mes > 12 || dia < 1 || dia > 31) {
@@ -130,20 +132,28 @@ export function resolverCaminhoCsv(
 }
 
 /**
- * Quando o arquivo está diretamente em data/raw/ com nome fora do padrão
- * `inmetro-export-YYYY-MM-DD.csv`, devolve o nome; senão, `null`. O wizard
- * recusa esse caso em vez de apagar ou renomear o arquivo do usuário.
+ * Quando o arquivo está em qualquer ponto dentro de data/raw/ sem ser o
+ * canônico `inmetro-export-YYYY-MM-DD.csv` direto na pasta, devolve o caminho
+ * relativo a data/raw/; senão, `null`. O wizard recusa esse caso em vez de
+ * apagar ou renomear o arquivo do usuário (ticket 159: vale para subpastas).
  */
 export function nomeInvalidoEmRaw(
   caminho: string,
   rawDir: string,
 ): string | null {
   const resolvido = resolve(caminho);
-  if (resolve(dirname(resolvido)) !== resolve(rawDir)) {
+  const base = resolve(rawDir);
+  const relativo = relative(base, resolvido);
+  if (relativo === "" || relativo.startsWith("..") || isAbsolute(relativo)) {
     return null;
   }
-  const nome = basename(resolvido);
-  return PADRAO_NOME_RAW.test(nome) ? null : nome;
+  if (
+    dirname(resolvido) === base &&
+    PADRAO_NOME_RAW.test(basename(resolvido))
+  ) {
+    return null;
+  }
+  return relativo;
 }
 
 export function mensagemNomeInvalidoEmRaw(nome: string): string {

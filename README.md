@@ -478,7 +478,10 @@ não faz rede e não executa `git add`/`git commit`/`git push`. O fluxo é linea
    falhar, o wizard mostra o erro e para.
 4. Mostra o caminho e o resumo do Relatório de revisão (novos, alterados,
    ausentes, anomalias novas, vínculos sugeridos) e espera a confirmação de
-   revisão (`s`).
+   revisão (`s`). Interromper com `Esc` nesse ponto só encerra o guia: o build
+   do passo 3 já gravou `data/raw/`, `data/build/` e `reports/` e nada foi
+   commitado — desfaça com `git restore` (arquivos rastreados) e `git clean`
+   (arquivos novos) se não quiser mantê-los.
 5. Lembra que Exceções manuais e Vínculos confirmados são opcionais (camada
    curada), com o sha256 completo da versão e os caminhos dos arquivos.
 6. Lê `git status --porcelain`, mostra os arquivos relevantes e imprime os
