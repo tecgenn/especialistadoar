@@ -358,6 +358,19 @@ Texto editorial, com números próprios...
   do meio entra pelo marcador `{{oferta}}` do `corpo.md` (que vira
   `<OfertaMeio aparelhoId="..." />` no MDX). Não escreva cartões de Oferta nem
   CTA à mão.
+- Na página, o índice `/analises/` usa a variante D em grade de duas colunas
+  (uma no celular) com a imagem padrão decorativa, e a Análise individual usa a
+  variante B: duas colunas no desktop, com a lateral `sticky` de "Neste artigo" e
+  "Dados do aparelho" (oculta no celular), aviso de transparência discreto e
+  três cartões de Oferta (topo, meio e fim). A foto de abertura é do artigo e do
+  `og:image`; os cartões das vitrines usam a imagem padrão decorativa.
+- Com **zero** Análises o site fica exatamente como hoje: sem `/analises/`, sem
+  menu, sem `analises.json` e sem entrada no sitemap. A primeira Análise liga
+  tudo automaticamente, inclusive o "Leia a análise" na ficha do Aparelho.
+- O build valida o contrato e **falha** em campo obrigatório vazio, `aparelhoId`
+  fora do formato, `slug` repetido ou mais de uma Análise para o mesmo Aparelho.
+- Se o Aparelho sair da tabela, a Análise continua publicada em estado degradado:
+  aviso de que ele não consta na Versão atual, sem bloco de dados e sem CTA.
 
 O caminho recomendado é não escrever este arquivo à mão: o `pnpm selecao` →
 **Nova Análise** parte de `local/` (briefing → pausa para o agente gerar
@@ -378,21 +391,6 @@ Duas portas de entrada compartilham o mesmo contrato de URL, `?ids=id1,id2,id3` 
 - **Na página `/comparar/`**: três comboboxes com sugestões, cartões com "Trocar"/"Remover", estado vazio, convite com 1 modelo, matriz com 2 ou 3, aviso de ids descartados e "Limpar comparação".
 
 A comparação é estado de interface: recarregar ou compartilhar o link abre a mesma seleção em outro navegador, e a página publica canonical sem `ids`.
-  Toda Análise abre com o **banner de transparência**; sem Oferta, os cartões
-  levam à ficha técnica no topo, ao Assistente depois do corpo e à tabela em
-  "Continue a pesquisa". Com Oferta em `apps/site/ofertas.json`, o topo vira o
-  cartão de Oferta, o corpo recebe o cartão do meio pelo componente `OfertaMeio`
-  e o fim ganha o cartão de Oferta antes de "Continue a pesquisa" — três cartões
-  de Oferta ao todo (topo, meio e fim), mantendo os genéricos do Assistente e da
-  pesquisa. Com o Aparelho fora da tabela, os cartões levam à tabela e ao índice
-  de Análises.
-- Com **zero** Análises o site fica exatamente como hoje: sem `/analises/`, sem
-  menu, sem `analises.json` e sem entrada no sitemap. A primeira Análise liga
-  tudo automaticamente, inclusive o "Leia a análise" na ficha do Aparelho.
-- O build valida o contrato e **falha** em campo obrigatório vazio, `aparelhoId`
-  fora do formato, `slug` repetido ou mais de uma Análise para o mesmo Aparelho.
-- Se o Aparelho sair da tabela, a Análise continua publicada em estado degradado:
-  aviso de que ele não consta na Versão atual, sem bloco de dados e sem CTA.
 
 ## Custo estimado de energia
 

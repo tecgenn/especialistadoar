@@ -1,12 +1,12 @@
 # Fase 17 — Análises editoriais, cartões e fluxo de criação
 
-**Status:** ready-for-agent (variantes da página de análises e da Análise escolhidas em 2026-12-22; grill da extensão da Ficha Técnica e do rodapé concluído em 2026-12-23, com a variante 3 da ficha e o rodapé proposto aprovados; tickets #154–#157 criados; Fase 17 aberta até o ticket de fechamento #157)
+**Status:** done (variantes da página de análises e da Análise escolhidas em 2026-12-22; grill da extensão da Ficha Técnica e do rodapé concluído em 2026-12-23, com a variante 3 da ficha e o rodapé proposto aprovados; tickets #148–#157 entregues; Fase 17 fechada no ticket #157 em 2026-12-24)
 **Escopo:** a página `/analises/`, o cartão de Análise na variante D, a imagem padrão dos cartões em todas as páginas, a página da Análise na variante B (duas colunas com índice lateral e dados do aparelho), o aviso de transparência discreto, o cartão de Oferta na variante 2 (mineral com modelo em mono), as três Ofertas por Análise (início, meio e fim), o fluxo `pnpm selecao` → Nova Análise em `local/` (briefing, pausa, checklist de imagens, limpeza), os guias/templates de escrita de Análise, a **Ficha Técnica** (campo de 46 px, seção "Aparelhos em destaque" por capacidade e variante 3 em abas) e o **rodapé** (proveniência reformulada, marca, favicon e informações da base de dados).
 **Contrato visual:** `DESIGN.md` — atualizado em cada ticket, no mesmo commit.
 **Tracker:** local, `.scratch/especialista-do-ar/` — spec `spec-fase17.md`, tickets numerados a partir de **#148** (a Fase 16 e a extensão Brisa Azul fecharam em #147; a extensão da ficha e do rodapé ocupa #154–#156 e o fechamento é #157).
 **ADR:** nenhum novo. A divulgação de Oferta segue a ADR-0023 (rótulo `Ver oferta`, divulgação em tooltip/nome acessível e bloco institucional); a Análise segue a ADR-0015.
 **Protótipo:** descartável em `.scratch/prototipo-fase17/` (fora do build). Escolhas aprovadas em 2026-12-22: página de análises **D** (mistura B + C refinada), análise individual **B** (duas colunas + índice), cartão de oferta **2** (mineral com modelo em mono), frase atual mantida no cartão do fim. Extensão de 2026-12-23: `ficha.html` com 4 versões da Ficha Técnica (atual + variantes 1, 2 e 3), das quais a **variante 3 (abas) foi escolhida**, e `rodape.html` com rodapé atual e a **proposta aprovada**.
-**Fechamento:** ticket **#157**, criado e bloqueado por #154, #155 e #156 (os tickets #148–#153 já estão `done`). A numeração sequencial empurrou o fechamento de #154 para #157, porque as alterações da extensão ocupam #154–#156.
+**Fechamento:** ticket **#157**, `done` em 2026-12-24, com QA final em navegador real, fluxo `pnpm selecao` completo em `local/`, documentação sincronizada e artefatos sem mudança. A numeração sequencial empurrou o fechamento de #154 para #157, porque as alterações da extensão ocupam #154–#156.
 
 ---
 
@@ -225,9 +225,9 @@ O fechamento da Fase 17 é o ticket **#157**, bloqueado por #154, #155 e #156 (t
 ## Further Notes
 
 - O protótipo aprovado está em `.scratch/prototipo-fase17/`; para ver: `cd .scratch/prototipo-fase17 && python3 -m http.server 4400` e abrir `http://127.0.0.1:4400/analises.html` (D), `analise.html` (B + Oferta 2), `oferta.html` (card 2), `ficha.html` (4 versões; abre na variante 3 escolhida) e `rodape.html` (rodapé atual + proposta). O README do protótipo registra as variantes e as decisões.
-- A imagem padrão está em `.scratch/prototipo-fase17/assets/ar-condicionado-padrao.webp` (1184×880, WebP, 7,8 KB, split branco genérico frontal) e será copiada para os assets do site no ticket de UI.
+- A imagem padrão está em `.scratch/prototipo-fase17/assets/ar-condicionado-padrao.webp` (1184×880, WebP, 7,8 KB, split branco genérico frontal) e foi copiada para os assets do site no ticket de UI (ticket 148/149), com o helper `imagemPadraoDoCartao`.
 - As duas Análises atuais: `lg-dual-inverter-ai-voice-9000-analise` (LG S3-Q09AA31F, `ap-03be1a749866`) e `samsung-windfree-ai-pro-12000-analise` (Samsung F-AR60H12D1AW, `ap-adc70ca55429`). Ambas têm `imagem`/`imagemAlt` de abertura e uma Oferta cada.
 - O rótulo canônico é `Ver oferta` (ADR-0023); a grafia "Ver Oferta" não é usada em texto visível.
 - Contraste e tokens seguem a paleta Brisa Azul da Fase 16/Unificado 3; nenhuma cor nova é criada. O cartão de Oferta usa `--mineral`, `--giz`, `--linha`, `--tinta`, `--grafite`, `--azul-frio` e o selo oficial da loja; o cartão D usa `--mineral`, `--linha`, `--giz`, `--papel`. O rodapé usa `--profundo` de fundo, `--giz` e `--mudo-escuro`; o bloco com opacidade 0.6 usa texto `--giz`.
 - O grill-with-docs de 2026-12-23 registrou em `CONTEXT.md` o Datasheet e o Aparelho em destaque (posição da ficha); as decisões de layout, 46 px, impressão, rodapé e numeração estão nesta spec e no README do protótipo.
-- A Fase 17 fica **aberta** até o ticket #157; os tickets #154–#156 entregam a extensão e o #157 faz o QA final, a documentação consolidada e o `project-state`.
+- A Fase 17 está **fechada** desde o ticket #157 (2026-12-24): os tickets #154–#156 entregaram a extensão e o #157 fez o QA final, a documentação consolidada e o `project-state`.

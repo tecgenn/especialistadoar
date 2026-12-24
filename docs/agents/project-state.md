@@ -12,29 +12,33 @@ files it touched, the checks it ran and the discussion live in the ticket and in
 
 ## Frontier
 
-Em 2026-12-23, a **Fase 17** segue aberta com a spec `.scratch/especialista-do-ar/spec-fase17.md`.
-O ticket **#155** (Ficha Técnica: variante 3 em abas com resumo fixo) está
-`done`. O ticket **#156** (rodapé: proveniência reformulada, marca, favicon e informações
-da base) está `done`. O ticket `ready-for-agent` sem bloqueio aberto no tracker local é
-**#157** (fechamento da Fase 17), desbloqueado por #156.
-O último entregue foi **#156** (`done`) — o rodapé global passa à proveniência reformulada
-com símbolo da marca, frase PBE/INMETRO/Portaria 269/2021, linha de fontes com cadeado
-e link gov.br/inmetro, e o bloco "Informações da base de dados" com a versão derivada do
-manifest; publicação de favicon.ico/favicon.svg e links no `<head>` global de todas as
-rotas (incluindo o 404). Antes dele, **#155** (`done`) — a ficha técnica passa à variante
-3 em abas (Resumo, Consumo e custo, Condições e registros e, com Análise, Leia a análise)
-com H1 maior, fita de leituras em três colunas e âncoras antigas abrindo a aba certa;
-antes dele, **#154** (`done`) — a ficha técnica troca a faixa Ofertas pela seção Aparelhos
-em destaque da capacidade exata (mesmos cartões, seleção e ordem da home, sem destaque
-próprio) e os campos com sufixo/UF da calculadora ganham 46 px; **#153** (`done`) — guia,
-templates de dossiê/corpo e seção de escrita do README com núcleo fixo + 3–6 seções
-variáveis, títulos fora da fórmula, `{{oferta}}` no meio e `foco` fora do fluxo novo;
-**#152** (`done`) — Nova Análise em `local/` com briefing, pausa, checklist de imagens e
-`{{oferta}}`; **#151** (`done`) — Cartão de Oferta 2 (mineral com modelo em mono) e Oferta
-do meio no MDX; **#150** (`done`) — Análise individual na variante B com índice lateral,
-dados do aparelho e aviso discreto; **#149** (`done`) — Imagem padrão nos cartões da home,
-hero, Assistente e Cartão de Aparelho; e **#148** (`done`) — Página `/analises/` na
+Em 2026-12-24, a **Fase 17** fechou no ticket **#157** (`done`), com a spec
+`.scratch/especialista-do-ar/spec-fase17.md` e os tickets **#148–#157** todos
+`done`. O último entregue foi **#157** (`done`) — QA final em navegador real nas
+seis larguras em `/analises/`, nas duas Análises, na home, no Assistente, nas
+fichas e no rodapé, fluxo `pnpm selecao` completo em `local/`, `/impeccable
+doctor` e `/impeccable critique` sem achado de prioridade alta, documentação
+sincronizada e `project-state` atualizado, sem artefato derivado alterado. Antes
+dele, **#156** (`done`) — o rodapé global passa à proveniência reformulada com
+símbolo da marca, frase PBE/INMETRO/Portaria 269/2021, linha de fontes com
+cadeado e link gov.br/inmetro, e o bloco "Informações da base de dados" com a
+versão derivada do manifest, com publicação de favicon.ico/favicon.svg e links
+no `<head>` global de todas as rotas; **#155** (`done`) — a ficha técnica passa à
+variante 3 em abas com H1 maior, fita de leituras em três colunas e âncoras
+antigas abrindo a aba certa; **#154** (`done`) — a ficha técnica troca a faixa
+Ofertas pela seção Aparelhos em destaque da capacidade exata e os campos com
+sufixo/UF da calculadora ganham 46 px; **#153** (`done`) — guia, templates de
+dossiê/corpo e seção de escrita do README com núcleo fixo + 3–6 seções
+variáveis, títulos fora da fórmula, `{{oferta}}` no meio e `foco` fora do fluxo
+novo; **#152** (`done`) — Nova Análise em `local/` com briefing, pausa,
+checklist de imagens e `{{oferta}}`; **#151** (`done`) — Cartão de Oferta 2
+(mineral com modelo em mono) e Oferta do meio no MDX; **#150** (`done`) —
+Análise individual na variante B com lateral, dados do aparelho e aviso
+discreto; **#149** (`done`) — imagem padrão nos cartões da home, hero,
+Assistente e Cartão de Aparelho; e **#148** (`done`) — página `/analises/` na
 variante D com imagem padrão.
+
+Não há ticket `ready-for-agent` aberto no tracker local.
 
 The **Fase 16 (Ciano Profundo)** closed at **#145** on
 2026-12-19, with the Assistente extension **#146** on 2026-12-20 and the Brisa Azul
@@ -150,6 +154,7 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **154** (2026-12-23) — Ficha Técnica: seção Aparelhos em destaque e campo de 46 px: `#ofertas` deixa de ser a faixa Ofertas e passa a mostrar até quatro cartões da capacidade exata do Aparelho, com a mesma seleção, ordem e Cartão de Aparelho compacto da home, sem destacar o próprio Aparelho e sem renderizar a seção quando não há destaque ou quando as Variantes divergem; a Oferta própria vive no cartão e a seção não é impressa; os campos com sufixo e o select de Estado da calculadora da ficha passam a 46 px por override no escopo `.aparelho`, mantendo 40 px na primitiva e no Assistente e 46 px na Comparação.
 - **155** (2026-12-23) — Ficha Técnica: variante 3 em abas com resumo fixo: a ficha ganha H1 maior e a fita de leituras em três colunas entre hairlines, agrupa as seções nas abas Resumo, Consumo e custo, Condições e registros e (com Análise publicada) Leia a análise, com navegação acessível por teclado, âncoras antigas abrindo a aba certa sem criar histórico extra e todos os painéis visíveis sem JavaScript e na impressão, mantendo a calculadora hidratada e os Aparelhos em destaque abaixo das abas.
 - **156** (2026-12-23) — Rodapé: proveniência reformulada, marca, favicon e informações da base: o rodapé global passa à proposta aprovada no protótipo — símbolo da marca com ids únicos, "Especialista do Ar" em Manrope 700 com "do Ar" em `--brisa`, frase PBE/INMETRO/Portaria 269/2021, linha de fontes com cadeado de traço e link gov.br/inmetro, e o bloco "Informações da base de dados" com a versão derivada do manifest; publicação de favicon.ico/favicon.svg e links no `<head>` global de todas as rotas, incluindo o 404.
+- **157** (2026-12-24) — Fechamento da Fase 17: QA em navegador real nas seis larguras (320/390/768/1024/1440/1920 px) em oito rotas (zero overflow horizontal, favicon linkado), conferência das variantes D/B, dos três cartões de Oferta, imagem padrão, ficha em abas com seção "Aparelhos em destaque" e campos de 46 px, rodapé novo; fluxo `pnpm selecao` → Nova Análise executado de ponta a ponta em `local/` (briefing, pausa, título bloqueado e corrigido, `p` na checklist, aviso de `{{oferta}}`, gravação e limpeza com `.gitkeep`); `/impeccable doctor` sem achado `auto` e `/impeccable critique` sem P0/P1; documentação sincronizada e artefatos sem mudança.
 
 ## Out of ticket
 
