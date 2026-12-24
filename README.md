@@ -465,8 +465,8 @@ O `pnpm selecao` → **Atualizar base de aparelhos (.csv)** é um guia/orquestra
 para a exportação nova do INMETRO. Ele não baixa nada, não edita a camada curada,
 não faz rede e não executa `git add`/`git commit`/`git push`. O fluxo é linear:
 
-1. Pergunta o **CSV da exportação** (caminho absoluto ou relativo à raiz do
-   repositório). Em branco, lista os `.csv` de `data/raw/` e aceita um nome da
+1. Pergunta o **CSV da exportação** (caminho absoluto, `~/…` ou relativo à raiz
+   do repositório). Em branco, lista os `.csv` de `data/raw/` e aceita um nome da
    lista ou outro caminho. Fora de `data/raw/` qualquer `.csv` é aceito; dentro
    dela só `inmetro-export-YYYY-MM-DD.csv` — outro nome é recusado, sem apagar
    nem renomear o arquivo.

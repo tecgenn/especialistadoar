@@ -1714,7 +1714,7 @@ async function conduzirAtualizacaoBase(
   const pedirCsv = async (): Promise<string> => {
     for (;;) {
       const resposta = await diario.perguntar(
-        "Arquivo CSV da nova exportação do INMETRO (deixe em branco para listar data/raw/)",
+        "Caminho do CSV da nova exportação do INMETRO (absoluto, ~/… ou relativo à raiz do repositório; deixe em branco para listar data/raw/)",
       );
       if (resposta === null) {
         throw new CanceladoWizard();

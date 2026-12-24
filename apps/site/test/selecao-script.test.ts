@@ -911,7 +911,8 @@ describe("wizard da atualização da base (ticket 158)", () => {
       { dataDir: join(repo, "data"), source: csv, obtidoEm: "2026-09-24" },
     ]);
     expect(leiturasGit).toBe(1);
-    expect(perguntas[0]).toContain("Arquivo CSV da nova exportação");
+    expect(perguntas[0]).toContain("Caminho do CSV da nova exportação");
+    expect(perguntas[0]).toContain("absoluto, ~/… ou relativo à raiz");
     expect(perguntas[1]).toContain(
       "Data de obtenção (YYYY-MM-DD) [2026-09-24]",
     );
