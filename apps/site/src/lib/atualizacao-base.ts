@@ -123,7 +123,7 @@ export function resolverCaminhoCsv(
   if (solto) {
     const emRaw = join(rawDir, expandido);
     if (existe(emRaw)) {
-      return resolve(emRaw);
+      return emRaw;
     }
   }
   const absoluto =
@@ -143,7 +143,7 @@ export function nomeInvalidoEmRaw(
 ): string | null {
   const resolvido = resolve(caminho);
   const base = resolve(rawDir);
-  const relativo = relative(base, resolvido);
+  const relativo = relative(base, resolvido).replaceAll("\\", "/");
   if (relativo === "" || relativo.startsWith("..") || isAbsolute(relativo)) {
     return null;
   }
