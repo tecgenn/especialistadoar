@@ -294,9 +294,9 @@ function conferirShell(
     (achado) => achado[1],
   );
   expect(idsDoRodape).toEqual([
-    "rodape-marca-marca-gelo",
-    "rodape-marca-marca-esquerda",
-    "rodape-marca-marca-direita",
+    "rodape-marca-gelo",
+    "rodape-marca-esquerda",
+    "rodape-marca-direita",
   ]);
   const inicioCabecalho = html.indexOf('<header class="site-header">');
   const cabecalho = html.slice(
