@@ -38,6 +38,11 @@ discreto; **#149** (`done`) — imagem padrão nos cartões da home, hero,
 Assistente e Cartão de Aparelho; e **#148** (`done`) — página `/analises/` na
 variante D com imagem padrão.
 
+Depois do fechamento, o ticket extra **#158** (`done`, 2026-12-24) adicionou a
+opção **Atualizar base de aparelhos (.csv)** no `pnpm selecao` — wizard que
+registra o CSV pelo pipeline, roda o build, mostra o Relatório de revisão e
+imprime os comandos git sugeridos, sem abrir nova fase nem spec nova.
+
 Não há ticket `ready-for-agent` aberto no tracker local.
 
 The **Fase 16 (Ciano Profundo)** closed at **#145** on
@@ -155,6 +160,7 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **155** (2026-12-23) — Ficha Técnica: variante 3 em abas com resumo fixo: a ficha ganha H1 maior e a fita de leituras em três colunas entre hairlines, agrupa as seções nas abas Resumo, Consumo e custo, Condições e registros e (com Análise publicada) Leia a análise, com navegação acessível por teclado, âncoras antigas abrindo a aba certa sem criar histórico extra e todos os painéis visíveis sem JavaScript e na impressão, mantendo a calculadora hidratada e os Aparelhos em destaque abaixo das abas.
 - **156** (2026-12-23) — Rodapé: proveniência reformulada, marca, favicon e informações da base: o rodapé global passa à proposta aprovada no protótipo — símbolo da marca com ids únicos, "Especialista do Ar" em Manrope 700 com "do Ar" em `--brisa`, frase PBE/INMETRO/Portaria 269/2021, linha de fontes com cadeado de traço e link gov.br/inmetro, e o bloco "Informações da base de dados" com a versão derivada do manifest; publicação de favicon.ico/favicon.svg e links no `<head>` global de todas as rotas, incluindo o 404.
 - **157** (2026-12-24) — Fechamento da Fase 17: QA em navegador real nas seis larguras (320/390/768/1024/1440/1920 px) em oito rotas (zero overflow horizontal, favicon linkado), conferência das variantes D/B, dos três cartões de Oferta, imagem padrão, ficha em abas com seção "Aparelhos em destaque" e campos de 46 px, rodapé novo; fluxo `pnpm selecao` → Nova Análise executado de ponta a ponta em `local/` (briefing, pausa, título bloqueado e corrigido, `p` na checklist, aviso de `{{oferta}}`, gravação e limpeza com `.gitkeep`); `/impeccable doctor` sem achado `auto` e `/impeccable critique` sem P0/P1; documentação sincronizada e artefatos sem mudança.
+- **158** (2026-12-24) — Atalho de atualização da base no `pnpm selecao`: a opção 8 **Atualizar base de aparelhos (.csv)** guia a exportação nova do INMETRO — CSV fora de `data/raw/` (ou `inmetro-export-YYYY-MM-DD.csv` dentro dela; outro nome é recusado sem apagar/renomear), data de obtenção sugerida do nome (`YYYY-MM-DD` ou `DD-MM-YYYY`, senão hoje), destino confirmado, `runBuild` com `source`/`obtidoEm` (o pipeline grava o snapshot canônico), resumo do Relatório de revisão com confirmação `s` obrigatória, lembrete opcional de Exceções/Vínculos com o sha256 completo e comandos `git add`/`git commit` em inglês a partir do `git status --porcelain` (só leitura; nunca executados), mais o lembrete de PR/merge; regras puras em `src/lib/atualizacao-base.ts`, wizard com costura `executarAtualizacaoBase` em `scripts/selecao.ts`, testes puros e de wizard, README, `ci-cd-setup.md` §1.4 e `architecture.md` sincronizados.
 
 ## Out of ticket
 

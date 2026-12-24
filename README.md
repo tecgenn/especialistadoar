@@ -26,7 +26,7 @@ pnpm build:site  # site Astro (apps/site/dist), sobre data/build/ — rode pnpm 
 pnpm dev:site    # Astro em modo dev (site)
 pnpm preview:site # pré-visualiza o build do site
 pnpm verificar-links # verifica os links das Ofertas e lista os quebrados (manual, sem CI)
-pnpm selecao   # menu das vitrines e das Análises: links, hero, destaques, catálogo, Ofertas, Nova e Excluir Análise
+pnpm selecao   # menu das vitrines e das Análises: links, hero, destaques, catálogo, Ofertas, Nova e Excluir Análise, Atualizar base
 pnpm aparelho:buscar "termo" # busca Aparelho por marca/modelo/potência e imprime o id
 pnpm test        # suíte Vitest (uma passada)
 pnpm test:watch  # Vitest em watch
@@ -458,6 +458,47 @@ pnpm exec wrangler pages dev dist                    # http://127.0.0.1:8788
 
 O passo a passo, o teste por `curl`, o significado de cada status e a verificação
 em produção estão em `docs/agents/ci-cd-setup.md` §2.8.
+
+## Atualizar a base de aparelhos via `pnpm selecao`
+
+O `pnpm selecao` → **Atualizar base de aparelhos (.csv)** é um guia/orquestrador
+para a exportação nova do INMETRO. Ele não baixa nada, não edita a camada curada,
+não faz rede e não executa `git add`/`git commit`/`git push`. O fluxo é linear:
+
+1. Pergunta o **CSV da exportação** (caminho absoluto ou relativo à raiz do
+   repositório). Em branco, lista os `.csv` de `data/raw/` e aceita um nome da
+   lista ou outro caminho. Fora de `data/raw/` qualquer `.csv` é aceito; dentro
+   dela só `inmetro-export-YYYY-MM-DD.csv` — outro nome é recusado, sem apagar
+   nem renomear o arquivo.
+2. Pergunta a **data de obtenção** (sugestão tirada do nome do arquivo em
+   `YYYY-MM-DD` ou `DD-MM-YYYY`, senão a data de hoje) e confirma o destino
+   `data/raw/inmetro-export-<data>.csv`.
+3. Roda o build pelo pipeline (`runBuild`), que grava o snapshot em `data/raw/`,
+   regenera `data/build/` e escreve `reports/revisao-<data>.md`. Se o build
+   falhar, o wizard mostra o erro e para.
+4. Mostra o caminho e o resumo do Relatório de revisão (novos, alterados,
+   ausentes, anomalias novas, vínculos sugeridos) e espera a confirmação de
+   revisão (`s`).
+5. Lembra que Exceções manuais e Vínculos confirmados são opcionais (camada
+   curada), com o sha256 completo da versão e os caminhos dos arquivos.
+6. Lê `git status --porcelain`, mostra os arquivos relevantes e imprime os
+   comandos `git add` e `git commit` sugeridos — não os executa.
+7. Lembra de abrir o PR para `main`: o CI detecta o CSV novo em `data/raw/`,
+   anexa o Relatório de revisão e, após o merge, o `publish.yml` publica no
+   Cloudflare Pages (ADR-0004).
+
+O caminho manual continua oficial. Coloque o CSV fora de `data/raw/` (ou já com o
+nome canônico dentro dela) e rode:
+
+```bash
+pnpm build -- --source <caminho-do-csv> --obtido-em YYYY-MM-DD
+```
+
+É esse comando que ingere a Versão nova: ele copia o CSV para
+`data/raw/inmetro-export-<data>.csv`, atualiza o `manifest.json` e gera o
+Relatório de revisão. `pnpm build` sozinho reconstrói a Versão atual do
+`manifest.json` e **não** ingere um CSV novo. Depois, commite `data/raw/`,
+`data/build/` e `reports/` no mesmo PR (veja "Antes de dar push").
 
 ## ⚠️ Antes de dar push
 

@@ -86,7 +86,7 @@ apps/site/                            # catálogo Astro estático (fase 3)
   src/content.config.ts               # coleção `analises` (frontmatter obrigatório)
   src/conteudo/                       # glue do site (astro:content), fora de src/lib
   scripts/verificar-links.ts          # verificação manual: imprime o relatório de links
-  scripts/selecao.ts                  # menu/subcomandos: vitrines, Ofertas, Nova e Excluir Análise
+  scripts/selecao.ts                  # menu/subcomandos: vitrines, Ofertas, Nova e Excluir Análise, Atualizar base
   scripts/buscar-aparelho.ts          # busca o id de um Aparelho para o frontmatter
   functions/api/contato.ts            # Pages Function: POST /api/contato → Resend (ADR-0024)
   public/_routes.json                 # só /api/* invoca a Function; o resto é estático
@@ -391,8 +391,8 @@ nova exportação CSV
   vitrine. O glue `src/conteudo/selecao.ts` lê o insumo (`SELECAO_JSON` é a
   seam de teste) e a home consome a seleção em `lib/home.ts`. O script
   `scripts/selecao.ts` (`pnpm selecao`) abre o menu por teclas (links
-  quebrados, hero, destaques, catálogo, Ofertas, Nova Análise e Excluir Análise),
-  com o limite de cada tela no enunciado — 1 no hero, até 4 nos destaques e no
+  quebrados, hero, destaques, catálogo, Ofertas, Nova Análise, Excluir Análise e
+  Atualizar base de aparelhos), com o limite de cada tela no enunciado — 1 no hero, até 4 nos destaques e no
   catálogo, barrado na hora com aviso que nomeia a tela, a posição e o limite — e aceita subcomandos não interativos (`listar`, `verificar-links`, `definir-hero`,
   `definir-destaques`, `definir-catalogo`, `editar-oferta`, `nova-analise`),
   sempre validando antes de gravar; não publica nem commita.
@@ -427,6 +427,21 @@ nova exportação CSV
   injetada e o caminho conferido contra `src/assets/analises/`. A confirmação
   exige o slug digitado, porque é a única ferramenta que apaga conteúdo
   versionado; o script não commita.
+- **Atualizar base de aparelhos (.csv)** — ticket 158, opção 8 no `pnpm selecao`,
+  sem subcomando. O wizard pergunta o CSV (fora de `data/raw/` qualquer `.csv`;
+  dentro dela só `inmetro-export-YYYY-MM-DD.csv`, outro nome é recusado sem
+  apagar nem renomear) e a data de obtenção (sugerida do nome em `YYYY-MM-DD`
+  ou `DD-MM-YYYY`, senão hoje), confirma o destino e chama `runBuild` do
+  `@especialista-do-ar/pipeline` com `source` e `obtidoEm` — quem grava o
+  snapshot canônico em `data/raw/` é o pipeline. Depois mostra o resumo do
+  Relatório de revisão e exige `s` de quem revisou; imprime o lembrete de
+  Exceções manuais/Vínculos confirmados (opcionais, com o sha256 completo da
+  versão) e os comandos `git add`/`git commit` sugeridos a partir do
+  `git status --porcelain` (só leitura; falha cai na lista fixa), sem executá-los,
+  e o lembrete de PR/merge (ADR-0004). Não faz rede, não edita a camada curada e
+  não executa git add/commit/push. Regras puras em
+  `src/lib/atualizacao-base.ts`; wizard e costura `executarAtualizacaoBase` em
+  `scripts/selecao.ts`, com build, git status, hoje e raiz injetáveis.
 - **Análises (conteúdo editorial)** — também em `apps/site`, uma coleção de
   conteúdo MDX (`src/content/analises/`, com `ANALISES_BASE` para o teste apontar
   uma fixture). Cada Análise é ligada a um Aparelho por `aparelhoId` e renderiza

@@ -156,9 +156,13 @@ um arquivo **adicionado** (`status: added`) que casa `^data/raw/.+\.csv$`. O job
 continuam rodando em **todo** PR — nada muda para a trilha Código/Site além do
 silêncio do Relatório.
 
-Para disparar a trilha Tabela: adicione o CSV bruto em `data/raw/`, rode
-`pnpm build` e commite `data/build/` + `reports/revisao-<data>.md` no mesmo PR
-(ver README, "Antes de dar push").
+Para disparar a trilha Tabela: registre o CSV bruto pelo pipeline
+(`pnpm build -- --source <csv> --obtido-em <YYYY-MM-DD>`, que grava
+`data/raw/inmetro-export-<data>.csv`) — ou use `pnpm selecao` → **Atualizar base
+de aparelhos (.csv)**, que orquestra o mesmo caminho — e commite `data/raw/`,
+`data/build/` e `reports/revisao-<data>.md` no mesmo PR (ver README,
+"Atualizar a base de aparelhos via `pnpm selecao`" e "Antes de dar push").
+`pnpm build` sozinho reconstrói a Versão atual e **não** ingere um CSV novo.
 
 ### 1.5 Segurança do repositório público
 
@@ -488,3 +492,4 @@ então as páginas continuam estáticas e não gastam invocação.
 | 2026-10-19 | Verificação de links passa a ser **manual** (`pnpm verificar-links`, ADR-0014): removido o workflow agendado `verificar-links.yml` (criado no ticket #12). Nova §2.7 habilita o Web Analytics (tráfego humano); acesso do Agente segue adiado. | ticket #15 |
 | 2026-11-12 | Repositório torna-se **público**; nova §1.5 documenta a visibilidade, o **secret scanning** e a **push protection** (gratuitos só em repo público) e a varredura do histórico antes de publicar. **Executado no mesmo dia:** repo público, os dois controles em `enabled`, histórico limpo no `gitleaks` (102 commits, 0 segredos) e proteção de branch de `main` reaplicada (§1.2). | — |
 | 2026-11-29 | Nova §2.8: formulário de contato em Pages Function + Resend (ADR-0024) — secret `RESEND_API_KEY` e variable opcional `CONTATO_REMETENTE` no projeto Pages (não no GitHub); `publish.yml` passa a rodar `wrangler pages deploy dist` de `apps/site` para carregar `functions/`; duas linhas de troubleshooting (`503`/`502`). O teste local com `.dev.vars`, a verificação em produção e o significado de cada status ficam na §2.8. | ticket #84 |
+| 2026-12-24 | §1.4 corrigida: a trilha Tabela é disparada por `pnpm build -- --source <csv> --obtido-em <YYYY-MM-DD>` (que grava `data/raw/inmetro-export-<data>.csv`) ou pelo atalho `pnpm selecao` → Atualizar base de aparelhos (.csv); `pnpm build` sozinho não ingere CSV novo. Sem mudança de secrets/variables. | ticket #158 |

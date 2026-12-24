@@ -1,13 +1,36 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { execFileSync } from "node:child_process";
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { homedir } from "node:os";
+import { join, relative, resolve } from "node:path";
 import { emitKeypressEvents } from "node:readline";
 import { fileURLToPath } from "node:url";
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
+import { runBuild } from "@especialista-do-ar/pipeline";
 import {
   type AnaliseFrontmatter,
   validarAnalises,
 } from "../src/lib/analises.ts";
 import { CAPACIDADES_COMERCIAIS } from "../src/lib/assistente.ts";
+import {
+  ARQUIVOS_CURADOS,
+  type ContagensDaRevisao,
+  extrairDataDoNome,
+  filtrarArquivosDoStatusGit,
+  linhaResumoDaRevisao,
+  mensagemNomeInvalidoEmRaw,
+  montarComandosGit,
+  nomeDoArquivoRaw,
+  nomeInvalidoEmRaw,
+  resolverCaminhoCsv,
+  temExtensaoCsv,
+  validarDataIso,
+} from "../src/lib/atualizacao-base.ts";
 import {
   ARQUIVO_BRIEFING,
   ARQUIVO_CORPO,
@@ -65,11 +88,12 @@ import {
 
 /**
  * `pnpm selecao` (tickets 118 e 124): o lugar único para ver links quebrados,
- * escolher os Aparelhos de cada vitrine, corrigir URL/loja de uma Oferta e
- * criar uma Nova Análise a partir de uma pasta de dossiê. Todas as regras vivem
- * nos módulos puros (`src/lib/selecao.ts` e `src/lib/criacao-analise.ts`); este
- * arquivo só lê/escreve os insumos site-only e conduz o wizard. O script não
- * publica e não commita.
+ * escolher os Aparelhos de cada vitrine, corrigir URL/loja de uma Oferta,
+ * criar uma Nova Análise a partir de uma pasta de dossiê e guiar a atualização
+ * da base de aparelhos (.csv do INMETRO). Todas as regras vivem nos módulos
+ * puros (`src/lib/selecao.ts`, `src/lib/criacao-analise.ts` e
+ * `src/lib/atualizacao-base.ts`); este arquivo só lê/escreve os insumos
+ * site-only e conduz o wizard. O script não publica e não commita.
  *
 /**
  * Uso:
@@ -286,6 +310,11 @@ export const OPCOES_PRINCIPAIS: readonly OpcaoMenu[] = [
     id: "7",
     rotulo: "Excluir Análise",
     ajuda: "remove a Análise, as imagens e a Oferta",
+  },
+  {
+    id: "8",
+    rotulo: "Atualizar base de aparelhos (.csv)",
+    ajuda: "guia a nova exportação do INMETRO: snapshot, build e relatório",
   },
   { id: "0", rotulo: "Sair" },
 ];
@@ -1593,6 +1622,340 @@ export function respostaDeLimpeza(resposta: string | null): boolean {
   return resposta !== null && /^s(im)?$/i.test(resposta.trim());
 }
 
+/** O que o wizard lê do resultado do `runBuild`; o teste injeta só isto. */
+export interface ResumoDoBuild {
+  versao: { hash: string; contagemLinhas: number | null };
+  anomalias: readonly unknown[];
+  excecoes: readonly unknown[];
+  vinculos: readonly unknown[];
+  aparelhos: readonly unknown[];
+  relatorio: string;
+  revisao: ContagensDaRevisao;
+}
+
+export interface OpcoesAtualizacaoBase {
+  /** Raiz do repositório; nos testes, um diretório temporário. */
+  repoDir?: string;
+  /** `runBuild` injetável para o teste não rodar o pipeline de verdade. */
+  executarBuild?: (dados: {
+    dataDir: string;
+    source: string;
+    obtidoEm: string;
+  }) => ResumoDoBuild;
+  /** Lê `git status --porcelain`; `null` faz cair na lista fixa. */
+  lerStatusGit?: () => string | null;
+  /** Data de hoje (YYYY-MM-DD) do default; injetável nos testes. */
+  hoje?: () => string;
+  /** Diretório pessoal usado em `~/`; injetável nos testes. */
+  casa?: string;
+}
+
+export type ResultadoAtualizacaoBase =
+  | {
+      tipo: "concluido";
+      arquivoRaw: string;
+      relatorio: string;
+      versaoHash: string;
+      arquivos: string[];
+    }
+  | { tipo: "cancelado" }
+  | { tipo: "erro"; mensagem: string };
+
+function lerStatusGitPadrao(repoDir: string): string | null {
+  try {
+    return execFileSync("git", ["status", "--porcelain"], {
+      cwd: repoDir,
+      encoding: "utf8",
+    });
+  } catch {
+    return null;
+  }
+}
+
+function ehSim(resposta: string): boolean {
+  return /^s(im)?$/i.test(resposta.trim());
+}
+
+/**
+ * Atualização da base de aparelhos (ticket 158): o wizard que orienta a nova
+ * exportação do INMETRO, sem substituir nenhum contrato. O pipeline grava o
+ * snapshot em data/raw/, roda o build e gera o relatório; o wizard só pergunta,
+ * valida, imprime os comandos git sugeridos e lembra do PR. Não faz rede, não
+ * edita a camada curada e não executa git add/commit/push.
+ */
+export async function executarAtualizacaoBase(
+  diario: DiarioWizard,
+  opcoes: OpcoesAtualizacaoBase = {},
+): Promise<ResultadoAtualizacaoBase> {
+  try {
+    return await conduzirAtualizacaoBase(diario, opcoes);
+  } catch (causa) {
+    if (causa instanceof CanceladoWizard) {
+      return { tipo: "cancelado" };
+    }
+    return { tipo: "erro", mensagem: mensagemDaCausa(causa) };
+  }
+}
+
+async function conduzirAtualizacaoBase(
+  diario: DiarioWizard,
+  opcoes: OpcoesAtualizacaoBase,
+): Promise<ResultadoAtualizacaoBase> {
+  const repoDir = opcoes.repoDir ?? REPO_DIR;
+  const rawDir = join(repoDir, "data/raw");
+  const casa = opcoes.casa ?? homedir();
+  const hoje = opcoes.hoje ?? (() => new Date().toISOString().slice(0, 10));
+  const executarBuild =
+    opcoes.executarBuild ??
+    ((dados: { dataDir: string; source: string; obtidoEm: string }) =>
+      runBuild(dados));
+  const lerStatusGit =
+    opcoes.lerStatusGit ?? (() => lerStatusGitPadrao(repoDir));
+
+  const pedirCsv = async (): Promise<string> => {
+    for (;;) {
+      const resposta = await diario.perguntar(
+        "Arquivo CSV da nova exportação do INMETRO (deixe em branco para listar data/raw/)",
+      );
+      if (resposta === null) {
+        throw new CanceladoWizard();
+      }
+      let entrada = resposta.trim();
+      if (entrada === "") {
+        const existentes = existsSync(rawDir)
+          ? readdirSync(rawDir)
+              .filter((nome) => temExtensaoCsv(nome))
+              .sort()
+          : [];
+        if (existentes.length === 0) {
+          diario.avisar(
+            "Nenhum CSV em data/raw/. Informe o caminho de um arquivo .csv.",
+          );
+          continue;
+        }
+        diario.informar(
+          `CSVs em data/raw/:\n${existentes.map((nome) => `  - ${nome}`).join("\n")}`,
+        );
+        const escolha = await diario.perguntar(
+          "Nome do CSV em data/raw/ ou outro caminho (deixe em branco para voltar)",
+        );
+        if (escolha === null) {
+          throw new CanceladoWizard();
+        }
+        entrada = escolha.trim();
+        if (entrada === "") {
+          continue;
+        }
+      }
+      if (!temExtensaoCsv(entrada)) {
+        diario.avisar(`O arquivo precisa terminar em .csv: ${entrada}.`);
+        continue;
+      }
+      const caminho = resolverCaminhoCsv(
+        entrada,
+        rawDir,
+        repoDir,
+        casa,
+        existsSync,
+      );
+      if (!existsSync(caminho) || !statSync(caminho).isFile()) {
+        diario.avisar(`Arquivo não encontrado: ${entrada}.`);
+        continue;
+      }
+      const invalido = nomeInvalidoEmRaw(caminho, rawDir);
+      if (invalido !== null) {
+        diario.avisar(mensagemNomeInvalidoEmRaw(invalido));
+        continue;
+      }
+      return caminho;
+    }
+  };
+
+  const pedirData = async (caminhoCsv: string): Promise<string> => {
+    const sugerida = extrairDataDoNome(caminhoCsv) ?? hoje();
+    for (;;) {
+      const resposta = await diario.perguntar(
+        "Data de obtenção (YYYY-MM-DD)",
+        sugerida,
+      );
+      if (resposta === null) {
+        throw new CanceladoWizard();
+      }
+      const texto = resposta.trim() === "" ? sugerida : resposta;
+      const data = validarDataIso(texto);
+      if (data === null) {
+        diario.avisar(
+          `Data inválida: "${resposta.trim()}". Use o formato YYYY-MM-DD com uma data real.`,
+        );
+        continue;
+      }
+      return data;
+    }
+  };
+
+  let escolhaDestino: { csv: string; obtidoEm: string } | undefined;
+  while (escolhaDestino === undefined) {
+    const csv = await pedirCsv();
+    const obtidoEm = await pedirData(csv);
+    const destinoRelativo = `data/raw/${nomeDoArquivoRaw(obtidoEm)}`;
+    diario.informar(`Destino: ${destinoRelativo}`);
+    let confirmado = false;
+    for (;;) {
+      const resposta = await diario.perguntar(
+        "Confirmar destino? [s] Sim · [n] Voltar",
+      );
+      if (resposta === null) {
+        throw new CanceladoWizard();
+      }
+      const texto = resposta.trim().toLowerCase();
+      if (ehSim(texto)) {
+        confirmado = true;
+        break;
+      }
+      if (texto === "n" || texto === "nao" || texto === "não" || texto === "") {
+        break;
+      }
+      diario.avisar(
+        "Responda s para confirmar ou n para voltar ao caminho do CSV.",
+      );
+    }
+    if (confirmado) {
+      escolhaDestino = { csv, obtidoEm };
+    }
+  }
+  const { csv, obtidoEm } = escolhaDestino;
+  const destinoRelativo = `data/raw/${nomeDoArquivoRaw(obtidoEm)}`;
+
+  let resultado: ResumoDoBuild;
+  try {
+    resultado = executarBuild({
+      dataDir: join(repoDir, "data"),
+      source: csv,
+      obtidoEm,
+    });
+  } catch (causa) {
+    return { tipo: "erro", mensagem: mensagemDaCausa(causa) };
+  }
+
+  diario.informar(
+    [
+      "Build concluído.",
+      `Versão da tabela ${resultado.versao.hash.slice(0, 12)} — ${resultado.versao.contagemLinhas ?? 0} Linhas da tabela`,
+      `${resultado.anomalias.length} Anomalias`,
+      `${resultado.excecoes.length} Exceções manuais`,
+      `${resultado.vinculos.length} Vínculos confirmados`,
+      `${resultado.aparelhos.length} Aparelhos na base servida`,
+    ].join("\n"),
+  );
+
+  const relatorio = relative(repoDir, resultado.relatorio).replaceAll(
+    "\\",
+    "/",
+  );
+  diario.informar(
+    [
+      `Relatório gerado em ${relatorio}`,
+      linhaResumoDaRevisao(resultado.revisao),
+    ].join("\n"),
+  );
+  for (;;) {
+    const resposta = await diario.perguntar(
+      "Já revisou o relatório? Digite s para continuar; Esc cancela",
+    );
+    if (resposta === null) {
+      throw new CanceladoWizard();
+    }
+    if (ehSim(resposta)) {
+      break;
+    }
+    diario.avisar(
+      "Digite s para confirmar que revisou o relatório (Esc cancela).",
+    );
+  }
+
+  diario.informar(
+    [
+      "Exceções manuais e Vínculos confirmados são opcionais (camada curada). Se precisar, edite à mão e rode a atualização de novo:",
+      `  data/excecoes-manuais.jsonl — use a versão ${resultado.versao.hash}`,
+      "  data/vinculos-confirmados.jsonl",
+    ].join("\n"),
+  );
+
+  const status = lerStatusGit();
+  const arquivos: string[] =
+    status === null
+      ? [destinoRelativo, "data/build/", "reports/", ...ARQUIVOS_CURADOS]
+      : filtrarArquivosDoStatusGit(status);
+  if (arquivos.length === 0) {
+    diario.informar(
+      "Nenhum arquivo relevante mudou desde o último commit. Nada a sugerir no git.",
+    );
+  } else {
+    const comandos = montarComandosGit(arquivos, obtidoEm);
+    diario.informar(
+      [
+        "Arquivos alterados:",
+        ...arquivos.map((arquivo) => `  ${arquivo}`),
+        "",
+        "Comandos sugeridos (não executados):",
+        `  ${comandos.add}`,
+        `  ${comandos.commit}`,
+      ].join("\n"),
+    );
+  }
+
+  diario.informar(
+    [
+      "Próximos passos:",
+      "  1. Abra um PR para main com os arquivos acima.",
+      "  2. O CI detecta o CSV novo em data/raw/ e anexa o Relatório de revisão ao PR.",
+      "  3. Após o merge, o publish.yml regenera o site e publica no Cloudflare Pages.",
+    ].join("\n"),
+  );
+
+  return {
+    tipo: "concluido",
+    arquivoRaw: destinoRelativo,
+    relatorio,
+    versaoHash: resultado.versao.hash,
+    arquivos,
+  };
+}
+
+/**
+ * Atualizar base de aparelhos (.csv): o wizard completo. Pergunta o CSV e a
+ * data de obtenção, confirma o destino em data/raw/, roda o build pelo
+ * pipeline, mostra o Relatório de revisão, exige a confirmação de revisão e
+ * imprime os comandos git sugeridos sem executá-los. Termina com o lembrete
+ * de PR e merge (ADR-0004).
+ */
+async function menuAtualizarBase(): Promise<void> {
+  process.stdout.write("\x1b[2J\x1b[H");
+  console.log("Atualizar base de aparelhos (.csv)");
+  console.log(
+    "Guia a atualização da base: CSV do INMETRO → snapshot em data/raw/ → build → Relatório de revisão. Nada é commitado nem publicado.",
+  );
+  console.log("");
+
+  const resultado = await executarAtualizacaoBase({
+    perguntar,
+    pausar: (mensagem) => pausar(mensagem),
+    avisar: (mensagem) => console.error(mensagem),
+    informar: (mensagem) => console.log(mensagem),
+  });
+
+  if (resultado.tipo === "cancelado") {
+    console.log("Atualização interrompida.");
+    return;
+  }
+  if (resultado.tipo === "erro") {
+    console.error(resultado.mensagem);
+    await pausar();
+    return;
+  }
+  await pausar();
+}
+
 /**
  * Nova Análise (tickets 124 e 152): o wizard completo. Usa `local/` por
  * padrão (ou a pasta explícita), grava o briefing, pausa para o agente gerar
@@ -1910,7 +2273,7 @@ async function menuInterativo(): Promise<void> {
     process.exitCode = 1;
     return;
   }
-  const ambiente = lerAmbiente();
+  let ambiente = lerAmbiente();
   prepararTeclado();
   try {
     for (;;) {
@@ -1943,6 +2306,11 @@ async function menuInterativo(): Promise<void> {
         await menuNovaAnalise(ambiente);
       } else if (opcao === "7") {
         await menuExcluirAnalise(ambiente);
+      } else if (opcao === "8") {
+        await menuAtualizarBase();
+        // O build pode ter trocado a Versão da tabela; as outras ferramentas
+        // do menu precisam ler o dataset novo.
+        ambiente = lerAmbiente();
       }
     }
   } finally {

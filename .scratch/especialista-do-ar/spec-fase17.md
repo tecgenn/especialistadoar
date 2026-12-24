@@ -231,3 +231,11 @@ O fechamento da Fase 17 é o ticket **#157**, bloqueado por #154, #155 e #156 (t
 - Contraste e tokens seguem a paleta Brisa Azul da Fase 16/Unificado 3; nenhuma cor nova é criada. O cartão de Oferta usa `--mineral`, `--giz`, `--linha`, `--tinta`, `--grafite`, `--azul-frio` e o selo oficial da loja; o cartão D usa `--mineral`, `--linha`, `--giz`, `--papel`. O rodapé usa `--profundo` de fundo, `--giz` e `--mudo-escuro`; o bloco com opacidade 0.6 usa texto `--giz`.
 - O grill-with-docs de 2026-12-23 registrou em `CONTEXT.md` o Datasheet e o Aparelho em destaque (posição da ficha); as decisões de layout, 46 px, impressão, rodapé e numeração estão nesta spec e no README do protótipo.
 - A Fase 17 está **fechada** desde o ticket #157 (2026-12-24): os tickets #154–#156 entregaram a extensão e o #157 fez o QA final, a documentação consolidada e o `project-state`.
+
+---
+
+## Extensão — Atualizar base de aparelhos no `pnpm selecao` (ticket 158, 2026-12-24)
+
+**Status:** done.
+
+**Escopo:** a opção 8 **Atualizar base de aparelhos (.csv)** no `pnpm selecao` — wizard que registra a exportação nova do INMETRO pelo pipeline (CSV fora de `data/raw/`, ou `inmetro-export-YYYY-MM-DD.csv` dentro dela; data de obtenção sugerida do nome e confirmada; `runBuild` com `source` e `obtidoEm`), mostra o caminho e o resumo do Relatório de revisão, exige confirmação de revisão, lembra que Exceções manuais/Vínculos confirmados são opcionais (com o sha256 completo da versão) e imprime `git add`/`git commit` sugeridos sem executá-los. Sem nova fase, sem mudança no pipeline, no CI nem na camada curada. As decisões do grill, o checklist e os testes estão no ticket **#158** (`.scratch/especialista-do-ar/issues/158-atualizar-base-csv-pnpm-selecao.md`); o passo a passo ficou no README ("Atualizar a base de aparelhos via `pnpm selecao`") e a §1.4 do `docs/agents/ci-cd-setup.md` foi corrigida.

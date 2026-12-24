@@ -1,5 +1,6 @@
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -9,14 +10,16 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AmbienteSelecao, DiarioWizard } from "../scripts/selecao.ts";
 import {
   alternarMarcado,
   aparelhosElegiveis,
+  executarAtualizacaoBase,
   lerFrontmatter,
   montarResumo,
   prepararNovaAnalise,
+  type ResumoDoBuild,
   renderizarMenuPrincipal,
   respostaDeLimpeza,
   rotuloDoAparelho,
@@ -127,6 +130,16 @@ describe("menu do script", () => {
       menu.indexOf("Excluir Análise"),
     );
     expect(menu.indexOf("Excluir Análise")).toBeLessThan(menu.indexOf("Sair"));
+    // Atualizar base fecha a lista, depois de Excluir Análise e antes de Sair.
+    expect(menu).toContain(
+      "Atualizar base de aparelhos (.csv) — guia a nova exportação do INMETRO: snapshot, build e relatório",
+    );
+    expect(menu.indexOf("Excluir Análise")).toBeLessThan(
+      menu.indexOf("Atualizar base de aparelhos (.csv)"),
+    );
+    expect(menu.indexOf("Atualizar base de aparelhos (.csv)")).toBeLessThan(
+      menu.indexOf("Sair"),
+    );
   });
 
   it("marca e desmarca sem passar do limite da tela", () => {
@@ -768,6 +781,466 @@ describe("wizard da Nova Análise (ticket 124)", () => {
     expect(respostaDeLimpeza("")).toBe(false);
     expect(respostaDeLimpeza("n")).toBe(false);
     expect(respostaDeLimpeza(null)).toBe(false);
+  });
+});
+
+describe("wizard da atualização da base (ticket 158)", () => {
+  const HASH = `f54badb067ee${"0".repeat(52)}`;
+  const pastas: string[] = [];
+
+  afterEach(() => {
+    while (pastas.length > 0) {
+      rmSync(pastas.pop() as string, { recursive: true, force: true });
+    }
+  });
+
+  function pastaTemporaria(prefixo = "atualizacao-base-"): string {
+    const pasta = mkdtempSync(join(tmpdir(), prefixo));
+    pastas.push(pasta);
+    return pasta;
+  }
+
+  function repoComRaw(): string {
+    const repo = pastaTemporaria();
+    mkdirSync(join(repo, "data/raw"), { recursive: true });
+    return repo;
+  }
+
+  function arquivoCsv(repo: string, nome: string): string {
+    const pasta = join(repo, "Downloads");
+    mkdirSync(pasta, { recursive: true });
+    const caminho = join(pasta, nome);
+    writeFileSync(caminho, "coluna\nvalor\n");
+    return caminho;
+  }
+
+  function diarioDe(respostas: (string | null)[]): {
+    diario: DiarioWizard;
+    perguntas: string[];
+    avisos: string[];
+    informes: string[];
+    pausas: string[];
+  } {
+    const fila = [...respostas];
+    const perguntas: string[] = [];
+    const avisos: string[] = [];
+    const informes: string[] = [];
+    const pausas: string[] = [];
+    return {
+      diario: {
+        perguntar: async (mensagem, atual) => {
+          perguntas.push(
+            atual === undefined ? mensagem : `${mensagem} [${atual}]`,
+          );
+          return fila.length === 0 ? null : (fila.shift() ?? null);
+        },
+        pausar: async (mensagem) => {
+          pausas.push(mensagem);
+        },
+        avisar: (mensagem) => avisos.push(mensagem),
+        informar: (mensagem) => informes.push(mensagem),
+      },
+      perguntas,
+      avisos,
+      informes,
+      pausas,
+    };
+  }
+
+  function buildDe(repo: string, obtidoEm: string): ResumoDoBuild {
+    return {
+      versao: { hash: HASH, contagemLinhas: 6169 },
+      anomalias: [],
+      excecoes: [],
+      vinculos: [],
+      aparelhos: [{}, {}],
+      relatorio: join(repo, "reports", `revisao-${obtidoEm}.md`),
+      revisao: {
+        novos: [{}, {}],
+        alterados: [{}],
+        ausentes: [{}],
+        anomaliasNovas: [],
+        vinculosSugeridos: [],
+      },
+    };
+  }
+
+  it("executa o build uma vez, exige a revisão e só imprime os comandos git", async () => {
+    const repo = repoComRaw();
+    const csv = arquivoCsv(repo, "base-24-09-2026.csv");
+    const status = [
+      "?? data/raw/inmetro-export-2026-09-24.csv",
+      " M data/build/manifest.json",
+      " M data/build/aparelhos.jsonl",
+      " M data/build/consulta.json",
+      "?? reports/revisao-2026-09-24.md",
+      " M apps/site/selecao.json",
+    ].join("\n");
+    const chamadasBuild: Array<{
+      dataDir: string;
+      source: string;
+      obtidoEm: string;
+    }> = [];
+    let leiturasGit = 0;
+    const { diario, perguntas, avisos, informes } = diarioDe([
+      csv, // CSV
+      "", // data: mantém 2026-09-24, tirada do nome DD-MM-YYYY
+      "s", // confirma o destino
+      "", // revisão: não confirma, re-pergunta
+      "s", // revisão confirmada
+    ]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      hoje: () => "2026-12-24",
+      executarBuild: (dados) => {
+        chamadasBuild.push(dados);
+        return buildDe(repo, dados.obtidoEm);
+      },
+      lerStatusGit: () => {
+        leiturasGit += 1;
+        return status;
+      },
+    });
+
+    expect(resultado.tipo).toBe("concluido");
+    if (resultado.tipo !== "concluido") {
+      return;
+    }
+    expect(chamadasBuild).toEqual([
+      { dataDir: join(repo, "data"), source: csv, obtidoEm: "2026-09-24" },
+    ]);
+    expect(leiturasGit).toBe(1);
+    expect(perguntas[0]).toContain("Arquivo CSV da nova exportação");
+    expect(perguntas[1]).toContain(
+      "Data de obtenção (YYYY-MM-DD) [2026-09-24]",
+    );
+    expect(perguntas[3]).toContain("Já revisou o relatório");
+    expect(avisos.join("\n")).toContain(
+      "Digite s para confirmar que revisou o relatório",
+    );
+    expect(resultado.arquivoRaw).toBe("data/raw/inmetro-export-2026-09-24.csv");
+    expect(resultado.relatorio).toBe("reports/revisao-2026-09-24.md");
+    expect(resultado.arquivos).toEqual([
+      "data/raw/inmetro-export-2026-09-24.csv",
+      "data/build/manifest.json",
+      "data/build/aparelhos.jsonl",
+      "data/build/consulta.json",
+      "reports/revisao-2026-09-24.md",
+    ]);
+    const saida = informes.join("\n");
+    expect(saida).toContain("Build concluído.");
+    expect(saida).toContain(
+      "Relatório gerado em reports/revisao-2026-09-24.md",
+    );
+    expect(saida).toContain(
+      "Novos: 2 · Alterados: 1 · Ausentes: 1 · Anomalias novas: 0 · Vínculos sugeridos: 0",
+    );
+    expect(saida).toContain(
+      "Exceções manuais e Vínculos confirmados são opcionais",
+    );
+    expect(saida).toContain(HASH);
+    expect(saida).toContain(
+      "git add data/raw/inmetro-export-2026-09-24.csv data/build/manifest.json data/build/aparelhos.jsonl data/build/consulta.json reports/revisao-2026-09-24.md",
+    );
+    expect(saida).toContain(
+      'git commit -m "Update INMETRO base to 2026-09-24 export"',
+    );
+    expect(saida).not.toContain("apps/site/selecao.json");
+    expect(saida).toContain("Próximos passos:");
+    // O repositório temporário não é um repositório git: nada foi executado.
+    expect(existsSync(join(repo, ".git"))).toBe(false);
+  });
+
+  it("repergunta caminho inexistente e não roda o build", async () => {
+    const repo = repoComRaw();
+    const executarBuild = vi.fn();
+    const { diario, avisos } = diarioDe(["nao-existe.csv", null]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      executarBuild,
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado).toEqual({ tipo: "cancelado" });
+    expect(avisos.join("\n")).toContain(
+      "Arquivo não encontrado: nao-existe.csv.",
+    );
+    expect(executarBuild).not.toHaveBeenCalled();
+  });
+
+  it("repergunta arquivo sem extensão .csv e não roda o build", async () => {
+    const repo = repoComRaw();
+    const texto = join(repo, "Downloads", "base.txt");
+    mkdirSync(join(repo, "Downloads"), { recursive: true });
+    writeFileSync(texto, "texto");
+    const executarBuild = vi.fn();
+    const { diario, avisos } = diarioDe([texto, null]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      executarBuild,
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado).toEqual({ tipo: "cancelado" });
+    expect(avisos.join("\n")).toContain("O arquivo precisa terminar em .csv");
+    expect(executarBuild).not.toHaveBeenCalled();
+  });
+
+  it("avisa quando data/raw/ está vazio e deixa em branco", async () => {
+    const repo = pastaTemporaria();
+    const executarBuild = vi.fn();
+    const { diario, avisos } = diarioDe(["", null]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      executarBuild,
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado).toEqual({ tipo: "cancelado" });
+    expect(avisos.join("\n")).toContain("Nenhum CSV em data/raw/");
+    expect(executarBuild).not.toHaveBeenCalled();
+  });
+
+  it("lista data/raw/ quando em branco e aceita um nome canônico da lista", async () => {
+    const repo = repoComRaw();
+    const raw = join(repo, "data/raw/inmetro-export-2026-11-25.csv");
+    writeFileSync(raw, "coluna\nvalor\n");
+    const chamadasBuild: Array<{
+      dataDir: string;
+      source: string;
+      obtidoEm: string;
+    }> = [];
+    const { diario, informes } = diarioDe([
+      "", // lista data/raw/
+      "inmetro-export-2026-11-25.csv", // escolhe da lista
+      "", // data: mantém a do nome
+      "s", // destino
+      "s", // revisão
+    ]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      hoje: () => "2026-12-24",
+      executarBuild: (dados) => {
+        chamadasBuild.push(dados);
+        return buildDe(repo, dados.obtidoEm);
+      },
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado.tipo).toBe("concluido");
+    if (resultado.tipo !== "concluido") {
+      return;
+    }
+    expect(informes.join("\n")).toContain("CSVs em data/raw/:");
+    expect(informes.join("\n")).toContain("  - inmetro-export-2026-11-25.csv");
+    expect(chamadasBuild).toEqual([
+      {
+        dataDir: join(repo, "data"),
+        source: raw,
+        obtidoEm: "2026-11-25",
+      },
+    ]);
+    expect(resultado.arquivos).toEqual([]);
+    expect(informes.join("\n")).toContain(
+      "Nenhum arquivo relevante mudou desde o último commit",
+    );
+  });
+
+  it("recusa nome fora do padrão em data/raw/ sem apagar nem renomear", async () => {
+    const repo = repoComRaw();
+    const fora = join(repo, "data/raw/arquivo.csv");
+    writeFileSync(fora, "coluna\nvalor\n");
+    const executarBuild = vi.fn();
+    const { diario, avisos } = diarioDe([fora, null]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      executarBuild,
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado).toEqual({ tipo: "cancelado" });
+    expect(avisos.join("\n")).toContain(
+      'Mova "arquivo.csv" para fora de data/raw/',
+    );
+    expect(executarBuild).not.toHaveBeenCalled();
+    expect(existsSync(fora)).toBe(true);
+  });
+
+  it("repergunta data inválida e usa hoje quando o nome não tem data", async () => {
+    const repo = repoComRaw();
+    const csv = arquivoCsv(repo, "inmetro.csv");
+    const chamadasBuild: Array<{
+      dataDir: string;
+      source: string;
+      obtidoEm: string;
+    }> = [];
+    const { diario, perguntas, avisos } = diarioDe([
+      csv,
+      "24/09/2026", // inválida
+      "2026-09-24", // corrigida
+      "s",
+      "s",
+    ]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      hoje: () => "2026-12-24",
+      executarBuild: (dados) => {
+        chamadasBuild.push(dados);
+        return buildDe(repo, dados.obtidoEm);
+      },
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado.tipo).toBe("concluido");
+    expect(perguntas[1]).toContain("[2026-12-24]");
+    expect(avisos.join("\n")).toContain('Data inválida: "24/09/2026"');
+    expect(chamadasBuild).toEqual([
+      { dataDir: join(repo, "data"), source: csv, obtidoEm: "2026-09-24" },
+    ]);
+  });
+
+  it("volta ao CSV quando o destino é recusado", async () => {
+    const repo = repoComRaw();
+    const primeiro = arquivoCsv(repo, "base-24-09-2026.csv");
+    const segundo = arquivoCsv(repo, "base-25-09-2026.csv");
+    const chamadasBuild: Array<{
+      dataDir: string;
+      source: string;
+      obtidoEm: string;
+    }> = [];
+    const { diario } = diarioDe([
+      primeiro,
+      "",
+      "n", // volta ao CSV
+      segundo,
+      "",
+      "s",
+      "s",
+    ]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      hoje: () => "2026-12-24",
+      executarBuild: (dados) => {
+        chamadasBuild.push(dados);
+        return buildDe(repo, dados.obtidoEm);
+      },
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado.tipo).toBe("concluido");
+    expect(chamadasBuild).toEqual([
+      {
+        dataDir: join(repo, "data"),
+        source: segundo,
+        obtidoEm: "2026-09-25",
+      },
+    ]);
+  });
+
+  it("para no erro do build, sem relatório nem comandos git", async () => {
+    const repo = repoComRaw();
+    const csv = arquivoCsv(repo, "base-24-09-2026.csv");
+    const { diario, perguntas, informes } = diarioDe([csv, "", "s"]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      hoje: () => "2026-12-24",
+      executarBuild: () => {
+        throw new Error(
+          "Snapshot raw imutável já existe com conteúdo diferente: raw/inmetro-export-2026-09-24.csv",
+        );
+      },
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado).toEqual({
+      tipo: "erro",
+      mensagem:
+        "Snapshot raw imutável já existe com conteúdo diferente: raw/inmetro-export-2026-09-24.csv",
+    });
+    expect(perguntas).toHaveLength(3);
+    const saida = informes.join("\n");
+    expect(saida).not.toContain("Build concluído.");
+    expect(saida).not.toContain("Relatório gerado em");
+    expect(saida).not.toContain("git add");
+    expect(saida).not.toContain("git commit");
+    expect(saida).not.toContain("Próximos passos:");
+  });
+
+  it("usa a lista fixa quando o git status falha e a data de hoje sem data no nome", async () => {
+    const repo = repoComRaw();
+    arquivoCsv(repo, "base.csv");
+    const chamadasBuild: Array<{
+      dataDir: string;
+      source: string;
+      obtidoEm: string;
+    }> = [];
+    const { diario, informes } = diarioDe([
+      "Downloads/base.csv", // relativo à raiz do repositório
+      "", // mantém hoje = 2026-12-24
+      "s",
+      "s",
+    ]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      hoje: () => "2026-12-24",
+      executarBuild: (dados) => {
+        chamadasBuild.push(dados);
+        return buildDe(repo, dados.obtidoEm);
+      },
+      lerStatusGit: () => null,
+    });
+
+    expect(resultado.tipo).toBe("concluido");
+    if (resultado.tipo !== "concluido") {
+      return;
+    }
+    expect(chamadasBuild).toEqual([
+      {
+        dataDir: join(repo, "data"),
+        source: join(repo, "Downloads/base.csv"),
+        obtidoEm: "2026-12-24",
+      },
+    ]);
+    expect(resultado.arquivos).toEqual([
+      "data/raw/inmetro-export-2026-12-24.csv",
+      "data/build/",
+      "reports/",
+      "data/excecoes-manuais.jsonl",
+      "data/vinculos-confirmados.jsonl",
+      "data/marcas-catalogo.jsonl",
+    ]);
+    expect(informes.join("\n")).toContain(
+      "git add data/raw/inmetro-export-2026-12-24.csv data/build/ reports/ data/excecoes-manuais.jsonl data/vinculos-confirmados.jsonl data/marcas-catalogo.jsonl",
+    );
+    expect(informes.join("\n")).toContain(
+      'git commit -m "Update INMETRO base to 2026-12-24 export"',
+    );
+  });
+
+  it("cancela com Esc sem rodar o build", async () => {
+    const repo = repoComRaw();
+    const executarBuild = vi.fn();
+    const { diario, informes } = diarioDe([null]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      executarBuild,
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado).toEqual({ tipo: "cancelado" });
+    expect(executarBuild).not.toHaveBeenCalled();
+    expect(informes).toEqual([]);
   });
 });
 
