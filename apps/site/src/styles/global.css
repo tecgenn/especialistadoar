@@ -15,23 +15,13 @@ footer {
   width: 100%;
 }
 
-/* A coluna do shell é a medida de header, footer e main. A página ampla
-   (catálogo) dispensa o teto; as três bordas continuam alinhadas. */
+/* A coluna do shell é a medida de header, footer e main — também no
+   catálogo, cuja página usa a largura padrão (ticket 160). */
 .shell {
   width: 100%;
   max-width: var(--largura-shell);
   margin-inline: auto;
   padding-inline: var(--calha);
-}
-
-body[data-largura="ampla"] .shell {
-  max-width: none;
-}
-
-/* A página ampla (catálogo) dispensa o teto só no conteúdo: o cabeçalho
-   mantém a largura do shell em todas as rotas. */
-body[data-largura="ampla"] .site-header .site-header-inner {
-  max-width: var(--largura-shell);
 }
 
 main {
@@ -582,8 +572,8 @@ main.principal-capa {
 
 /* Layout da consulta (tickets 50 e 67): sem barra lateral — busca, Pesquisa
    avançada, vitrine de Análises, ordenação e tabela numa coluna única. A
-   coluna acompanha a página ampla, alinhada às bordas do cabeçalho e do
-   rodapé. */
+   coluna usa a largura do shell, alinhada às bordas do cabeçalho e do
+   rodapé (ticket 160). */
 .pagina-aparelhos {
   width: 100%;
 }

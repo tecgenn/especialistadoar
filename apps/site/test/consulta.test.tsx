@@ -1180,14 +1180,17 @@ describe("chips de marca, capacidade, função, tipo e classe", () => {
 });
 
 describe("layout central (tickets 50 e 67)", () => {
-  it("não tem barra lateral e acompanha a largura da página ampla", async () => {
+  it("não tem barra lateral e usa a largura do shell", async () => {
     await montar(curadoria, "/", { abrir: false });
     expect(document.querySelector(".filtros-sidebar")).toBeNull();
     expect(document.querySelector(".consulta-layout")).toBeNull();
 
     const css = cssDaConsulta();
-    // A coluna central acompanha o shell (ticket 67): sem o teto antigo de
-    // 72 rem, a tabela alinha às bordas do cabeçalho e do rodapé.
+    // A coluna central é a shell comum (ticket 160): o teto do shell existe,
+    // sem teto próprio na coluna de Aparelhos, e a coluna alinha às bordas
+    // do cabeçalho e do rodapé.
+    expect(css).toMatch(/\.shell\s*\{[^}]*max-width:\s*var\(--largura-shell\)/);
+    expect(css).not.toContain('data-largura="ampla"');
     expect(css).not.toMatch(/\.pagina-aparelhos\s*\{[^}]*max-width/);
     expect(css).not.toMatch(/\.filtros-sidebar/);
   });

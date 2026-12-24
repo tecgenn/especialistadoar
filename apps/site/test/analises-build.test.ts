@@ -195,7 +195,7 @@ function conferirShell(
   html: string,
   esperado: {
     ativo: ItemDeNavegacao | null;
-    largura: "shell" | "leitura" | "ampla" | "capa";
+    largura: "shell" | "leitura" | "capa";
     /** Tipo de Open Graph da rota: `article` na Análise, `website` nas demais. */
     tipoOg?: "website" | "article";
     /** A Análise com imagem de abertura publica `og:image`; as demais não. */
@@ -522,8 +522,9 @@ function conferirCabecalho(
   expect(html).not.toContain("capaVisivel");
   expect(html).not.toContain("prototipo-fase16");
 
-  // Barra escura, fixa, sem backdrop-filter; o cabeçalho de /aparelhos/ mantém
-  // o teto do shell mesmo com a página ampla.
+  // Barra escura, fixa, sem backdrop-filter; a shell pina o teto do
+  // cabeçalho e do conteúdo em todas as rotas (a variante ampla do catálogo
+  // saiu no ticket 160).
   const css = cssDaPagina(html);
   expect(css).toMatch(/\.site-header\{[^}]*position:sticky/);
   expect(css).toMatch(/\.site-header\{[^}]*top:0/);
@@ -532,9 +533,8 @@ function conferirCabecalho(
   expect(css).toMatch(/--mov-hover:(?:120ms|\.12s)/);
   expect(css).not.toContain("backdrop-filter");
   expect(css).not.toContain("data-capa");
-  expect(css).toMatch(
-    /body\[data-largura=("?)ampla\1\] \.site-header \.site-header-inner\{max-width:var\(--largura-shell\)\}/,
-  );
+  expect(css).not.toContain('data-largura="ampla"');
+  expect(css).toMatch(/\.shell\s*\{[^}]*max-width:\s*var\(--largura-shell\)/);
   expect(css).toMatch(
     /\.menu-secoes a:hover\{[^}]*background:var\(--brisa\)[^}]*color:var\(--brisa-tinta\)/,
   );
@@ -4639,10 +4639,10 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     expect(htmlTabela).toContain(
       "<title>Aparelhos de ar-condicionado — Especialista do Ar</title>",
     );
-    // A página de Aparelhos usa a largura ampla (ticket 67); as demais páginas
-    // usam shell ou leitura.
-    expect(htmlTabela).toContain('<body data-largura="ampla">');
-    conferirShell(htmlTabela, { ativo: "Aparelhos", largura: "ampla" });
+    // A página de Aparelhos usa a largura do shell como as demais rotas
+    // (ticket 160; antes era a variante ampla do ticket 67).
+    expect(htmlTabela).toContain('<body data-largura="shell">');
+    conferirShell(htmlTabela, { ativo: "Aparelhos", largura: "shell" });
     expect(htmlTabela).toContain(
       'rel="canonical" href="https://especialista-do-ar.pages.dev/aparelhos/"',
     );

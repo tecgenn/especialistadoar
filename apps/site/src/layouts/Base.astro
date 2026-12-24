@@ -14,10 +14,9 @@ import schibstedLatim from "@fontsource-variable/schibsted-grotesk/files/schibst
 
 /** Larguras do shell (tickets 67 e 113): o catálogo, a ficha e as demais
  *  rotas usam a largura de shell; artigos e institucionais usam a coluna de
- *  leitura; a página ampla dispensa o teto; a capa da home também dispensa o
- *  teto e o padding para o campo do hero atravessar a viewport, com o conteúdo
- *  interno de volta à shell. */
-type Largura = "shell" | "leitura" | "ampla" | "capa";
+ *  leitura; a capa da home dispensa o teto e o padding para o campo do hero
+ *  atravessar a viewport, com o conteúdo interno de volta à shell. */
+type Largura = "shell" | "leitura" | "capa";
 
 /** Imagem social de uma rota. Só a Análise publica uma hoje: sem cartão de
  *  marca aprovado, as demais rotas omitem `og:image` em vez de inventar uma
@@ -44,7 +43,7 @@ interface Props {
   /** Dados estruturados (JSON-LD) da página, quando houver. Uma lista gera um
    *  `<script>` por bloco — a home publica `WebSite` + `FAQPage` (ticket 46). */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
-  /** Largura da moldura: shell (padrão), leitura ou ampla. */
+  /** Largura da moldura: shell (padrão), leitura ou capa. */
   largura?: Largura;
   /** Página de erro que não deve ser indexada (ticket 85). */
   noindex?: boolean;
