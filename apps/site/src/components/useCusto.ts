@@ -37,7 +37,8 @@ function numeroDoTexto(texto: string): number | undefined {
   return Number.isFinite(valor) ? valor : undefined;
 }
 
-/** Escreve a calculadora na URL sem apagar as outras chaves da página. */
+/** Escreve a calculadora na URL sem apagar as outras chaves da página, o estado
+ *  do histórico nem a âncora das abas da ficha (ticket 155). */
 function escreverCustoNaUrl(
   estado: EstadoCusto,
   tarifas: TarifasCuradas,
@@ -48,9 +49,9 @@ function escreverCustoNaUrl(
     escreverEstadoCusto(estado, tarifas),
   );
   window.history.replaceState(
-    null,
+    window.history.state,
     "",
-    caminhoComBusca(window.location.pathname, busca),
+    `${caminhoComBusca(window.location.pathname, busca)}${window.location.hash}`,
   );
 }
 

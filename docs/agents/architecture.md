@@ -346,10 +346,17 @@ nova exportação CSV
   tensões unidas, omite as vazias e troca as 13 linhas repetidas por um resumo e
   uma grade 2×2 das condições de ensaio (35 °C e 29 °C × carga total e parcial).
   O topo monta trilha, etiquetas e três leituras (`leiturasDaFicha`, nos
-  primitivos `Trilha`, `EtiquetaClasse` e `Leitura`) e o índice de seções
-  (`indiceDaFicha`) só com as âncoras que existem; um script inline da própria
-  página (`is:inline`) marca a seção em leitura com `aria-current="location"` e
-  liga "Imprimir ficha" a `window.print()`, sem ilha nem dependência nova. O corpo
+  primitivos `Trilha`, `EtiquetaClasse` e `Leitura`) numa fita de largura total;
+  abaixo vêm as abas (ticket 155), descritas pelo módulo puro `ABAS_DA_FICHA` /
+  `abasDaFicha` / `abaDaSecao` (`src/lib/ficha.ts`) e renderizadas só com as
+  seções presentes — Resumo, Consumo e custo, Condições e registros e, com
+  Análise publicada, Leia a análise. Um `<script>` empacotado da própria página
+  importa `indiceDaAba`/`teclaDeAba` (`src/lib/abas.ts`) para a navegação por
+  teclado (setas, Home, End, roving tabindex), mantém os painéis acessíveis por
+  `role="tablist"`/`tab`/`tabpanel`, ativa a aba certa ao abrir uma âncora ou
+  receber `hashchange` e atualiza a URL via `history.replaceState` sem criar
+  histórico extra; sem JavaScript os painéis ficam visíveis e a lista de abas
+  não aparece. O mesmo script liga "Imprimir ficha" a `window.print()`. O corpo
   segue a linguagem de datasheet (ticket 76): Resumo e Especificações em `<dl>`
   com hairline por par, explicadores como linhas de `<details>` nativo,
   condições de ensaio numa tabela por Variante dentro de um contêiner focável
@@ -360,8 +367,9 @@ nova exportação CSV
   validadas no build do site (glue `src/conteudo/ofertas.ts`) e renderizadas por
   componentes reutilizáveis (`OfertaCartao`/`OfertaFaixa`, que recebem `Oferta[]`
   ou um `aparelhoId`) na Análise e dentro dos cartões das vitrines — separadas
-  dos dados técnicos. Na ficha (ticket 154), a seção `id="ofertas"` é
-  **Aparelhos em destaque** (`FichaDestaques`), com os mesmos cartões, seleção e
+  dos dados técnicos. Na ficha (ticket 154), abaixo das abas (ticket 155), a
+  seção `id="ofertas"` é **Aparelhos em destaque** (`FichaDestaques`), com os
+  mesmos cartões, seleção e
   ordem da home para a capacidade exata do Aparelho (`capacidadeUnicaDaFicha`),
   sem destacar o próprio Aparelho e fora da impressão; a Oferta própria aparece
   só no cartão quando o Aparelho é um destaque, e a faixa `OfertaFaixa` deixou

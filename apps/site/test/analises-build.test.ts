@@ -3137,8 +3137,8 @@ describe("build com uma Análise de fixture", () => {
     expect(htmlFicha).toContain('rel="sponsored nofollow noopener"');
     // A seção id="ofertas" deixou de ser a faixa "Ofertas" e passou a ser a
     // vitrine "Aparelhos em destaque" (ticket 154): a mesma seleção, ordem e
-    // cartões da home para a capacidade exata do Aparelho.
-    expect(htmlFicha).toContain('href="#ofertas"');
+    // cartões da home para a capacidade exata do Aparelho. No ticket 155 ela
+    // fica fora das abas, abaixo dos painéis.
     expect(htmlFicha).toContain(
       '<section id="ofertas" class="ficha-destaques" tabindex="-1" aria-labelledby="ficha-destaques-titulo">',
     );
@@ -3146,13 +3146,51 @@ describe("build com uma Análise de fixture", () => {
       '<h2 id="ficha-destaques-titulo">Aparelhos em destaque</h2>',
     );
     expect(htmlFicha).not.toContain('<section class="ofertas"');
-    const inicioIndiceFicha = htmlFicha.indexOf('<nav class="ficha-indice"');
-    const indiceFicha = htmlFicha.slice(
-      inicioIndiceFicha,
-      htmlFicha.indexOf("</nav>", inicioIndiceFicha),
+    expect(htmlFicha).not.toContain('<nav class="ficha-indice"');
+
+    // Abas da ficha (ticket 155): a lista nasce oculta para o HTML sem
+    // JavaScript mostrar todos os painéis; o script a revela e esconde os
+    // inativos. Cada aba aponta para o painel, e o painel para a aba.
+    expect(htmlFicha).toContain('class="ficha-abas" data-ficha-abas');
+    expect(htmlFicha).toContain(
+      '<div class="ficha-aba-lista" role="tablist" aria-label="Seções da ficha" data-ficha-aba-lista hidden>',
     );
-    expect(indiceFicha).toContain(
-      '<a href="#ofertas" data-secao="ofertas">Aparelhos em destaque</a>',
+    for (const [chave, rotulo] of [
+      ["resumo", "Resumo"],
+      ["consumo", "Consumo e custo"],
+      ["condicoes", "Condições e registros"],
+      ["analise", "Leia a análise"],
+    ] as const) {
+      expect(htmlFicha).toContain(
+        `id="ficha-aba-${chave}" aria-selected="${chave === "resumo" ? "true" : "false"}" aria-controls="ficha-painel-${chave}" tabindex="${chave === "resumo" ? "0" : "-1"}"`,
+      );
+      expect(htmlFicha).toContain(`data-ficha-painel="${chave}"`);
+      expect(htmlFicha).toContain(`>${rotulo}</button>`);
+    }
+    expect(
+      htmlFicha.match(/<div class="ficha-painel"[^>]*role="tabpanel"/g) ?? [],
+    ).toHaveLength(4);
+    expect(htmlFicha).toContain('id="ficha-painel-resumo"');
+    expect(htmlFicha).toContain(
+      'role="tabpanel" id="ficha-painel-resumo" aria-labelledby="ficha-aba-resumo"',
+    );
+    expect(htmlFicha).not.toContain('aria-current="location"');
+    // No HTML os painéis não têm `hidden`: sem JavaScript tudo aparece.
+    expect(htmlFicha).not.toMatch(/<div class="ficha-painel"[^>]*\bhidden\b/);
+    for (const ancora of [
+      "#resumo",
+      "#especificacoes",
+      "#entenda-os-numeros",
+      "#consumo-e-custo",
+      "#condicoes-de-ensaio",
+      "#registros",
+      "#proveniencia",
+      "#analise",
+    ]) {
+      expect(htmlFicha).toContain(`id="${ancora.slice(1)}"`);
+    }
+    expect(htmlFicha).toContain(
+      '<a class="leitura-link" href="#consumo-e-custo">',
     );
     const inicioDestaquesFicha = htmlFicha.indexOf('<section id="ofertas"');
     const destaquesFicha = htmlFicha.slice(
@@ -3195,7 +3233,7 @@ describe("build com uma Análise de fixture", () => {
     expect(posicaoOfertasFicha).toBeGreaterThan(posicaoAnalise);
     const cssDaFicha = cssDaPagina(htmlFicha);
     expect(cssDaFicha).toMatch(
-      /\.aparelho>section\{[^}]*border-top:1px solid var\(--linha\)/,
+      /\.aparelho>section,\.ficha-painel>section\{[^}]*border-top:1px solid var\(--linha\)/,
     );
     // O override de 46 px vive só no escopo da ficha: a regra primitiva segue
     // 40 px, a Comparação mantém o override dela e o Assistente fica em 40 px.
@@ -4563,14 +4601,16 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     expect(htmlGree).toContain('class="ficha-especificacoes"');
     expect(htmlGree).toContain('class="ficha-nota">Linhas da tabela:');
 
-    // Cada seção tem id e tabindex="-1", e o índice lista exatamente essas
-    // seções, na ordem em que elas aparecem no documento.
+    // Cada seção tem id e tabindex="-1", e os painéis das abas agrupam as
+    // seções na ordem da variante 3 (ticket 155): Resumo (Resumo,
+    // Especificações, Entenda os números), Consumo e custo, Condições e
+    // registros (condições, registros, proveniência), e a Análise quando há.
     const ordemDasSecoes = [
       "resumo",
+      "especificacoes",
       "entenda-os-numeros",
       "consumo-e-custo",
       "condicoes-de-ensaio",
-      "especificacoes",
       "registros",
       "proveniencia",
     ];
@@ -4582,14 +4622,26 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     expect([...posicoesDasSecoes].sort((a, b) => a - b)).toEqual(
       posicoesDasSecoes,
     );
-    const inicioIndice = htmlGree.indexOf('<nav class="ficha-indice"');
-    const indiceHtml = htmlGree.slice(
-      inicioIndice,
-      htmlGree.indexOf("</nav>", inicioIndice),
+    const posicaoPainelResumo = htmlGree.indexOf('id="ficha-painel-resumo"');
+    const posicaoEsp = htmlGree.indexOf('<section id="especificacoes"');
+    const posicaoEntendaNaOrdem = htmlGree.indexOf(
+      '<section id="entenda-os-numeros"',
     );
-    expect(
-      [...indiceHtml.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]),
-    ).toEqual(ordemDasSecoes);
+    const posicaoPainelConsumo = htmlGree.indexOf('id="ficha-painel-consumo"');
+    const posicaoPainelCondicoes = htmlGree.indexOf(
+      'id="ficha-painel-condicoes"',
+    );
+    const posicaoRegistros = htmlGree.indexOf('<section id="registros"');
+    const posicaoProveniencia = htmlGree.indexOf('<section id="proveniencia"');
+    expect(posicaoPainelResumo).toBeLessThan(posicaoEsp);
+    expect(posicaoEsp).toBeLessThan(posicaoEntendaNaOrdem);
+    expect(posicaoEntendaNaOrdem).toBeLessThan(posicaoPainelConsumo);
+    expect(posicaoPainelConsumo).toBeLessThan(posicaoPainelCondicoes);
+    expect(posicaoPainelCondicoes).toBeLessThan(posicaoRegistros);
+    expect(posicaoRegistros).toBeLessThan(posicaoProveniencia);
+    // O Gree não tem Análise publicada: a quarta aba não existe.
+    expect(htmlGree).not.toContain('id="ficha-aba-analise"');
+    expect(htmlGree).not.toContain('id="ficha-painel-analise"');
 
     // O topo da ficha (tickets 62 e 75): trilha, etiquetas de Classe, situação
     // e Registros logo abaixo do `<h1>`, antes de qualquer seção.
@@ -4662,10 +4714,18 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     expect(cssDaFicha).toContain("@page{size:A4 portrait;margin:16mm 14mm}");
     expect(cssDaFicha).toContain("@media print{");
     expect(cssDaFicha).toMatch(
-      /\.skip-link,\.site-header,\.site-footer,[^{]*\.ficha-indice,[^{]*\{display:none!important\}/,
+      /\.skip-link,\.site-header,\.site-footer,[^{]*\.ficha-aba-lista,[^{]*\.ficha-destaques,[^{]*\{display:none!important\}/,
+    );
+    // A impressão ignora a aba ativa: painel escondido pelo script volta a
+    // sair no papel, e o data-abas="js" não segura nenhum painel.
+    expect(cssDaFicha).toContain(
+      ".ficha-painel[hidden]{display:block!important}",
     );
     expect(cssDaFicha).toContain(
       "#condicoes-de-ensaio,#especificacoes{break-before:page}",
+    );
+    expect(cssDaFicha).toContain(
+      ".ficha-fita .ficha-leituras{gap:12pt;margin-block:12pt}",
     );
     expect(cssDaFicha).toMatch(
       /\.ficha-tabela\{[^}]*overflow:visible!important/,
@@ -4676,22 +4736,33 @@ describe("build sem nenhuma Análise (estado zero)", () => {
     expect(cssDaFicha).toMatch(/\.calculadora \.campo-entrada\{[^}]*border:0/);
     expect(cssDaFicha).toMatch(/\.ficha-impressao\{[^}]*display:block/);
 
-    // O índice só lista seções que existem e leva às âncoras certas; o Gree
-    // (7.500 BTU/h) não tem destaque nessa capacidade, então não há entrada
-    // para "Aparelhos em destaque".
-    expect(htmlGree).toContain('<nav class="ficha-indice"');
-    expect(htmlGree).toContain('aria-current="location"');
+    // A lista de abas nasce oculta no HTML (sem JavaScript todos os painéis
+    // ficam visíveis); o Gree não tem Análise nem destaque, então tem três
+    // abas e nenhuma âncora para "Aparelhos em destaque".
+    expect(htmlGree).toContain(
+      '<div class="ficha-aba-lista" role="tablist" aria-label="Seções da ficha" data-ficha-aba-lista hidden>',
+    );
+    expect(htmlGree.match(/class="ficha-aba"/g) ?? []).toHaveLength(3);
+    expect(htmlGree.match(/role="tabpanel"/g) ?? []).toHaveLength(3);
+    expect(htmlGree).toContain('id="ficha-aba-resumo"');
+    expect(htmlGree).toContain('id="ficha-aba-consumo"');
+    expect(htmlGree).toContain('id="ficha-aba-condicoes"');
+    expect(htmlGree).not.toContain('id="ficha-aba-analise"');
+    expect(htmlGree).not.toContain('<nav class="ficha-indice"');
+    expect(htmlGree).not.toContain('aria-current="location"');
+    expect(htmlGree).toContain('data-ficha-ancora="resumo"');
+    expect(htmlGree).toContain('data-ficha-ancora="consumo-e-custo"');
+    expect(htmlGree).toContain('data-ficha-ancora="condicoes-de-ensaio"');
     for (const ancora of [
-      "#resumo",
-      "#entenda-os-numeros",
-      "#consumo-e-custo",
-      "#condicoes-de-ensaio",
-      "#especificacoes",
-      "#registros",
-      "#proveniencia",
+      "resumo",
+      "entenda-os-numeros",
+      "consumo-e-custo",
+      "condicoes-de-ensaio",
+      "especificacoes",
+      "registros",
+      "proveniencia",
     ]) {
-      expect(htmlGree).toContain(`href="${ancora}"`);
-      expect(htmlGree).toContain(`id="${ancora.slice(1)}"`);
+      expect(htmlGree).toContain(`id="${ancora}"`);
     }
     expect(htmlGree).not.toContain('href="#ofertas"');
 
@@ -4746,30 +4817,43 @@ describe("build sem nenhuma Análise (estado zero)", () => {
       `<span aria-current="page">${vix?.modelo as string}</span>`,
     );
     expect(htmlVix.match(/data-leitura=/g) ?? []).toHaveLength(3);
-    expect(htmlVix).toContain('aria-current="location"');
-    for (const ancora of ["#resumo", "#proveniencia"]) {
-      expect(htmlVix).toContain(`href="${ancora}"`);
-      expect(htmlVix).toContain(`id="${ancora.slice(1)}"`);
-    }
+    expect(htmlVix).toContain('class="ficha-abas" data-ficha-abas');
+    expect(htmlVix).toContain("data-ficha-aba-lista hidden");
+    expect(htmlVix).toContain('data-ficha-ancora="resumo"');
+    expect(htmlVix).toContain('id="resumo"');
+    expect(htmlVix).toContain('id="proveniencia"');
+    expect(htmlVix).not.toContain('<nav class="ficha-indice"');
 
-    // As âncoras não escondem o título atrás do topo da tela e as leituras
-    // empilham no celular. No desktop o índice gruda no topo e a seção atual
-    // ganha a barra ciano de 2 px.
-    expect(cssDaFicha).toContain("scroll-margin-top:1.5rem");
+    // Variante 3 (ticket 155): H1 maior, fita de leituras entre hairlines,
+    // abas com foco visível e fade de 120 ms desligado em movimento reduzido;
+    // as leituras empilham no celular.
     expect(cssDaFicha).toMatch(
-      /scroll-margin-top:calc\(var\(--altura-cabecalho-total\) \+ var\(--esp-8\)/,
+      /\.ficha-identidade h1\{[^}]*font-size:clamp\(2\.1rem,4\.2vw,3\.4rem\)/,
+    );
+    expect(cssDaFicha).toMatch(
+      /\.ficha-fita\{[^}]*border-block:1px solid var\(--linha\)/,
+    );
+    expect(cssDaFicha).toMatch(
+      /\.ficha-leituras\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/,
+    );
+    expect(cssDaFicha).toContain(
+      ".ficha-aba-lista[hidden],.ficha-painel[hidden]{display:none}",
+    );
+    expect(cssDaFicha).toMatch(/\.ficha-aba\{[^}]*min-height:44px/);
+    expect(cssDaFicha).toContain(
+      ".ficha-aba[aria-selected=true]{border-block-end-color:var(--brisa)",
+    );
+    expect(cssDaFicha).toContain(
+      ".ficha-aba:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}",
+    );
+    expect(cssDaFicha).toContain(
+      "[data-abas=js] .ficha-painel:not([hidden]){animation:ficha-painel-entra var(--mov-hover) var(--curva) both}",
+    );
+    expect(cssDaFicha).toContain(
+      "@media (prefers-reduced-motion:reduce){[data-abas=js] .ficha-painel:not([hidden]){animation:none}}",
     );
     expect(cssDaFicha).toMatch(
       /@media[^{]*\{[^@]*\.ficha-leituras\{[^}]*grid-template-columns:1fr/,
-    );
-    expect(cssDaFicha).toMatch(
-      /@media \(width>=56\.25rem\)\{[^@]*\.ficha-indice\{[^}]*position:sticky/,
-    );
-    expect(cssDaFicha).toMatch(
-      /:where\(\.ficha-indice\) a\[aria-current\]\{[^}]*border-inline-start-color:var\(--foco\)/,
-    );
-    expect(cssDaFicha).toMatch(
-      /:where\(\.ficha-indice\) a\[aria-current\]\{[^}]*border-block-end-color:var\(--foco\)/,
     );
 
     const consultaPublicada = JSON.parse(

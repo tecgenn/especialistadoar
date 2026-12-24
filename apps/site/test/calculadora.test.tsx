@@ -363,4 +363,16 @@ describe("contrato de URL da calculadora", () => {
     expect(busca().get("de")).toBe("busca");
     expect(busca().get("horas")).toBe("4");
   });
+
+  it("preserva a âncora das abas da ficha na normalização e ao editar", () => {
+    abrir(UM_CONSUMO, "/aparelhos/ap-123/?uf=SP&horas=8#consumo-e-custo");
+
+    expect(window.location.search).toBe("");
+    expect(window.location.hash).toBe("#consumo-e-custo");
+
+    fireEvent.change(campo("Horas por dia"), { target: { value: "4" } });
+
+    expect(busca().get("horas")).toBe("4");
+    expect(window.location.hash).toBe("#consumo-e-custo");
+  });
 });

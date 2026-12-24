@@ -13,22 +13,24 @@ files it touched, the checks it ran and the discussion live in the ticket and in
 ## Frontier
 
 Em 2026-12-23, a **Fase 17** segue aberta com a spec `.scratch/especialista-do-ar/spec-fase17.md`.
-O ticket **#154** (ficha técnica: seção Aparelhos em destaque e campo de 46 px) está
-`done`. Os tickets `ready-for-agent` sem bloqueio aberto no tracker local são **#155**
-(Ficha Técnica: variante 3 em abas com resumo fixo) e **#156** (rodapé: proveniência
-reformulada, marca, favicon e informações da base). O **#157** (fechamento da Fase 17)
-segue bloqueado por #155 e #156.
-O último entregue foi **#154** (`done`) — a ficha técnica troca a faixa Ofertas pela
-seção Aparelhos em destaque da capacidade exata (mesmos cartões, seleção e ordem da home,
-sem destaque próprio) e os campos com sufixo/UF da calculadora ganham 46 px; antes dele,
-**#153** (`done`) — guia, templates de dossiê/corpo e seção de escrita do README com núcleo
-fixo + 3–6 seções variáveis, títulos fora da fórmula, `{{oferta}}` no meio e `foco` fora do
-fluxo novo; **#152** (`done`) — Nova Análise em `local/` com briefing, pausa, checklist de
-imagens e `{{oferta}}`; **#151** (`done`) — Cartão de Oferta 2 (mineral com modelo em mono)
-e Oferta do meio no MDX; **#150** (`done`) — Análise individual na variante B com índice
-lateral, dados do aparelho e aviso discreto; **#149** (`done`) — Imagem padrão nos cartões
-da home, hero, Assistente e Cartão de Aparelho; e **#148** (`done`) — Página `/analises/`
-na variante D com imagem padrão.
+O ticket **#155** (Ficha Técnica: variante 3 em abas com resumo fixo) está
+`done`. O ticket `ready-for-agent` sem bloqueio aberto no tracker local é **#156**
+(rodapé: proveniência reformulada, marca, favicon e informações da base). O **#157**
+(fechamento da Fase 17) segue bloqueado por #156 (o #155 já foi entregue).
+O último entregue foi **#155** (`done`) — a ficha técnica passa à variante 3 em abas
+(Resumo, Consumo e custo, Condições e registros e, com Análise, Leia a análise) com H1
+maior, fita de leituras em três colunas e âncoras antigas abrindo a aba certa; antes
+dele, **#154** (`done`) — a ficha técnica troca a faixa Ofertas pela seção Aparelhos em
+destaque da capacidade exata (mesmos cartões, seleção e ordem da home, sem destaque
+próprio) e os campos com sufixo/UF da calculadora ganham 46 px; **#153** (`done`) — guia,
+templates de dossiê/corpo e seção de escrita do README com núcleo fixo + 3–6 seções
+variáveis, títulos fora da fórmula, `{{oferta}}` no meio e `foco` fora do fluxo novo;
+**#152** (`done`) — Nova Análise em `local/` com briefing, pausa, checklist de imagens e
+`{{oferta}}`; **#151** (`done`) — Cartão de Oferta 2 (mineral com modelo em mono) e Oferta
+do meio no MDX; **#150** (`done`) — Análise individual na variante B com índice lateral,
+dados do aparelho e aviso discreto; **#149** (`done`) — Imagem padrão nos cartões da home,
+hero, Assistente e Cartão de Aparelho; e **#148** (`done`) — Página `/analises/` na
+variante D com imagem padrão.
 
 The **Fase 16 (Ciano Profundo)** closed at **#145** on
 2026-12-19, with the Assistente extension **#146** on 2026-12-20 and the Brisa Azul
@@ -142,6 +144,7 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **152** (2026-12-22) — Nova Análise em `local/` com briefing, pausa, checklist e `{{oferta}}`: `pnpm selecao` → Nova Análise roda em fluxo linear na pasta `local/` (gitignored, exceto `local/.gitkeep`) ou em caminho explícito; grava `briefing.md` com links e data, pausa com Enter para o agente gerar `dossie.json`+`corpo.md`, valida contrato (`imagens` com `arquivo`/`secao`/`alt`/`legenda?`/`prompt`, sem `foco`; abertura obrigatória), checklist de imagens uma por vez (`p` pula só figura do corpo), valida `{{oferta}}` entre primeira e última seção (insere no ponto médio com aviso), bloqueia título com terminação repetida de Análise publicada, grava MDX+imagens+Oferta após confirmação e pergunta limpeza de `local/` (padrão não, `.gitkeep` fica); `--url`/`--loja`/`--sim` continuam no caminho explícito; reconhece links afiliado ML/Amazon; README atualizado com o fluxo completo.
 - **153** (2026-12-23) — Guia, templates e estrutura editorial variada: o guia normativo, os templates de dossiê/corpo e a seção de escrita do README passam a ensinar o núcleo fixo (resposta direta no lead, dados oficiais do INMETRO, veredito e fontes) mais 3–6 seções variáveis conforme o aparelho, sem repetir a sequência de H2 de outra Análise; saem a fórmula "vale a pena?" e a referência a `foco` do caminho novo; entram exemplos de títulos com personalidade e a regra de terminação repetida (2+ palavras), o marcador `{{oferta}}` no meio do corpo e imagens com `arquivo`/`secao`/`alt`/`legenda?`/`prompt`; um teste no seam de `construirPacote` valida os exemplos dos templates contra o contrato.
 - **154** (2026-12-23) — Ficha Técnica: seção Aparelhos em destaque e campo de 46 px: `#ofertas` deixa de ser a faixa Ofertas e passa a mostrar até quatro cartões da capacidade exata do Aparelho, com a mesma seleção, ordem e Cartão de Aparelho compacto da home, sem destacar o próprio Aparelho e sem renderizar a seção quando não há destaque ou quando as Variantes divergem; a Oferta própria vive no cartão e a seção não é impressa; os campos com sufixo e o select de Estado da calculadora da ficha passam a 46 px por override no escopo `.aparelho`, mantendo 40 px na primitiva e no Assistente e 46 px na Comparação.
+- **155** (2026-12-23) — Ficha Técnica: variante 3 em abas com resumo fixo: a ficha ganha H1 maior e a fita de leituras em três colunas entre hairlines, agrupa as seções nas abas Resumo, Consumo e custo, Condições e registros e (com Análise publicada) Leia a análise, com navegação acessível por teclado, âncoras antigas abrindo a aba certa sem criar histórico extra e todos os painéis visíveis sem JavaScript e na impressão, mantendo a calculadora hidratada e os Aparelhos em destaque abaixo das abas.
 
 ## Out of ticket
 

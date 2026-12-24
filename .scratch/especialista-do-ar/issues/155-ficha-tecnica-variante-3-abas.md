@@ -6,13 +6,13 @@
 
 **Skills:** `impeccable` — `reference/craft-floor.md`, `reference/layout.md` e `reference/animate.md` (só o necessário). `ui-ux-pro-max` — `scripts/search.py "accessible tabs keyboard navigation" --domain ux`. `prototype` — `.scratch/prototipo-fase17/ficha.html` (`?variant=3`), `ficha.css` e `build_ficha.py`. `agent-browser` — QA em navegador real nas seis larguras e teste de teclado.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Cabeçalho com H1 maior, fita de leituras em 3 colunas com hairlines e lista de abas `Resumo · Consumo e custo · Condições e registros · Leia a análise` (esta última só com Análise publicada), dentro do sistema Brisa Azul e sem overflow horizontal em 320/390/768/1024/1440/1920 px.
-- [ ] Resumo é a aba inicial; os painéis agrupam as seções conforme a variante 3 (Resumo + Especificações + Entenda; Consumo e custo; Condições + Registros + Proveniência; Leia a análise) sem perder nem duplicar conteúdo, com "Aparelhos em destaque" e "Ver outros aparelhos da marca" abaixo das abas.
-- [ ] Abas acessíveis: `role="tablist"`, `tab` e `tabpanel`, `aria-selected`, `aria-controls`, `aria-labelledby`, roving tabindex, setas/Home/End, clique e foco visível de 2 px em `--foco`.
-- [ ] Todo o conteúdo dos painéis existe no HTML; sem JavaScript os painéis ficam visíveis; com JavaScript os inativos ficam ocultos e nenhum conteúdo se perde na leitura por leitor de tela.
-- [ ] Abrir a URL com âncora de uma seção dentro de outra aba ativa a aba certa e rola até a seção; trocar de aba atualiza a URL com a âncora correspondente sem criar histórico extra (ou usa o estado já previsto no protótipo), sem quebrar os links antigos da ficha.
-- [ ] A calculadora continua hidratada na aba Consumo e custo; o campo/select da ficha continua em 46 px; a seção "Aparelhos em destaque" (ticket 154) permanece idêntica à da home para a capacidade e fora da impressão.
-- [ ] Na impressão (`@media print`), todas as seções aparecem (inclusive as de abas inativas), com o cabeçalho de impressão atual e sem a seção de destaques.
-- [ ] `DESIGN.md` atualizado no mesmo commit (variante 3 escolhida, abas, agrupamento, fita de leituras e âncoras), testes atualizados e `pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test` verdes; `Ticket: 155` na última linha do commit.
+- [x] Cabeçalho com H1 maior, fita de leituras em 3 colunas com hairlines e lista de abas `Resumo · Consumo e custo · Condições e registros · Leia a análise` (esta última só com Análise publicada), dentro do sistema Brisa Azul e sem overflow horizontal em 320/390/768/1024/1440/1920 px.
+- [x] Resumo é a aba inicial; os painéis agrupam as seções conforme a variante 3 (Resumo + Especificações + Entenda; Consumo e custo; Condições + Registros + Proveniência; Leia a análise) sem perder nem duplicar conteúdo, com "Aparelhos em destaque" e "Ver outros aparelhos da marca" abaixo das abas.
+- [x] Abas acessíveis: `role="tablist"`, `tab` e `tabpanel`, `aria-selected`, `aria-controls`, `aria-labelledby`, roving tabindex, setas/Home/End, clique e foco visível de 2 px em `--foco`.
+- [x] Todo o conteúdo dos painéis existe no HTML; sem JavaScript os painéis ficam visíveis; com JavaScript os inativos ficam ocultos e nenhum conteúdo se perde na leitura por leitor de tela.
+- [x] Abrir a URL com âncora de uma seção dentro de outra aba ativa a aba certa e rola até a seção; trocar de aba atualiza a URL com a âncora correspondente sem criar histórico extra (ou usa o estado já previsto no protótipo), sem quebrar os links antigos da ficha.
+- [x] A calculadora continua hidratada na aba Consumo e custo; o campo/select da ficha continua em 46 px; a seção "Aparelhos em destaque" (ticket 154) permanece idêntica à da home para a capacidade e fora da impressão.
+- [x] Na impressão (`@media print`), todas as seções aparecem (inclusive as de abas inativas), com o cabeçalho de impressão atual e sem a seção de destaques.
+- [x] `DESIGN.md` atualizado no mesmo commit (variante 3 escolhida, abas, agrupamento, fita de leituras e âncoras), testes atualizados e `pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test` verdes; `Ticket: 155` na última linha do commit.

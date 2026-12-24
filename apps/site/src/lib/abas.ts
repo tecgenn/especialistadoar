@@ -4,8 +4,9 @@
  * aritmética (próxima, anterior, Home, End) uma vez só.
  *
  * As setas circulam (a última leva à primeira e vice-versa), o padrão do
- * `tablist`; Home e End vão direto às pontas. No controle, as setas movem o
- * foco e `Enter`/`Espaço` ativam a aba — a ativação manual do WAI-ARIA.
+ * `tablist`; Home e End vão direto às pontas. O controle segmentado da home
+ * ("Antes de decidir") usa ativação manual, com Enter/Espaço; as abas da ficha
+ * (ticket 155) ativam ao mover o foco, como no protótipo aprovado.
  */
 export type TeclaDeAba = "ArrowRight" | "ArrowLeft" | "Home" | "End";
 

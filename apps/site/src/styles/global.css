@@ -2267,13 +2267,19 @@ main.principal-capa {
    cartões decorativos. As leituras do topo continuam o primitivo `.leitura`.
    ========================================================================== */
 
-.aparelho > section {
-  margin-block-start: var(--esp-8);
+.aparelho > section,
+.ficha-painel > section {
+  margin-block-start: var(--esp-7);
   padding-block-start: var(--esp-5);
   border-top: 1px solid var(--linha);
 }
 
-.aparelho > section > h2 {
+.aparelho > section {
+  margin-block-start: var(--esp-8);
+}
+
+.aparelho > section > h2,
+.ficha-painel > section > h2 {
   margin-block-end: var(--esp-5);
 }
 
@@ -2423,12 +2429,9 @@ main.principal-capa {
   margin-block-start: var(--esp-5);
 }
 
-/* Topo da ficha (ticket 62): as âncoras do índice não podem esconder o título
-   atrás do topo da tela, e a seção alcançada mostra o foco pelo contorno. */
-.aparelho [id] {
-  scroll-margin-top: 1.5rem;
-}
-
+/* Topo da ficha (ticket 62): a seção alcançada por âncora mostra o foco pelo
+   contorno; o deslocamento sob o cabeçalho sticky vem de `:where([id])` na
+   base, já que o índice lateral saiu no ticket 155. */
 .aparelho section[id]:target,
 .aparelho section[id]:focus {
   outline: 2px solid var(--foco);
@@ -2460,8 +2463,12 @@ main.principal-capa {
 }
 
 /* O Modelo vem da tabela como um código único: "S3NQ09AA31F+S3UQ09AA31F"
-   não tem espaço para quebrar e esticaria a página no celular. */
+   não tem espaço para quebrar e esticaria a página no celular. O H1 da
+   variante 3 (ticket 155) é maior que o do restante do site. */
 .ficha-identidade h1 {
+  font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+  letter-spacing: -0.025em;
+  line-height: 1;
   overflow-wrap: anywhere;
 }
 
@@ -2517,6 +2524,14 @@ main.principal-capa {
   gap: var(--esp-3);
 }
 
+/* Fita de leituras (ticket 155): três colunas de largura total entre
+   hairlines, logo abaixo do topo, antes das abas. */
+.ficha-fita {
+  margin-block: var(--esp-6);
+  padding-block: var(--esp-5);
+  border-block: 1px solid var(--linha);
+}
+
 .ficha-leituras {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2524,6 +2539,10 @@ main.principal-capa {
   margin-block: var(--esp-7);
   padding: 0;
   list-style: none;
+}
+
+.ficha-fita .ficha-leituras {
+  margin: 0;
 }
 
 .ficha-leituras > * {
@@ -2535,98 +2554,94 @@ main.principal-capa {
   flex: 1;
 }
 
-/* Índice: no celular é uma lista quebrada, sem sticky — não cobre o conteúdo
-   que o visitante está lendo. A seção atual ganha a barra ciano de 2 px. */
-.ficha-indice {
+/* Abas da ficha (ticket 155): a lista nasce oculta no HTML; o script a
+   revela e esconde os painéis inativos. Sem JavaScript tudo fica visível. */
+.ficha-abas {
+  margin-block-start: var(--esp-6);
+}
+
+.ficha-aba-lista {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--esp-1) var(--esp-5);
-  margin-block: 0 var(--esp-7);
-  padding-block: var(--esp-2);
-  border-block: 1px solid var(--linha);
+  gap: var(--esp-1);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-block-end: 1px solid var(--linha);
+  scrollbar-width: thin;
 }
 
-.ficha-indice-rotulo {
-  margin: 0;
-  color: var(--mudo);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-  font-weight: var(--peso-medio);
-  letter-spacing: var(--tracking-rotulo);
-  text-transform: uppercase;
-}
-
-.ficha-indice ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--esp-1) var(--esp-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ficha-indice ul > * {
-  margin: 0;
-}
-
-:where(.ficha-indice) a {
-  display: inline-flex;
-  align-items: center;
+.ficha-aba {
+  flex: none;
   min-height: 44px;
-  padding-inline: var(--esp-4);
-  border-inline-start: 2px solid transparent;
+  padding: 0 var(--esp-5);
+  border: 0;
+  border-block-end: 2px solid transparent;
+  background: transparent;
   color: var(--grafite);
   font-family: var(--fonte-interface);
-  font-size: var(--texto-pequeno);
-  text-decoration: none;
-}
-
-:where(.ficha-indice) a:hover {
-  color: var(--tinta);
-}
-
-:where(.ficha-indice) a[aria-current] {
-  border-inline-start-color: var(--foco);
-  color: var(--tinta);
+  font-size: var(--texto-ui);
   font-weight: var(--peso-medio);
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    color var(--mov-hover) var(--curva),
+    border-color var(--mov-hover) var(--curva);
 }
 
-/* Desktop: faixa horizontal sticky abaixo do topo, com a barra ciano sob a
-   seção atual. O deslocamento das âncoras desconta a faixa para o título não
-   parar atrás dela. */
-@media (width >= 56.25rem) {
-  .aparelho [id] {
-    scroll-margin-top: calc(
-      var(--altura-cabecalho-total) +
-      var(--esp-8) +
-      var(--esp-1)
-    );
+.ficha-aba:hover {
+  color: var(--tinta);
+}
+
+.ficha-aba[aria-selected="true"] {
+  border-block-end-color: var(--brisa);
+  color: var(--tinta);
+  font-weight: var(--peso-semi);
+}
+
+/* A lista rola na horizontal no celular: o contorno fica dentro da aba para
+   não ser cortado pelo scrollport do tablist. */
+.ficha-aba:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: -2px;
+}
+
+.ficha-paineis {
+  margin-block-start: var(--esp-6);
+}
+
+@media screen {
+  .ficha-aba-lista[hidden] {
+    display: none;
   }
 
-  .ficha-indice {
-    position: sticky;
-    top: var(--altura-cabecalho-total);
-    z-index: var(--z-conteudo);
-    flex-wrap: nowrap;
-    padding-block: 0;
-    background: var(--papel);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
+  .ficha-painel[hidden] {
+    display: none;
   }
 
-  .ficha-indice ul {
-    flex-wrap: nowrap;
+  [data-abas="js"] .ficha-painel:not([hidden]) > section:first-child {
+    margin-block-start: 0;
+    padding-block-start: 0;
+    border-top: 0;
   }
 
-  :where(.ficha-indice) a {
-    border-inline-start: 0;
-    border-block-end: 2px solid transparent;
-    white-space: nowrap;
+  /* Troca de aba imediata com um fade de 120 ms; estado final já está no HTML. */
+  [data-abas="js"] .ficha-painel:not([hidden]) {
+    animation: ficha-painel-entra var(--mov-hover) var(--curva) both;
+  }
+}
+
+@keyframes ficha-painel-entra {
+  from {
+    opacity: 0;
   }
 
-  :where(.ficha-indice) a[aria-current] {
-    border-block-end-color: var(--foco);
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-abas="js"] .ficha-painel:not([hidden]) {
+    animation: none;
   }
 }
 
@@ -3326,6 +3341,10 @@ main.principal-capa {
   /* As três leituras empilham e as ações ficam em uma coluna. */
   .ficha-leituras {
     grid-template-columns: 1fr;
+  }
+
+  .ficha-fita .ficha-leituras {
+    gap: var(--esp-5);
   }
 
   .ficha-cabecalho {
@@ -6778,14 +6797,15 @@ main.principal-capa {
     padding: 0;
   }
 
-  /* Cabeçalho, rodapé, navegação, ações, índice e o link de saída não são
-     conteúdo do datasheet. */
+  /* Cabeçalho, rodapé, navegação, ações, abas e o link de saída não são
+     conteúdo do datasheet. Todas as seções saem, inclusive as de abas
+     inativas: o papel ignora a aba ativa e nunca imprime os destaques. */
   .skip-link,
   .site-header,
   .site-footer,
   .trilha,
   .ficha-acoes,
-  .ficha-indice,
+  .ficha-aba-lista,
   .ficha-destaques,
   .ficha-outros {
     display: none !important;
@@ -6871,13 +6891,30 @@ main.principal-capa {
     widows: 3;
   }
 
-  .aparelho > section {
+  .ficha-painel[hidden] {
+    display: block !important;
+  }
+
+  .ficha-abas,
+  .ficha-paineis {
+    margin-block-start: 0;
+  }
+
+  .ficha-fita {
+    margin-block: 0;
+    padding-block: 0;
+    border-block: 0;
+  }
+
+  .aparelho > section,
+  .ficha-painel > section {
     margin-block-start: 14pt;
     padding-block-start: 8pt;
     border-top: 0.5pt solid #8a8a8a;
   }
 
-  .aparelho > section > h2 {
+  .aparelho > section > h2,
+  .ficha-painel > section > h2 {
     margin-block-end: 8pt;
   }
 
@@ -6888,7 +6925,7 @@ main.principal-capa {
     break-before: page;
   }
 
-  .ficha-leituras {
+  .ficha-fita .ficha-leituras {
     gap: 12pt;
     margin-block: 12pt;
   }
