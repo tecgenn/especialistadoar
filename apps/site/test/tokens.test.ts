@@ -297,6 +297,12 @@ describe("contraste dos pares documentados", () => {
     );
   });
 
+  it("o bloco de informações da base a 60% passa AA sobre o azul profundo", () => {
+    const frente = mistura(valor("giz"), valor("azul-frio-escuro"), 0.6);
+    const fundo = valor("azul-frio-escuro");
+    expect(contraste(frente, fundo)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it("as seis letras da Classe passam AA sobre o fundo lavado", () => {
     for (const classe of ["a", "b", "c", "d", "e", "f"]) {
       const cor = valor(`classe-${classe}`);
@@ -594,6 +600,9 @@ describe("reset e base", () => {
     expect(baseCss).toMatch(/scroll-margin-top:\s*calc\(/);
     expect(baseCss).toContain('[data-superficie="escura"] :focus-visible');
     expect(baseCss).not.toMatch(/footer\s*:focus-visible/);
+    expect(globalCss).toMatch(
+      /\.site-footer a:focus-visible\s*\{[\s\S]*outline:\s*2px solid var\(--foco-sobre-escuro\)[\s\S]*outline-offset:\s*2px/,
+    );
   });
 
   it("desliga movimento e preserva bordas no alto contraste", () => {

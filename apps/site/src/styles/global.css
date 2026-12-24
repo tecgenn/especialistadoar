@@ -401,9 +401,10 @@ main.principal-capa {
   overflow: clip;
 }
 
-/* Rodapé (tickets 67, 95 e 100): proveniência, navegação institucional e um
-   bloco único de transparência com o leitor. Três colunas no desktop;
-   empilhado no celular, com a proveniência primeiro. */
+/* Rodapé (tickets 67, 95, 100 e 156): proveniência com a marca, navegação
+   institucional e um bloco único de transparência com o leitor. Três colunas
+   no desktop, com a proveniência mais larga; empilhado no celular, com a
+   proveniência primeiro. */
 .site-footer a {
   color: var(--giz);
   text-decoration-color: var(--linha-escura);
@@ -413,6 +414,11 @@ main.principal-capa {
 .site-footer a:hover {
   color: var(--brisa);
   text-decoration-color: var(--brisa);
+}
+
+.site-footer a:focus-visible {
+  outline: 2px solid var(--foco-sobre-escuro);
+  outline-offset: 2px;
 }
 
 .site-footer-grid {
@@ -425,7 +431,7 @@ main.principal-capa {
 
 @media (min-width: 64rem) {
   .site-footer-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr) minmax(0, 1.05fr);
     gap: var(--esp-8);
     padding-block: var(--esp-9);
   }
@@ -457,14 +463,96 @@ main.principal-capa {
   line-height: var(--entrelinha-pequena);
 }
 
-/* A Versão da tabela é a única linha de dado do rodapé: mono pequeno, sem
-   competir com a proveniência. */
-.rodape-bloco p.rodape-versao {
+/* A marca no rodapé (ticket 156) é a mesma do cabeçalho: símbolo à esquerda e
+   nome em Manrope 700, com "do Ar" em azul-céu. O seletor vence a regra de
+   parágrafo secundário do bloco. */
+.rodape-bloco p.rodape-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 var(--esp-2);
+  color: var(--giz);
+  font-family: var(--fonte-marca);
+  font-size: 1.25rem;
+  font-weight: var(--peso-forte);
+  letter-spacing: var(--tracking-apertado);
+  line-height: 1.1;
+}
+
+.rodape-marca-simbolo {
+  display: inline-flex;
+  flex: none;
+}
+
+.rodape-marca-svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+
+.rodape-marca-do-ar {
+  color: var(--brisa);
+  font: inherit;
+}
+
+.rodape-proveniencia-texto {
+  max-width: 58ch;
+}
+
+.rodape-bloco p.rodape-fontes {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-3);
+  max-width: 62ch;
+  margin: 0;
+  color: var(--mudo-escuro);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
+}
+
+.rodape-fontes .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-block-start: 2px;
+  color: var(--brisa);
+}
+
+/* A linha da versão vive no bloco de informações da base, sem competir com o
+   texto principal. Opacidade 0.6 sobre texto giz: 5,94:1 sobre o azul profundo
+   (AA). */
+.rodape-base-dados {
+  display: grid;
+  gap: 6px;
+  margin-block-start: var(--esp-2);
+  padding-block-start: var(--esp-4);
+  border-top: 1px solid var(--linha-escura);
+  opacity: 0.6;
+}
+
+.rodape-base-dados p,
+.rodape-bloco .rodape-base-dados p.rodape-rotulo {
+  margin: 0;
+  color: var(--giz);
+}
+
+.rodape-bloco .rodape-base-dados .rodape-rotulo {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  line-height: var(--entrelinha-rotulo);
+  text-transform: uppercase;
+}
+
+.rodape-bloco .rodape-base-dados .rodape-versao {
   color: var(--giz);
   font-family: var(--fonte-mono);
   font-size: var(--texto-rotulo);
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--tracking-unidade);
+  line-height: 1.5;
 }
 
 .rodape-institucional ul {

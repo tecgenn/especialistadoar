@@ -6,12 +6,12 @@
 
 **Skills:** `impeccable` — `reference/craft-floor.md`, `reference/layout.md` e `reference/polish.md`. `ui-ux-pro-max` — `scripts/search.py "footer hierarchy contrast legal provenance" --domain ux`. `prototype` — `.scratch/prototipo-fase17/rodape.html` e `ficha.css`. `agent-browser` — QA em navegador real nas seis larguras e conferência de contraste.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Coluna Proveniência com símbolo da marca (SVG inline com ids únicos), nome "Especialista do Ar" em Manrope 700 com "do Ar" em `--brisa`, frase PBE/INMETRO/Portaria 269/2021 e linha de fontes com ícone de cadeado de traço e link `gov.br/inmetro` para `https://www.gov.br/inmetro/pt-br` com `rel="noopener"`.
-- [ ] Bloco "Informações da base de dados" com rótulo em mono maiúsculo e linha exata `Versão: f54badb067ee · Atualizada em 25/11/2026 · 6.169 registros`, valores derivados do `manifest.json` (não escritos à mão) e contagem formatada em pt-BR.
-- [ ] Bloco da base de dados com `opacity: 0.6` em texto branco, contraste ≥ 4,5:1 sobre o fundo; nenhum texto do rodapé abaixo de AA.
-- [ ] Grade do rodapé no desktop com Proveniência mais larga (1.45fr / 0.75fr / 1.05fr, como no protótipo) e Institucional/Transparência preservadas; no celular empilha com Proveniência primeiro; sem overflow horizontal em 320–1920 px; foco visível em todos os links.
-- [ ] `favicon.ico` e `favicon.svg` publicados a partir do mesmo símbolo da marca e linkados no `<head>` global de todas as rotas (incluindo 404); o logotipo do rodapé é o mesmo símbolo.
-- [ ] O rodapé antigo (texto de proveniência anterior e linha "Versão da tabela: … obtida em … Linhas da tabela") sai; o rodapé continua oculto na impressão; nenhuma rota quebra.
-- [ ] Testes de build/tokens atualizados (estrutura do rodapé, texto/versão derivados do manifest, link e atributos, símbolo com ids únicos, favicon linkado, contraste do bloco 0.6); `DESIGN.md` e `CONTEXT.md` atualizados no mesmo commit; `pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test` verdes; `Ticket: 156` na última linha do commit.
+- [x] Coluna Proveniência com símbolo da marca (SVG inline com ids únicos), nome "Especialista do Ar" em Manrope 700 com "do Ar" em `--brisa`, frase PBE/INMETRO/Portaria 269/2021 e linha de fontes com ícone de cadeado de traço e link `gov.br/inmetro` para `https://www.gov.br/inmetro/pt-br` com `rel="noopener"`.
+- [x] Bloco "Informações da base de dados" com rótulo em mono maiúsculo e linha exata `Versão: f54badb067ee · Atualizada em 25/11/2026 · 6.169 registros`, valores derivados do `manifest.json` (não escritos à mão) e contagem formatada em pt-BR.
+- [x] Bloco da base de dados com `opacity: 0.6` em texto branco, contraste ≥ 4,5:1 sobre o fundo; nenhum texto do rodapé abaixo de AA.
+- [x] Grade do rodapé no desktop com Proveniência mais larga (1.45fr / 0.75fr / 1.05fr, como no protótipo) e Institucional/Transparência preservadas; no celular empilha com Proveniência primeiro; sem overflow horizontal em 320–1920 px; foco visível em todos os links.
+- [x] `favicon.ico` e `favicon.svg` publicados a partir do mesmo símbolo da marca e linkados no `<head>` global de todas as rotas (incluindo 404); o logotipo do rodapé é o mesmo símbolo.
+- [x] O rodapé antigo (texto de proveniência anterior e linha "Versão da tabela: … obtida em … Linhas da tabela") sai; o rodapé continua oculto na impressão; nenhuma rota quebra.
+- [x] Testes de build/tokens atualizados (estrutura do rodapé, texto/versão derivados do manifest, link e atributos, símbolo com ids únicos, favicon linkado, contraste do bloco 0.6); `DESIGN.md` e `CONTEXT.md` atualizados no mesmo commit; `pnpm build && pnpm build:site && pnpm lint && pnpm typecheck && pnpm test` verdes; `Ticket: 156` na última linha do commit.

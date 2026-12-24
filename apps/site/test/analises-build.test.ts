@@ -215,8 +215,8 @@ function conferirShell(
   expect(posicaoHeader).toBeLessThan(posicaoMain);
   expect(corpo).toContain('href="#conteudo"');
 
-  // Header: marca só com o nome, navegação com ícone + rótulo e exatamente um
-  // item ativo (ticket 111; símbolo retirado em 2026-12-02).
+  // Header: marca com o símbolo inline de ids próprios e o nome, navegação com
+  // ícone + rótulo e exatamente um item ativo (tickets 111 e 156).
   expect(html).toContain('<header class="site-header">');
   expect(html).toMatch(
     /<a class="marca" href="\/" data-astro-prefetch(?: data-marca-topo)?>/,
@@ -235,10 +235,120 @@ function conferirShell(
 
   // Rodapé em azul-frio escuro com proveniência, institucionais e um bloco
   // único de transparência com o leitor. A Versão da tabela é publicada uma
-  // vez por página, aqui (tickets 95 e 100).
+  // vez por página, aqui (tickets 95, 100 e 156).
   const { rodape } = conferirVersaoNoRodape(html);
   expect(rodape).toContain('data-superficie="escura"');
   const textoRodape = textoDaPagina(rodape);
+
+  // O favicon é global: o mesmo `<head>` em todas as rotas, inclusive no 404,
+  // e os dois arquivos publicados a partir do símbolo da marca (ticket 156).
+  const headHtml = html.slice(0, html.indexOf("</head>"));
+  expect(headHtml).toContain(
+    '<link rel="icon" href="/favicon.ico" sizes="any">',
+  );
+  expect(headHtml).toContain(
+    '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
+  );
+  for (const arquivoFavicon of ["favicon.ico", "favicon.svg"]) {
+    expect(
+      existsSync(join(siteDir, "public", arquivoFavicon)),
+      `public/${arquivoFavicon} ausente`,
+    ).toBe(true);
+    expect(
+      existsSync(join(distDir, arquivoFavicon)),
+      `dist/${arquivoFavicon} ausente`,
+    ).toBe(true);
+  }
+  const faviconSvg = readFileSync(join(distDir, "favicon.svg"), "utf8");
+  expect(faviconSvg).toContain(
+    '<rect width="48" height="48" rx="10" fill="#082F49"/>',
+  );
+  expect(faviconSvg).toContain('id="g"');
+  expect(faviconSvg).toContain('id="e"');
+  expect(faviconSvg).toContain('id="d"');
+  expect(faviconSvg).toContain('fill="url(#g)"');
+  expect(faviconSvg).toContain('mask="url(#e)"');
+  expect(faviconSvg).toContain('mask="url(#d)"');
+  const faviconIco = readFileSync(join(distDir, "favicon.ico"));
+  expect(faviconIco.readUInt16LE(0)).toBe(0);
+  expect(faviconIco.readUInt16LE(2)).toBe(1);
+  expect(faviconIco.readUInt16LE(4)).toBeGreaterThanOrEqual(1);
+
+  // A proveniência reformulada (ticket 156): marca com símbolo inline de ids
+  // únicos, frase PBE/INMETRO/Portaria 269/2021, linha de fontes com cadeado
+  // de traço e link oficial, e o bloco de informações da base.
+  expect(rodape).toContain('class="rodape-marca"');
+  expect(rodape).toContain('class="rodape-marca-simbolo"');
+  expect(rodape).toContain('class="rodape-marca-nome"');
+  expect(rodape).toContain('<span class="rodape-marca-do-ar">do Ar</span>');
+  expect(rodape).toMatch(/<p class="rodape-marca">[\s\S]*?<\/p>/);
+  const marcaRodape =
+    /<p class="rodape-marca">[\s\S]*?<\/p>/.exec(rodape)?.[0] ?? "";
+  expect(textoVisivel(marcaRodape)).toBe("Especialista do Ar");
+  expect(marcaRodape).toContain('viewBox="0 0 48 48"');
+  expect(marcaRodape).toContain('aria-hidden="true"');
+  expect(marcaRodape).toContain('focusable="false"');
+  expect(marcaRodape).toContain("#7DD3FC");
+  expect(marcaRodape).toContain("#38BDF8");
+  const idsDoRodape = [...marcaRodape.matchAll(/\bid="([^"]+)"/g)].map(
+    (achado) => achado[1],
+  );
+  expect(idsDoRodape).toEqual([
+    "rodape-marca-marca-gelo",
+    "rodape-marca-marca-esquerda",
+    "rodape-marca-marca-direita",
+  ]);
+  const inicioCabecalho = html.indexOf('<header class="site-header">');
+  const cabecalho = html.slice(
+    inicioCabecalho,
+    html.indexOf("</header>", inicioCabecalho),
+  );
+  const idsDoCabecalho = [...cabecalho.matchAll(/\bid="([^"]+)"/g)].map(
+    (achado) => achado[1],
+  );
+  expect(idsDoCabecalho).toEqual([
+    "marca-gelo",
+    "marca-esquerda",
+    "marca-direita",
+    "menu-navegacao",
+  ]);
+  for (const id of idsDoRodape) {
+    expect(
+      idsDoCabecalho,
+      `id repetido entre cabeçalho e rodapé: ${id}`,
+    ).not.toContain(id);
+  }
+  const idsDaPagina = [...html.matchAll(/\bid="([^"]+)"/g)].map(
+    (achado) => achado[1],
+  );
+  expect(new Set(idsDaPagina).size, "ids repetidos na página").toBe(
+    idsDaPagina.length,
+  );
+  expect(textoRodape).toContain(
+    "Base de dados fundamentada nas informações oficiais do Programa Brasileiro de Etiquetagem (PBE), disponibilizadas pelo INMETRO, conforme a Portaria INMETRO nº 269/2021.",
+  );
+  const fontes =
+    /<p class="rodape-fontes">[\s\S]*?<\/p>/.exec(rodape)?.[0] ?? "";
+  expect(fontes, "linha de fontes ausente").toBeTruthy();
+  expect(fontes).toContain('class="icone"');
+  expect(fontes).toContain('width="16"');
+  expect(fontes).toContain('height="16"');
+  expect(fontes).toContain('stroke-width="1.5"');
+  expect(fontes).toContain(
+    "M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Z",
+  );
+  expect(fontes).toContain("M8 11V7a4 4 0 0 1 8 0v4");
+  expect(textoVisivel(fontes)).toContain(
+    "Dados de referência provenientes de fontes públicas oficiais, com histórico de atualização e validação. Consulte a fonte oficial gov.br/inmetro",
+  );
+  expect(fontes).toContain(
+    '<a href="https://www.gov.br/inmetro/pt-br" target="_blank" rel="noopener">gov.br/inmetro</a>',
+  );
+  expect(rodape).toContain('class="rodape-base-dados"');
+  expect(rodape).toContain(
+    '<p class="rodape-rotulo">Informações da base de dados</p>',
+  );
+  expect(rodape).toContain('class="rodape-versao"');
   expect(textoRodape).toContain("Transparência");
   expect(textoRodape).toContain("projeto técnico e editorial independente");
   expect(textoRodape).toContain("Não é filiado ao INMETRO nem ao Procel");
@@ -694,31 +804,66 @@ function curadoriaPresente(): {
   };
 }
 
-/** A Versão da tabela atual, como o footer passa a publicá-la (ticket 95). */
-function versaoDaTabela(): { hash: string; obtidoEm: string } | undefined {
+/**
+ * A Versão da tabela atual, como o rodapé passa a publicá-la (tickets 95 e
+ * 156). O texto esperado é montado aqui de forma independente, direto do
+ * `manifest.json`, para que um número escrito à mão no layout falhe o teste.
+ */
+function versaoDaTabela():
+  | {
+      hash: string;
+      obtidoEm: string;
+      contagemLinhas: number | null;
+      texto: string;
+    }
+  | undefined {
   const manifest = JSON.parse(
     readFileSync(join(dataBuildDir, "manifest.json"), "utf8"),
   ) as {
     versaoAtual: string | null;
-    versoes: Array<{ hash: string; obtidoEm: string }>;
+    versoes: Array<{
+      hash: string;
+      obtidoEm: string;
+      contagemLinhas: number | null;
+    }>;
   };
   const versao = manifest.versoes.find(
     (candidata) => candidata.hash === manifest.versaoAtual,
   );
-  return versao
-    ? { hash: versao.hash.slice(0, 12), obtidoEm: versao.obtidoEm }
-    : undefined;
+  if (!versao) return undefined;
+  const [ano, mes, dia] = versao.obtidoEm.split("-");
+  const partes = [
+    `Versão: ${versao.hash.slice(0, 12)}`,
+    `Atualizada em ${dia}/${mes}/${ano}`,
+  ];
+  if (versao.contagemLinhas !== null) {
+    partes.push(
+      `${new Intl.NumberFormat("pt-BR").format(versao.contagemLinhas)} registros`,
+    );
+  }
+  return {
+    hash: versao.hash.slice(0, 12),
+    obtidoEm: versao.obtidoEm,
+    contagemLinhas: versao.contagemLinhas,
+    texto: partes.join(" · "),
+  };
 }
 
 /**
- * A linha de versão aparece uma vez por página na tela, no rodapé, em todas as
- * rotas. A ficha imprime a mesma versão no cabeçalho de papel (ticket 78), então
- * o bloco `.ficha-impressao` sai da contagem: ele só é exibido na impressão.
+ * A linha de versão aparece uma vez por página na tela, no bloco de
+ * informações da base do rodapé, em todas as rotas. A ficha imprime a mesma
+ * versão no cabeçalho de papel (ticket 78), então o bloco `.ficha-impressao`
+ * sai da contagem: ele só é exibido na impressão.
  */
 function conferirVersaoNoRodape(html: string): {
   rodape: string;
   inicioRodape: number;
-  versao: { hash: string; obtidoEm: string };
+  versao: {
+    hash: string;
+    obtidoEm: string;
+    contagemLinhas: number | null;
+    texto: string;
+  };
 } {
   const versao = versaoDaTabela();
   expect(versao).toBeDefined();
@@ -726,18 +871,30 @@ function conferirVersaoNoRodape(html: string): {
   expect(inicioRodape).toBeGreaterThan(-1);
   const rodape = html.slice(inicioRodape);
   expect(rodape).toContain(
-    `Versão da tabela: ${versao?.hash} · obtida em ${versao?.obtidoEm}`,
+    `<p class="rodape-rotulo">Informações da base de dados</p>`,
+  );
+  expect(textoDaPagina(rodape)).toContain(versao?.texto as string);
+  expect(rodape).not.toContain("Versão da tabela:");
+  expect(rodape).not.toContain("obtida em");
+  expect(rodape).not.toContain("Linhas da tabela");
+  expect(rodape).not.toContain(
+    "Base construída a partir da exportação oficial de produtos do INMETRO",
   );
   const htmlDaTela = html.replace(
     /<div class="ficha-impressao">[\s\S]*?<\/div>/,
     "",
   );
-  expect(htmlDaTela.split("Versão da tabela:")).toHaveLength(2);
+  expect(htmlDaTela.split("Versão:")).toHaveLength(2);
   expect(htmlDaTela.split(versao?.hash as string)).toHaveLength(2);
   return {
     rodape,
     inicioRodape,
-    versao: versao as { hash: string; obtidoEm: string },
+    versao: versao as {
+      hash: string;
+      obtidoEm: string;
+      contagemLinhas: number | null;
+      texto: string;
+    },
   };
 }
 
@@ -1021,19 +1178,34 @@ function conferirHomeHub(html: string): void {
     html.slice(inicioAntes, html.indexOf("</section>", inicioAntes)),
   ];
   for (const trecho of trechosSemVersao) {
+    expect(trecho).not.toContain("Versão:");
     expect(trecho).not.toContain("Versão da tabela");
     expect(trecho).not.toContain(`Versão ${versao.hash}`);
-    expect(trecho).not.toContain("obtida em");
+    expect(trecho).not.toContain("Atualizada em");
     expect(trecho).not.toContain(versao.hash);
   }
   expect(css).toMatch(
     /\.rodape-versao\s*\{[^}]*font-family:\s*var\(--fonte-mono\)[^}]*font-size:\s*var\(--texto-rotulo\)[^}]*font-variant-numeric:\s*tabular-nums/,
   );
-  // Rodapé com três colunas no desktop e alvos de 44 px nos links
-  // institucionais; no celular, a grade empilha com a proveniência primeiro
-  // (ticket 100).
+  // Rodapé com três colunas no desktop, a Proveniência mais larga (ticket
+  // 156), e alvos de 44 px nos links institucionais; no celular, a grade
+  // empilha com a proveniência primeiro (ticket 100). O CSS publicado está
+  // minificado: sem espaço após ":" e zeros à esquerda opcionais.
   expect(css).toMatch(
-    /\.site-footer-grid\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/,
+    /\.site-footer-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1?\.45fr\)\s*minmax\(0,\s*\.?75fr\)\s*minmax\(0,\s*1?\.05fr\)/,
+  );
+  // O bloco de informações da base fica a 0.6 sobre o azul profundo, e o
+  // foco dos links do rodapé usa o ciano claro da superfície escura. O CSS
+  // publicado está minificado: opacity:.6 (sem zero à esquerda).
+  expect(css).toMatch(/\.rodape-base-dados\s*\{[^}]*opacity:\s*\.?0?\.6/);
+  expect(css).toMatch(
+    /\.site-footer a:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--foco-sobre-escuro\)[^}]*outline-offset:\s*2px/,
+  );
+  expect(css).toMatch(
+    /\.rodape-bloco p\.rodape-marca\s*\{[^}]*font-family:\s*var\(--fonte-marca\)[^}]*font-weight:\s*var\(--peso-forte\)/,
+  );
+  expect(css).toMatch(
+    /\.rodape-marca-svg\s*\{[^}]*width:\s*34px[^}]*height:\s*34px/,
   );
   expect(css).toMatch(/\.rodape-institucional a\s*\{[^}]*min-height:\s*44px/);
   // O rodapé é cor sólida (ticket 147): sem imagem de fundo no HTML nem CSS.
@@ -1331,14 +1503,14 @@ function conferirHomeHub(html: string): void {
     "font-family",
   );
 
-  // 12. A Proveniência do rodapé absorve a linha de fontes: Portaria 269/2021 e
-  //     o ciclo de 2.080 h/ano, sem duplicar a Versão da tabela e sem uma
-  //     quarta coluna.
+  // 12. A Proveniência do rodapé (ticket 156): marca, frase PBE/INMETRO,
+  //     fontes oficiais com link e o bloco de informações da base derivado do
+  //     manifest; a Versão aparece uma vez, dentro da Proveniência, e não há
+  //     uma quarta coluna.
   const rodape = textoDaPagina(html.slice(html.indexOf('class="site-footer"')));
   expect(rodape.match(/rodape-bloco rodape-/g) ?? []).toHaveLength(3);
-  expect(html.match(/Versão da tabela:/g) ?? []).toHaveLength(1);
-  // A frase e a Versão não podem estar soltas em qualquer coluna: as duas
-  // pertencem à Proveniência, junto da origem e da transparência.
+  // A frase, o link oficial e a Versão não podem estar soltos em qualquer
+  // coluna: pertencem à Proveniência, junto da marca e das informações da base.
   const inicioProveniencia = html.indexOf(
     'class="rodape-bloco rodape-proveniencia"',
   );
@@ -1346,9 +1518,14 @@ function conferirHomeHub(html: string): void {
     html.slice(inicioProveniencia, html.indexOf("</div>", inicioProveniencia)),
   );
   expect(proveniencia).toContain(
-    "Base construída a partir da exportação oficial de produtos do INMETRO, sob a Portaria INMETRO 269/2021. Os cálculos de custo usam o ciclo de referência de 2.080 h/ano.",
+    "Base de dados fundamentada nas informações oficiais do Programa Brasileiro de Etiquetagem (PBE), disponibilizadas pelo INMETRO, conforme a Portaria INMETRO nº 269/2021.",
   );
-  expect(proveniencia).toContain("Versão da tabela:");
+  expect(proveniencia).toContain(
+    "Dados de referência provenientes de fontes públicas oficiais, com histórico de atualização e validação. Consulte a fonte oficial",
+  );
+  expect(proveniencia).toContain("Informações da base de dados");
+  expect(proveniencia).toContain(versao.texto);
+  expect(proveniencia).not.toContain("Versão da tabela:");
 
   // A home continua sem baixar JSON no cliente.
   expect(html).not.toContain("consulta.json");
@@ -3600,8 +3777,8 @@ describe("build com uma Análise de fixture", () => {
       '<meta name="twitter:card" content="summary">',
     );
 
-    // O rodapé ganha a linha de afiliado ao lado da Versão da tabela — e ela
-    // aparece mesmo sem Oferta na página (ticket 58).
+    // O rodapé ganha a linha de afiliado depois do bloco de informações da
+    // base — e ela aparece mesmo sem Oferta na página (ticket 58).
     const textoSemOferta = textoDaPagina(htmlSemOferta);
     expect(textoSemOferta).toContain("receber comissão em caso de compra");
     expect(textoSemOferta).toContain("sem custo adicional ao visitante");
@@ -3609,7 +3786,7 @@ describe("build com uma Análise de fixture", () => {
       "Esses links não representam recomendação",
     );
     expect(htmlSemOferta).toContain('href="/termos-de-uso/"');
-    const posicaoVersao = textoSemOferta.indexOf("Versão da tabela");
+    const posicaoVersao = textoSemOferta.indexOf("Versão:");
     const posicaoAfiliado = textoSemOferta.indexOf(
       "receber comissão em caso de compra",
     );

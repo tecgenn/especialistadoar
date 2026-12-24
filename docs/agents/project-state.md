@@ -14,14 +14,18 @@ files it touched, the checks it ran and the discussion live in the ticket and in
 
 Em 2026-12-23, a **Fase 17** segue aberta com a spec `.scratch/especialista-do-ar/spec-fase17.md`.
 O ticket **#155** (Ficha Técnica: variante 3 em abas com resumo fixo) está
-`done`. O ticket `ready-for-agent` sem bloqueio aberto no tracker local é **#156**
-(rodapé: proveniência reformulada, marca, favicon e informações da base). O **#157**
-(fechamento da Fase 17) segue bloqueado por #156 (o #155 já foi entregue).
-O último entregue foi **#155** (`done`) — a ficha técnica passa à variante 3 em abas
-(Resumo, Consumo e custo, Condições e registros e, com Análise, Leia a análise) com H1
-maior, fita de leituras em três colunas e âncoras antigas abrindo a aba certa; antes
-dele, **#154** (`done`) — a ficha técnica troca a faixa Ofertas pela seção Aparelhos em
-destaque da capacidade exata (mesmos cartões, seleção e ordem da home, sem destaque
+`done`. O ticket **#156** (rodapé: proveniência reformulada, marca, favicon e informações
+da base) está `done`. O ticket `ready-for-agent` sem bloqueio aberto no tracker local é
+**#157** (fechamento da Fase 17), desbloqueado por #156.
+O último entregue foi **#156** (`done`) — o rodapé global passa à proveniência reformulada
+com símbolo da marca, frase PBE/INMETRO/Portaria 269/2021, linha de fontes com cadeado
+e link gov.br/inmetro, e o bloco "Informações da base de dados" com a versão derivada do
+manifest; publicação de favicon.ico/favicon.svg e links no `<head>` global de todas as
+rotas (incluindo o 404). Antes dele, **#155** (`done`) — a ficha técnica passa à variante
+3 em abas (Resumo, Consumo e custo, Condições e registros e, com Análise, Leia a análise)
+com H1 maior, fita de leituras em três colunas e âncoras antigas abrindo a aba certa;
+antes dele, **#154** (`done`) — a ficha técnica troca a faixa Ofertas pela seção Aparelhos
+em destaque da capacidade exata (mesmos cartões, seleção e ordem da home, sem destaque
 próprio) e os campos com sufixo/UF da calculadora ganham 46 px; **#153** (`done`) — guia,
 templates de dossiê/corpo e seção de escrita do README com núcleo fixo + 3–6 seções
 variáveis, títulos fora da fórmula, `{{oferta}}` no meio e `foco` fora do fluxo novo;
@@ -145,6 +149,7 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **153** (2026-12-23) — Guia, templates e estrutura editorial variada: o guia normativo, os templates de dossiê/corpo e a seção de escrita do README passam a ensinar o núcleo fixo (resposta direta no lead, dados oficiais do INMETRO, veredito e fontes) mais 3–6 seções variáveis conforme o aparelho, sem repetir a sequência de H2 de outra Análise; saem a fórmula "vale a pena?" e a referência a `foco` do caminho novo; entram exemplos de títulos com personalidade e a regra de terminação repetida (2+ palavras), o marcador `{{oferta}}` no meio do corpo e imagens com `arquivo`/`secao`/`alt`/`legenda?`/`prompt`; um teste no seam de `construirPacote` valida os exemplos dos templates contra o contrato.
 - **154** (2026-12-23) — Ficha Técnica: seção Aparelhos em destaque e campo de 46 px: `#ofertas` deixa de ser a faixa Ofertas e passa a mostrar até quatro cartões da capacidade exata do Aparelho, com a mesma seleção, ordem e Cartão de Aparelho compacto da home, sem destacar o próprio Aparelho e sem renderizar a seção quando não há destaque ou quando as Variantes divergem; a Oferta própria vive no cartão e a seção não é impressa; os campos com sufixo e o select de Estado da calculadora da ficha passam a 46 px por override no escopo `.aparelho`, mantendo 40 px na primitiva e no Assistente e 46 px na Comparação.
 - **155** (2026-12-23) — Ficha Técnica: variante 3 em abas com resumo fixo: a ficha ganha H1 maior e a fita de leituras em três colunas entre hairlines, agrupa as seções nas abas Resumo, Consumo e custo, Condições e registros e (com Análise publicada) Leia a análise, com navegação acessível por teclado, âncoras antigas abrindo a aba certa sem criar histórico extra e todos os painéis visíveis sem JavaScript e na impressão, mantendo a calculadora hidratada e os Aparelhos em destaque abaixo das abas.
+- **156** (2026-12-23) — Rodapé: proveniência reformulada, marca, favicon e informações da base: o rodapé global passa à proposta aprovada no protótipo — símbolo da marca com ids únicos, "Especialista do Ar" em Manrope 700 com "do Ar" em `--brisa`, frase PBE/INMETRO/Portaria 269/2021, linha de fontes com cadeado de traço e link gov.br/inmetro, e o bloco "Informações da base de dados" com a versão derivada do manifest; publicação de favicon.ico/favicon.svg e links no `<head>` global de todas as rotas, incluindo o 404.
 
 ## Out of ticket
 
