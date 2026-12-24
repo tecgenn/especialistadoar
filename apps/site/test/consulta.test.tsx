@@ -1179,7 +1179,7 @@ describe("chips de marca, capacidade, função, tipo e classe", () => {
   });
 });
 
-describe("layout central (tickets 50 e 67)", () => {
+describe("layout central (tickets 50, 67 e 160)", () => {
   it("não tem barra lateral e usa a largura do shell", async () => {
     await montar(curadoria, "/", { abrir: false });
     expect(document.querySelector(".filtros-sidebar")).toBeNull();

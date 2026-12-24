@@ -12,12 +12,49 @@ files it touched, the checks it ran and the discussion live in the ticket and in
 
 ## Frontier
 
+Em 2026-12-24, a **Fase 17** fechou no ticket **#157** (`done`), com a spec
+`.scratch/especialista-do-ar/spec-fase17.md` e os tickets **#148–#157** todos
+`done`. O último entregue foi **#157** (`done`) — QA final em navegador real nas
+seis larguras em `/analises/`, nas duas Análises, na home, no Assistente, nas
+fichas e no rodapé, fluxo `pnpm selecao` completo em `local/`, `/impeccable
+doctor` e `/impeccable critique` sem achado de prioridade alta, documentação
+sincronizada e `project-state` atualizado, sem artefato derivado alterado. Antes
+dele, **#156** (`done`) — o rodapé global passa à proveniência reformulada com
+símbolo da marca, frase PBE/INMETRO/Portaria 269/2021, linha de fontes com
+cadeado e link gov.br/inmetro, e o bloco "Informações da base de dados" com a
+versão derivada do manifest, com publicação de favicon.ico/favicon.svg e links
+no `<head>` global de todas as rotas; **#155** (`done`) — a ficha técnica passa à
+variante 3 em abas com H1 maior, fita de leituras em três colunas e âncoras
+antigas abrindo a aba certa; **#154** (`done`) — a ficha técnica troca a faixa
+Ofertas pela seção Aparelhos em destaque da capacidade exata e os campos com
+sufixo/UF da calculadora ganham 46 px; **#153** (`done`) — guia, templates de
+dossiê/corpo e seção de escrita do README com núcleo fixo + 3–6 seções
+variáveis, títulos fora da fórmula, `{{oferta}}` no meio e `foco` fora do fluxo
+novo; **#152** (`done`) — Nova Análise em `local/` com briefing, pausa,
+checklist de imagens e `{{oferta}}`; **#151** (`done`) — Cartão de Oferta 2
+(mineral com modelo em mono) e Oferta do meio no MDX; **#150** (`done`) —
+Análise individual na variante B com lateral, dados do aparelho e aviso
+discreto; **#149** (`done`) — imagem padrão nos cartões da home, hero,
+Assistente e Cartão de Aparelho; e **#148** (`done`) — página `/analises/` na
+variante D com imagem padrão.
+
+Depois do fechamento, o ticket extra **#158** (`done`, 2026-12-24) adicionou a
+opção **Atualizar base de aparelhos (.csv)** no `pnpm selecao` — wizard que
+registra o CSV pelo pipeline, roda o build, mostra o Relatório de revisão e
+imprime os comandos git sugeridos, sem abrir nova fase nem spec nova. Em
+seguida, o ticket **#159** (`done`, 2026-12-24) aplicou as três correções
+recomendadas pelo code review do #158: o pipeline reexporta
+`PADRAO_NOME_RAW`/`nomeArquivoRaw` (fim da duplicação no site), o wizard recusa
+CSV em **qualquer ponto** dentro de `data/raw/` fora do canônico direto, e o
+cancelamento com `Esc` explica o que o build já gravou (mensagem e README).
+
 Em 2026-12-24, o ticket **#160** (`done`) fechou a correção pós-Fase 17 em
 `/aparelhos/`: o corpo da página deixa a variante `ampla` (main sem teto, mais
 largo que o cabeçalho) e passa à largura de shell de 90 rem como as demais
 rotas, com a variante `ampla` removida de `Base.astro`, `global.css`, testes e
-documentação. O #160 é o único ticket tocado nesta etapa — nenhuma outra
-correção aberta no tracker.
+documentação.
+
+Não há ticket `ready-for-agent` aberto no tracker local.
 
 ## Completed
 ### Fases 1–11 (tickets 01–65, 2026-10-14 a 2026-11-18)
