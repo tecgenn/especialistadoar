@@ -659,7 +659,10 @@ async function escolher(
  * Lê uma linha de texto no mesmo modo tecla a tecla (sem `readline`, para não
  * disputar o stdin com as telas de setas). Enter devolve o texto digitado;
  * Enter vazio devolve `""` (o chamador mantém o valor atual); Esc cancela com
- * `null`. O valor atual aparece entre colchetes como referência.
+ * `null`. O valor atual aparece entre colchetes como referência. Uma colagem
+ * chega inteira num bloco só e o parser emite todas as teclas de uma vez; a
+ * fila local guarda as teclas restantes desta pergunta (os menus continuam
+ * com uma tecla por vez).
  */
 async function perguntar(
   mensagem: string,
@@ -668,42 +671,100 @@ async function perguntar(
   const referencia = atual === undefined || atual === "" ? "" : ` [${atual}]`;
   process.stdout.write(`${mensagem}${referencia}\n> `);
   let texto = "";
-  for (;;) {
-    const tecla = await lerTecla();
+  const fila: Tecla[] = [];
+  let fechou = false;
+  let esperando: ((tecla: Tecla | null) => void) | null = null;
+
+  const receber = (tecla: Tecla | null) => {
     if (tecla === null) {
-      process.stdout.write("\n");
-      return null;
+      fechou = true;
     }
-    if (ehCtrlC(tecla)) {
-      encerrarMenu();
+    if (esperando !== null) {
+      const resolver = esperando;
+      esperando = null;
+      resolver(tecla);
+      return;
     }
-    if (tecla.nome === "escape") {
-      process.stdout.write("\n");
-      return null;
+    if (tecla !== null) {
+      fila.push(tecla);
     }
-    if (ehEnter(tecla)) {
-      process.stdout.write("\n");
-      return texto.trim();
+  };
+  const aoTeclar = (
+    seq: string,
+    tecla: {
+      name?: string;
+      ctrl?: boolean;
+      meta?: boolean;
+      shift?: boolean;
+    },
+  ) => {
+    receber({
+      seq,
+      nome: tecla.name,
+      ctrl: tecla.ctrl === true,
+      meta: tecla.meta === true,
+      shift: tecla.shift === true,
+    });
+  };
+  const aoFechar = () => receber(null);
+  process.stdin.on("keypress", aoTeclar);
+  process.stdin.on("end", aoFechar);
+  process.stdin.on("close", aoFechar);
+  const proximaTecla = (): Promise<Tecla | null> => {
+    const daFila = fila.shift();
+    if (daFila !== undefined) {
+      return Promise.resolve(daFila);
     }
-    if (tecla.nome === "backspace") {
-      if (texto.length > 0) {
-        texto = texto.slice(0, -1);
-        process.stdout.write("\b \b");
+    if (fechou) {
+      return Promise.resolve(null);
+    }
+    return new Promise<Tecla | null>((resolve) => {
+      esperando = resolve;
+    });
+  };
+
+  try {
+    for (;;) {
+      const tecla = await proximaTecla();
+      if (tecla === null) {
+        process.stdout.write("\n");
+        return null;
       }
-      continue;
+      if (ehCtrlC(tecla)) {
+        encerrarMenu();
+      }
+      if (tecla.nome === "escape") {
+        process.stdout.write("\n");
+        return null;
+      }
+      if (ehEnter(tecla)) {
+        process.stdout.write("\n");
+        return texto.trim();
+      }
+      if (tecla.nome === "backspace") {
+        if (texto.length > 0) {
+          texto = texto.slice(0, -1);
+          process.stdout.write("\b \b");
+        }
+        continue;
+      }
+      if (
+        tecla.ctrl ||
+        tecla.meta ||
+        tecla.nome === "tab" ||
+        tecla.seq.startsWith("\x1b")
+      ) {
+        continue;
+      }
+      if (tecla.seq !== "") {
+        texto += tecla.seq;
+        process.stdout.write(tecla.seq);
+      }
     }
-    if (
-      tecla.ctrl ||
-      tecla.meta ||
-      tecla.nome === "tab" ||
-      tecla.seq.startsWith("\x1b")
-    ) {
-      continue;
-    }
-    if (tecla.seq !== "") {
-      texto += tecla.seq;
-      process.stdout.write(tecla.seq);
-    }
+  } finally {
+    process.stdin.off("keypress", aoTeclar);
+    process.stdin.off("end", aoFechar);
+    process.stdin.off("close", aoFechar);
   }
 }
 
