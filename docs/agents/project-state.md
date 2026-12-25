@@ -56,6 +56,22 @@ documentação.
 
 Não há ticket `ready-for-agent` aberto no tracker local.
 
+The **Fase 16 (Ciano Profundo)** closed at **#145** on
+2026-12-19, with the Assistente extension **#146** on 2026-12-20 and the Brisa Azul
+extension **#147** on 2026-12-21: spec
+`.scratch/especialista-do-ar/spec-fase16.md`, tickets **#142–#147** all `done`, prototype
+kept outside the build at `.scratch/prototipo-fase16/` and `.scratch/prototipo-cores/`.
+The **Fase 15
+(Assistente em página única)** closed at **#141** on 2026-12-18
+(`.scratch/especialista-do-ar/spec-fase15.md`); the previous Fase 15 (Assistente em 3
+etapas, #135–#137) and its corrections #138–#139 were superseded by the single-page
+redesign (#140), which keeps the icons, compact cards, segmented people and full-width
+Aparelhos cards from #135/#138. The **Fase 14** closed at **#133** on 2026-12-16
+(`.scratch/especialista-do-ar/spec-fase14.md`, tickets #125–#133), with **#134** done after
+it.
+
+Pending out-of-ticket: split the build tests by scenario.
+
 ## Completed
 ### Fases 1–11 (tickets 01–65, 2026-10-14 a 2026-11-18)
 

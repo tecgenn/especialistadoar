@@ -1190,7 +1190,7 @@ describe("layout central (tickets 50, 67 e 160)", () => {
     // sem teto próprio na coluna de Aparelhos, e a coluna alinha às bordas
     // do cabeçalho e do rodapé.
     expect(css).toMatch(/\.shell\s*\{[^}]*max-width:\s*var\(--largura-shell\)/);
-    expect(css).not.toContain('data-largura="ampla"');
+    expect(css).not.toMatch(/data-largura=["']?ampla/);
     expect(css).not.toMatch(/\.pagina-aparelhos\s*\{[^}]*max-width/);
     expect(css).not.toMatch(/\.filtros-sidebar/);
   });

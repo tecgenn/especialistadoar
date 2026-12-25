@@ -533,7 +533,7 @@ function conferirCabecalho(
   expect(css).toMatch(/--mov-hover:(?:120ms|\.12s)/);
   expect(css).not.toContain("backdrop-filter");
   expect(css).not.toContain("data-capa");
-  expect(css).not.toContain('data-largura="ampla"');
+  expect(css).not.toMatch(/data-largura=["']?ampla/);
   expect(css).toMatch(/\.shell\s*\{[^}]*max-width:\s*var\(--largura-shell\)/);
   expect(css).toMatch(
     /\.menu-secoes a:hover\{[^}]*background:var\(--brisa\)[^}]*color:var\(--brisa-tinta\)/,
