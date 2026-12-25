@@ -1,7 +1,6 @@
 ---
 import { getImage, Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
-import { focoDaImagem } from "../../lib/analises.ts";
 import {
   areaOpticaDoLogo,
   type CartaoDeAparelho,
@@ -12,11 +11,10 @@ import {
 } from "../../lib/cartao-aparelho.ts";
 import { formatarFaixa } from "../../lib/ficha.ts";
 import { formatarCapacidade } from "../../lib/home.ts";
-import { nomeDaLojaParaLeitura } from "../../lib/lojas.ts";
 import {
   ATRIBUTOS_OFERTA,
-  MARCADOR_OFERTA,
   nomeAcessivelDoBadgeDaLoja,
+  nomeAcessivelDoBotaoDaLoja,
 } from "../../lib/ofertas.ts";
 import { etiquetaDaClasse } from "../../lib/primitivos.ts";
 import EtiquetaClasse from "../primitivos/EtiquetaClasse.astro";
@@ -26,7 +24,7 @@ import LogoMarca from "../primitivos/LogoMarca.astro";
 /**
  * O **Cartão de Aparelho** no build (ticket 119): a implementação fina em Astro
  * do contrato de `lib/cartao-aparelho.ts`. A folha de estilo é a mesma da ilha
- * React; este arquivo só monta o HTML — foto quadrada (só no formato
+ * React; este arquivo só monta o HTML — imagem padrão 4:3 (só no formato
  * `compacto`), identidade (marca e modelo), placa 2×2 de dados técnicos, as
  * duas ações de leitura e a faixa da Oferta. O `slot` recebe o conteúdo próprio
  * de cada formato (custo, "Trocar" e "Remover" na Comparação). Nenhuma cor,
@@ -35,7 +33,9 @@ import LogoMarca from "../primitivos/LogoMarca.astro";
  * A foto aceita duas leituras (ticket 120): a padrão da vitrine, que carrega
  * conforme o `loading` pedido, e a do hero, `apenasDesktop`. Nesta, o `<picture>`
  * só resolve a imagem real acima de 64 rem e o fallback abaixo disso é um GIF
- * transparente embutido — o mobile não baixa a foto que nunca vai ver.
+ * transparente embutido — o mobile não baixa a foto que nunca vai ver. A imagem
+ * é a padrão decorativa (ticket 149): `alt=""`, `aria-hidden="true"` e sem o
+ * `imagemAlt`/`imagemFoco` da Análise.
  */
 interface Props {
   cartao: CartaoDeAparelho;
@@ -43,9 +43,9 @@ interface Props {
   imagem?: ImageMetadata;
   /** A foto inicial do hero: `eager`, `fetchpriority="low"` e `async`. */
   fotoInicial?: boolean;
-  /** Só carrega a foto real a partir de 64 rem (hero). */
+  /** Só carrega a imagem padrão a partir de 64 rem (hero). */
   apenasDesktop?: boolean;
-  /** `sizes` da foto; o padrão é o quadro de 84 px do cartão. */
+  /** `sizes` da foto; o padrão é a imagem de 84 px do cartão. */
   tamanhos?: string;
 }
 
@@ -99,23 +99,23 @@ const atributosDoGetImage =
             />
             <img
               src={GIF_TRANSPARENTE}
-              alt={analise.imagemAlt ?? ""}
+              alt=""
+              aria-hidden="true"
               {...atributosDoGetImage}
               loading={fotoInicial ? "eager" : "lazy"}
               fetchpriority={fotoInicial ? "low" : undefined}
               decoding="async"
-              style={`object-position:${focoDaImagem(analise)}`}
             />
           </picture>
         ) : (
           <Image
             src={imagem}
-            alt={analise.imagemAlt ?? ""}
+            alt=""
+            aria-hidden="true"
             widths={[168, 252, 336]}
             sizes={tamanhos}
             loading={fotoInicial ? "eager" : "lazy"}
             decoding="async"
-            style={`object-position:${focoDaImagem(analise)}`}
           />
         )}
       </span>
@@ -214,7 +214,10 @@ const atributosDoGetImage =
               href={oferta.url}
               {...ATRIBUTOS_OFERTA}
               data-astro-prefetch="false"
-              aria-label={`${oferta.rotulo} — ${nomeDaLojaParaLeitura(oferta.loja)} — ${MARCADOR_OFERTA}`}
+              aria-label={nomeAcessivelDoBotaoDaLoja(
+                oferta.loja,
+                oferta.rotulo,
+              )}
             >
               {oferta.rotulo}
               <svg

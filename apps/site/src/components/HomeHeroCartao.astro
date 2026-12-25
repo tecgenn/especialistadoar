@@ -1,12 +1,12 @@
 ---
-import { imagemDaAnalise } from "../conteudo/imagens.ts";
+import { imagemPadraoDoCartao } from "../conteudo/imagens.ts";
 import type { CartaoDestaquePorCapacidade } from "../lib/home.ts";
 import CartaoAparelho from "./cartao-aparelho/CartaoAparelho.astro";
 
 /**
  * O cartão do **Aparelho em destaque** no espaço livre do hero (ticket 120).
  * Usa o mesmo formato `compacto` da vitrine da home ("Aparelhos em destaque"),
- * com a superfície mineral e o quadro de foto de 84 px. Só existe no desktop: o
+ * com a superfície mineral e a imagem padrão de 84 px. Só existe no desktop: o
  * container fica `display: none` abaixo de 64 rem e a foto do cartão só é
  * resolvida nesse breakpoint (GIF transparente no resto), então o mobile não
  * baixa uma imagem que nunca vê.
@@ -35,6 +35,7 @@ const inicial =
   cartoes[0];
 const ativo = (capacidadeBtu: number) =>
   inicial?.capacidadeBtu === capacidadeBtu;
+const imagemPadrao = imagemPadraoDoCartao();
 ---
 
 <div
@@ -54,7 +55,7 @@ const ativo = (capacidadeBtu: number) =>
       >
         <CartaoAparelho
           cartao={{ ...cartao, formato: "compacto" }}
-          imagem={imagemDaAnalise(cartao.analise.imagem)}
+          imagem={imagemPadrao}
           fotoInicial={ativo(cartao.capacidadeBtu)}
           apenasDesktop
           tamanhos="(min-width: 64rem) 20rem, 0px"

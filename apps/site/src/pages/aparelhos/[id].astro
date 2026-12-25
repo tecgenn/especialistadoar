@@ -1,38 +1,53 @@
 ---
 import aparelhosJson from "@dados/aparelhos.json";
+import consultaJson from "@dados/consulta.json";
 import manifestJson from "@dados/manifest.json";
+import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
 import {
   type Aparelho,
   type Manifest,
   versaoAtualDo,
 } from "@especialista-do-ar/pipeline";
 import CalculadoraCusto from "../../components/CalculadoraCusto.tsx";
-import OfertaFaixa from "../../components/OfertaFaixa.astro";
+import FichaDestaques from "../../components/FichaDestaques.astro";
 import EtiquetaClasse from "../../components/primitivos/EtiquetaClasse.astro";
 import Icone from "../../components/primitivos/Icone.astro";
 import Leitura from "../../components/primitivos/Leitura.astro";
 import Trilha from "../../components/primitivos/Trilha.astro";
 import { carregarAnalises } from "../../conteudo/analises.ts";
+import { carregarFiltros } from "../../conteudo/filtros.ts";
 import { marcaCatalogoDo } from "../../conteudo/marcas-catalogo.ts";
-import { ofertasDoAparelho } from "../../conteudo/ofertas.ts";
+import { ofertasPublicadas } from "../../conteudo/ofertas.ts";
+import { lerSelecao } from "../../conteudo/selecao.ts";
 import { carregarTarifas } from "../../conteudo/tarifas.ts";
 import Base from "../../layouts/Base.astro";
 import { type Analise, mapaPorAparelho } from "../../lib/analises.ts";
+import { CAPACIDADES_COMERCIAIS } from "../../lib/assistente.ts";
 import { HORAS_ANO } from "../../lib/custo.ts";
 import {
+  abasDaFicha,
   agruparVariantes,
+  capacidadeUnicaDaFicha,
   descreverCapacidade,
   EXPLICADORES_DA_FICHA,
   etiquetasDaFicha,
   formatarCelula,
   formatarFaixa,
   gradeDeCondicoes,
-  indiceDaFicha,
   leiturasDaFicha,
   resumoDaFicha,
   titulosDosBlocos,
 } from "../../lib/ficha.ts";
-import type { Oferta } from "../../lib/ofertas.ts";
+import {
+  type BlocoDestaquePorCapacidade,
+  capacidadesComDestaque,
+} from "../../lib/home.ts";
+import { indexarOfertas } from "../../lib/ofertas.ts";
+import {
+  CAPACIDADE_INICIAL_HERO,
+  criarContextoSelecao,
+  validarSelecao,
+} from "../../lib/selecao.ts";
 import { jsonLdDaTrilha } from "../../lib/seo.ts";
 
 export async function getStaticPaths() {
@@ -40,25 +55,60 @@ export async function getStaticPaths() {
   // O link de volta depende do mapa `aparelhoId → Análise` construído no build.
   const { analises } = await carregarAnalises();
   const analisePorAparelho = mapaPorAparelho(analises);
-  return aparelhos.map((aparelho) => ({
-    params: { id: aparelho.id },
-    props: {
-      aparelho,
-      // As Ofertas vêm do glue do site, que valida o insumo (inclusive Oferta
-      // órfã) no primeiro uso do build — ver `conteudo/ofertas.ts` e ADR-0010.
-      ofertas: ofertasDoAparelho(aparelho.id),
-      analise: analisePorAparelho.get(aparelho.id),
+
+  // A vitrine "Aparelhos em destaque" da ficha usa a mesma seleção, ordem e
+  // cartões da home (ticket 154): a mesma validação da seleção site-only e os
+  // mesmos blocos por capacidade exata. É montada uma vez para todas as fichas.
+  const dataset = consultaJson as ItemConsulta[];
+  const filtros = carregarFiltros();
+  const ofertas = ofertasPublicadas();
+  const { selecao } = validarSelecao(
+    lerSelecao(),
+    criarContextoSelecao({
+      dataset,
+      analises,
+      ofertas,
+      capacidadesDestaques: filtros.btus,
+      capacidadesComerciais: CAPACIDADES_COMERCIAIS,
+      capacidadeInicialHero: CAPACIDADE_INICIAL_HERO,
+    }),
+  );
+  const blocosDestaque = capacidadesComDestaque(
+    {
+      dataset,
+      analisesPorAparelho: analisePorAparelho,
+      ofertasPorAparelho: indexarOfertas(ofertas),
     },
-  }));
+    filtros,
+    selecao,
+  );
+  const destaquePorCapacidade = new Map(
+    blocosDestaque.map((bloco) => [bloco.capacidadeBtu, bloco]),
+  );
+
+  return aparelhos.map((aparelho) => {
+    const capacidade = capacidadeUnicaDaFicha(aparelho.variantes);
+    return {
+      params: { id: aparelho.id },
+      props: {
+        aparelho,
+        analise: analisePorAparelho.get(aparelho.id),
+        destaques:
+          capacidade === undefined
+            ? undefined
+            : destaquePorCapacidade.get(capacidade),
+      },
+    };
+  });
 }
 
 interface Props {
   aparelho: Aparelho;
-  ofertas: Oferta[];
   analise: Analise | undefined;
+  destaques: BlocoDestaquePorCapacidade | undefined;
 }
 
-const { aparelho, ofertas, analise } = Astro.props;
+const { aparelho, analise, destaques } = Astro.props;
 
 // A Marca de catálogo (ADR-0016) é o agrupamento curado usado pelo filtro e pelo
 // link "Ver outros aparelhos da marca". A ficha continua exibindo a Marca
@@ -72,9 +122,9 @@ const blocos = agruparVariantes(aparelho.variantes);
 const resumo = resumoDaFicha(blocos);
 const titulos = titulosDosBlocos(blocos);
 
-// O topo da ficha (tickets 62 e 75): as etiquetas de identificação e as três
-// leituras saem do mesmo resumo que as seções, com faixa quando as Variantes
-// divergem. O índice só lista seções que existem nesta página.
+// O topo da ficha (tickets 62, 75 e 155): as etiquetas de identificação e as
+// três leituras saem do mesmo resumo que as seções, com faixa quando as
+// Variantes divergem. As abas só existem para os grupos presentes nesta ficha.
 const etiquetas = etiquetasDaFicha(resumo, aparelho.registros);
 const leituras = leiturasDaFicha(resumo);
 const trilha = [
@@ -117,9 +167,9 @@ const secoesPresentes = new Set([
   ...(identificacao.length > 0 ? ["especificacoes"] : []),
   ...(aparelho.registros.length > 0 ? ["registros"] : []),
   "proveniencia",
-  ...(ofertas.length > 0 ? ["ofertas"] : []),
+  ...(analise ? ["analise"] : []),
 ]);
-const indice = indiceDaFicha(secoesPresentes);
+const abas = abasDaFicha(secoesPresentes);
 
 // O cabeçalho de impressão (ticket 78) repete a Versão da tabela do rodapé: a
 // folha impressa circula sozinha e precisa da mesma procedência do site.
@@ -204,234 +254,281 @@ const jsonLd = jsonLdDaTrilha(trilha, Astro.url.href, Astro.site);
       </div>
     </div>
 
-    <ul class="ficha-leituras">
-      {
-        leituras.map((leitura) => (
-          <li data-leitura={leitura.chave}>
-            <Leitura
-              rotulo={leitura.rotulo}
-              valor={leitura.valor}
-              unidade={leitura.unidade}
-              legenda={leitura.legenda}
-              href={leitura.href}
-            />
-          </li>
-        ))
-      }
-    </ul>
-
-    <nav
-      class="ficha-indice"
-      aria-label="Seções desta ficha"
-      data-indice-ficha
-    >
-      <p class="ficha-indice-rotulo">Nesta ficha</p>
-      <ul>
+    <div class="ficha-fita">
+      <ul class="ficha-leituras">
         {
-          indice.map((secao, posicao) => (
-            <li>
-              <a
-                href={`#${secao.id}`}
-                data-secao={secao.id}
-                aria-current={posicao === 0 ? "location" : undefined}
-              >
-                {secao.rotulo}
-              </a>
+          leituras.map((leitura) => (
+            <li data-leitura={leitura.chave}>
+              <Leitura
+                rotulo={leitura.rotulo}
+                valor={leitura.valor}
+                unidade={leitura.unidade}
+                legenda={leitura.legenda}
+                href={leitura.href}
+              />
             </li>
           ))
         }
       </ul>
-    </nav>
+    </div>
 
-    <section id="resumo" tabindex="-1">
-      <h2>Resumo</h2>
-      <dl class="ficha-resumo">
+    <div class="ficha-abas" data-ficha-abas>
+      <div
+        class="ficha-aba-lista"
+        role="tablist"
+        aria-label="Seções da ficha"
+        data-ficha-aba-lista
+        hidden
+      >
         {
-          resumoLinhas.map(([rotulo, valor]) => (
-            <div>
-              <dt>{rotulo}</dt>
-              <dd>{valor}</dd>
+          abas.map((aba, indice) => (
+            <button
+              type="button"
+              role="tab"
+              class="ficha-aba"
+              id={`ficha-aba-${aba.chave}`}
+              aria-selected={indice === 0 ? "true" : "false"}
+              aria-controls={`ficha-painel-${aba.chave}`}
+              tabindex={indice === 0 ? "0" : "-1"}
+              data-ficha-aba={aba.chave}
+              data-ficha-ancora={aba.ancora}
+            >
+              {aba.rotulo}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="ficha-paineis">
+        <div
+          class="ficha-painel"
+          role="tabpanel"
+          id="ficha-painel-resumo"
+          aria-labelledby="ficha-aba-resumo"
+          data-ficha-painel="resumo"
+        >
+          <section id="resumo" tabindex="-1">
+            <h2>Resumo</h2>
+            <dl class="ficha-resumo">
+              {
+                resumoLinhas.map(([rotulo, valor]) => (
+                  <div>
+                    <dt>{rotulo}</dt>
+                    <dd>{valor}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+          </section>
+
+          {
+            identificacao.length > 0 ? (
+              <section id="especificacoes" tabindex="-1">
+                <h2>Especificações</h2>
+                <dl class="ficha-especificacoes">
+                  {identificacao.map(([rotulo, valor]) => (
+                    <div>
+                      <dt>{rotulo}</dt>
+                      <dd>{valor}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ) : null
+          }
+
+          <section id="entenda-os-numeros" tabindex="-1">
+            <h2>Entenda os números</h2>
+            <div class="explicadores">
+              {
+                EXPLICADORES_DA_FICHA.map((explicador) => (
+                  <details class="explicador">
+                    <summary>{explicador.titulo}</summary>
+                    {explicador.paragrafos.map((paragrafo) => (
+                      <p>{paragrafo}</p>
+                    ))}
+                  </details>
+                ))
+              }
             </div>
-          ))
-        }
-      </dl>
-    </section>
+          </section>
+        </div>
 
-    <section id="entenda-os-numeros" tabindex="-1">
-      <h2>Entenda os números</h2>
-      <div class="explicadores">
-        {
-          EXPLICADORES_DA_FICHA.map((explicador) => (
-            <details class="explicador">
-              <summary>{explicador.titulo}</summary>
-              {explicador.paragrafos.map((paragrafo) => <p>{paragrafo}</p>)}
-            </details>
-          ))
-        }
-      </div>
-    </section>
+        <div
+          class="ficha-painel"
+          role="tabpanel"
+          id="ficha-painel-consumo"
+          aria-labelledby="ficha-aba-consumo"
+          data-ficha-painel="consumo"
+        >
+          <section id="consumo-e-custo" tabindex="-1" class="secao-consumo-custo">
+            <h2>Consumo e custo</h2>
+            <p class="intro">
+              Quanto este Aparelho pesa na conta de luz no seu uso. O consumo anual do
+              INMETRO é medido em {HORAS_ANO} horas por ano (cerca de 5,7 h/dia);
+              aqui ele é convertido para horas, dias e a tarifa da sua conta.
+            </p>
 
-    <section id="consumo-e-custo" tabindex="-1" class="secao-consumo-custo">
-      <h2>Consumo e custo</h2>
-      <p class="intro">
-        Quanto este Aparelho pesa na conta de luz no seu uso. O consumo anual do
-        INMETRO é medido em {HORAS_ANO} horas por ano (cerca de 5,7 h/dia);
-        aqui ele é convertido para horas, dias e a tarifa da sua conta.
-      </p>
+            <CalculadoraCusto
+              client:load
+              consumosAnuaisKwh={resumo.consumosKwh}
+              tarifas={tarifas}
+            />
 
-      <CalculadoraCusto
-        client:load
-        consumosAnuaisKwh={resumo.consumosKwh}
-        tarifas={tarifas}
-      />
-
-      <div class="como-calculamos">
-        <h3>Como calculamos</h3>
-        <p>
-          O INMETRO mede o consumo no ciclo de {HORAS_ANO} horas por ano — o
-          equivalente a cerca de 5,7 h/dia. A conta parte desse número:
-        </p>
-        <ol>
-          <li>consumo por hora = consumo anual ÷ {HORAS_ANO};</li>
-          <li>consumo mensal = consumo por hora × horas por dia × dias por mês;</li>
-          <li>custo mensal = consumo mensal × tarifa (R$/kWh);</li>
-          <li>custo anual = custo mensal × 12.</li>
-        </ol>
-        <p>
-          O custo anual considera 12 meses iguais, sem sazonalidade nem bandeiras
-          tarifárias. Assim, o seu uso pode custar diferente: o resultado é uma
-          estimativa, calculada no seu navegador, com as entradas que você
-          informa.
-        </p>
-        <p>
-          Exemplo com valores redondos: um Aparelho de 416 kWh/ano consome 0,2
-          kWh por hora (416 ÷ {HORAS_ANO}); em 8 h/dia por 30 dias, são 48 kWh no
-          mês; com tarifa de R$ 0,85/kWh, o custo é de R$ 40,80 por mês e R$ 489,60
-          por ano.
-        </p>
-      </div>
-    </section>
-
-    <section id="condicoes-de-ensaio" tabindex="-1">
-      <h2>Condições de ensaio</h2>
-      <p class="intro">
-        As condições de ensaio combinam a temperatura externa (35 °C e 29 °C) com a
-        carga (total e parcial). Cada célula mostra a capacidade e a potência
-        elétrica declaradas pelo INMETRO, em W.
-      </p>
-      {
-        blocos.map((bloco, indiceBloco) => {
-          const grade = gradeDeCondicoes(bloco.dados);
-          return (
-            <section class="variante">
-              <h3>{titulos[indiceBloco]}</h3>
-              {grade.linhas.length === 0 ? (
-                <p class="intro">Sem dados nas condições de ensaio.</p>
-              ) : (
-                <div
-                  class="ficha-tabela"
-                  role="group"
-                  tabindex="0"
-                  aria-label={`Condições de ensaio — ${titulos[indiceBloco]}`}
-                >
-                  <table>
-                    <caption>
-                      Capacidade / potência elétrica, em W
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Condição</th>
-                        {grade.mostrarTotal ? (
-                          <th scope="col">Carga total</th>
-                        ) : null}
-                        {grade.mostrarParcial ? (
-                          <th scope="col">Carga parcial</th>
-                        ) : null}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {grade.linhas.map((linha) => (
-                        <tr>
-                          <th scope="row">{linha.temperatura} °C</th>
-                          {grade.mostrarTotal ? (
-                            <td>{formatarCelula(linha.total)}</td>
-                          ) : null}
-                          {grade.mostrarParcial ? (
-                            <td>{formatarCelula(linha.parcial)}</td>
-                          ) : null}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-              <p class="ficha-nota">
-                Linhas da tabela: {bloco.linhas.join(", ")}.
+            <div class="como-calculamos">
+              <h3>Como calculamos</h3>
+              <p>
+                O INMETRO mede o consumo no ciclo de {HORAS_ANO} horas por ano — o
+                equivalente a cerca de 5,7 h/dia. A conta parte desse número:
               </p>
-            </section>
-          );
-        })
-      }
-    </section>
+              <ol>
+                <li>consumo por hora = consumo anual ÷ {HORAS_ANO};</li>
+                <li>consumo mensal = consumo por hora × horas por dia × dias por mês;</li>
+                <li>custo mensal = consumo mensal × tarifa (R$/kWh);</li>
+                <li>custo anual = custo mensal × 12.</li>
+              </ol>
+              <p>
+                O custo anual considera 12 meses iguais, sem sazonalidade nem bandeiras
+                tarifárias. Assim, o seu uso pode custar diferente: o resultado é uma
+                estimativa, calculada no seu navegador, com as entradas que você
+                informa.
+              </p>
+              <p>
+                Exemplo com valores redondos: um Aparelho de 416 kWh/ano consome 0,2
+                kWh por hora (416 ÷ {HORAS_ANO}); em 8 h/dia por 30 dias, são 48 kWh no
+                mês; com tarifa de R$ 0,85/kWh, o custo é de R$ 40,80 por mês e R$ 489,60
+                por ano.
+              </p>
+            </div>
+          </section>
+        </div>
+
+        <div
+          class="ficha-painel"
+          role="tabpanel"
+          id="ficha-painel-condicoes"
+          aria-labelledby="ficha-aba-condicoes"
+          data-ficha-painel="condicoes"
+        >
+          <section id="condicoes-de-ensaio" tabindex="-1">
+            <h2>Condições de ensaio</h2>
+            <p class="intro">
+              As condições de ensaio combinam a temperatura externa (35 °C e 29 °C) com a
+              carga (total e parcial). Cada célula mostra a capacidade e a potência
+              elétrica declaradas pelo INMETRO, em W.
+            </p>
+            {
+              blocos.map((bloco, indiceBloco) => {
+                const grade = gradeDeCondicoes(bloco.dados);
+                return (
+                  <section class="variante">
+                    <h3>{titulos[indiceBloco]}</h3>
+                    {grade.linhas.length === 0 ? (
+                      <p class="intro">Sem dados nas condições de ensaio.</p>
+                    ) : (
+                      <div
+                        class="ficha-tabela"
+                        role="group"
+                        tabindex="0"
+                        aria-label={`Condições de ensaio — ${titulos[indiceBloco]}`}
+                      >
+                        <table>
+                          <caption>
+                            Capacidade / potência elétrica, em W
+                          </caption>
+                          <thead>
+                            <tr>
+                              <th scope="col">Condição</th>
+                              {grade.mostrarTotal ? (
+                                <th scope="col">Carga total</th>
+                              ) : null}
+                              {grade.mostrarParcial ? (
+                                <th scope="col">Carga parcial</th>
+                              ) : null}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {grade.linhas.map((linha) => (
+                              <tr>
+                                <th scope="row">{linha.temperatura} °C</th>
+                                {grade.mostrarTotal ? (
+                                  <td>{formatarCelula(linha.total)}</td>
+                                ) : null}
+                                {grade.mostrarParcial ? (
+                                  <td>{formatarCelula(linha.parcial)}</td>
+                                ) : null}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                    <p class="ficha-nota">
+                      Linhas da tabela: {bloco.linhas.join(", ")}.
+                    </p>
+                  </section>
+                );
+              })
+            }
+          </section>
+
+          {
+            aparelho.registros.length > 0 ? (
+              <section id="registros" tabindex="-1">
+                <h2>Registros INMETRO</h2>
+                <ul class="ficha-registros">
+                  {aparelho.registros.map((registro) => (
+                    <li>
+                      <span class="ficha-registro-numero">{registro.numero}</span>
+                      <span class="ficha-status" data-situacao={registro.status}>
+                        {registro.status}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null
+          }
+
+          <section id="proveniencia" tabindex="-1">
+            <h2>Proveniência</h2>
+            <p class="ficha-nota">Linhas da tabela: {aparelho.linhas.join(", ")}.</p>
+            <p>
+              Os valores acima são Valores oficiais, padronizados apenas quanto ao
+              formato.
+            </p>
+          </section>
+        </div>
+
+        {
+          analise ? (
+            <div
+              class="ficha-painel"
+              role="tabpanel"
+              id="ficha-painel-analise"
+              aria-labelledby="ficha-aba-analise"
+              data-ficha-painel="analise"
+            >
+              <section id="analise" tabindex="-1" class="analise-destaque">
+                <h2>Leia a análise</h2>
+                <p>{analise.descricao}</p>
+                <p>
+                  <a class="ficha-analise-link" href={analise.url} data-astro-prefetch>
+                    {analise.titulo}
+                  </a>
+                </p>
+              </section>
+            </div>
+          ) : null
+        }
+      </div>
+    </div>
 
     {
-      identificacao.length > 0 ? (
-        <section id="especificacoes" tabindex="-1">
-          <h2>Especificações</h2>
-          <dl class="ficha-especificacoes">
-            {identificacao.map(([rotulo, valor]) => (
-              <div>
-                <dt>{rotulo}</dt>
-                <dd>{valor}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+      destaques !== undefined && destaques.cartoes.length > 0 ? (
+        <FichaDestaques bloco={destaques} />
       ) : null
     }
-
-    {
-      aparelho.registros.length > 0 ? (
-        <section id="registros" tabindex="-1">
-          <h2>Registros INMETRO</h2>
-          <ul class="ficha-registros">
-            {aparelho.registros.map((registro) => (
-              <li>
-                <span class="ficha-registro-numero">{registro.numero}</span>
-                <span class="ficha-status" data-situacao={registro.status}>
-                  {registro.status}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null
-    }
-
-    <section id="proveniencia" tabindex="-1">
-      <h2>Proveniência</h2>
-      <p class="ficha-nota">Linhas da tabela: {aparelho.linhas.join(", ")}.</p>
-      <p>
-        Os valores acima são Valores oficiais, padronizados apenas quanto ao
-        formato.
-      </p>
-    </section>
-
-    {
-      analise ? (
-        <section id="analise" tabindex="-1" class="analise-destaque">
-          <h2>Leia a análise</h2>
-          <p>{analise.descricao}</p>
-          <p>
-            <a class="ficha-analise-link" href={analise.url} data-astro-prefetch>
-              {analise.titulo}
-            </a>
-          </p>
-        </section>
-      ) : null
-    }
-
-    <OfertaFaixa ofertas={ofertas} id="ofertas" />
 
     <p class="ficha-outros">
       <a
@@ -443,72 +540,125 @@ const jsonLd = jsonLdDaTrilha(trilha, Astro.url.href, Astro.site);
     </p>
   </article>
 
-  {/* Duas ações de página sem ilha: imprimir a ficha e marcar no índice a
-      seção em leitura. O HTML já traz a primeira seção marcada; o script só
-      corrige a marcação conforme a rolagem e não é pré-requisito para nenhum
-      link. */}
-  <script is:inline>
-  (() => {
-    const botao = document.querySelector("[data-imprimir-ficha]");
+  {/* Ações de página: imprimir a ficha e controlar as abas (ticket 155). Sem
+      JavaScript o controle nasce oculto e todas as seções aparecem; o script
+      só esconde os painéis inativos, preserva as âncoras antigas e escreve a
+      âncora da aba ativa na URL sem criar histórico. */}
+  <script>
+    import { indiceDaAba, teclaDeAba } from "../../lib/abas.ts";
+    import { abaDaSecao } from "../../lib/ficha.ts";
+
+    const botao = document.querySelector<HTMLElement>("[data-imprimir-ficha]");
     if (botao) {
       botao.addEventListener("click", () => window.print());
     }
 
-    const indice = document.querySelector("[data-indice-ficha]");
-    if (!indice) {
-      return;
-    }
-    const links = Array.from(indice.querySelectorAll("a[data-secao]"));
-    const secoes = links
-      .map((link) => document.getElementById(link.dataset.secao))
-      .filter((secao) => secao !== null);
-    if (secoes.length === 0) {
-      return;
-    }
+    const raiz = document.querySelector<HTMLElement>("[data-ficha-abas]");
+    if (raiz) {
+      const lista = raiz.querySelector<HTMLElement>("[data-ficha-aba-lista]");
+      const abas = Array.from(
+        raiz.querySelectorAll<HTMLButtonElement>("[data-ficha-aba]"),
+      );
+      const paineis = Array.from(
+        raiz.querySelectorAll<HTMLElement>("[data-ficha-painel]"),
+      );
 
-    let atual = "";
-    const marcar = (id) => {
-      if (id === atual) {
-        return;
-      }
-      atual = id;
-      for (const link of links) {
-        if (link.dataset.secao === id) {
-          link.setAttribute("aria-current", "location");
-        } else {
-          link.removeAttribute("aria-current");
+      if (abas.length > 0 && paineis.length === abas.length) {
+        raiz.dataset.abas = "js";
+        if (lista) {
+          lista.hidden = false;
         }
-      }
-    };
 
-    const medir = () => {
-      // Abaixo do desktop o índice não é sticky: o limite vira o topo da tela.
-      const limite = Math.max(indice.getBoundingClientRect().bottom, 0) + 8;
-      let id = secoes[0].id;
-      for (const secao of secoes) {
-        if (secao.getBoundingClientRect().top <= limite) {
-          id = secao.id;
+        const chaveDe = (aba: HTMLButtonElement) => aba.dataset.fichaAba ?? "";
+        const ancoraDe = (aba: HTMLButtonElement) =>
+          aba.dataset.fichaAncora ?? "";
+
+        const ativar = (
+          indice: number,
+          opcoes: { focar: boolean; atualizarUrl: boolean },
+        ) => {
+          const ativa = abas[indice];
+          if (!ativa) {
+            return;
+          }
+          const chave = chaveDe(ativa);
+          abas.forEach((aba, posicao) => {
+            const selecionada = posicao === indice;
+            aba.setAttribute("aria-selected", String(selecionada));
+            aba.tabIndex = selecionada ? 0 : -1;
+          });
+          paineis.forEach((painel) => {
+            painel.hidden = painel.dataset.fichaPainel !== chave;
+          });
+          if (opcoes.focar) {
+            ativa.focus();
+          }
+          if (opcoes.atualizarUrl) {
+            const ancora = ancoraDe(ativa);
+            if (ancora && window.location.hash !== `#${ancora}`) {
+              history.replaceState(history.state, "", `#${ancora}`);
+            }
+          }
+        };
+
+        const indiceDaChave = (chave: string) =>
+          abas.findIndex((aba) => chaveDe(aba) === chave);
+
+        const ativarPelaSecao = (id: string): boolean => {
+          const aba = abaDaSecao(id);
+          if (!aba) {
+            return false;
+          }
+          const indice = indiceDaChave(aba.chave);
+          if (indice < 0) {
+            return false;
+          }
+          ativar(indice, { focar: false, atualizarUrl: false });
+          return true;
+        };
+
+        const idDoHash = () => window.location.hash.replace(/^#/, "");
+
+        const idInicial = idDoHash();
+        const ativouInicial = idInicial ? ativarPelaSecao(idInicial) : false;
+        if (!ativouInicial) {
+          ativar(0, { focar: false, atualizarUrl: false });
         }
-      }
-      marcar(id);
-    };
+        if (idInicial) {
+          document
+            .getElementById(idInicial)
+            ?.scrollIntoView({ block: "start" });
+        }
 
-    let agendado = false;
-    const agendar = () => {
-      if (agendado) {
-        return;
-      }
-      agendado = true;
-      requestAnimationFrame(() => {
-        agendado = false;
-        medir();
-      });
-    };
+        abas.forEach((aba, indice) => {
+          aba.addEventListener("click", () => {
+            ativar(indice, { focar: false, atualizarUrl: true });
+          });
+          aba.addEventListener("keydown", (evento) => {
+            if (evento.altKey || evento.ctrlKey || evento.metaKey) {
+              return;
+            }
+            const tecla = teclaDeAba(evento.key);
+            if (tecla === undefined) {
+              return;
+            }
+            evento.preventDefault();
+            ativar(indiceDaAba(indice, abas.length, tecla), {
+              focar: true,
+              atualizarUrl: true,
+            });
+          });
+        });
 
-    window.addEventListener("scroll", agendar, { passive: true });
-    window.addEventListener("resize", agendar);
-    window.addEventListener("hashchange", agendar);
-    medir();
-  })();
+        window.addEventListener("hashchange", () => {
+          const id = idDoHash();
+          if (!id) {
+            return;
+          }
+          ativarPelaSecao(id);
+          document.getElementById(id)?.scrollIntoView({ block: "start" });
+        });
+      }
+    }
   </script>
 </Base>

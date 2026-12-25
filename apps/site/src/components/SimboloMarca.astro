@@ -1,0 +1,75 @@
+---
+/**
+ * O símbolo da marca (ticket 156): metade giz, metade gradiente Brisa Azul,
+ * com o traço de ar à esquerda e o sol à direita. É o mesmo desenho no
+ * cabeçalho e no rodapé; cada ocorrência recebe seu próprio prefixo de id para
+ * os `id` de gradiente e máscara não colidirem no HTML.
+ */
+interface Props {
+  prefixoId: string;
+  classe?: string;
+}
+
+const { prefixoId, classe } = Astro.props;
+const idGelo = `${prefixoId}-gelo`;
+const idEsquerda = `${prefixoId}-esquerda`;
+const idDireita = `${prefixoId}-direita`;
+---
+
+<svg
+  class={classe}
+  viewBox="0 0 48 48"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <linearGradient id={idGelo} x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7DD3FC" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+    <mask
+      id={idEsquerda}
+      maskUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="48"
+      height="48"
+    >
+      <rect width="48" height="48" fill="#fff" />
+      <g fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round">
+        <path d="M8 16.5h7.2a2.2 2.2 0 1 0 0-4.4" />
+        <path d="M7.2 24h12" />
+        <path d="M8 31.5h8a2.2 2.2 0 1 1 0 4.4" />
+      </g>
+    </mask>
+    <mask
+      id={idDireita}
+      maskUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="48"
+      height="48"
+    >
+      <rect width="48" height="48" fill="#fff" />
+      <g transform="translate(34.4 24)" fill="#000">
+        <circle r="1.4" />
+        <path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(-90)" />
+        <path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(-30)" />
+        <path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(30)" />
+        <path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(90)" />
+        <path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(150)" />
+        <path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(210)" />
+      </g>
+    </mask>
+  </defs>
+  <path
+    d="M23.2 4H14Q4 4 4 14V34Q4 44 14 44H23.2Z"
+    fill="#FFFFFF"
+    mask={`url(#${idEsquerda})`}
+  />
+  <path
+    d="M24.8 4H34Q44 4 44 14V34Q44 44 34 44H24.8Z"
+    fill={`url(#${idGelo})`}
+    mask={`url(#${idDireita})`}
+  />
+</svg>

@@ -130,6 +130,13 @@ describe("ícones", () => {
     expect(caminhos.join(" ")).not.toBe("M4 4h16v16H4z M12 4v16 M4 12h16");
   });
 
+  it("desenha o cadeado de traço do rodapé (ticket 156)", () => {
+    const caminhos = caminhosDoIcone("cadeado");
+    expect(caminhos).toHaveLength(2);
+    expect(caminhos.join(" ")).toContain("M7 11h10");
+    expect(caminhos.join(" ")).toContain("M8 11V7a4 4 0 0 1 8 0v4");
+  });
+
   it("falha o build para um nome que não existe", () => {
     expect(() => caminhosDoIcone("estrela")).toThrow(/Ícone desconhecido/);
   });

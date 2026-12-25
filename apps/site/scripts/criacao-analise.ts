@@ -12,6 +12,7 @@ import {
 import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  ARQUIVO_BRIEFING,
   ARQUIVO_CORPO,
   ARQUIVO_DOSSIE,
   type PacoteAnalise,
@@ -51,6 +52,64 @@ function listarArquivos(pasta: string): string[] {
 
 function pastaExiste(pasta: string): boolean {
   return existsSync(pasta) && statSync(pasta).isDirectory();
+}
+
+/** Os arquivos da pasta do dossiê, com caminho relativo em `/`. */
+export function listarArquivosDaPasta(pasta: string): string[] {
+  return pastaExiste(pasta) ? listarArquivos(pasta) : [];
+}
+
+/**
+ * Garante a pasta de trabalho do fluxo `local/` (ticket 152). Na pasta padrão
+ * do repositório, mantém o `.gitkeep` versionado; numa pasta explícita, não
+ * cria arquivo nenhum além da pasta.
+ */
+export function garantirPastaTrabalho(
+  pasta: string,
+  opcoes: { gitkeep?: boolean } = {},
+): void {
+  mkdirSync(pasta, { recursive: true });
+  if (opcoes.gitkeep === true) {
+    const gitkeep = join(pasta, ".gitkeep");
+    if (!existsSync(gitkeep)) {
+      writeFileSync(gitkeep, "");
+    }
+  }
+}
+
+/** `true` quando `dossie.json` e `corpo.md` já estão na pasta (pula briefing). */
+export function temDossieECorpo(pasta: string): boolean {
+  return (
+    pastaExiste(pasta) &&
+    existsSync(join(pasta, ARQUIVO_DOSSIE)) &&
+    existsSync(join(pasta, ARQUIVO_CORPO))
+  );
+}
+
+/** Grava o `briefing.md` na pasta de trabalho e devolve o caminho absoluto. */
+export function gravarBriefing(pasta: string, conteudo: string): string {
+  const caminho = join(pasta, ARQUIVO_BRIEFING);
+  writeFileSync(caminho, conteudo, "utf8");
+  return caminho;
+}
+
+/**
+ * Apaga os arquivos de trabalho de `local/` (ticket 152), preservando o
+ * `.gitkeep` versionado. Devolve o nome dos itens removidos do topo da pasta.
+ */
+export function limparPastaDeTrabalho(pasta: string): string[] {
+  if (!pastaExiste(pasta)) {
+    return [];
+  }
+  const removidos: string[] = [];
+  for (const entrada of readdirSync(pasta, { withFileTypes: true })) {
+    if (entrada.name === ".gitkeep") {
+      continue;
+    }
+    rmSync(join(pasta, entrada.name), { recursive: true, force: true });
+    removidos.push(entrada.name);
+  }
+  return removidos.sort();
 }
 
 /**

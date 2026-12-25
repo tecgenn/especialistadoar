@@ -35,6 +35,11 @@ export const ICONES = {
     "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",
     "m9 12 2 2 4-4",
   ],
+  /** Fontes públicas oficiais no rodapé (ticket 156): cadeado de traço. */
+  cadeado: [
+    "M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Z",
+    "M8 11V7a4 4 0 0 1 8 0v4",
+  ],
   /** Aparelhos em destaque: identificação da seção de modelos. */
   "ar-condicionado": [
     "M4 6h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z",

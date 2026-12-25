@@ -373,8 +373,6 @@ describe("cartões de Aparelhos em destaque no resultado (tickets 42 e 122)", ()
                   ? `/analises/modelo-analisado-${aparelhoId}/`
                   : "/analises/modelo-analisado/",
               titulo: over.analiseTitulo ?? "Vale a pena o modelo analisado?",
-              imagemAlt: `Foto do ${modelo}`,
-              imagemFoco: "50% 40%",
             },
         ofertas: over.semOferta
           ? []
@@ -388,11 +386,12 @@ describe("cartões de Aparelhos em destaque no resultado (tickets 42 e 122)", ()
         formato: "compacto",
       },
       imagem: {
-        src: `/_astro/${aparelhoId}.webp`,
-        srcSet: `/_astro/${aparelhoId}-168.webp 168w, /_astro/${aparelhoId}-252.webp 252w`,
+        src: "/_astro/ar-condicionado-padrao.webp",
+        srcSet:
+          "/_astro/ar-condicionado-padrao-168.webp 168w, /_astro/ar-condicionado-padrao-252.webp 252w",
         sizes: "84px",
         largura: 168,
-        altura: 240,
+        altura: 125,
       },
     };
   }
@@ -475,16 +474,34 @@ describe("cartões de Aparelhos em destaque no resultado (tickets 42 e 122)", ()
     expect(primeiro.textContent).toContain("6,2");
     expect(primeiro.textContent).toContain("A");
 
-    const foto = primeiro.querySelector("img");
-    expect(foto?.getAttribute("src")).toBe("/_astro/ap-aaaaaaaaaaaa.webp");
+    const fotos = Array.from(
+      secao.querySelectorAll<HTMLImageElement>(".cartao-aparelho-foto img"),
+    );
+    expect(fotos).toHaveLength(4);
+    for (const imagem of fotos) {
+      expect(imagem.getAttribute("src")).toBe(
+        "/_astro/ar-condicionado-padrao.webp",
+      );
+      expect(imagem.getAttribute("alt")).toBe("");
+      expect(imagem.getAttribute("aria-hidden")).toBe("true");
+      expect(imagem.getAttribute("style")).toBeNull();
+    }
+
+    const foto = primeiro.querySelector<HTMLImageElement>(
+      ".cartao-aparelho-foto img",
+    );
+    expect(foto?.getAttribute("src")).toBe(
+      "/_astro/ar-condicionado-padrao.webp",
+    );
     expect(foto?.getAttribute("srcset")).toContain("168w");
     expect(foto?.getAttribute("sizes")).toBe("84px");
-    expect(foto?.getAttribute("alt")).toBe("Foto do Modelo Um");
+    expect(foto?.getAttribute("alt")).toBe("");
+    expect(foto?.getAttribute("aria-hidden")).toBe("true");
     expect(foto?.getAttribute("width")).toBe("168");
-    expect(foto?.getAttribute("height")).toBe("240");
+    expect(foto?.getAttribute("height")).toBe("125");
     expect(foto?.getAttribute("loading")).toBe("lazy");
     expect(foto?.getAttribute("decoding")).toBe("async");
-    expect(foto?.getAttribute("style")).toContain("object-position");
+    expect(foto?.getAttribute("style")).toBeNull();
 
     expect(
       within(primeiro)

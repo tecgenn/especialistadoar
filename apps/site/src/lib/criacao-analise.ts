@@ -1,30 +1,37 @@
 /**
- * Nova Análise (ticket 124): a parte pura do caminho **pasta de dossiê →
- * MDX + imagens + Oferta**. O dossiê é um insumo de trabalho (não publicado):
- * `dossie.json` (metadados e lista de imagens), `corpo.md` (a prosa, com
- * placeholders `{{imagem:arquivo.webp}}`) e as imagens WebP na mesma pasta ou
- * em `imagens/`.
+ * Nova Análise (tickets 124 e 152): a parte pura do caminho **dossiê → MDX +
+ * imagens + Oferta**. O dossiê é um insumo de trabalho (não publicado):
+ * `dossie.json` (metadados e a lista de imagens com seção e prompt),
+ * `corpo.md` (a prosa, com os placeholders `{{imagem:arquivo.webp}}` e o
+ * marcador `{{oferta}}`) e as imagens WebP na mesma pasta ou em `imagens/`.
  *
  * O módulo não lê arquivo, não escreve arquivo, não chama LLM/API e não usa
- * rede: recebe o dossiê já parseado, o corpo e o conjunto de arquivos da pasta,
- * valida tudo e devolve o MDX, o frontmatter, a Oferta e a lista de imagens a
- * copiar. O script `scripts/criacao-analise.ts` faz o I/O e
- * `scripts/selecao.ts` conduz o wizard.
+ * rede: recebe o dossiê já parseado, o corpo, o link de afiliado e o conjunto
+ * de arquivos da pasta, valida tudo e devolve o MDX, o frontmatter, a Oferta, a
+ * lista de imagens a copiar e os avisos. O script `scripts/criacao-analise.ts`
+ * faz o I/O e `scripts/selecao.ts` conduz o wizard.
  */
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
 import { type AnaliseFrontmatter, validarAnalises } from "./analises.ts";
 import { type Oferta, validarOfertas } from "./ofertas.ts";
 
-/** O nome fixo dos dois arquivos de texto do dossiê. */
+/** O nome fixo dos arquivos de texto do fluxo de trabalho. */
 export const ARQUIVO_DOSSIE = "dossie.json";
 export const ARQUIVO_CORPO = "corpo.md";
+export const ARQUIVO_BRIEFING = "briefing.md";
+
+/** O nome da pasta de trabalho padrão, na raiz do repositório (ticket 152). */
+export const PASTA_TRABALHO_LOCAL = "local";
+
+/** O marcador que coloca a Oferta do meio no corpo (ticket 151). */
+export const MARCADOR_OFERTA = "{{oferta}}";
+
+/** A seção reservada à imagem de abertura no campo `secao`. */
+export const SECAO_ABERTURA = "Abertura";
 
 /** As lojas aceitas no link de afiliado, na grafia que o site publica. */
 export const LOJAS_AFILIADO = ["Mercado Livre", "Amazon"] as const;
 export type LojaAfiliado = (typeof LOJAS_AFILIADO)[number];
-
-/** O ponto focal aceito no dossiê: o mesmo formato do frontmatter. */
-const FORMATO_FOCO = /^(\d{1,3})% (\d{1,3})%$/;
 
 /** O slug vira nome de arquivo e URL: minúsculo, números e hífens simples. */
 const FORMATO_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -32,6 +39,8 @@ const FORMATO_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FORMATO_DATA = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 const FORMATO_PLACEHOLDER = /^\s*\{\{imagem:(.+?)\}\}\s*$/;
+
+const FORMATO_LINHA_OFERTA = /^\s*\{\{oferta\}\}\s*$/;
 
 /** A raiz das imagens de Análise, relativa a `apps/site/src`. */
 export const RAIZ_IMAGENS_ANALISES = "assets/analises";
@@ -43,14 +52,14 @@ export const RAIZ_ANALISES = "src/content/analises";
 export interface ImagemDossie {
   /** Caminho relativo à pasta do dossiê (`abertura.webp` ou `imagens/x.webp`). */
   arquivo: string;
+  /** O H2 onde a figura aparece; para a abertura, `"Abertura"`. */
+  secao: string;
   /** Texto alternativo da figura. */
   alt: string;
-  /** Ponto focal da abertura (`"50% 60%"`); só vale na abertura. */
-  foco?: string;
   /** Legenda da figura; sem ela a figura não tem `<figcaption>`. */
   legenda?: string;
-  /** Marca a imagem como abertura (precisa coincidir com `imagem`). */
-  abertura?: boolean;
+  /** Texto para gerar a imagem (orientação de produção). */
+  prompt: string;
 }
 
 /** O dossiê normalizado, depois da validação. */
@@ -65,6 +74,12 @@ export interface Dossie {
   imagens: ImagemDossie[];
 }
 
+/** Uma Análise já publicada, para a regra de terminação repetida do título. */
+export interface TituloDeAnalise {
+  slug?: string;
+  titulo: string;
+}
+
 /** O que o módulo precisa saber da base e do conteúdo já publicado. */
 export interface ContextoDossie {
   /** A base servida (`consulta.json`): encontra o Aparelho e valida o id. */
@@ -74,12 +89,25 @@ export interface ContextoDossie {
   >[];
   /** Slugs das Análises já publicadas. */
   slugsExistentes: readonly string[];
+  /** Títulos das Análises já publicadas, para a terminação (2+ palavras). */
+  titulosExistentes: readonly TituloDeAnalise[];
   /** Aparelhos que já têm Análise. */
   aparelhosComAnalise: ReadonlySet<string>;
   /** Aparelhos que já têm Oferta. */
   aparelhosComOferta: ReadonlySet<string>;
   /** Os arquivos presentes na pasta do dossiê, com caminho relativo. */
   arquivos: ReadonlySet<string>;
+}
+
+/** Opções do construtor para o wizard (pré-validação e checklist). */
+export interface OpcoesPacote {
+  /**
+   * Aceita imagens ainda ausentes da pasta. O wizard valida o contrato antes
+   * da checklist e só exige os arquivos depois de cada pergunta.
+   */
+  permitirAusentes?: boolean;
+  /** Imagens do corpo puladas no checklist (`p`): sem figura, import ou cópia. */
+  pular?: ReadonlySet<string>;
 }
 
 /** O link de afiliado informado no wizard (loja opcional: pode vir da URL). */
@@ -111,6 +139,8 @@ export interface PacoteAnalise {
   caminhoImagens: string;
   /** Quantas figuras o corpo tem, sem contar a abertura. */
   figurasNoCorpo: number;
+  /** Avisos não impeditivos (imagem declarada sem uso, marcador inserido). */
+  avisos: string[];
 }
 
 const numero = new Intl.NumberFormat("pt-BR");
@@ -157,28 +187,64 @@ function validarCaminhoDaImagem(arquivo: unknown, onde: string): string {
   return valor;
 }
 
-function validarFoco(valor: unknown, onde: string): string | undefined {
-  if (valor === undefined || valor === null || texto(valor) === "") {
-    return undefined;
+/** Normaliza um título em palavras: sem caixa, acentos nem pontuação. */
+function normalizarPalavras(valor: string): string[] {
+  return valor
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter((palavra) => palavra !== "");
+}
+
+/**
+ * Procura uma terminação de 2 ou mais palavras do título que se repita no fim
+ * de outra Análise publicada (ticket 152). As duas Análises antigas continuam
+ * publicadas; a regra vale para um título novo.
+ */
+export function conflitoDeTerminacao(
+  titulo: string,
+  existentes: readonly TituloDeAnalise[],
+): { sufixo: string; existente: TituloDeAnalise } | undefined {
+  const palavras = normalizarPalavras(titulo);
+  for (const existente of existentes) {
+    const outras = normalizarPalavras(existente.titulo);
+    const limite = Math.min(palavras.length, outras.length);
+    for (let tamanho = limite; tamanho >= 2; tamanho -= 1) {
+      const sufixo = palavras.slice(-tamanho);
+      const outro = outras.slice(-tamanho);
+      if (sufixo.every((palavra, indice) => palavra === outro[indice])) {
+        return { sufixo: sufixo.join(" "), existente };
+      }
+    }
   }
-  const foco = texto(valor);
-  const partes = FORMATO_FOCO.exec(foco);
-  const horizontal = Number(partes?.[1]);
-  const vertical = Number(partes?.[2]);
-  if (
-    partes === null ||
-    !Number.isInteger(horizontal) ||
-    !Number.isInteger(vertical) ||
-    horizontal < 0 ||
-    horizontal > 100 ||
-    vertical < 0 ||
-    vertical > 100
-  ) {
-    throw new Error(
-      `Dossiê: ${onde}: \`foco\` precisa seguir "X% Y%" com valores de 0 a 100: ${foco}.`,
-    );
-  }
-  return foco;
+  return undefined;
+}
+
+/** Tira marcação simples (HTML, links, ênfase/código) do texto de um H2. */
+function limparMarkup(valor: string): string {
+  return valor
+    .replace(/<[^>]*>/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[`*_~]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** O texto de um H2 (`## ...`) sem markup, ou `undefined` para outra linha. */
+function tituloDoH2(linha: string): string | undefined {
+  const encontrado = /^\s{0,3}##\s+(.+?)\s*#*\s*$/.exec(linha);
+  return encontrado === null ? undefined : limparMarkup(encontrado[1] ?? "");
+}
+
+function arquivoPulado(arquivo: string, pular: ReadonlySet<string>): boolean {
+  return pular.has(arquivo) || pular.has(nomeDoArquivo(arquivo));
+}
+
+function estaPulada(imagem: ImagemDossie, pular: ReadonlySet<string>): boolean {
+  return arquivoPulado(imagem.arquivo, pular);
 }
 
 /** `true` quando a data existe no calendário (não só no formato). */
@@ -293,13 +359,50 @@ export function validarLink(link: LinkAfiliado): {
   return { url, loja };
 }
 
+/**
+ * Separa os links digitados no briefing (vírgula, ponto e vírgula, espaço ou
+ * quebra de linha) em uma lista, sem rede nem acesso ao disco.
+ */
+export function separarLinks(resposta: string): string[] {
+  return resposta
+    .split(/[\s,;]+/)
+    .map((item) => item.trim())
+    .filter((item) => item !== "");
+}
+
+/**
+ * Reconhece o primeiro link de afiliado válido do Mercado Livre ou da Amazon
+ * entre os links informados (ticket 152). Sem nenhum reconhecido, devolve
+ * `undefined` e o wizard pergunta link e loja como antes.
+ */
+export function reconhecerLinkDeAfiliado(
+  links: readonly string[],
+): { url: string; loja: LojaAfiliado } | undefined {
+  for (const bruto of links) {
+    const url = bruto.trim();
+    if (!url.startsWith("https://")) {
+      continue;
+    }
+    const loja = lojaPorUrl(url);
+    if (loja === null) {
+      continue;
+    }
+    try {
+      return validarLink({ url, loja });
+    } catch {}
+  }
+  return undefined;
+}
+
 function lerImagens(
   valor: unknown,
   arquivos: ReadonlySet<string>,
+  permitirAusentes: boolean,
+  pular: ReadonlySet<string> = new Set<string>(),
 ): ImagemDossie[] {
   if (!Array.isArray(valor) || valor.length === 0) {
     throw new Error(
-      "Dossiê: `imagens`: liste ao menos a imagem de abertura, com `arquivo` e `alt`.",
+      "Dossiê: `imagens`: liste ao menos a imagem de abertura, com `arquivo`, `secao`, `alt` e `prompt`.",
     );
   }
   const imagens: ImagemDossie[] = [];
@@ -309,11 +412,20 @@ function lerImagens(
     const bruto = objeto(item);
     if (bruto === undefined) {
       throw new Error(
-        `Dossiê: ${onde}: precisa ser um objeto com arquivo e alt.`,
+        `Dossiê: ${onde}: precisa ser um objeto com arquivo, secao, alt e prompt.`,
+      );
+    }
+    if (bruto.foco !== undefined) {
+      throw new Error(
+        `Dossiê: ${onde}: \`foco\` não faz parte do fluxo novo de criação. Remova o campo do dossie.json.`,
       );
     }
     const arquivo = validarCaminhoDaImagem(bruto.arquivo, onde);
-    if (!arquivos.has(arquivo)) {
+    if (
+      !permitirAusentes &&
+      !arquivoPulado(arquivo, pular) &&
+      !arquivos.has(arquivo)
+    ) {
       throw new Error(
         `Dossiê: ${onde}: a imagem não existe na pasta: ${arquivo}. Confira o caminho e o nome do arquivo.`,
       );
@@ -325,28 +437,28 @@ function lerImagens(
       );
     }
     nomes.add(nome.toLowerCase());
+    const secao = texto(bruto.secao);
+    if (secao === "") {
+      throw new Error(
+        `Dossiê: ${onde}: \`secao\` é obrigatória — use o texto do H2 onde a figura aparece (ou "${SECAO_ABERTURA}" para a abertura).`,
+      );
+    }
     const alt = texto(bruto.alt);
     if (alt === "") {
       throw new Error(
         `Dossiê: ${onde}: \`alt\` é obrigatório — descreva a imagem para quem não a vê.`,
       );
     }
-    const imagem: ImagemDossie = { arquivo, alt };
-    const foco = validarFoco(bruto.foco, onde);
-    if (foco !== undefined) {
-      imagem.foco = foco;
+    const prompt = texto(bruto.prompt);
+    if (prompt === "") {
+      throw new Error(
+        `Dossiê: ${onde}: \`prompt\` é obrigatório — descreva a imagem para gerar ${arquivo}.`,
+      );
     }
+    const imagem: ImagemDossie = { arquivo, secao, alt, prompt };
     const legenda = texto(bruto.legenda);
     if (legenda !== "") {
       imagem.legenda = legenda;
-    }
-    if (bruto.abertura !== undefined) {
-      if (typeof bruto.abertura !== "boolean") {
-        throw new Error(
-          `Dossiê: ${onde}: \`abertura\` é true ou false (sem aspas).`,
-        );
-      }
-      imagem.abertura = bruto.abertura;
     }
     imagens.push(imagem);
   });
@@ -358,23 +470,27 @@ function lerAbertura(
   arquivo: unknown,
   imagens: readonly ImagemDossie[],
   imagemAlt: unknown,
-): { arquivo: string; alt: string; foco?: string; legenda?: string } {
+): { arquivo: string; alt: string; legenda?: string } {
   const abertura = validarCaminhoDaImagem(arquivo, "`imagem`");
   const declarada = imagens.find((imagem) => imagem.arquivo === abertura);
   if (declarada === undefined) {
     throw new Error(
-      `Dossiê: \`imagem\`: a abertura ${abertura} também precisa aparecer em \`imagens\`, com alt e, se quiser, legenda e foco.`,
+      `Dossiê: \`imagem\`: a abertura ${abertura} também precisa aparecer em \`imagens\`, com secao "${SECAO_ABERTURA}", alt e, se quiser, legenda e prompt.`,
     );
   }
-  const marcadas = imagens.filter((imagem) => imagem.abertura === true);
-  if (marcadas.length > 1) {
+  if (declarada.secao !== SECAO_ABERTURA) {
     throw new Error(
-      "Dossiê: `imagens`: só uma imagem pode ter `abertura: true`.",
+      `Dossiê: \`imagem\`: a abertura ${abertura} precisa ter \`secao\` "${SECAO_ABERTURA}" em \`imagens\`.`,
     );
   }
-  if (marcadas.length === 1 && marcadas[0]?.arquivo !== abertura) {
+  const outrasAberturas = imagens.filter(
+    (imagem) => imagem.secao === SECAO_ABERTURA && imagem.arquivo !== abertura,
+  );
+  if (outrasAberturas.length > 0) {
     throw new Error(
-      `Dossiê: \`abertura: true\` está em ${marcadas[0]?.arquivo}, mas \`imagem\` aponta ${abertura}. Deixe as duas no mesmo arquivo.`,
+      `Dossiê: \`imagens\`: só a imagem de abertura pode usar \`secao\` "${SECAO_ABERTURA}": ${outrasAberturas
+        .map((imagem) => imagem.arquivo)
+        .join(", ")}.`,
     );
   }
   const alt = texto(imagemAlt);
@@ -388,20 +504,9 @@ function lerAbertura(
       `Dossiê: \`imagemAlt\` não bate com o \`alt\` da abertura em \`imagens\` (${abertura}). Use o mesmo texto nos dois campos.`,
     );
   }
-  const comFoco = imagens.filter(
-    (imagem) => imagem.foco !== undefined && imagem.arquivo !== abertura,
-  );
-  if (comFoco.length > 0) {
-    throw new Error(
-      `Dossiê: \`foco\` vale só na abertura: ${comFoco
-        .map((imagem) => imagem.arquivo)
-        .join(", ")}. Remova o campo ou faça dessas a abertura.`,
-    );
-  }
   return {
     arquivo: abertura,
     alt,
-    foco: declarada.foco,
     legenda: declarada.legenda,
   };
 }
@@ -430,28 +535,104 @@ function figura(
 }
 
 /**
- * Substitui cada `{{imagem:arquivo.webp}}` do corpo por uma figura. O
- * placeholder precisa ocupar a linha sozinha — no meio de um parágrafo ele
- * quebraria a leitura. A abertura é inserida pelo script no topo e não pode
- * aparecer de novo no corpo. As variáveis de import saem na ordem de primeira
- * aparição: `fotoAbertura`, `foto1`, `foto2`...
+ * Valida o marcador `{{oferta}}` antes de montar o corpo (ticket 152): exige
+ * exatamente um, entre a primeira e a última seção H2; se faltar, insere no
+ * ponto médio dos H2 com aviso; mais de um ou fora do meio é erro.
+ */
+function prepararMarcadorDeOferta(linhas: readonly string[]): {
+  linhas: string[];
+  avisos: string[];
+} {
+  const avisos: string[] = [];
+  const marcadores: number[] = [];
+  linhas.forEach((linha, indice) => {
+    if (linha.includes(MARCADOR_OFERTA) && !FORMATO_LINHA_OFERTA.test(linha)) {
+      throw new Error(
+        `corpo.md, linha ${indice + 1}: o marcador ${MARCADOR_OFERTA} precisa ficar sozinho na linha.`,
+      );
+    }
+    if (FORMATO_LINHA_OFERTA.test(linha)) {
+      marcadores.push(indice);
+    }
+  });
+  const h2 = linhas
+    .map((linha, indice) => ({ indice, titulo: tituloDoH2(linha) }))
+    .filter(
+      (item): item is { indice: number; titulo: string } =>
+        item.titulo !== undefined,
+    );
+  if (marcadores.length > 1) {
+    throw new Error(
+      `corpo.md: o marcador ${MARCADOR_OFERTA} deve aparecer uma única vez no meio do corpo; encontrei ${marcadores.length}.`,
+    );
+  }
+  if (marcadores.length === 1) {
+    const indice = marcadores[0] as number;
+    const antes = h2.filter((item) => item.indice < indice).length;
+    const depois = h2.filter((item) => item.indice > indice).length;
+    if (antes < 1 || depois < 1) {
+      throw new Error(
+        `corpo.md, linha ${indice + 1}: o marcador ${MARCADOR_OFERTA} precisa ficar entre a primeira e a última seção, com pelo menos um H2 antes e um depois.`,
+      );
+    }
+    return { linhas: [...linhas], avisos };
+  }
+  if (h2.length < 2) {
+    throw new Error(
+      `corpo.md: falta o marcador ${MARCADOR_OFERTA} e há menos de dois H2 para inseri-lo no ponto médio das seções.`,
+    );
+  }
+  const alvo = h2[Math.floor(h2.length / 2)] as {
+    indice: number;
+    titulo: string;
+  };
+  const proximas = [...linhas];
+  proximas.splice(alvo.indice, 0, MARCADOR_OFERTA);
+  avisos.push(
+    `corpo.md: faltava o marcador ${MARCADOR_OFERTA}; ele foi inserido no ponto médio das seções, antes de "## ${alvo.titulo}".`,
+  );
+  return { linhas: proximas, avisos };
+}
+
+/**
+ * Substitui cada `{{imagem:arquivo.webp}}` do corpo por uma figura e o
+ * `{{oferta}}` pela chamada da Oferta do meio. O placeholder precisa ficar
+ * sozinho na linha e sob o H2 declarado em `secao`; a abertura é inserida pelo
+ * script no topo e não pode aparecer de novo no corpo. Imagens puladas no
+ * checklist (`p`) saem com o marcador, sem figura nem import. As variáveis de
+ * import saem na ordem de primeira aparição: `fotoAbertura`, `foto1`, `foto2`...
  */
 function montarCorpo(
-  corpo: string,
+  linhas: readonly string[],
   imagens: readonly ImagemDossie[],
   abertura: string,
+  aparelhoId: string,
+  pular: ReadonlySet<string>,
 ): {
   corpoMontado: string;
   usadas: ImagemDossie[];
   variaveis: Map<string, string>;
+  avisos: string[];
 } {
-  const linhas = corpo.split(/\r?\n/);
   const usadas: ImagemDossie[] = [];
   const figuras = new Map<string, string>();
   const variaveis = new Map<string, string>([[abertura, "fotoAbertura"]]);
   const montadas: string[] = [];
+  const puladas = new Set<string>();
+  const avisos: string[] = [];
+  let secaoAtual: string | undefined;
 
   linhas.forEach((linha, indice) => {
+    const h2 = tituloDoH2(linha);
+    if (h2 !== undefined) {
+      secaoAtual = h2;
+      montadas.push(linha);
+      return;
+    }
+    if (FORMATO_LINHA_OFERTA.test(linha)) {
+      montadas.push(`<OfertaMeio aparelhoId="${aparelhoId}" />`);
+      return;
+    }
     if (!linha.includes("{{imagem:")) {
       montadas.push(linha);
       return;
@@ -470,12 +651,26 @@ function montarCorpo(
       imagens.find((imagem) => nomeDoArquivo(imagem.arquivo) === arquivo);
     if (declarada === undefined) {
       throw new Error(
-        `corpo.md, linha ${indice + 1}: a imagem ${arquivo} não está em \`imagens\` no dossie.json. Declare o arquivo (com alt) ou corrija o placeholder.`,
+        `corpo.md, linha ${indice + 1}: a imagem ${arquivo} não está em \`imagens\` no dossie.json. Declare o arquivo (com secao, alt e prompt) ou corrija o placeholder.`,
       );
     }
     if (declarada.arquivo === abertura) {
       throw new Error(
         `corpo.md, linha ${indice + 1}: ${arquivo} é a imagem de abertura e o script já a coloca no topo. Remova o placeholder.`,
+      );
+    }
+    if (estaPulada(declarada, pular)) {
+      puladas.add(declarada.arquivo);
+      return;
+    }
+    const secaoDeclarada = limparMarkup(declarada.secao);
+    if (secaoAtual === undefined || secaoAtual !== secaoDeclarada) {
+      const onde =
+        secaoAtual === undefined
+          ? "fora de uma seção H2"
+          : `sob o H2 "${secaoAtual}"`;
+      throw new Error(
+        `corpo.md, linha ${indice + 1}: a figura ${declarada.arquivo} está declarada para a seção "${declarada.secao}", mas aparece ${onde}. Mova o placeholder para o H2 declarado em \`secao\` ou corrija o dossie.json.`,
       );
     }
     const chave = declarada.arquivo;
@@ -495,11 +690,28 @@ function montarCorpo(
     montadas.push(textoFigura);
   });
 
-  return { corpoMontado: montadas.join("\n").trim(), usadas, variaveis };
+  const semUso = imagens.filter(
+    (imagem) =>
+      imagem.arquivo !== abertura &&
+      !estaPulada(imagem, pular) &&
+      !puladas.has(imagem.arquivo) &&
+      !usadas.some((usada) => usada.arquivo === imagem.arquivo),
+  );
+  for (const imagem of semUso) {
+    avisos.push(
+      `corpo.md: a imagem ${imagem.arquivo} está declarada em \`imagens\` (seção "${imagem.secao}"), mas não é usada no corpo; ela não será copiada.`,
+    );
+  }
+
+  const corpoMontado = montadas
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return { corpoMontado, usadas, variaveis, avisos };
 }
 
 function serializarFrontmatter(frontmatter: AnaliseFrontmatter): string {
-  const linhas = [
+  return [
     "---",
     `aparelhoId: ${frontmatter.aparelhoId}`,
     `slug: ${frontmatter.slug}`,
@@ -508,11 +720,52 @@ function serializarFrontmatter(frontmatter: AnaliseFrontmatter): string {
     `data: ${frontmatter.data}`,
     `imagem: ${frontmatter.imagem}`,
     `imagemAlt: ${JSON.stringify(frontmatter.imagemAlt)}`,
+    "---",
+  ].join("\n");
+}
+
+/** O texto do briefing que o agente lê para gerar `dossie.json` e `corpo.md`. */
+export function montarBriefing(entrada: {
+  links: readonly string[];
+  data: string;
+  /** A pasta de trabalho mostrada ao agente. */
+  pasta?: string;
+  /** O link de afiliado escolhido quando não veio na lista de links. */
+  linkAfiliado?: { url: string; loja: string };
+}): string {
+  const linhas = [
+    "# Briefing — Nova Análise",
+    "",
+    `Data: ${entrada.data}`,
+    "",
+    "## Links do produto",
+    "",
+    ...entrada.links.map((link) => `- ${link}`),
   ];
-  if (frontmatter.imagemFoco !== undefined) {
-    linhas.push(`imagemFoco: ${JSON.stringify(frontmatter.imagemFoco)}`);
+  if (
+    entrada.linkAfiliado !== undefined &&
+    !entrada.links.includes(entrada.linkAfiliado.url)
+  ) {
+    linhas.push(
+      `- Link de afiliado (${entrada.linkAfiliado.loja}): ${entrada.linkAfiliado.url}`,
+    );
   }
-  linhas.push("---");
+  const pasta =
+    entrada.pasta === undefined || entrada.pasta === ""
+      ? `${PASTA_TRABALHO_LOCAL}/`
+      : entrada.pasta;
+  linhas.push(
+    "",
+    "## Orientação para o agente",
+    "",
+    `Leia este briefing, identifique o Aparelho e o \`aparelhoId\` na base publicada (\`pnpm aparelho:buscar "<marca ou modelo>"\`), busque a ficha técnica oficial e o registro no INMETRO e gere em ${pasta} os arquivos \`dossie.json\` e \`corpo.md\`, seguindo \`docs/templates/dossie.json.template\`, \`docs/templates/corpo.md.template\` e \`docs/agents/como-escrever-uma-analise.md\`.`,
+    "",
+    '- `dossie.json`: `aparelhoId`, `slug`, `titulo`, `descricao`, `data`, `imagem` e `imagemAlt`, mais `imagens`; cada item declara `arquivo`, `secao` (o texto do H2 onde a figura aparece; a abertura usa "Abertura"), `alt`, `legenda` (opcional) e `prompt` (texto para gerar a imagem). Não use `foco`.',
+    "- `corpo.md`: a prosa da Análise, com os placeholders `{{imagem:arquivo.webp}}` sozinhos na linha e sob o H2 declarado em `secao`, e exatamente um marcador `{{oferta}}` entre a primeira e a última seção.",
+    "",
+    "As imagens são `.webp` e ficam na pasta de trabalho; só as declaradas em `imagens` são copiadas. O título novo precisa de uma terminação própria, sem repetir as 2+ palavras finais de outra Análise publicada. O script não chama LLM/API nem faz rede: ele valida, guia, copia e grava o que você escrever.",
+    "",
+  );
   return linhas.join("\n");
 }
 
@@ -527,7 +780,9 @@ export function construirPacote(
   corpo: string,
   link: LinkAfiliado,
   contexto: ContextoDossie,
+  opcoes: OpcoesPacote = {},
 ): PacoteAnalise {
+  const pular = opcoes.pular ?? new Set<string>();
   const dossieBruto = objeto(entrada);
   if (dossieBruto === undefined) {
     throw new Error(
@@ -580,6 +835,17 @@ export function construirPacote(
   if (titulo === "") {
     throw new Error("Dossiê: `titulo` é obrigatório — é o H1 da Análise.");
   }
+  const conflito = conflitoDeTerminacao(titulo, contexto.titulosExistentes);
+  if (conflito !== undefined) {
+    const { sufixo, existente } = conflito;
+    const referencia =
+      existente.slug === undefined || existente.slug === ""
+        ? `"${existente.titulo}"`
+        : `"${existente.titulo}" (${existente.slug})`;
+    throw new Error(
+      `Dossiê: \`titulo\`: a terminação "${sufixo}" repete a de outra Análise publicada — ${referencia}. Dê ao título uma terminação própria.`,
+    );
+  }
   const descricao = texto(dossieBruto.descricao);
   if (descricao === "") {
     throw new Error(
@@ -598,12 +864,25 @@ export function construirPacote(
     );
   }
 
-  const imagens = lerImagens(dossieBruto.imagens, contexto.arquivos);
+  const imagens = lerImagens(
+    dossieBruto.imagens,
+    contexto.arquivos,
+    opcoes.permitirAusentes === true,
+    pular,
+  );
   const abertura = lerAbertura(
     dossieBruto.imagem,
     imagens,
     dossieBruto.imagemAlt,
   );
+  const aberturaDeclarada = imagens.find(
+    (imagem) => imagem.arquivo === abertura.arquivo,
+  );
+  if (aberturaDeclarada !== undefined && estaPulada(aberturaDeclarada, pular)) {
+    throw new Error(
+      `Checklist: a imagem de abertura ${abertura.arquivo} é obrigatória e não pode ser pulada.`,
+    );
+  }
 
   const corpoLimpo = corpo.trim();
   if (corpoLimpo === "") {
@@ -612,10 +891,18 @@ export function construirPacote(
     );
   }
 
-  const { corpoMontado, usadas, variaveis } = montarCorpo(
-    corpoLimpo,
+  const preparado = prepararMarcadorDeOferta(corpoLimpo.split(/\r?\n/));
+  const {
+    corpoMontado,
+    usadas,
+    variaveis,
+    avisos: avisosDoCorpo,
+  } = montarCorpo(
+    preparado.linhas,
     imagens,
     abertura.arquivo,
+    aparelhoId,
+    pular,
   );
 
   const { url, loja } = validarLink(link);
@@ -631,9 +918,6 @@ export function construirPacote(
     imagem: `${RAIZ_IMAGENS_ANALISES}/${slug}/${nomeDoArquivo(abertura.arquivo)}`,
     imagemAlt: abertura.alt,
   };
-  if (abertura.foco !== undefined) {
-    frontmatter.imagemFoco = abertura.foco;
-  }
   validarAnalises([frontmatter]);
 
   const dirImagens = `${RAIZ_IMAGENS_ANALISES}/${slug}`;
@@ -644,6 +928,7 @@ export function construirPacote(
       (imagem) =>
         `import ${variaveis.get(imagem.arquivo)} from "../../${dirImagens}/${nomeDoArquivo(imagem.arquivo)}";`,
     ),
+    'import OfertaMeio from "../../components/OfertaMeio.astro";',
   ];
 
   const mdx = [
@@ -684,6 +969,7 @@ export function construirPacote(
     caminhoMdx: `${RAIZ_ANALISES}/${slug}.mdx`,
     caminhoImagens: dirImagens,
     figurasNoCorpo: usadas.length,
+    avisos: [...preparado.avisos, ...avisosDoCorpo],
   };
 }
 

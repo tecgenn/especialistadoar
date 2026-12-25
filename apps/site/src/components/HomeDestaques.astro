@@ -1,5 +1,5 @@
 ---
-import { imagemDaAnalise } from "../conteudo/imagens.ts";
+import { imagemPadraoDoCartao } from "../conteudo/imagens.ts";
 import {
   type BlocoDestaquePorCapacidade,
   formatarCapacidade,
@@ -11,7 +11,7 @@ import CabecalhoDeSecao from "./primitivos/CabecalhoDeSecao.astro";
  * A vitrine única da home (ticket 114): **Aparelhos em destaque**, com os
  * modelos que têm Análise publicada com imagem **e** ao menos uma Oferta. Cada
  * cartão é o **Cartão de Aparelho** compartilhado no formato `compacto` (ticket
- * 129): a foto quadrada de 84 px ao lado da marca e do modelo, a placa 2×2 com
+ * 129): a imagem padrão 4:3 de 84 px ao lado da marca e do modelo, a placa 2×2 com
  * capacidade, IDRS, Classe e Tipo, as duas ações do mesmo peso — "Ver análise"
  * e "Ver ficha técnica" — e a Oferta numa faixa própria. O título da Análise
  * não se repete no cartão. Com duas ou mais capacidades, os chips
@@ -29,11 +29,12 @@ const multiplasCapacidades = blocos.length > 1;
 const capacidadeUnica = blocos[0]?.capacidadeBtu;
 const idDoPainel = (capacidadeBtu: number) => `capacidade-${capacidadeBtu}`;
 
+const imagemPadrao = imagemPadraoDoCartao();
 const pranchas = blocos.map((bloco) => ({
   bloco,
   cartoes: bloco.cartoes.map((cartao) => ({
     cartao,
-    imagem: imagemDaAnalise(cartao.analise.imagem),
+    imagem: imagemPadrao,
   })),
 }));
 ---

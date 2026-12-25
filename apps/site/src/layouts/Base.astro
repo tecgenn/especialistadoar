@@ -3,19 +3,20 @@ import manifestJson from "@dados/manifest.json";
 import type { Manifest } from "@especialista-do-ar/pipeline";
 import { versaoAtualDo } from "@especialista-do-ar/pipeline";
 import Icone from "../components/primitivos/Icone.astro";
+import SimboloMarca from "../components/SimboloMarca.astro";
 import { carregarAnalises } from "../conteudo/analises.ts";
 import { secaoVisivel } from "../lib/analises.ts";
 import type { NomeDeIcone } from "../lib/icones.ts";
 import { PAGINAS_INSTITUCIONAIS } from "../lib/institucionais.ts";
+import { textoDaVersao } from "../lib/rodape.ts";
 import "../styles/global.css";
 import schibstedLatim from "@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url";
 
 /** Larguras do shell (tickets 67 e 113): o catálogo, a ficha e as demais
  *  rotas usam a largura de shell; artigos e institucionais usam a coluna de
- *  leitura; a página ampla dispensa o teto; a capa da home também dispensa o
- *  teto e o padding para o campo do hero atravessar a viewport, com o conteúdo
- *  interno de volta à shell. */
-type Largura = "shell" | "leitura" | "ampla" | "capa";
+ *  leitura; a capa da home dispensa o teto e o padding para o campo do hero
+ *  atravessar a viewport, com o conteúdo interno de volta à shell. */
+type Largura = "shell" | "leitura" | "capa";
 
 /** Imagem social de uma rota. Só a Análise publica uma hoje: sem cartão de
  *  marca aprovado, as demais rotas omitem `og:image` em vez de inventar uma
@@ -42,7 +43,7 @@ interface Props {
   /** Dados estruturados (JSON-LD) da página, quando houver. Uma lista gera um
    *  `<script>` por bloco — a home publica `WebSite` + `FAQPage` (ticket 46). */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
-  /** Largura da moldura: shell (padrão), leitura ou ampla. */
+  /** Largura da moldura: shell (padrão), leitura ou capa. */
   largura?: Largura;
   /** Página de erro que não deve ser indexada (ticket 85). */
   noindex?: boolean;
@@ -104,6 +105,8 @@ const navegacao: Array<{
     <meta name="description" content={descricao} />
     <link rel="canonical" href={canonical ?? Astro.url.href} />
     <meta name="theme-color" content={TEMA_COR} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content={tipoOg} />
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descricao} />
@@ -177,92 +180,7 @@ const navegacao: Array<{
           data-astro-prefetch
           data-marca-topo={marcaAoTopo ? "" : undefined}
         >
-          <svg
-            class="marca-logo-svg"
-            viewBox="0 0 48 48"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <defs>
-              <linearGradient
-                id="marca-gelo"
-                x1="0%"
-                y1="0%"
-                x2="100%"
-                y2="100%"
-              >
-                <stop offset="0%" stop-color="#7DD3FC" />
-                <stop offset="100%" stop-color="#38BDF8" />
-              </linearGradient>
-              <mask
-                id="marca-esquerda"
-                maskUnits="userSpaceOnUse"
-                x="0"
-                y="0"
-                width="48"
-                height="48"
-              >
-                <rect width="48" height="48" fill="#fff" />
-                <g
-                  fill="none"
-                  stroke="#000"
-                  stroke-width="2.4"
-                  stroke-linecap="round"
-                >
-                  <path d="M8 16.5h7.2a2.2 2.2 0 1 0 0-4.4" />
-                  <path d="M7.2 24h12" />
-                  <path d="M8 31.5h8a2.2 2.2 0 1 1 0 4.4" />
-                </g>
-              </mask>
-              <mask
-                id="marca-direita"
-                maskUnits="userSpaceOnUse"
-                x="0"
-                y="0"
-                width="48"
-                height="48"
-              >
-                <rect width="48" height="48" fill="#fff" />
-                <g transform="translate(34.4 24)" fill="#000">
-                  <circle r="1.4" />
-                  <path
-                    d="M2.1 0 5-1.35 8.6 0 5 1.35Z"
-                    transform="rotate(-90)"
-                  />
-                  <path
-                    d="M2.1 0 5-1.35 8.6 0 5 1.35Z"
-                    transform="rotate(-30)"
-                  />
-                  <path
-                    d="M2.1 0 5-1.35 8.6 0 5 1.35Z"
-                    transform="rotate(30)"
-                  />
-                  <path
-                    d="M2.1 0 5-1.35 8.6 0 5 1.35Z"
-                    transform="rotate(90)"
-                  />
-                  <path
-                    d="M2.1 0 5-1.35 8.6 0 5 1.35Z"
-                    transform="rotate(150)"
-                  />
-                  <path
-                    d="M2.1 0 5-1.35 8.6 0 5 1.35Z"
-                    transform="rotate(210)"
-                  />
-                </g>
-              </mask>
-            </defs>
-            <path
-              d="M23.2 4H14Q4 4 4 14V34Q4 44 14 44H23.2Z"
-              fill="#FFFFFF"
-              mask="url(#marca-esquerda)"
-            />
-            <path
-              d="M24.8 4H34Q44 4 44 14V34Q44 44 34 44H24.8Z"
-              fill="url(#marca-gelo)"
-              mask="url(#marca-direita)"
-            />
-          </svg>
+          <SimboloMarca prefixoId="marca" classe="marca-logo-svg" />
           <span class="marca-nome">
             <span>Especialista</span> <span class="marca-do-ar">do Ar</span>
           </span>
@@ -441,23 +359,35 @@ const navegacao: Array<{
     <footer class="site-footer" data-superficie="escura">
       <div class="shell site-footer-grid">
         <div class="rodape-bloco rodape-proveniencia">
-          <p class="rodape-rotulo">Proveniência</p>
-          <p>
-            Base construída a partir da exportação oficial de produtos do
-            INMETRO, sob a Portaria INMETRO 269/2021. Os cálculos de custo usam
-            o ciclo de referência de 2.080 h/ano.
+          <p class="rodape-marca">
+            <span class="rodape-marca-simbolo" aria-hidden="true">
+              <SimboloMarca prefixoId="rodape-marca" classe="rodape-marca-svg" />
+            </span>
+            <span class="rodape-marca-nome">
+              Especialista <span class="rodape-marca-do-ar">do Ar</span>
+            </span>
           </p>
-          {
-            versao ? (
-              <p class="rodape-versao">
-                Versão da tabela: {versao.hash.slice(0, 12)} · obtida em {versao.obtidoEm}
-                {versao.contagemLinhas === null
-                  ? ""
-                  : ` · ${versao.contagemLinhas} Linhas da tabela`}
-                .
-              </p>
-            ) : null
-          }
+          <p class="rodape-proveniencia-texto">
+            Base de dados fundamentada nas informações oficiais do Programa
+            Brasileiro de Etiquetagem (PBE), disponibilizadas pelo INMETRO,
+            conforme a Portaria INMETRO nº 269/2021.
+          </p>
+          <p class="rodape-fontes">
+            <Icone nome="cadeado" tamanho={16} />
+            <span>
+              Dados de referência provenientes de fontes públicas oficiais, com
+              histórico de atualização e validação. Consulte a fonte oficial{" "}
+              <a
+                href="https://www.gov.br/inmetro/pt-br"
+                target="_blank"
+                rel="noopener">gov.br/inmetro</a
+              >
+            </span>
+          </p>
+          <div class="rodape-base-dados">
+            <p class="rodape-rotulo">Informações da base de dados</p>
+            {versao ? <p class="rodape-versao">{textoDaVersao(versao)}</p> : null}
+          </div>
         </div>
         <nav
           class="rodape-bloco rodape-institucional"

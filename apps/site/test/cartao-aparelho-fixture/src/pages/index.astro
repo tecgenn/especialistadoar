@@ -1,14 +1,15 @@
 ---
-import abertura from "../../../../src/assets/analises/lg-dual-inverter-ai-voice-9000/abertura.webp";
 import CartaoAparelho from "../../../../src/components/cartao-aparelho/CartaoAparelho.astro";
+import { imagemPadraoDoCartao } from "../../../../src/conteudo/imagens.ts";
 import type { CartaoDeAparelho } from "../../../../src/lib/cartao-aparelho.ts";
 import "../../../../src/styles/global.css";
 
 /**
  * Página de teste do Cartão de Aparelho no build (ticket 119). Não é uma rota
  * do site: o teste constrói este fixture com o Astro real e olha o HTML dos
- * três formatos. A foto é uma das imagens de Análise já publicadas.
+ * três formatos. A foto é a imagem padrão decorativa dos cartões (ticket 149).
  */
+const imagemPadrao = imagemPadraoDoCartao();
 const ofertas = [
   {
     loja: "Mercado Livre",
@@ -81,7 +82,7 @@ const midea: CartaoDeAparelho = {
   </head>
   <body>
     <main>
-      <CartaoAparelho cartao={compacto} imagem={abertura} />
+      <CartaoAparelho cartao={compacto} imagem={imagemPadrao} />
       <CartaoAparelho cartao={retangular} />
       <CartaoAparelho cartao={slot}>
         <dl class="custo-do-slot">
@@ -92,8 +93,8 @@ const midea: CartaoDeAparelho = {
         <button type="button" class="botao botao-texto">Remover</button>
       </CartaoAparelho>
       <div class="fixture-logos-opticos">
-        <CartaoAparelho cartao={samsung} imagem={abertura} />
-        <CartaoAparelho cartao={midea} imagem={abertura} />
+        <CartaoAparelho cartao={samsung} imagem={imagemPadrao} />
+        <CartaoAparelho cartao={midea} imagem={imagemPadrao} />
       </div>
     </main>
   </body>

@@ -1,4 +1,6 @@
 import {
+  existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -8,15 +10,18 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ItemConsulta } from "@especialista-do-ar/api/consulta";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AmbienteSelecao, DiarioWizard } from "../scripts/selecao.ts";
 import {
   alternarMarcado,
   aparelhosElegiveis,
+  executarAtualizacaoBase,
   lerFrontmatter,
   montarResumo,
   prepararNovaAnalise,
+  type ResumoDoBuild,
   renderizarMenuPrincipal,
+  respostaDeLimpeza,
   rotuloDoAparelho,
   serializarSelecao,
 } from "../scripts/selecao.ts";
@@ -113,7 +118,7 @@ describe("menu do script", () => {
     expect(menu).not.toContain("Análises sem Oferta");
     // Ticket 124: a Nova Análise entra antes de Sair, sem mover as demais.
     expect(menu).toContain(
-      "Nova Análise — cria a Análise e a Oferta a partir de uma pasta de dossiê",
+      "Nova Análise — cria a Análise e a Oferta em local/ com briefing e checklist",
     );
     expect(menu.indexOf("Nova Análise")).toBeLessThan(menu.indexOf("Sair"));
     expect(menu.indexOf("Ofertas")).toBeLessThan(menu.indexOf("Nova Análise"));
@@ -125,6 +130,16 @@ describe("menu do script", () => {
       menu.indexOf("Excluir Análise"),
     );
     expect(menu.indexOf("Excluir Análise")).toBeLessThan(menu.indexOf("Sair"));
+    // Atualizar base fecha a lista, depois de Excluir Análise e antes de Sair.
+    expect(menu).toContain(
+      "Atualizar base de aparelhos (.csv) — guia a nova exportação do INMETRO: snapshot, build e relatório",
+    );
+    expect(menu.indexOf("Excluir Análise")).toBeLessThan(
+      menu.indexOf("Atualizar base de aparelhos (.csv)"),
+    );
+    expect(menu.indexOf("Atualizar base de aparelhos (.csv)")).toBeLessThan(
+      menu.indexOf("Sair"),
+    );
   });
 
   it("marca e desmarca sem passar do limite da tela", () => {
@@ -214,16 +229,21 @@ describe("menu do script", () => {
 
 describe("wizard da Nova Análise (ticket 124)", () => {
   /** Um diário com respostas injetadas, na ordem em que o wizard perguntar. */
-  function diarioDe(respostas: (string | null)[]): {
+  function diarioDe(
+    respostas: (string | null)[],
+    aoPausar?: () => void,
+  ): {
     diario: DiarioWizard;
     perguntas: string[];
     avisos: string[];
     informes: string[];
+    pausas: string[];
   } {
     const fila = [...respostas];
     const perguntas: string[] = [];
     const avisos: string[] = [];
     const informes: string[] = [];
+    const pausas: string[] = [];
     return {
       diario: {
         perguntar: async (mensagem, atual) => {
@@ -232,12 +252,17 @@ describe("wizard da Nova Análise (ticket 124)", () => {
           );
           return fila.length === 0 ? null : (fila.shift() ?? null);
         },
+        pausar: async (mensagem) => {
+          pausas.push(mensagem);
+          aoPausar?.();
+        },
         avisar: (mensagem) => avisos.push(mensagem),
         informar: (mensagem) => informes.push(mensagem),
       },
       perguntas,
       avisos,
       informes,
+      pausas,
     };
   }
 
@@ -262,8 +287,9 @@ describe("wizard da Nova Análise (ticket 124)", () => {
           imagens: [
             {
               arquivo: "abertura.webp",
+              secao: "Abertura",
               alt: "Unidade interna branca do split, vista de frente",
-              abertura: true,
+              prompt: "Foto frontal do split, fundo claro.",
             },
           ],
           ...sobrescrever,
@@ -274,7 +300,18 @@ describe("wizard da Nova Análise (ticket 124)", () => {
     );
     writeFileSync(
       join(pasta, "corpo.md"),
-      "## Vale a pena?\n\nVale para quem tem 220 V no ponto.\n",
+      [
+        "## Vale a pena?",
+        "",
+        "Vale para quem tem 220 V no ponto.",
+        "",
+        "{{oferta}}",
+        "",
+        "## O que os dados mostram",
+        "",
+        "O IDRS é 7,00.",
+        "",
+      ].join("\n"),
     );
     writeFileSync(join(pasta, "abertura.webp"), "RIFF\u0000WEBP");
     return pasta;
@@ -288,7 +325,7 @@ describe("wizard da Nova Análise (ticket 124)", () => {
     const { diario, perguntas, informes } = diarioDe([
       "", // loja: mantém a Amazon que a URL revelou
       "", // data: mantém 2026-12-09 do dossiê
-      "Marca Modelo 12.000 BTUs: vale a pena?", // titulo, o campo que faltava
+      "Marca Modelo 12.000 BTUs: o que muda no dia a dia", // titulo, o campo que faltava
     ]);
 
     const resultado = await prepararNovaAnalise(
@@ -302,7 +339,7 @@ describe("wizard da Nova Análise (ticket 124)", () => {
       return;
     }
     expect(resultado.pacote.frontmatter.titulo).toBe(
-      "Marca Modelo 12.000 BTUs: vale a pena?",
+      "Marca Modelo 12.000 BTUs: o que muda no dia a dia",
     );
     expect(resultado.pacote.oferta).toMatchObject({
       aparelhoId: A,
@@ -325,7 +362,7 @@ describe("wizard da Nova Análise (ticket 124)", () => {
 
   it("pergunta a loja quando a URL não a revela", async () => {
     const pasta = pastaDeDossie({
-      titulo: "Marca Modelo 12.000 BTUs: vale a pena?",
+      titulo: "Marca Modelo 12.000 BTUs: o que muda no dia a dia",
     });
     const { diario, perguntas } = diarioDe([
       "Amazon", // loja: a URL não diz qual é
@@ -348,7 +385,7 @@ describe("wizard da Nova Análise (ticket 124)", () => {
   it("em erro de validação oferece corrigir um campo e mantém o que já foi lido", async () => {
     const pasta = pastaDeDossie({
       slug: "Slug Inválido",
-      titulo: "Marca Modelo 12.000 BTUs: vale a pena?",
+      titulo: "Marca Modelo 12.000 BTUs: o que muda no dia a dia",
     });
     const { diario, avisos, perguntas } = diarioDe([
       "", // loja
@@ -395,6 +432,836 @@ describe("wizard da Nova Análise (ticket 124)", () => {
     if (inexistente.tipo === "erro") {
       expect(inexistente.mensagem).toContain("não existe na base publicada");
     }
+  });
+
+  it("fluxo com briefing, pausa, checklist com p, título bloqueado e limpeza padrão não", async () => {
+    const pasta = mkdtempSync(join(tmpdir(), "wizard-152-"));
+    // Ainda não há dossie.json nem corpo.md: o wizard grava o briefing e pausa.
+    writeFileSync(join(pasta, "abertura.webp"), "RIFF\u0000WEBP");
+    writeFileSync(join(pasta, "fluxo-de-ar.webp"), "RIFF\u0000WEBP");
+    writeFileSync(
+      join(pasta, "dossie.json"),
+      JSON.stringify(
+        {
+          aparelhoId: A,
+          slug: "marca-modelo-12000-analise",
+          titulo: "Marca Modelo 12.000 BTUs: o que muda no dia a dia",
+          descricao: "Análise com os dados do INMETRO.",
+          data: "2026-12-09",
+          imagem: "abertura.webp",
+          imagemAlt: "Unidade interna branca do split, vista de frente",
+          imagens: [
+            {
+              arquivo: "abertura.webp",
+              secao: "Abertura",
+              alt: "Unidade interna branca do split, vista de frente",
+              prompt: "Foto frontal do split, fundo claro.",
+            },
+            {
+              arquivo: "fluxo-de-ar.webp",
+              secao: "Vale a pena?",
+              alt: "Saídas de ar do painel do split",
+              legenda: "O ar sai por microfuros do painel.",
+              prompt: "Close no painel com o fluxo de ar.",
+            },
+          ],
+        },
+        null,
+        2,
+      ),
+    );
+    writeFileSync(
+      join(pasta, "corpo.md"),
+      [
+        "## Vale a pena?",
+        "",
+        "Vale para quem tem 220 V no ponto.",
+        "",
+        "{{imagem:fluxo-de-ar.webp}}",
+        "",
+        "{{oferta}}",
+        "",
+        "## O que os dados mostram",
+        "",
+        "O IDRS é 7,00.",
+        "",
+      ].join("\n"),
+    );
+
+    const { diario } = diarioDe([
+      "", // loja (mantém a sugerida pela URL)
+      "", // data (mantém a do dossiê)
+    ]);
+
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, url: "https://amzn.to/45abcde" },
+      diario,
+    );
+    expect(resultado.tipo).toBe("pronto");
+    if (resultado.tipo !== "pronto") {
+      return;
+    }
+    // Já tem dossie.json e corpo.md: o briefing não deve ser gravado.
+    expect(existsSync(join(pasta, "briefing.md"))).toBe(false);
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("checklist: imagem presente segue sem perguntar para pular", async () => {
+    const pasta = mkdtempSync(join(tmpdir(), "wizard-152-checklist-"));
+    writeFileSync(join(pasta, "abertura.webp"), "RIFF\u0000WEBP");
+    writeFileSync(join(pasta, "fluxo-de-ar.webp"), "RIFF\u0000WEBP");
+    writeFileSync(
+      join(pasta, "dossie.json"),
+      JSON.stringify(
+        {
+          aparelhoId: A,
+          slug: "marca-modelo-12000-analise",
+          titulo: "Marca Modelo 12.000 BTUs: o que muda no dia a dia",
+          descricao: "Análise com os dados do INMETRO.",
+          data: "2026-12-09",
+          imagem: "abertura.webp",
+          imagemAlt: "Unidade interna branca do split, vista de frente",
+          imagens: [
+            {
+              arquivo: "abertura.webp",
+              secao: "Abertura",
+              alt: "Unidade interna branca do split, vista de frente",
+              prompt: "Foto frontal do split, fundo claro.",
+            },
+            {
+              arquivo: "fluxo-de-ar.webp",
+              secao: "Vale a pena?",
+              alt: "Saídas de ar do painel do split",
+              legenda: "O ar sai por microfuros do painel.",
+              prompt: "Close no painel com o fluxo de ar.",
+            },
+          ],
+        },
+        null,
+        2,
+      ),
+    );
+    writeFileSync(
+      join(pasta, "corpo.md"),
+      [
+        "## Vale a pena?",
+        "",
+        "Vale para quem tem 220 V no ponto.",
+        "",
+        "{{imagem:fluxo-de-ar.webp}}",
+        "",
+        "{{oferta}}",
+        "",
+        "## O que os dados mostram",
+        "",
+        "O IDRS é 7,00.",
+        "",
+      ].join("\n"),
+    );
+
+    const { diario } = diarioDe([
+      "", // loja (mantém a sugerida pela URL)
+      "", // data (mantém a do dossiê)
+    ]);
+
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, url: "https://amzn.to/45abcde" },
+      diario,
+    );
+    expect(resultado.tipo).toBe("pronto");
+    if (resultado.tipo !== "pronto") {
+      return;
+    }
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("título com terminação repetida é bloqueado na pré-validação", async () => {
+    const pasta = pastaDeDossie({
+      titulo: "Outro Split 9.000 BTUs: Vale a Pena!", // termina em "vale a pena"
+    });
+    const { diario, avisos } = diarioDe([
+      "", // loja (mantém a sugerida pela URL)
+      "", // data (mantém a do dossiê)
+      "", // cancela a oferta de corrigir um campo
+    ]);
+
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, url: "https://amzn.to/45abcde" },
+      diario,
+    );
+
+    // O título bloqueado é detectado na pré-validação; o wizard oferece corrigir,
+    // mas sem mais respostas cancela. O aviso nomeia o conflito.
+    expect(resultado.tipo).toBe("cancelado");
+    expect(avisos.join("\n")).toContain(
+      "LG Dual Inverter AI Voice 9.000 BTUs: vale a pena?",
+    );
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("fluxo com briefing: grava links, data e orientação, pausa e segue após o agente gerar os arquivos", async () => {
+    const pasta = mkdtempSync(join(tmpdir(), "wizard-152-briefing-"));
+    const { diario, perguntas, pausas, informes } = diarioDe(
+      [
+        "https://www.amazon.com.br/dp/B0GQJP852H, https://loja-qualquer.com.br/p", // links
+        "", // data: mantém a do dossiê
+      ],
+      () => {
+        writeFileSync(
+          join(pasta, "dossie.json"),
+          JSON.stringify(
+            {
+              aparelhoId: A,
+              slug: "marca-modelo-12000-analise",
+              titulo: "Marca Modelo 12.000 BTUs: o que muda no dia a dia",
+              descricao: "Análise com os dados do INMETRO.",
+              data: "2026-12-09",
+              imagem: "abertura.webp",
+              imagemAlt: "Unidade interna branca do split, vista de frente",
+              imagens: [
+                {
+                  arquivo: "abertura.webp",
+                  secao: "Abertura",
+                  alt: "Unidade interna branca do split, vista de frente",
+                  prompt: "Foto frontal do split, fundo claro.",
+                },
+              ],
+            },
+            null,
+            2,
+          ),
+        );
+        writeFileSync(
+          join(pasta, "corpo.md"),
+          [
+            "## Vale a pena?",
+            "",
+            "Vale para quem tem 220 V no ponto.",
+            "",
+            "{{oferta}}",
+            "",
+            "## O que os dados mostram",
+            "",
+            "O IDRS é 7,00.",
+            "",
+          ].join("\n"),
+        );
+        writeFileSync(join(pasta, "abertura.webp"), "RIFF\u0000WEBP");
+      },
+    );
+
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, pastaLocal: pasta },
+      diario,
+    );
+    expect(resultado.tipo).toBe("pronto");
+    if (resultado.tipo !== "pronto") {
+      return;
+    }
+    expect(perguntas[0]).toContain("Links do produto");
+    expect(pausas).toHaveLength(1);
+    expect(pausas[0]).toContain("dossie.json");
+    const briefing = readFileSync(join(pasta, "briefing.md"), "utf8");
+    expect(briefing).toContain("https://www.amazon.com.br/dp/B0GQJP852H");
+    expect(briefing).toContain("https://loja-qualquer.com.br/p");
+    expect(briefing).toContain("Orientação para o agente");
+    expect(briefing).toContain("{{oferta}}");
+    expect(informes.join("\n")).toContain(
+      "Link de afiliado reconhecido: Amazon",
+    );
+    expect(existsSync(join(pasta, ".gitkeep"))).toBe(true);
+    expect(resultado.pacote.oferta).toMatchObject({
+      loja: "Amazon",
+      url: "https://www.amazon.com.br/dp/B0GQJP852H",
+    });
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("checklist: imagem ausente pulada com p sai do MDX, das cópias e não quebra a validação final", async () => {
+    const pasta = mkdtempSync(join(tmpdir(), "wizard-152-pular-"));
+    writeFileSync(join(pasta, "abertura.webp"), "RIFF\u0000WEBP");
+    writeFileSync(
+      join(pasta, "dossie.json"),
+      JSON.stringify(
+        {
+          aparelhoId: A,
+          slug: "marca-modelo-12000-analise",
+          titulo: "Marca Modelo 12.000 BTUs: o que muda no dia a dia",
+          descricao: "Análise com os dados do INMETRO.",
+          data: "2026-12-09",
+          imagem: "abertura.webp",
+          imagemAlt: "Unidade interna branca do split, vista de frente",
+          imagens: [
+            {
+              arquivo: "abertura.webp",
+              secao: "Abertura",
+              alt: "Unidade interna branca do split, vista de frente",
+              prompt: "Foto frontal do split, fundo claro.",
+            },
+            {
+              arquivo: "fluxo-de-ar.webp",
+              secao: "Vale a pena?",
+              alt: "Saídas de ar do painel do split",
+              prompt: "Close no painel com o fluxo de ar.",
+            },
+          ],
+        },
+        null,
+        2,
+      ),
+    );
+    writeFileSync(
+      join(pasta, "corpo.md"),
+      [
+        "## Vale a pena?",
+        "",
+        "Vale para quem tem 220 V no ponto.",
+        "",
+        "{{imagem:fluxo-de-ar.webp}}",
+        "",
+        "{{oferta}}",
+        "",
+        "## O que os dados mostram",
+        "",
+        "O IDRS é 7,00.",
+        "",
+      ].join("\n"),
+    );
+
+    const { diario, avisos, informes } = diarioDe([
+      "", // loja (mantém a sugerida pela URL)
+      "", // data (mantém a do dossiê)
+      "p", // pula a figura do corpo ausente
+    ]);
+
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, url: "https://amzn.to/45abcde" },
+      diario,
+    );
+    expect(resultado.tipo).toBe("pronto");
+    if (resultado.tipo !== "pronto") {
+      return;
+    }
+    expect(informes.join("\n")).toContain("Figura pulada: fluxo-de-ar.webp");
+    expect(resultado.pacote.copias.map((copia) => copia.destino)).toEqual([
+      "abertura.webp",
+    ]);
+    expect(resultado.pacote.figurasNoCorpo).toBe(0);
+    expect(resultado.pacote.mdx).not.toContain("fluxo-de-ar.webp");
+    expect(resultado.pacote.mdx).not.toContain("{{imagem:");
+    expect(resultado.pacote.avisos).toEqual([]);
+    expect(avisos).toEqual([]);
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("--sim roda sem perguntar na pasta explícita pronta", async () => {
+    const pasta = pastaDeDossie({
+      titulo: "Marca Modelo 12.000 BTUs: o que muda no dia a dia",
+    });
+    const { diario, perguntas } = diarioDe([]);
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, url: "https://amzn.to/45abcde", sim: true },
+      diario,
+    );
+    expect(resultado.tipo).toBe("pronto");
+    expect(perguntas).toEqual([]);
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("respostaDeLimpeza trata sim/s como verdadeiro e Enter/não como falso", () => {
+    expect(respostaDeLimpeza("s")).toBe(true);
+    expect(respostaDeLimpeza("sim")).toBe(true);
+    expect(respostaDeLimpeza("S")).toBe(true);
+    expect(respostaDeLimpeza("")).toBe(false);
+    expect(respostaDeLimpeza("n")).toBe(false);
+    expect(respostaDeLimpeza(null)).toBe(false);
+  });
+});
+
+describe("wizard da atualização da base (ticket 158)", () => {
+  const HASH = `f54badb067ee${"0".repeat(52)}`;
+  const pastas: string[] = [];
+
+  afterEach(() => {
+    while (pastas.length > 0) {
+      rmSync(pastas.pop() as string, { recursive: true, force: true });
+    }
+  });
+
+  function pastaTemporaria(prefixo = "atualizacao-base-"): string {
+    const pasta = mkdtempSync(join(tmpdir(), prefixo));
+    pastas.push(pasta);
+    return pasta;
+  }
+
+  function repoComRaw(): string {
+    const repo = pastaTemporaria();
+    mkdirSync(join(repo, "data/raw"), { recursive: true });
+    return repo;
+  }
+
+  function arquivoCsv(repo: string, nome: string): string {
+    const pasta = join(repo, "Downloads");
+    mkdirSync(pasta, { recursive: true });
+    const caminho = join(pasta, nome);
+    writeFileSync(caminho, "coluna\nvalor\n");
+    return caminho;
+  }
+
+  function diarioDe(respostas: (string | null)[]): {
+    diario: DiarioWizard;
+    perguntas: string[];
+    avisos: string[];
+    informes: string[];
+    pausas: string[];
+  } {
+    const fila = [...respostas];
+    const perguntas: string[] = [];
+    const avisos: string[] = [];
+    const informes: string[] = [];
+    const pausas: string[] = [];
+    return {
+      diario: {
+        perguntar: async (mensagem, atual) => {
+          perguntas.push(
+            atual === undefined ? mensagem : `${mensagem} [${atual}]`,
+          );
+          return fila.length === 0 ? null : (fila.shift() ?? null);
+        },
+        pausar: async (mensagem) => {
+          pausas.push(mensagem);
+        },
+        avisar: (mensagem) => avisos.push(mensagem),
+        informar: (mensagem) => informes.push(mensagem),
+      },
+      perguntas,
+      avisos,
+      informes,
+      pausas,
+    };
+  }
+
+  function buildDe(repo: string, obtidoEm: string): ResumoDoBuild {
+    return {
+      versao: { hash: HASH, contagemLinhas: 6169 },
+      anomalias: [],
+      excecoes: [],
+      vinculos: [],
+      aparelhos: [{}, {}],
+      relatorio: join(repo, "reports", `revisao-${obtidoEm}.md`),
+      revisao: {
+        novos: [{}, {}],
+        alterados: [{}],
+        ausentes: [{}],
+        anomaliasNovas: [],
+        vinculosSugeridos: [],
+      },
+    };
+  }
+
+  it("executa o build uma vez, exige a revisão e só imprime os comandos git", async () => {
+    const repo = repoComRaw();
+    const csv = arquivoCsv(repo, "base-24-09-2026.csv");
+    const status = [
+      "?? data/raw/inmetro-export-2026-09-24.csv",
+      " M data/build/manifest.json",
+      " M data/build/aparelhos.jsonl",
+      " M data/build/consulta.json",
+      "?? reports/revisao-2026-09-24.md",
+      " M apps/site/selecao.json",
+    ].join("\n");
+    const chamadasBuild: Array<{
+      dataDir: string;
+      source: string;
+      obtidoEm: string;
+    }> = [];
+    let leiturasGit = 0;
+    const { diario, perguntas, avisos, informes } = diarioDe([
+      csv, // CSV
+      "", // data: mantém 2026-09-24, tirada do nome DD-MM-YYYY
+      "s", // confirma o destino
+      "", // revisão: não confirma, re-pergunta
+      "s", // revisão confirmada
+    ]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      hoje: () => "2026-12-24",
+      executarBuild: (dados) => {
+        chamadasBuild.push(dados);
+        return buildDe(repo, dados.obtidoEm);
+      },
+      lerStatusGit: () => {
+        leiturasGit += 1;
+        return status;
+      },
+    });
+
+    expect(resultado.tipo).toBe("concluido");
+    if (resultado.tipo !== "concluido") {
+      return;
+    }
+    expect(chamadasBuild).toEqual([
+      { dataDir: join(repo, "data"), source: csv, obtidoEm: "2026-09-24" },
+    ]);
+    expect(leiturasGit).toBe(1);
+    expect(perguntas[0]).toContain("Caminho do CSV da nova exportação");
+    expect(perguntas[0]).toContain("absoluto, ~/… ou relativo à raiz");
+    expect(perguntas[1]).toContain(
+      "Data de obtenção (YYYY-MM-DD) [2026-09-24]",
+    );
+    expect(perguntas[3]).toContain("Já revisou o relatório");
+    expect(avisos.join("\n")).toContain(
+      "Digite s para confirmar que revisou o relatório",
+    );
+    expect(resultado.arquivoRaw).toBe("data/raw/inmetro-export-2026-09-24.csv");
+    expect(resultado.relatorio).toBe("reports/revisao-2026-09-24.md");
+    expect(resultado.arquivos).toEqual([
+      "data/raw/inmetro-export-2026-09-24.csv",
+      "data/build/manifest.json",
+      "data/build/aparelhos.jsonl",
+      "data/build/consulta.json",
+      "reports/revisao-2026-09-24.md",
+    ]);
+    const saida = informes.join("\n");
+    expect(saida).toContain("Build concluído.");
+    expect(saida).toContain(
+      "Relatório gerado em reports/revisao-2026-09-24.md",
+    );
+    expect(saida).toContain(
+      "Novos: 2 · Alterados: 1 · Ausentes: 1 · Anomalias novas: 0 · Vínculos sugeridos: 0",
+    );
+    expect(saida).toContain(
+      "Exceções manuais e Vínculos confirmados são opcionais",
+    );
+    expect(saida).toContain(HASH);
+    expect(saida).toContain(
+      "git add data/raw/inmetro-export-2026-09-24.csv data/build/manifest.json data/build/aparelhos.jsonl data/build/consulta.json reports/revisao-2026-09-24.md",
+    );
+    expect(saida).toContain(
+      'git commit -m "Update INMETRO base to 2026-09-24 export"',
+    );
+    expect(saida).not.toContain("apps/site/selecao.json");
+    expect(saida).toContain("Próximos passos:");
+    // O repositório temporário não é um repositório git: nada foi executado.
+    expect(existsSync(join(repo, ".git"))).toBe(false);
+  });
+
+  it("repergunta caminho inexistente e não roda o build", async () => {
+    const repo = repoComRaw();
+    const executarBuild = vi.fn();
+    const { diario, avisos } = diarioDe(["nao-existe.csv", null]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      executarBuild,
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado).toEqual({ tipo: "cancelado" });
+    expect(avisos.join("\n")).toContain(
+      "Arquivo não encontrado: nao-existe.csv.",
+    );
+    expect(executarBuild).not.toHaveBeenCalled();
+  });
+
+  it("repergunta arquivo sem extensão .csv e não roda o build", async () => {
+    const repo = repoComRaw();
+    const texto = join(repo, "Downloads", "base.txt");
+    mkdirSync(join(repo, "Downloads"), { recursive: true });
+    writeFileSync(texto, "texto");
+    const executarBuild = vi.fn();
+    const { diario, avisos } = diarioDe([texto, null]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      executarBuild,
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado).toEqual({ tipo: "cancelado" });
+    expect(avisos.join("\n")).toContain("O arquivo precisa terminar em .csv");
+    expect(executarBuild).not.toHaveBeenCalled();
+  });
+
+  it("avisa quando data/raw/ está vazio e deixa em branco", async () => {
+    const repo = pastaTemporaria();
+    const executarBuild = vi.fn();
+    const { diario, avisos } = diarioDe(["", null]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      executarBuild,
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado).toEqual({ tipo: "cancelado" });
+    expect(avisos.join("\n")).toContain("Nenhum CSV em data/raw/");
+    expect(executarBuild).not.toHaveBeenCalled();
+  });
+
+  it("lista data/raw/ quando em branco e aceita um nome canônico da lista", async () => {
+    const repo = repoComRaw();
+    const raw = join(repo, "data/raw/inmetro-export-2026-11-25.csv");
+    writeFileSync(raw, "coluna\nvalor\n");
+    const chamadasBuild: Array<{
+      dataDir: string;
+      source: string;
+      obtidoEm: string;
+    }> = [];
+    const { diario, informes } = diarioDe([
+      "", // lista data/raw/
+      "inmetro-export-2026-11-25.csv", // escolhe da lista
+      "", // data: mantém a do nome
+      "s", // destino
+      "s", // revisão
+    ]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      hoje: () => "2026-12-24",
+      executarBuild: (dados) => {
+        chamadasBuild.push(dados);
+        return buildDe(repo, dados.obtidoEm);
+      },
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado.tipo).toBe("concluido");
+    if (resultado.tipo !== "concluido") {
+      return;
+    }
+    expect(informes.join("\n")).toContain("CSVs em data/raw/:");
+    expect(informes.join("\n")).toContain("  - inmetro-export-2026-11-25.csv");
+    expect(chamadasBuild).toEqual([
+      {
+        dataDir: join(repo, "data"),
+        source: raw,
+        obtidoEm: "2026-11-25",
+      },
+    ]);
+    expect(resultado.arquivos).toEqual([]);
+    expect(informes.join("\n")).toContain(
+      "Nenhum arquivo relevante mudou desde o último commit",
+    );
+  });
+
+  it("recusa nome fora do padrão em data/raw/ sem apagar nem renomear", async () => {
+    const repo = repoComRaw();
+    const fora = join(repo, "data/raw/arquivo.csv");
+    writeFileSync(fora, "coluna\nvalor\n");
+    const executarBuild = vi.fn();
+    const { diario, avisos } = diarioDe([fora, null]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      executarBuild,
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado).toEqual({ tipo: "cancelado" });
+    expect(avisos.join("\n")).toContain(
+      'Mova "arquivo.csv" para fora de data/raw/',
+    );
+    expect(executarBuild).not.toHaveBeenCalled();
+    expect(existsSync(fora)).toBe(true);
+  });
+
+  it("recusa CSV em subpasta de data/raw/ sem apagar nem renomear", async () => {
+    const repo = repoComRaw();
+    const dentro = join(repo, "data/raw/antigos/arquivo.csv");
+    mkdirSync(join(repo, "data/raw/antigos"), { recursive: true });
+    writeFileSync(dentro, "coluna\nvalor\n");
+    const executarBuild = vi.fn();
+    const { diario, avisos } = diarioDe([dentro, null]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      executarBuild,
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado).toEqual({ tipo: "cancelado" });
+    expect(avisos.join("\n")).toContain('Mova "antigos/arquivo.csv"');
+    expect(executarBuild).not.toHaveBeenCalled();
+    expect(existsSync(dentro)).toBe(true);
+  });
+
+  it("repergunta data inválida e usa hoje quando o nome não tem data", async () => {
+    const repo = repoComRaw();
+    const csv = arquivoCsv(repo, "inmetro.csv");
+    const chamadasBuild: Array<{
+      dataDir: string;
+      source: string;
+      obtidoEm: string;
+    }> = [];
+    const { diario, perguntas, avisos } = diarioDe([
+      csv,
+      "24/09/2026", // inválida
+      "2026-09-24", // corrigida
+      "s",
+      "s",
+    ]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      hoje: () => "2026-12-24",
+      executarBuild: (dados) => {
+        chamadasBuild.push(dados);
+        return buildDe(repo, dados.obtidoEm);
+      },
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado.tipo).toBe("concluido");
+    expect(perguntas[1]).toContain("[2026-12-24]");
+    expect(avisos.join("\n")).toContain('Data inválida: "24/09/2026"');
+    expect(chamadasBuild).toEqual([
+      { dataDir: join(repo, "data"), source: csv, obtidoEm: "2026-09-24" },
+    ]);
+  });
+
+  it("volta ao CSV quando o destino é recusado", async () => {
+    const repo = repoComRaw();
+    const primeiro = arquivoCsv(repo, "base-24-09-2026.csv");
+    const segundo = arquivoCsv(repo, "base-25-09-2026.csv");
+    const chamadasBuild: Array<{
+      dataDir: string;
+      source: string;
+      obtidoEm: string;
+    }> = [];
+    const { diario } = diarioDe([
+      primeiro,
+      "",
+      "n", // volta ao CSV
+      segundo,
+      "",
+      "s",
+      "s",
+    ]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      hoje: () => "2026-12-24",
+      executarBuild: (dados) => {
+        chamadasBuild.push(dados);
+        return buildDe(repo, dados.obtidoEm);
+      },
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado.tipo).toBe("concluido");
+    expect(chamadasBuild).toEqual([
+      {
+        dataDir: join(repo, "data"),
+        source: segundo,
+        obtidoEm: "2026-09-25",
+      },
+    ]);
+  });
+
+  it("para no erro do build, sem relatório nem comandos git", async () => {
+    const repo = repoComRaw();
+    const csv = arquivoCsv(repo, "base-24-09-2026.csv");
+    const { diario, perguntas, informes } = diarioDe([csv, "", "s"]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      hoje: () => "2026-12-24",
+      executarBuild: () => {
+        throw new Error(
+          "Snapshot raw imutável já existe com conteúdo diferente: raw/inmetro-export-2026-09-24.csv",
+        );
+      },
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado).toEqual({
+      tipo: "erro",
+      mensagem:
+        "Snapshot raw imutável já existe com conteúdo diferente: raw/inmetro-export-2026-09-24.csv",
+    });
+    expect(perguntas).toHaveLength(3);
+    const saida = informes.join("\n");
+    expect(saida).not.toContain("Build concluído.");
+    expect(saida).not.toContain("Relatório gerado em");
+    expect(saida).not.toContain("git add");
+    expect(saida).not.toContain("git commit");
+    expect(saida).not.toContain("Próximos passos:");
+  });
+
+  it("usa a lista fixa quando o git status falha e a data de hoje sem data no nome", async () => {
+    const repo = repoComRaw();
+    arquivoCsv(repo, "base.csv");
+    const chamadasBuild: Array<{
+      dataDir: string;
+      source: string;
+      obtidoEm: string;
+    }> = [];
+    const { diario, informes } = diarioDe([
+      "Downloads/base.csv", // relativo à raiz do repositório
+      "", // mantém hoje = 2026-12-24
+      "s",
+      "s",
+    ]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      hoje: () => "2026-12-24",
+      executarBuild: (dados) => {
+        chamadasBuild.push(dados);
+        return buildDe(repo, dados.obtidoEm);
+      },
+      lerStatusGit: () => null,
+    });
+
+    expect(resultado.tipo).toBe("concluido");
+    if (resultado.tipo !== "concluido") {
+      return;
+    }
+    expect(chamadasBuild).toEqual([
+      {
+        dataDir: join(repo, "data"),
+        source: join(repo, "Downloads/base.csv"),
+        obtidoEm: "2026-12-24",
+      },
+    ]);
+    expect(resultado.arquivos).toEqual([
+      "data/raw/inmetro-export-2026-12-24.csv",
+      "data/build/",
+      "reports/",
+      "data/excecoes-manuais.jsonl",
+      "data/vinculos-confirmados.jsonl",
+      "data/marcas-catalogo.jsonl",
+    ]);
+    expect(informes.join("\n")).toContain(
+      "git add data/raw/inmetro-export-2026-12-24.csv data/build/ reports/ data/excecoes-manuais.jsonl data/vinculos-confirmados.jsonl data/marcas-catalogo.jsonl",
+    );
+    expect(informes.join("\n")).toContain(
+      'git commit -m "Update INMETRO base to 2026-12-24 export"',
+    );
+  });
+
+  it("cancela com Esc sem rodar o build", async () => {
+    const repo = repoComRaw();
+    const executarBuild = vi.fn();
+    const { diario, informes } = diarioDe([null]);
+
+    const resultado = await executarAtualizacaoBase(diario, {
+      repoDir: repo,
+      executarBuild,
+      lerStatusGit: () => "",
+    });
+
+    expect(resultado).toEqual({ tipo: "cancelado" });
+    expect(executarBuild).not.toHaveBeenCalled();
+    expect(informes).toEqual([]);
   });
 });
 

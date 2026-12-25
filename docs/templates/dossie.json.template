@@ -1,8 +1,9 @@
 // Dossiê de Análise — o insumo de trabalho do `pnpm selecao` → "Nova Análise".
-// Copie este arquivo para uma pasta de trabalho (de preferência fora do
-// repositório), renomeie para `dossie.json` e apague as linhas de comentário:
+// Copie este arquivo para a pasta de trabalho (`local/` ou uma pasta explícita),
+// renomeie para `dossie.json` e apague as linhas de comentário:
 // JSON não aceita `//`. O exemplo abaixo mostra todos os campos, inclusive os
-// opcionais. Guia completo no README ("Criar uma Análise a partir de um dossiê").
+// opcionais. Guia completo em `docs/agents/como-escrever-uma-analise.md` e no
+// README ("Criar uma Análise a partir de um dossiê").
 {
   // O Aparelho da base servida (`ap-<12 hex>`). Encontre com:
   //   pnpm aparelho:buscar "marca ou modelo"
@@ -12,8 +13,10 @@
   // Também vira o nome do MDX e da pasta das imagens. Precisa ser único.
   "slug": "marca-modelo-12000-analise",
 
-  // O H1 da Análise.
-  "titulo": "Marca Modelo 12.000 BTUs: vale a pena?",
+  // O H1 da Análise. Título com personalidade, ligado ao aparelho, sem a
+  // fórmula "vale a pena?". A terminação (2+ palavras finais normalizadas)
+  // não pode repetir a de outra Análise publicada.
+  "titulo": "Marca Modelo 12.000 BTUs: o split que seca o quarto sem barulho",
 
   // A meta description (e o resumo no analises.json).
   "descricao": "Análise do Marca Modelo 12.000 BTUs: consumo do INMETRO, IDRS, recursos e as ressalvas antes de comprar.",
@@ -22,7 +25,8 @@
   "data": "2026-12-09",
 
   // A imagem de abertura: um arquivo .webp da pasta do dossiê (ou de imagens/).
-  // O script a coloca no topo do artigo e o site a usa no cartão da home.
+  // O script a coloca no topo do artigo; o arquivo precisa aparecer em `imagens`
+  // com `secao` "Abertura".
   "imagem": "abertura.webp",
 
   // O texto alternativo da abertura. Precisa ser igual ao `alt` da entrada
@@ -31,26 +35,32 @@
 
   // Todas as imagens do dossiê, inclusive a abertura. Só os arquivos listados
   // aqui são copiados para o site; os demais ficam na pasta de trabalho.
+  // Cada item declara arquivo, secao, alt, legenda (opcional) e prompt.
   "imagens": [
     {
       "arquivo": "abertura.webp",
+      // A abertura usa sempre a seção reservada "Abertura".
+      "secao": "Abertura",
       "alt": "Unidade interna branca do split, vista de frente",
       // Legenda opcional: sem ela, a figura não tem <figcaption>.
       "legenda": "O modelo de 12.000 BTU/h visto de frente.",
-      // Ponto focal opcional da abertura, no formato "X% Y%" (0 a 100). Vale
-      // só na abertura; o site usa no cartão da home e no índice de Análises.
-      "foco": "50% 60%",
-      // Marca a abertura. Se aparecer, precisa apontar o mesmo arquivo de
-      // `imagem` (acima); sem a marca, `imagem` já define a abertura.
-      "abertura": true
+      "prompt": "Foto frontal da unidade interna branca do split, fundo claro."
     },
     {
       "arquivo": "fluxo-de-ar.webp",
+      // O texto exato do H2 onde o placeholder {{imagem:fluxo-de-ar.webp}}
+      // aparece no corpo.md.
+      "secao": "O que o split faz no quarto",
       "alt": "Saídas de ar do painel do split",
-      "legenda": "O ar sai por microfuros do painel."
-      // As demais imagens não têm `foco`: elas aparecem inteiras no artigo.
-      // Também podem ficar em `imagens/fluxo-de-ar.webp`; o nome no site é o
-      // nome do arquivo, então dois arquivos não podem ter o mesmo nome.
+      "legenda": "O ar sai por microfuros do painel.",
+      "prompt": "Close no painel do split com setas indicando o fluxo de ar."
+    },
+    {
+      "arquivo": "consumo.webp",
+      "secao": "Consumo e energia em números",
+      "alt": "Etiqueta do INMETRO do split com IDRS e consumo anual",
+      "prompt": "Etiqueta de eficiência energética do INMETRO ao lado do split, fundo neutro."
+      // Sem legenda: a figura aparece sem <figcaption>.
     }
   ]
 }

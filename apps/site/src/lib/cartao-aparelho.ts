@@ -19,15 +19,18 @@ import type { OfertaExibida } from "./ofertas.ts";
 export type FormatoDoCartao = "compacto" | "retangular" | "slot";
 
 /**
- * A Análise publicada que o cartão referencia: a URL de leitura e os dados da
- * foto de abertura. A imagem em si é resolvida no build por cada implementação
- * (`ImageMetadata` no Astro, URL otimizada no React); o contrato guarda só o
- * que os dois leem igual.
+ * A Análise publicada que o cartão referencia: a URL de leitura e o título. A
+ * imagem do cartão é a padrão decorativa (ticket 149), resolvida no build por
+ * cada implementação (`ImageMetadata` no Astro, URL otimizada no React).
+ * `imagemAlt` e `imagemFoco` ficam como compatibilidade do contrato antigo:
+ * continuam aceitos, mas as implementações não os leem.
  */
 export interface AnaliseDoCartao {
   url: string;
   titulo: string;
+  /** @deprecated Compatibilidade com o contrato antigo; o cartão não lê. */
   imagemAlt?: string;
+  /** @deprecated Compatibilidade com o contrato antigo; o cartão não lê. */
   imagemFoco?: string;
 }
 
@@ -53,9 +56,9 @@ export interface CartaoDeAparelho {
 }
 
 /**
- * A foto já resolvida no build para o cartão nas ilhas: `getImage` devolve o
- * `src`, o `srcSet` responsivo e as dimensões reais, então o cliente não baixa
- * nada além da própria imagem otimizada.
+ * A imagem padrão já resolvida no build para o cartão nas ilhas: `getImage`
+ * devolve o `src`, o `srcSet` responsivo e as dimensões reais, então o cliente
+ * não baixa nada além da própria imagem otimizada.
  */
 export interface ImagemDoCartao {
   src: string;
@@ -92,7 +95,7 @@ export function classesDoCartao(cartao: CartaoDeAparelho): string {
 
 /**
  * A área-alvo do logo da Marca no cartão (ticket 128): o cartão com foto usa
- * 1320 px² e o cartão sem foto, 900 px². O componente não escolhe tamanho à
+ * 1120 px² e o cartão sem foto, 760 px². O componente não escolhe tamanho à
  * mão: passa a área para `tamanhoOpticoDoLogo`.
  */
 export function areaOpticaDoLogo(cartao: CartaoDeAparelho): number {

@@ -1,0 +1,37 @@
+---
+import aparelhosJson from "@dados/aparelhos.json";
+import type { Aparelho } from "@especialista-do-ar/pipeline";
+import { ofertasDoAparelho } from "../conteudo/ofertas.ts";
+import { textoOuTravessao } from "../lib/analises.ts";
+import { FRASE_OFERTA_TOPO } from "../lib/ofertas.ts";
+import OfertaCta from "./OfertaCta.astro";
+
+/**
+ * A Oferta do meio da Análise (ticket 151), chamada pelo MDX com o `aparelhoId`
+ * do Aparelho. Resolve as Ofertas no build e usa a mesma frase do topo; sem
+ * Aparelho na base ou sem Oferta, não renderiza nada — o estado degradado da
+ * Análise continua sem CTA vazio.
+ */
+interface Props {
+  aparelhoId: string;
+}
+
+const { aparelhoId } = Astro.props;
+const aparelho = (aparelhosJson as Aparelho[]).find(
+  (item) => item.id === aparelhoId,
+);
+const ofertas = aparelho === undefined ? [] : ofertasDoAparelho(aparelho.id);
+const marca = aparelho === undefined ? "" : textoOuTravessao(aparelho.marca);
+const modelo = aparelho === undefined ? "" : textoOuTravessao(aparelho.modelo);
+---
+
+{
+  aparelho !== undefined && ofertas.length > 0 ? (
+    <OfertaCta
+      modelo={modelo}
+      marca={marca}
+      frase={FRASE_OFERTA_TOPO}
+      ofertas={ofertas}
+    />
+  ) : null
+}

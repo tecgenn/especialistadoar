@@ -48,10 +48,10 @@ const MARCAS: Readonly<Record<string, LogoDaMarca>> = {
 };
 
 /** A área-alvo do logo no cartão com foto (`compacto`). */
-export const AREA_OPTICA_COM_FOTO = 1320;
+export const AREA_OPTICA_COM_FOTO = 1120;
 
 /** A área-alvo do logo no cartão sem foto (`retangular` e `slot`). */
-export const AREA_OPTICA_SEM_FOTO = 900;
+export const AREA_OPTICA_SEM_FOTO = 760;
 
 export interface TamanhoOptico {
   largura: number;

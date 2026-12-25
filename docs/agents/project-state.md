@@ -12,10 +12,49 @@ files it touched, the checks it ran and the discussion live in the ticket and in
 
 ## Frontier
 
-Nenhum ticket `ready-for-agent` no tracker local em 2026-12-21. O último entregue foi
-**#147** (`done`) — Identidade Brisa Azul (variante B) e botões unificados (Unificado 3):
-extensão da Fase 16, com spec em `.scratch/especialista-do-ar/spec-fase16.md` e protótipo
-descartável em `.scratch/prototipo-cores/` fora do build.
+Em 2026-12-24, a **Fase 17** fechou no ticket **#157** (`done`), com a spec
+`.scratch/especialista-do-ar/spec-fase17.md` e os tickets **#148–#157** todos
+`done`. O último entregue foi **#157** (`done`) — QA final em navegador real nas
+seis larguras em `/analises/`, nas duas Análises, na home, no Assistente, nas
+fichas e no rodapé, fluxo `pnpm selecao` completo em `local/`, `/impeccable
+doctor` e `/impeccable critique` sem achado de prioridade alta, documentação
+sincronizada e `project-state` atualizado, sem artefato derivado alterado. Antes
+dele, **#156** (`done`) — o rodapé global passa à proveniência reformulada com
+símbolo da marca, frase PBE/INMETRO/Portaria 269/2021, linha de fontes com
+cadeado e link gov.br/inmetro, e o bloco "Informações da base de dados" com a
+versão derivada do manifest, com publicação de favicon.ico/favicon.svg e links
+no `<head>` global de todas as rotas; **#155** (`done`) — a ficha técnica passa à
+variante 3 em abas com H1 maior, fita de leituras em três colunas e âncoras
+antigas abrindo a aba certa; **#154** (`done`) — a ficha técnica troca a faixa
+Ofertas pela seção Aparelhos em destaque da capacidade exata e os campos com
+sufixo/UF da calculadora ganham 46 px; **#153** (`done`) — guia, templates de
+dossiê/corpo e seção de escrita do README com núcleo fixo + 3–6 seções
+variáveis, títulos fora da fórmula, `{{oferta}}` no meio e `foco` fora do fluxo
+novo; **#152** (`done`) — Nova Análise em `local/` com briefing, pausa,
+checklist de imagens e `{{oferta}}`; **#151** (`done`) — Cartão de Oferta 2
+(mineral com modelo em mono) e Oferta do meio no MDX; **#150** (`done`) —
+Análise individual na variante B com lateral, dados do aparelho e aviso
+discreto; **#149** (`done`) — imagem padrão nos cartões da home, hero,
+Assistente e Cartão de Aparelho; e **#148** (`done`) — página `/analises/` na
+variante D com imagem padrão.
+
+Depois do fechamento, o ticket extra **#158** (`done`, 2026-12-24) adicionou a
+opção **Atualizar base de aparelhos (.csv)** no `pnpm selecao` — wizard que
+registra o CSV pelo pipeline, roda o build, mostra o Relatório de revisão e
+imprime os comandos git sugeridos, sem abrir nova fase nem spec nova. Em
+seguida, o ticket **#159** (`done`, 2026-12-24) aplicou as três correções
+recomendadas pelo code review do #158: o pipeline reexporta
+`PADRAO_NOME_RAW`/`nomeArquivoRaw` (fim da duplicação no site), o wizard recusa
+CSV em **qualquer ponto** dentro de `data/raw/` fora do canônico direto, e o
+cancelamento com `Esc` explica o que o build já gravou (mensagem e README).
+
+Em 2026-12-24, o ticket **#160** (`done`) fechou a correção pós-Fase 17 em
+`/aparelhos/`: o corpo da página deixa a variante `ampla` (main sem teto, mais
+largo que o cabeçalho) e passa à largura de shell de 90 rem como as demais
+rotas, com a variante `ampla` removida de `Base.astro`, `global.css`, testes e
+documentação.
+
+Não há ticket `ready-for-agent` aberto no tracker local.
 
 The **Fase 16 (Ciano Profundo)** closed at **#145** on
 2026-12-19, with the Assistente extension **#146** on 2026-12-20 and the Brisa Azul
@@ -122,6 +161,19 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **146** (2026-12-20) — Assistente: etapas com status e seleção ciano: cada etapa de `/assistente/` ganha cabeçalho com número em tile de 32 px, nome do grupo em mono e status sempre visível (`Faltam N respostas`/`Falta 1 resposta`, `Completo` com check e `Opcional` no 03), com `padding-block: --esp-7` e `gap: --esp-5` entre etapas; cartões, segmentos e botões de forma selecionados usam `--brisa` com `--brisa-tinta` e hover `--azul-frio` + lavado ciano a 8%; textos, motor, URL, layout e cartões de Aparelhos preservados; protótipo fora do build; testes, DESIGN.md, CONTEXT.md e spec-fase16.md atualizados.
 
 - **147** (2026-12-21) — Identidade Brisa Azul e botões unificados (Unificado 3): todo o site passa ao acento azul-céu `#38BDF8` com tinta `#082F49` (logotipo `#7DD3FC` → `#38BDF8`, "do Ar", menu, cabeçalho, slider, checks e links do rodapé) e à família azul-gelo nos controles selecionados (`#E0F2FE`, borda 2 px `#0284C7`, hover `#F0F9FF`, ativo `#BAE6FD`); botões primários e secundários seguem o Unificado 3 em todas as rotas e cartões, o hero usa imagem só no desktop com gradiente CSS e cor sólida no mobile, o rodapé vira cor sólida `#082F49`, o lead do hero muda para "Encontre o ar-condicionado ideal, compare modelos e escolha o mais eficiente para seu ambiente." e no mobile título e lead diminuem para o simulador aparecer cedo; `DESIGN.md` e os testes do contrato são atualizados no mesmo commit.
+- **148** (2026-12-22) — Página `/analises/` na variante D com imagem padrão: `/analises/` passa à largura de shell com teto de 74 rem e grade de duas colunas (uma abaixo de 760 px), cartões D minerais com imagem padrão `.webp` decorativa 4:3 de 128 px (104 px no celular), marca/capacidade e modelo em mono ao lado do título, resumo na largura toda (até 3 linhas no desktop, sem corte no celular), ações de 44 px (`Ler análise →` primário e `Ficha técnica` secundário), sem ordinal nem legenda de prancha, preservando o estado degradado "Fora da tabela atual"; `imagemDaAnalise` continua na abertura e no `og:image`, e `DESIGN.md` e os testes do índice foram atualizados no mesmo commit.
+- **149** (2026-12-22) — Imagem padrão nos cartões da home, hero, Assistente e Cartão de Aparelho: todos os cartões fora de `/analises/` passam à imagem padrão decorativa (`alt=""`, `aria-hidden="true"`), sem `object-position` nem `imagemAlt`/`imagemFoco` da Análise, preservando o quadro de 84 px, o `<picture>` desktop-only do hero e a abertura/`og:image` das Análises; `DESIGN.md` e os testes foram atualizados no mesmo commit.
+- **150** (2026-12-22) — Análise individual na variante B com índice, dados do aparelho e aviso discreto: a página passa à largura de shell com artigo de teto de 74 rem, cabeçalho na largura toda e, no desktop, duas colunas (leitura de 68 ch e lateral sticky de 15 rem com "Neste artigo" a partir dos H2 reais e "Dados do aparelho" da base publicada, oculta abaixo de 900 px), com o aviso de transparência discreto em 0.78 rem `--mudo` sem caixa; a marca do cartão D do índice sobe para 0.8 rem; `DESIGN.md` e os testes foram atualizados no mesmo commit.
+- **151** (2026-12-22) — Cartão de Oferta 2 e Oferta do meio: o cartão comercial da Análise passa à variante mineral de três linhas (modelo em mono 600 com a marca em interface, frase por posição e barra em giz com o selo oficial da loja e o botão `Ver oferta →` em links próprios para a mesma URL), cada Oferta do Aparelho ganha seu par de selo e botão e as duas Análises publicadas passam a ter três cartões (topo, meio pelo componente `OfertaMeio` no MDX e fim), preservando os estados degradados; `DESIGN.md` e os testes foram atualizados no mesmo commit.
+- **152** (2026-12-22) — Nova Análise em `local/` com briefing, pausa, checklist e `{{oferta}}`: `pnpm selecao` → Nova Análise roda em fluxo linear na pasta `local/` (gitignored, exceto `local/.gitkeep`) ou em caminho explícito; grava `briefing.md` com links e data, pausa com Enter para o agente gerar `dossie.json`+`corpo.md`, valida contrato (`imagens` com `arquivo`/`secao`/`alt`/`legenda?`/`prompt`, sem `foco`; abertura obrigatória), checklist de imagens uma por vez (`p` pula só figura do corpo), valida `{{oferta}}` entre primeira e última seção (insere no ponto médio com aviso), bloqueia título com terminação repetida de Análise publicada, grava MDX+imagens+Oferta após confirmação e pergunta limpeza de `local/` (padrão não, `.gitkeep` fica); `--url`/`--loja`/`--sim` continuam no caminho explícito; reconhece links afiliado ML/Amazon; README atualizado com o fluxo completo.
+- **153** (2026-12-23) — Guia, templates e estrutura editorial variada: o guia normativo, os templates de dossiê/corpo e a seção de escrita do README passam a ensinar o núcleo fixo (resposta direta no lead, dados oficiais do INMETRO, veredito e fontes) mais 3–6 seções variáveis conforme o aparelho, sem repetir a sequência de H2 de outra Análise; saem a fórmula "vale a pena?" e a referência a `foco` do caminho novo; entram exemplos de títulos com personalidade e a regra de terminação repetida (2+ palavras), o marcador `{{oferta}}` no meio do corpo e imagens com `arquivo`/`secao`/`alt`/`legenda?`/`prompt`; um teste no seam de `construirPacote` valida os exemplos dos templates contra o contrato.
+- **154** (2026-12-23) — Ficha Técnica: seção Aparelhos em destaque e campo de 46 px: `#ofertas` deixa de ser a faixa Ofertas e passa a mostrar até quatro cartões da capacidade exata do Aparelho, com a mesma seleção, ordem e Cartão de Aparelho compacto da home, sem destacar o próprio Aparelho e sem renderizar a seção quando não há destaque ou quando as Variantes divergem; a Oferta própria vive no cartão e a seção não é impressa; os campos com sufixo e o select de Estado da calculadora da ficha passam a 46 px por override no escopo `.aparelho`, mantendo 40 px na primitiva e no Assistente e 46 px na Comparação.
+- **155** (2026-12-23) — Ficha Técnica: variante 3 em abas com resumo fixo: a ficha ganha H1 maior e a fita de leituras em três colunas entre hairlines, agrupa as seções nas abas Resumo, Consumo e custo, Condições e registros e (com Análise publicada) Leia a análise, com navegação acessível por teclado, âncoras antigas abrindo a aba certa sem criar histórico extra e todos os painéis visíveis sem JavaScript e na impressão, mantendo a calculadora hidratada e os Aparelhos em destaque abaixo das abas.
+- **156** (2026-12-23) — Rodapé: proveniência reformulada, marca, favicon e informações da base: o rodapé global passa à proposta aprovada no protótipo — símbolo da marca com ids únicos, "Especialista do Ar" em Manrope 700 com "do Ar" em `--brisa`, frase PBE/INMETRO/Portaria 269/2021, linha de fontes com cadeado de traço e link gov.br/inmetro, e o bloco "Informações da base de dados" com a versão derivada do manifest; publicação de favicon.ico/favicon.svg e links no `<head>` global de todas as rotas, incluindo o 404.
+- **157** (2026-12-24) — Fechamento da Fase 17: QA em navegador real nas seis larguras (320/390/768/1024/1440/1920 px) em oito rotas (zero overflow horizontal, favicon linkado), conferência das variantes D/B, dos três cartões de Oferta, imagem padrão, ficha em abas com seção "Aparelhos em destaque" e campos de 46 px, rodapé novo; fluxo `pnpm selecao` → Nova Análise executado de ponta a ponta em `local/` (briefing, pausa, título bloqueado e corrigido, `p` na checklist, aviso de `{{oferta}}`, gravação e limpeza com `.gitkeep`); `/impeccable doctor` sem achado `auto` e `/impeccable critique` sem P0/P1; documentação sincronizada e artefatos sem mudança.
+- **158** (2026-12-24) — Atalho de atualização da base no `pnpm selecao`: a opção 8 **Atualizar base de aparelhos (.csv)** guia a exportação nova do INMETRO — CSV fora de `data/raw/` (ou `inmetro-export-YYYY-MM-DD.csv` dentro dela; outro nome é recusado sem apagar/renomear), data de obtenção sugerida do nome (`YYYY-MM-DD` ou `DD-MM-YYYY`, senão hoje), destino confirmado, `runBuild` com `source`/`obtidoEm` (o pipeline grava o snapshot canônico), resumo do Relatório de revisão com confirmação `s` obrigatória, lembrete opcional de Exceções/Vínculos com o sha256 completo e comandos `git add`/`git commit` em inglês a partir do `git status --porcelain` (só leitura; nunca executados), mais o lembrete de PR/merge; regras puras em `src/lib/atualizacao-base.ts`, wizard com costura `executarAtualizacaoBase` em `scripts/selecao.ts`, testes puros e de wizard, README, `ci-cd-setup.md` §1.4 e `architecture.md` sincronizados.
+- **159** (2026-12-24) — Correções do code review do ticket 158: o index do pipeline reexporta `PADRAO_NOME_RAW` e `nomeArquivoRaw` e a lib do site perde as cópias (o padrão canônico volta a ter uma fonte de verdade, e o wizard usa `nomeArquivoRaw` do pacote); `nomeInvalidoEmRaw` recusa qualquer CSV dentro de `data/raw/` — inclusive em subpastas — que não seja o canônico direto, devolvendo o caminho relativo na mensagem; a mensagem de cancelamento com `Esc` e o passo 4 do README explicam que nada foi commitado e que `data/raw/`, `data/build/` e `reports/` já podem ter sido gravados (`git restore`/`git clean` para desfazer); testes puros e de wizard atualizados, artefatos derivados sem mudança.
+- **160** (2026-12-24) — Aparelhos: corpo da página na largura do shell: a página `/aparelhos/` sai da variante `ampla` (main sem teto) e passa à largura de shell de 90 rem com cabeçalho e rodapé alinhados, com a variante removida do código, dos testes e da documentação.
 
 ## Out of ticket
 
@@ -129,6 +181,9 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 
 ### Passos de alinhamento
 
+- **2026-12-25** — CI do `windows-latest` no teste de `resolverCaminhoCsv` (tickets 158/159): o teste usava caminhos POSIX (`/repo`, `/tmp/base.csv`, `/home/eu`) com o `node:path` da plataforma, e no Windows `resolve("/repo", ...)` injeta a letra da unidade (`D:\repo\...`) enquanto `join("/repo", ...)` não; o teste passa a montar caminhos absolutos reais com `resolve`, `resolverCaminhoCsv` volta a devolver `resolve(emRaw)` no nome solto de `data/raw/` e permanece só a normalização para `/` em `nomeInvalidoEmRaw`; Linux e Windows passam no mesmo contrato. Edição sem ticket, a pedido do mantenedor.
+- **2026-12-24** — Wizard de atualização da base: prompt do CSV explícito sobre as formas aceitas — "Caminho do CSV da nova exportação do INMETRO (absoluto, ~/… ou relativo à raiz do repositório; deixe em branco para listar data/raw/)" — com a asserção do teste e o passo 1 do README sincronizados. Edição de texto sem ticket, a pedido do mantenedor.
+- **2026-12-22** — Revisão de documentação do ticket 149: `docs/agents/architecture.md` e `CONTEXT.md` sincronizados com a imagem padrão decorativa dos cartões, os campos legados `imagemAlt`/`imagemFoco` não lidos e a abertura/`og:image` das Análises preservados em `imagemDaAnalise`.
 - **2026-12-16** — Comparação sem matriz: a tabela `.comparar-matriz` sai de `/comparar/` (CSS, dica de rolagem e testes removidos); os três atributos que só ela trazia — Função, Tensão e Consumo anual — passam para o bloco `.comparar-cartao-dados` de cada cartão `slot`, entre a placa 2×2 (inalterada em todos os formatos) e as ações; a frase de diferença e os avisos continuam abaixo dos cartões; `DESIGN.md`, `CONTEXT.md` e `architecture.md` atualizados.
 - **2026-12-09** (`9e3a010`, `7924ec8`) — Excluir Análise no `pnpm selecao` (remove MDX, pasta de imagens, Ofertas e posições; exige o slug digitado), imagem do rodapé em `loading="lazy"` e a referência `Ticket: 113` errada do commit do rodapé corrigida.
 - **2026-12-08** (`c085fc9`) — Cartão do hero estica até a linha do console (delta 0 em 1024–1920 px), prova de confiança na última linha e foto como única peça elástica; as tentativas descartadas foram refeitas do zero sobre `49ffa1f`.

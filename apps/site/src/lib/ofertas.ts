@@ -13,6 +13,15 @@ import { nomeDaLojaParaLeitura, preposicaoDaLoja } from "./lojas.ts";
 export const ROTULO_OFERTA_PADRAO = "Ver oferta";
 
 /**
+ * As frases do cartão de Oferta da Análise (ticket 151): topo e meio usam a
+ * mesma frase; o cartão do fim mantém a orientação antes de comprar.
+ */
+export const FRASE_OFERTA_TOPO =
+  "Onde encontrar este modelo — a compra acontece na loja.";
+export const FRASE_OFERTA_FIM =
+  "Confira a tensão e a instalação antes de comprar na loja.";
+
+/**
  * O marcador discreto de divulgação que acompanha todo link de Oferta (ticket
  * 58). Fica numa constante para a ficha, a Análise e a Comparação falarem a
  * mesma língua.
@@ -75,6 +84,18 @@ export function ofertaExibida(
 export function nomeAcessivelDoBadgeDaLoja(loja: string): string {
   const nome = nomeDaLojaParaLeitura(loja);
   return `${ROTULO_OFERTA_PADRAO} ${preposicaoDaLoja(loja)} ${nome} — ${MARCADOR_OFERTA}`;
+}
+
+/**
+ * O nome acessível do botão de Oferta: o rótulo visível, a loja legível e o
+ * marcador de afiliado. O rótulo padrão é o canônico; os cartões fora da
+ * Análise passam o rótulo já resolvido da Oferta (ADR-0023).
+ */
+export function nomeAcessivelDoBotaoDaLoja(
+  loja: string,
+  rotulo: string = ROTULO_OFERTA_PADRAO,
+): string {
+  return `${rotulo} — ${nomeDaLojaParaLeitura(loja)} — ${MARCADOR_OFERTA}`;
 }
 
 function campoEmBranco(valor: unknown): boolean {

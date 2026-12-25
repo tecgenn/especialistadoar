@@ -15,23 +15,13 @@ footer {
   width: 100%;
 }
 
-/* A coluna do shell é a medida de header, footer e main. A página ampla
-   (catálogo) dispensa o teto; as três bordas continuam alinhadas. */
+/* A coluna do shell é a medida de header, footer e main — também no
+   catálogo, cuja página usa a largura padrão (ticket 160). */
 .shell {
   width: 100%;
   max-width: var(--largura-shell);
   margin-inline: auto;
   padding-inline: var(--calha);
-}
-
-body[data-largura="ampla"] .shell {
-  max-width: none;
-}
-
-/* A página ampla (catálogo) dispensa o teto só no conteúdo: o cabeçalho
-   mantém a largura do shell em todas as rotas. */
-body[data-largura="ampla"] .site-header .site-header-inner {
-  max-width: var(--largura-shell);
 }
 
 main {
@@ -401,9 +391,10 @@ main.principal-capa {
   overflow: clip;
 }
 
-/* Rodapé (tickets 67, 95 e 100): proveniência, navegação institucional e um
-   bloco único de transparência com o leitor. Três colunas no desktop;
-   empilhado no celular, com a proveniência primeiro. */
+/* Rodapé (tickets 67, 95, 100 e 156): proveniência com a marca, navegação
+   institucional e um bloco único de transparência com o leitor. Três colunas
+   no desktop, com a proveniência mais larga; empilhado no celular, com a
+   proveniência primeiro. */
 .site-footer a {
   color: var(--giz);
   text-decoration-color: var(--linha-escura);
@@ -413,6 +404,11 @@ main.principal-capa {
 .site-footer a:hover {
   color: var(--brisa);
   text-decoration-color: var(--brisa);
+}
+
+.site-footer a:focus-visible {
+  outline: 2px solid var(--foco-sobre-escuro);
+  outline-offset: 2px;
 }
 
 .site-footer-grid {
@@ -425,7 +421,7 @@ main.principal-capa {
 
 @media (min-width: 64rem) {
   .site-footer-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr) minmax(0, 1.05fr);
     gap: var(--esp-8);
     padding-block: var(--esp-9);
   }
@@ -457,14 +453,96 @@ main.principal-capa {
   line-height: var(--entrelinha-pequena);
 }
 
-/* A Versão da tabela é a única linha de dado do rodapé: mono pequeno, sem
-   competir com a proveniência. */
-.rodape-bloco p.rodape-versao {
+/* A marca no rodapé (ticket 156) é a mesma do cabeçalho: símbolo à esquerda e
+   nome em Manrope 700, com "do Ar" em azul-céu. O seletor vence a regra de
+   parágrafo secundário do bloco. */
+.rodape-bloco p.rodape-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 var(--esp-2);
+  color: var(--giz);
+  font-family: var(--fonte-marca);
+  font-size: 1.25rem;
+  font-weight: var(--peso-forte);
+  letter-spacing: var(--tracking-apertado);
+  line-height: 1.1;
+}
+
+.rodape-marca-simbolo {
+  display: inline-flex;
+  flex: none;
+}
+
+.rodape-marca-svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+
+.rodape-marca-do-ar {
+  color: var(--brisa);
+  font: inherit;
+}
+
+.rodape-proveniencia-texto {
+  max-width: 58ch;
+}
+
+.rodape-bloco p.rodape-fontes {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-3);
+  max-width: 62ch;
+  margin: 0;
+  color: var(--mudo-escuro);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
+}
+
+.rodape-fontes .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-block-start: 2px;
+  color: var(--brisa);
+}
+
+/* A linha da versão vive no bloco de informações da base, sem competir com o
+   texto principal. Opacidade 0.6 sobre texto giz: 5,94:1 sobre o azul profundo
+   (AA). */
+.rodape-base-dados {
+  display: grid;
+  gap: 6px;
+  margin-block-start: var(--esp-2);
+  padding-block-start: var(--esp-4);
+  border-top: 1px solid var(--linha-escura);
+  opacity: 0.6;
+}
+
+.rodape-base-dados p,
+.rodape-bloco .rodape-base-dados p.rodape-rotulo {
+  margin: 0;
+  color: var(--giz);
+}
+
+.rodape-bloco .rodape-base-dados .rodape-rotulo {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--tracking-rotulo);
+  line-height: var(--entrelinha-rotulo);
+  text-transform: uppercase;
+}
+
+.rodape-bloco .rodape-base-dados .rodape-versao {
   color: var(--giz);
   font-family: var(--fonte-mono);
   font-size: var(--texto-rotulo);
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--tracking-unidade);
+  line-height: 1.5;
 }
 
 .rodape-institucional ul {
@@ -494,8 +572,8 @@ main.principal-capa {
 
 /* Layout da consulta (tickets 50 e 67): sem barra lateral — busca, Pesquisa
    avançada, vitrine de Análises, ordenação e tabela numa coluna única. A
-   coluna acompanha a página ampla, alinhada às bordas do cabeçalho e do
-   rodapé. */
+   coluna usa a largura do shell, alinhada às bordas do cabeçalho e do
+   rodapé (ticket 160). */
 .pagina-aparelhos {
   width: 100%;
 }
@@ -1363,6 +1441,14 @@ main.principal-capa {
   font-size: var(--texto-pequeno);
 }
 
+/* Na ficha, os campos com sufixo decorativo (h, dias) e o select de Estado
+   (UF) usam 46 px de padding-inline-end (ticket 154); a regra primitiva segue
+   com 40 px, a Comparação mantém o override dela e o Assistente fica em 40 px. */
+.aparelho .campo-entrada:has(+ .campo-sufixo),
+.aparelho .campo-select {
+  padding-inline-end: 46px;
+}
+
 @media (max-width: 40rem) {
   .calculadora {
     grid-template-columns: 1fr;
@@ -1673,21 +1759,35 @@ main.principal-capa {
   overflow-wrap: anywhere;
 }
 
-/* Índice de Análises (ticket 82, refeito): mesa de pranchas na coluna de
-   leitura. Todas as Análises são cartões iguais — nada de manchete, nada de
-   data —, cada um com a imagem real 16:10 à esquerda, a legenda de prancha em
-   mono (`01` · Marca · capacidade) e, à direita, título, resumo e ações. Uma
-   coluna de pranchas largas diferencia esta rota da grade de três colunas da
-   home. O bloco fica antes das regras da tabela para não introduzir avisos de
-   especificidade decrescente no seletor de links. */
+/* Índice de Análises (ticket 148): variante D aprovada no protótipo da Fase 17.
+   A rota usa a largura de shell com teto de 74 rem no conteúdo; as Análises são
+   cartões iguais em grade de duas colunas no desktop (16 px de vão), uma abaixo
+   de 760 px. Cada cartão D é mineral, com a imagem padrão decorativa em bloco
+   4:3 de 128 px à esquerda, marca + capacidade, modelo e título ao lado, resumo
+   na largura toda e ações em grade de dois botões. O bloco fica antes das regras
+   da tabela para não introduzir avisos de especificidade decrescente no seletor
+   de links. */
 .indice-analises {
-  margin-top: var(--esp-6);
+  width: 100%;
+  max-width: 74rem;
+  margin-inline: auto;
+}
+
+.indice-analises .intro {
+  max-width: 62ch;
+  margin: var(--esp-4) 0 0;
+  color: var(--mudo);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-ui);
+  line-height: var(--entrelinha-ui);
 }
 
 .indice-analises-lista {
   display: grid;
-  gap: var(--esp-4);
-  margin: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--esp-5);
+  margin: var(--esp-6) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -1696,52 +1796,62 @@ main.principal-capa {
   margin: 0;
 }
 
-.indice-prancha {
+.indice-cartao {
   display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
-  overflow: hidden;
+  grid-template-columns: 128px minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr;
+  grid-template-areas:
+    "midia id"
+    "midia titulo"
+    "resumo resumo"
+    "acoes acoes";
+  column-gap: var(--esp-5);
+  row-gap: var(--esp-3);
+  height: 100%;
+  padding: var(--esp-5) 18px 18px;
   border: 1px solid var(--linha);
-  border-radius: var(--raio-sm);
-  background: var(--giz);
+  border-radius: var(--raio-lg);
+  background: var(--mineral);
   transition: border-color var(--mov-hover) var(--curva);
 }
 
-/* Sem imagem, a prancha fica só com texto: a moldura e o ordinal permanecem,
-   nenhum bloco finge ser fotografia. */
-.indice-prancha--sem-imagem {
-  grid-template-columns: minmax(0, 1fr);
+.indice-cartao:hover {
+  border-color: var(--azul-frio);
 }
 
-.indice-prancha-visual {
-  border-right: 1px solid var(--linha);
-  background: var(--mineral);
+.indice-cartao:focus-within {
+  border-color: var(--foco);
 }
 
-/* A foto preenche a coluna no desktop (com corte central) e mantém 16:10 no
-   celular, onde a altura da prancha é a da própria imagem. */
-.indice-prancha-imagem {
+/* A imagem padrão é decorativa e vive num bloco 4:3: 128 px no desktop (96 px
+   de altura) e 104 px no celular (78 px). Nenhuma foto de abertura entra aqui. */
+.indice-cartao-midia {
   display: block;
-  height: 100%;
+  grid-area: midia;
+  align-self: start;
+  width: 100%;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
+  border-radius: var(--raio-md);
+  background: var(--papel);
 }
 
-.indice-prancha-imagem img {
+.indice-cartao-midia img {
   display: block;
   width: 100%;
   height: 100%;
-  aspect-ratio: 16 / 10;
   object-fit: cover;
-  object-position: center;
 }
 
-.indice-prancha-texto {
+.indice-cartao-id {
   display: flex;
+  grid-area: id;
+  min-width: 0;
   flex-direction: column;
-  gap: var(--esp-2);
-  padding: var(--esp-5) var(--esp-6);
+  gap: var(--esp-1);
 }
 
-.indice-prancha-legenda {
+.indice-cartao-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -1749,98 +1859,120 @@ main.principal-capa {
   margin: 0;
   color: var(--mudo);
   font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
+  font-size: 0.6875rem;
   font-variant-numeric: tabular-nums;
-  letter-spacing: var(--tracking-unidade);
-  line-height: var(--entrelinha-rotulo);
+  letter-spacing: 0.06em;
+  line-height: 1.2;
 }
 
-.indice-prancha-numero {
+.indice-cartao-marca {
   color: var(--tinta);
-  letter-spacing: var(--tracking-rotulo);
-}
-
-.indice-prancha-marca {
-  letter-spacing: 0.04em;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.25;
   text-transform: uppercase;
 }
 
-.indice-prancha-titulo {
+.indice-cartao-capacidade {
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+.indice-cartao-modelo {
   margin: 0;
-  font-size: var(--texto-bloco);
-  font-weight: var(--peso-medio);
+  overflow-wrap: anywhere;
+  color: var(--grafite);
+  font-family: var(--fonte-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+}
+
+.indice-cartao-titulo {
+  grid-area: titulo;
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: var(--peso-semi);
   letter-spacing: var(--tracking-apertado);
-  line-height: var(--entrelinha-apertada);
+  line-height: 1.16;
+  text-wrap: balance;
 }
 
-.indice-prancha-titulo a {
-  color: inherit;
+.indice-cartao-titulo a {
+  color: var(--tinta);
   text-decoration: none;
-  text-underline-offset: 0.15em;
+  text-underline-offset: 0.18em;
 }
 
-.indice-prancha-resumo {
+.indice-cartao:hover .indice-cartao-titulo a,
+.indice-cartao:focus-within .indice-cartao-titulo a {
+  text-decoration: underline;
+  text-decoration-color: var(--foco);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.indice-cartao-resumo {
+  display: -webkit-box;
+  grid-area: resumo;
+  overflow: hidden;
   margin: 0;
-  color: var(--texto-suave);
+  color: var(--grafite);
+  font-family: var(--fonte-interface);
+  font-size: 0.86rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
-.indice-prancha-acoes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--esp-2) var(--esp-5);
-  margin: auto 0 0;
-  padding-top: var(--esp-3);
+.indice-cartao-acoes {
+  display: grid;
+  grid-area: acoes;
+  grid-template-columns: 1fr 1fr;
+  align-self: end;
+  gap: var(--esp-3);
+  margin: 0;
+  padding-top: var(--esp-4);
   border-top: 1px solid var(--linha);
 }
 
-.indice-prancha-acoes a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--esp-2);
+.indice-cartao-acoes--unica {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.indice-cartao-acoes .botao {
+  width: 100%;
+  min-width: 0;
   min-height: 44px;
-  font-size: var(--texto-pequeno);
-  text-decoration: none;
-  text-underline-offset: 0.2em;
+  padding-inline: 10px;
+  font-size: 0.82rem;
 }
 
-.indice-prancha-ler {
-  color: var(--tinta);
-  font-weight: var(--peso-medio);
-}
-
-.indice-prancha-ficha {
-  color: var(--azul-frio-texto);
-}
-
-.indice-prancha:hover {
-  border-color: var(--tinta);
-}
-
-.indice-prancha:hover .indice-prancha-titulo a,
-.indice-prancha-titulo a:focus-visible,
-.indice-prancha-acoes a:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--foco);
-}
-
-.indice-prancha-acoes a:focus-visible {
-  outline: 2px solid var(--foco);
-  outline-offset: 2px;
-}
-
-@media (max-width: 40rem) {
-  .indice-prancha {
+@media (max-width: 760px) {
+  .indice-analises-lista {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .indice-prancha-visual {
-    border-right: 0;
-    border-bottom: 1px solid var(--linha);
+  .indice-cartao {
+    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-areas:
+      "midia id"
+      "titulo titulo"
+      "resumo resumo"
+      "acoes acoes";
+    column-gap: var(--esp-4);
+    padding: var(--esp-5);
   }
 
-  .indice-prancha-texto {
-    padding: var(--esp-4) var(--esp-5);
+  .indice-cartao-titulo {
+    font-size: 1.2rem;
+  }
+
+  .indice-cartao-resumo {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
   }
 }
 
@@ -2213,13 +2345,19 @@ main.principal-capa {
    cartões decorativos. As leituras do topo continuam o primitivo `.leitura`.
    ========================================================================== */
 
-.aparelho > section {
-  margin-block-start: var(--esp-8);
+.aparelho > section,
+.ficha-painel > section {
+  margin-block-start: var(--esp-7);
   padding-block-start: var(--esp-5);
   border-top: 1px solid var(--linha);
 }
 
-.aparelho > section > h2 {
+.aparelho > section {
+  margin-block-start: var(--esp-8);
+}
+
+.aparelho > section > h2,
+.ficha-painel > section > h2 {
   margin-block-end: var(--esp-5);
 }
 
@@ -2340,12 +2478,38 @@ main.principal-capa {
   font-weight: var(--peso-medio);
 }
 
-/* Topo da ficha (ticket 62): as âncoras do índice não podem esconder o título
-   atrás do topo da tela, e a seção alcançada mostra o foco pelo contorno. */
-.aparelho [id] {
-  scroll-margin-top: 1.5rem;
+/* Aparelhos em destaque na ficha (ticket 154): a mesma vitrine da home para a
+   capacidade exata do Aparelho, com a capacidade como rótulo estático em mono
+   e a saída para a tabela filtrada. O id da seção segue "ofertas". */
+.ficha-destaques-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--esp-3) var(--esp-5);
+  margin-block-end: var(--esp-5);
 }
 
+.ficha-destaques-cabeca h2 {
+  margin: 0 0 var(--esp-2);
+}
+
+.ficha-destaques-lead {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--mudo);
+  font-family: var(--fonte-interface);
+  font-size: var(--texto-pequeno);
+  line-height: var(--entrelinha-pequena);
+}
+
+.ficha-destaques .home-destaques-ver-todos {
+  margin-block-start: var(--esp-5);
+}
+
+/* Topo da ficha (ticket 62): a seção alcançada por âncora mostra o foco pelo
+   contorno; o deslocamento sob o cabeçalho sticky vem de `:where([id])` na
+   base, já que o índice lateral saiu no ticket 155. */
 .aparelho section[id]:target,
 .aparelho section[id]:focus {
   outline: 2px solid var(--foco);
@@ -2377,8 +2541,12 @@ main.principal-capa {
 }
 
 /* O Modelo vem da tabela como um código único: "S3NQ09AA31F+S3UQ09AA31F"
-   não tem espaço para quebrar e esticaria a página no celular. */
+   não tem espaço para quebrar e esticaria a página no celular. O H1 da
+   variante 3 (ticket 155) é maior que o do restante do site. */
 .ficha-identidade h1 {
+  font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+  letter-spacing: -0.025em;
+  line-height: 1;
   overflow-wrap: anywhere;
 }
 
@@ -2434,6 +2602,14 @@ main.principal-capa {
   gap: var(--esp-3);
 }
 
+/* Fita de leituras (ticket 155): três colunas de largura total entre
+   hairlines, logo abaixo do topo, antes das abas. */
+.ficha-fita {
+  margin-block: var(--esp-6);
+  padding-block: var(--esp-5);
+  border-block: 1px solid var(--linha);
+}
+
 .ficha-leituras {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2441,6 +2617,10 @@ main.principal-capa {
   margin-block: var(--esp-7);
   padding: 0;
   list-style: none;
+}
+
+.ficha-fita .ficha-leituras {
+  margin: 0;
 }
 
 .ficha-leituras > * {
@@ -2452,98 +2632,94 @@ main.principal-capa {
   flex: 1;
 }
 
-/* Índice: no celular é uma lista quebrada, sem sticky — não cobre o conteúdo
-   que o visitante está lendo. A seção atual ganha a barra ciano de 2 px. */
-.ficha-indice {
+/* Abas da ficha (ticket 155): a lista nasce oculta no HTML; o script a
+   revela e esconde os painéis inativos. Sem JavaScript tudo fica visível. */
+.ficha-abas {
+  margin-block-start: var(--esp-6);
+}
+
+.ficha-aba-lista {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--esp-1) var(--esp-5);
-  margin-block: 0 var(--esp-7);
-  padding-block: var(--esp-2);
-  border-block: 1px solid var(--linha);
+  gap: var(--esp-1);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-block-end: 1px solid var(--linha);
+  scrollbar-width: thin;
 }
 
-.ficha-indice-rotulo {
-  margin: 0;
-  color: var(--mudo);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-rotulo);
-  font-weight: var(--peso-medio);
-  letter-spacing: var(--tracking-rotulo);
-  text-transform: uppercase;
-}
-
-.ficha-indice ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--esp-1) var(--esp-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ficha-indice ul > * {
-  margin: 0;
-}
-
-:where(.ficha-indice) a {
-  display: inline-flex;
-  align-items: center;
+.ficha-aba {
+  flex: none;
   min-height: 44px;
-  padding-inline: var(--esp-4);
-  border-inline-start: 2px solid transparent;
+  padding: 0 var(--esp-5);
+  border: 0;
+  border-block-end: 2px solid transparent;
+  background: transparent;
   color: var(--grafite);
   font-family: var(--fonte-interface);
-  font-size: var(--texto-pequeno);
-  text-decoration: none;
-}
-
-:where(.ficha-indice) a:hover {
-  color: var(--tinta);
-}
-
-:where(.ficha-indice) a[aria-current] {
-  border-inline-start-color: var(--foco);
-  color: var(--tinta);
+  font-size: var(--texto-ui);
   font-weight: var(--peso-medio);
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    color var(--mov-hover) var(--curva),
+    border-color var(--mov-hover) var(--curva);
 }
 
-/* Desktop: faixa horizontal sticky abaixo do topo, com a barra ciano sob a
-   seção atual. O deslocamento das âncoras desconta a faixa para o título não
-   parar atrás dela. */
-@media (width >= 56.25rem) {
-  .aparelho [id] {
-    scroll-margin-top: calc(
-      var(--altura-cabecalho-total) +
-      var(--esp-8) +
-      var(--esp-1)
-    );
+.ficha-aba:hover {
+  color: var(--tinta);
+}
+
+.ficha-aba[aria-selected="true"] {
+  border-block-end-color: var(--brisa);
+  color: var(--tinta);
+  font-weight: var(--peso-semi);
+}
+
+/* A lista rola na horizontal no celular: o contorno fica dentro da aba para
+   não ser cortado pelo scrollport do tablist. */
+.ficha-aba:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: -2px;
+}
+
+.ficha-paineis {
+  margin-block-start: var(--esp-6);
+}
+
+@media screen {
+  .ficha-aba-lista[hidden] {
+    display: none;
   }
 
-  .ficha-indice {
-    position: sticky;
-    top: var(--altura-cabecalho-total);
-    z-index: var(--z-conteudo);
-    flex-wrap: nowrap;
-    padding-block: 0;
-    background: var(--papel);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
+  .ficha-painel[hidden] {
+    display: none;
   }
 
-  .ficha-indice ul {
-    flex-wrap: nowrap;
+  [data-abas="js"] .ficha-painel:not([hidden]) > section:first-child {
+    margin-block-start: 0;
+    padding-block-start: 0;
+    border-top: 0;
   }
 
-  :where(.ficha-indice) a {
-    border-inline-start: 0;
-    border-block-end: 2px solid transparent;
-    white-space: nowrap;
+  /* Troca de aba imediata com um fade de 120 ms; estado final já está no HTML. */
+  [data-abas="js"] .ficha-painel:not([hidden]) {
+    animation: ficha-painel-entra var(--mov-hover) var(--curva) both;
+  }
+}
+
+@keyframes ficha-painel-entra {
+  from {
+    opacity: 0;
   }
 
-  :where(.ficha-indice) a[aria-current] {
-    border-block-end-color: var(--foco);
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-abas="js"] .ficha-painel:not([hidden]) {
+    animation: none;
   }
 }
 
@@ -2708,8 +2884,116 @@ main.principal-capa {
 /* Análise editorial (ticket 83): o `main` já limita a coluna a 68ch; aqui a
    tipografia faz o resto. A serifa explica, a grotesca opera os subtítulos e o
    mono mede a data, o tempo de leitura e as legendas. */
+/* Análise editorial (tickets 83 e 150): largura de shell com artigo de teto de
+   74 rem; no desktop, duas colunas — a leitura de 68 ch e a lateral sticky de
+   15 rem separadas por 48 px. O cabeçalho ocupa a largura toda. */
 .analise-artigo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  column-gap: 48px;
+  width: 100%;
+  max-width: 74rem;
+  margin-inline: auto;
   padding-block: var(--esp-8) var(--esp-10);
+}
+
+.analise-topo {
+  grid-column: 1 / -1;
+}
+
+.analise-principal {
+  min-width: 0;
+  max-width: var(--largura-leitura);
+}
+
+.analise-lateral {
+  position: sticky;
+  top: calc(var(--altura-cabecalho-total) + var(--esp-5));
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-6);
+}
+
+.analise-lateral-bloco {
+  padding-top: var(--esp-4);
+  border-top: 1px solid var(--linha);
+}
+
+.analise-lateral-rotulo {
+  margin: 0 0 10px;
+  color: var(--mudo);
+  font-family: var(--fonte-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.analise-lateral-indice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--fonte-interface);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.analise-lateral-indice a {
+  color: var(--grafite);
+  text-decoration: none;
+}
+
+.analise-lateral-indice a:hover {
+  color: var(--azul-frio-texto);
+  text-decoration: underline;
+  text-decoration-color: var(--foco);
+}
+
+.analise-lateral-fatos {
+  display: grid;
+  gap: var(--esp-3);
+  margin: 0;
+  font-family: var(--fonte-interface);
+  font-size: 0.82rem;
+}
+
+.analise-lateral-fatos div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-4);
+}
+
+.analise-lateral-fatos dt {
+  flex-shrink: 0;
+  color: var(--mudo);
+}
+
+.analise-lateral-fatos dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  text-align: right;
+}
+
+@media (max-width: 56.25rem) {
+  .analise-artigo {
+    display: block;
+    max-width: var(--largura-leitura);
+  }
+
+  .analise-lateral {
+    display: none;
+  }
+
+  .analise-principal {
+    max-width: none;
+  }
 }
 
 .analise-trilha {
@@ -2743,30 +3027,35 @@ main.principal-capa {
   line-height: var(--entrelinha-rotulo);
 }
 
-/* Aviso de transparência (ticket 47): bloco de nota com hairline ciano à
-   esquerda. Sem raio, sem ícone e sem cor de alerta — é uma nota, não um selo. */
+/* Aviso de transparência (ticket 150): discreto, sem caixa, sem fundo e sem
+   borda; vive em --mudo e em corpo menor, com o rótulo no mesmo peso discreto. */
 .analise-nota {
+  max-width: var(--largura-leitura);
   margin-block: 0 var(--esp-7);
-  padding: var(--esp-4) var(--esp-5);
+  padding: 0;
   border: 0;
-  border-left: 2px solid var(--foco);
   border-radius: 0;
-  background: var(--superficie);
+  background: transparent;
+  color: var(--mudo);
+  font-family: var(--fonte-interface);
+  font-size: 0.78rem;
+  line-height: 1.55;
 }
 
 .analise-nota p {
   margin: 0;
-  font-family: var(--fonte-interface);
-  font-size: var(--texto-pequeno);
-  line-height: var(--entrelinha-pequena);
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
 }
 
 .analise-nota p + p {
-  margin-top: var(--esp-2);
+  margin-top: var(--esp-1);
 }
 
 .analise-nota strong {
-  font-weight: var(--peso-semi);
+  color: var(--grafite);
+  font-weight: 500;
 }
 
 .analise-corpo {
@@ -2949,41 +3238,144 @@ main.principal-capa {
     flex-direction: column;
   }
 
-  .cta-cartao-acoes .botao,
-  .cta-ofertas .oferta-cartao {
+  .cta-cartao-acoes .botao {
     width: 100%;
   }
 }
 
-.cta-ofertas {
-  display: grid;
-  gap: var(--esp-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cta-ofertas li {
-  margin: 0;
-}
-
-/* O link de Oferta dentro do cartão é a ação do bloco: mesma forma do botão
-   secundário do sistema, com o marcador de afiliado na linha. */
-.cta-ofertas .oferta-cartao {
-  min-height: 44px;
-  padding: var(--esp-3) var(--esp-4);
+/* Cartão de Oferta da Análise — variante 2 (ticket 151): superfície mineral em
+   três linhas — modelo em mono com a marca, a frase da posição e a barra de
+   ação em giz com o selo oficial da loja à esquerda e o botão primário à
+   direita. Cada Oferta do Aparelho ganha seu par de links para a mesma URL;
+   foco visível em contorno ciano e nenhuma cor de promoção ou urgência. */
+.oferta-analise {
+  max-width: 100%;
+  margin-block: 32px;
+  padding: 16px 20px 18px;
   border: 1px solid var(--linha);
-  border-radius: var(--raio-xs);
-  background: var(--giz);
-  font-size: var(--texto-pequeno);
-  transition:
-    background-color var(--mov-hover) var(--curva),
-    border-color var(--mov-hover) var(--curva);
+  border-radius: var(--raio-lg);
+  background: var(--mineral);
+  font-family: var(--fonte-interface);
 }
 
-.cta-ofertas .oferta-cartao:hover {
-  border-color: var(--grafite);
-  background: var(--papel);
+.oferta-analise-inner {
+  display: grid;
+  gap: 6px;
+}
+
+.oferta-analise .oferta-analise-modelo {
+  margin: 0;
+  color: var(--tinta);
+  font-family: var(--fonte-mono);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+
+.oferta-analise .oferta-analise-marca {
+  margin-left: 6px;
+  color: var(--tinta);
+  font-family: var(--fonte-interface);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.oferta-analise .oferta-analise-frase {
+  margin: 0;
+  color: var(--grafite);
+  font-family: var(--fonte-interface);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.oferta-analise .oferta-analise-acao {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  min-height: 48px;
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--raio-md);
+  background: var(--giz);
+  box-shadow: 0 1px 0 var(--linha);
+}
+
+.oferta-analise .oferta-analise-loja {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border-right: 1px solid var(--linha);
+  background: var(--giz);
+  text-decoration: none;
+}
+
+.oferta-analise .oferta-analise-loja .loja-marca {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border-radius: var(--raio-xs);
+}
+
+.oferta-analise .oferta-analise-loja:focus-visible,
+.oferta-analise .oferta-analise-botao:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: -2px;
+}
+
+.oferta-analise .oferta-analise-botao {
+  flex: 1;
+  width: auto;
+  min-height: 48px;
+  margin: 0;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 0;
+  background: var(--azul-frio);
+  box-shadow: none;
+  color: var(--giz);
+  font-family: var(--fonte-interface);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.oferta-analise .oferta-analise-botao:hover,
+.oferta-analise .oferta-analise-botao:focus-visible {
+  border-radius: 0;
+  background: var(--selecao-fundo);
+  box-shadow: inset 0 0 0 1px var(--selecao-borda);
+  color: var(--brisa-tinta);
+}
+
+.oferta-analise .oferta-analise-botao:active {
+  background: var(--selecao-ativa);
+  box-shadow: inset 0 0 0 1px var(--selecao-borda);
+  color: var(--brisa-tinta);
+}
+
+@media (max-width: 420px) {
+  .oferta-analise {
+    padding: 14px;
+  }
+
+  .oferta-analise .oferta-analise-acao {
+    min-height: 46px;
+  }
+
+  .oferta-analise .oferta-analise-loja {
+    padding-inline: 10px;
+  }
+
+  .oferta-analise .oferta-analise-botao {
+    padding-inline: 10px;
+    font-size: 0.84rem;
+  }
 }
 
 /* Bloco de dados oficiais (ou de modelo ausente): hairline em cima e embaixo,
@@ -3027,6 +3419,10 @@ main.principal-capa {
   /* As três leituras empilham e as ações ficam em uma coluna. */
   .ficha-leituras {
     grid-template-columns: 1fr;
+  }
+
+  .ficha-fita .ficha-leituras {
+    gap: var(--esp-5);
   }
 
   .ficha-cabecalho {
@@ -4348,8 +4744,8 @@ main.principal-capa {
 }
 
 /* O cartão do hero só existe no desktop (ticket 120). Abaixo de 64 rem ele não
-   ocupa espaço e a foto real nem é resolvida; o mobile continua com o console
-   e a prova de confiança na ordem atual. */
+   ocupa espaço e a imagem padrão decorativa nem é baixada; o mobile continua
+   com o console e a prova de confiança na ordem atual. */
 .home-hero-cartao {
   display: none;
 }
@@ -4859,7 +5255,7 @@ main.principal-capa {
   /* O cartão é a única peça do hero que só existe no desktop: abaixo de 64 rem
      ele não ocupa espaço nem baixa a foto. Largura máxima de 20 rem para não
      competir com o console; usa o mesmo Cartão de Aparelho `compacto` da
-     vitrine, com a superfície mineral e o quadro de 84 px. O cartão estica para
+     vitrine, com a superfície mineral e a imagem padrão de 84 px. O cartão estica para
      preencher a linha da sobra, então a borda inferior dele fecha exatamente na
      borda inferior do console, qualquer que seja a altura que o console pedir.
      Os itens são absolutos (e não mais empilhados na grade) para não
@@ -5287,7 +5683,7 @@ main.principal-capa {
 }
 
 /* Os formatos (ticket 119). `compacto` é o cartão da vitrine da home, do hero e
-   do Assistente, com foto quadrada de 84 px ao lado da marca e do modelo.
+   do Assistente, com imagem padrão 4:3 de 84 px ao lado da marca e do modelo.
    `retangular` é o cartão denso do catálogo (ticket 130), sem foto, com
    cabeçalho de marca e modelo, a mesma placa 2×2, as ações em escala densa e a
    faixa da Oferta, sem repetir o título nem o selo da Análise. O `slot` é o da
@@ -5304,7 +5700,7 @@ main.principal-capa {
   padding: var(--esp-4);
 }
 
-/* O formato compacto (ticket 129, formato C): foto quadrada de 84 px ao lado
+/* O formato compacto (ticket 129, formato C): imagem padrão 4:3 de 84 px ao lado
    da marca e do modelo, placa 2×2 com os quatro dados técnicos, as duas ações
    e a faixa da Oferta no pé. A grade do cartão separa foto e identificação na
    primeira linha e empilha o resto. */
@@ -5351,10 +5747,10 @@ main.principal-capa {
   overflow-wrap: anywhere;
 }
 
-/* A foto vive num quadro quadrado de 84 px, independente da proporção do
-   arquivo: o cartão não muda de altura quando chega uma imagem nova. As fotos
-   atuais têm recortes diferentes; `contain` mostra a foto inteira em vez de
-   cortar o aparelho, e o fundo giz apaga a emenda do fundo branco da foto. */
+/* A imagem padrão dos cartões tem proporção 4:3: o quadro acompanha essa
+   proporção com 84 px de largura, sem padding, então a imagem preenche a área
+   e não sobra moldura branca ao redor. A altura fixa por `aspect-ratio` mantém
+   a linha do cartão estável; `contain` mostra o arquivo inteiro. */
 .cartao-aparelho-foto {
   grid-area: foto;
   align-self: center;
@@ -5362,8 +5758,7 @@ main.principal-capa {
   align-items: center;
   justify-content: center;
   width: 84px;
-  height: 84px;
-  padding: var(--esp-2);
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   border: 1px solid var(--linha);
   border-radius: var(--raio-sm);
@@ -6480,14 +6875,16 @@ main.principal-capa {
     padding: 0;
   }
 
-  /* Cabeçalho, rodapé, navegação, ações, índice e o link de saída não são
-     conteúdo do datasheet. */
+  /* Cabeçalho, rodapé, navegação, ações, abas e o link de saída não são
+     conteúdo do datasheet. Todas as seções saem, inclusive as de abas
+     inativas: o papel ignora a aba ativa e nunca imprime os destaques. */
   .skip-link,
   .site-header,
   .site-footer,
   .trilha,
   .ficha-acoes,
-  .ficha-indice,
+  .ficha-aba-lista,
+  .ficha-destaques,
   .ficha-outros {
     display: none !important;
   }
@@ -6572,13 +6969,30 @@ main.principal-capa {
     widows: 3;
   }
 
-  .aparelho > section {
+  .ficha-painel[hidden] {
+    display: block !important;
+  }
+
+  .ficha-abas,
+  .ficha-paineis {
+    margin-block-start: 0;
+  }
+
+  .ficha-fita {
+    margin-block: 0;
+    padding-block: 0;
+    border-block: 0;
+  }
+
+  .aparelho > section,
+  .ficha-painel > section {
     margin-block-start: 14pt;
     padding-block-start: 8pt;
     border-top: 0.5pt solid #8a8a8a;
   }
 
-  .aparelho > section > h2 {
+  .aparelho > section > h2,
+  .ficha-painel > section > h2 {
     margin-block-end: 8pt;
   }
 
@@ -6589,7 +7003,7 @@ main.principal-capa {
     break-before: page;
   }
 
-  .ficha-leituras {
+  .ficha-fita .ficha-leituras {
     gap: 12pt;
     margin-block: 12pt;
   }

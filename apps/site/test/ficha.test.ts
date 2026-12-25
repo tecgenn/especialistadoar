@@ -6,7 +6,10 @@ import type {
 } from "@especialista-do-ar/pipeline";
 import { describe, expect, it } from "vitest";
 import {
+  abaDaSecao,
+  abasDaFicha,
   agruparVariantes,
+  capacidadeUnicaDaFicha,
   descreverCapacidade,
   EXPLICADORES_DA_FICHA,
   etiquetasDaFicha,
@@ -14,7 +17,6 @@ import {
   formatarFaixa,
   type GradeCondicoes,
   gradeDeCondicoes,
-  indiceDaFicha,
   type LinhaCondicoes,
   leiturasDaFicha,
   resumoDaFicha,
@@ -341,52 +343,106 @@ describe("leiturasDaFicha", () => {
   });
 });
 
-describe("indiceDaFicha", () => {
-  it("lista apenas as seções que existem, na ordem de leitura", () => {
-    const indice = indiceDaFicha(
-      new Set([
-        "resumo",
-        "entenda-os-numeros",
-        "consumo-e-custo",
-        "proveniencia",
-      ]),
-    );
-
-    expect(indice).toEqual([
-      { id: "resumo", rotulo: "Resumo" },
-      { id: "entenda-os-numeros", rotulo: "Entenda os números" },
-      { id: "consumo-e-custo", rotulo: "Consumo e custo" },
-      { id: "proveniencia", rotulo: "Proveniência" },
-    ]);
-  });
-
-  it("inclui Ofertas e Registros só quando presentes", () => {
-    const completo = indiceDaFicha(
+describe("abasDaFicha", () => {
+  it("agrupa as seções na ordem da variante 3 e omite a aba de Análise sem Análise", () => {
+    const abas = abasDaFicha(
       new Set([
         "resumo",
         "entenda-os-numeros",
         "consumo-e-custo",
         "condicoes-de-ensaio",
-        "especificacoes",
-        "registros",
         "proveniencia",
-        "ofertas",
       ]),
     );
 
-    expect(completo.map((secao) => secao.id)).toEqual([
+    expect(abas.map((aba) => aba.chave)).toEqual([
       "resumo",
-      "entenda-os-numeros",
-      "consumo-e-custo",
-      "condicoes-de-ensaio",
+      "consumo",
+      "condicoes",
+    ]);
+    expect(abas.map((aba) => aba.rotulo)).toEqual([
+      "Resumo",
+      "Consumo e custo",
+      "Condições e registros",
+    ]);
+    expect(abas[0]?.secoes).toEqual([
+      "resumo",
       "especificacoes",
+      "entenda-os-numeros",
+    ]);
+    expect(abas[1]?.secoes).toEqual(["consumo-e-custo"]);
+    expect(abas[2]?.secoes).toEqual([
+      "condicoes-de-ensaio",
       "registros",
       "proveniencia",
-      "ofertas",
     ]);
-    expect(indiceDaFicha(new Set(["resumo"]))).toEqual([
-      { id: "resumo", rotulo: "Resumo" },
+  });
+
+  it("inclui Leia a análise quando a Análise existe e ancora cada aba na primeira seção", () => {
+    const abas = abasDaFicha(
+      new Set([
+        "resumo",
+        "especificacoes",
+        "consumo-e-custo",
+        "condicoes-de-ensaio",
+        "registros",
+        "proveniencia",
+        "analise",
+      ]),
+    );
+
+    expect(abas.map((aba) => aba.chave)).toEqual([
+      "resumo",
+      "consumo",
+      "condicoes",
+      "analise",
     ]);
+    expect(abas.map((aba) => aba.ancora)).toEqual([
+      "resumo",
+      "consumo-e-custo",
+      "condicoes-de-ensaio",
+      "analise",
+    ]);
+  });
+
+  it("mapeia cada seção para a aba que a contém, inclusive âncoras antigas", () => {
+    const espelho = {
+      resumo: "resumo",
+      especificacoes: "resumo",
+      "entenda-os-numeros": "resumo",
+      "consumo-e-custo": "consumo",
+      "condicoes-de-ensaio": "condicoes",
+      registros: "condicoes",
+      proveniencia: "condicoes",
+      analise: "analise",
+    } as const;
+
+    for (const [secao, chave] of Object.entries(espelho)) {
+      expect(abaDaSecao(secao)?.chave).toBe(chave);
+    }
+    expect(abaDaSecao("ofertas")).toBeUndefined();
+    expect(abaDaSecao("inexistente")).toBeUndefined();
+  });
+});
+
+describe("capacidadeUnicaDaFicha", () => {
+  it("devolve a capacidade exata quando todas as Variantes concordam", () => {
+    expect(
+      capacidadeUnicaDaFicha([
+        variante({ dados: dados({ capacidadeNominalBtu: 12000 }) }),
+        variante({ dados: dados({ capacidadeNominalBtu: 12000 }) }),
+      ]),
+    ).toBe(12000);
+  });
+
+  it("devolve undefined quando as Variantes divergem ou não declaram", () => {
+    expect(
+      capacidadeUnicaDaFicha([
+        variante({ dados: dados({ capacidadeNominalBtu: 9000 }) }),
+        variante({ dados: dados({ capacidadeNominalBtu: 12000 }) }),
+      ]),
+    ).toBeUndefined();
+    expect(capacidadeUnicaDaFicha([variante()])).toBeUndefined();
   });
 });
 

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { FOCO_PADRAO } from "../../lib/analises.ts";
 import {
   areaOpticaDoLogo,
   type CartaoDeAparelho,
@@ -10,11 +9,10 @@ import {
 } from "../../lib/cartao-aparelho.ts";
 import { formatarFaixa } from "../../lib/ficha.ts";
 import { formatarCapacidade } from "../../lib/home.ts";
-import { nomeDaLojaParaLeitura } from "../../lib/lojas.ts";
 import {
   ATRIBUTOS_OFERTA,
-  MARCADOR_OFERTA,
   nomeAcessivelDoBadgeDaLoja,
+  nomeAcessivelDoBotaoDaLoja,
 } from "../../lib/ofertas.ts";
 import { etiquetaDaClasse } from "../../lib/primitivos.ts";
 import EtiquetaClasseIsla from "../primitivos/EtiquetaClasseIsla.tsx";
@@ -24,10 +22,11 @@ import LogoMarcaIsla from "./LogoMarcaIsla.tsx";
 /**
  * O **Cartão de Aparelho** nas ilhas (ticket 119): a implementação fina em
  * React do contrato de `lib/cartao-aparelho.ts`, com a mesma folha de estilo da
- * versão Astro. A foto chega já otimizada no build (src, largura e altura) e só
- * é usada no formato `compacto`; `children` recebe o conteúdo próprio do
- * formato `slot` (custo, "Trocar" e "Remover" na Comparação). Nenhuma cor,
- * medida ou rótulo vive aqui.
+ * versão Astro. A foto padrão decorativa (ticket 149) chega já otimizada no
+ * build (src, largura e altura), com `alt=""` e `aria-hidden="true"`, e só é
+ * usada no formato `compacto`; `children` recebe o conteúdo próprio do formato
+ * `slot` (custo, "Trocar" e "Remover" na Comparação). Nenhuma cor, medida ou
+ * rótulo vive aqui.
  */
 export interface Props {
   cartao: CartaoDeAparelho;
@@ -72,12 +71,12 @@ export default function CartaoAparelhoIsla({
             src={imagem.src}
             srcSet={imagem.srcSet}
             sizes={imagem.sizes}
-            alt={analise.imagemAlt ?? ""}
+            alt=""
+            aria-hidden="true"
             width={imagem.largura}
             height={imagem.altura}
             loading="lazy"
             decoding="async"
-            style={{ objectPosition: analise.imagemFoco ?? FOCO_PADRAO }}
           />
         </span>
       ) : null}
@@ -171,7 +170,10 @@ export default function CartaoAparelhoIsla({
                 href={oferta.url}
                 {...ATRIBUTOS_OFERTA}
                 data-astro-prefetch="false"
-                aria-label={`${oferta.rotulo} — ${nomeDaLojaParaLeitura(oferta.loja)} — ${MARCADOR_OFERTA}`}
+                aria-label={nomeAcessivelDoBotaoDaLoja(
+                  oferta.loja,
+                  oferta.rotulo,
+                )}
               >
                 {oferta.rotulo}
                 <svg

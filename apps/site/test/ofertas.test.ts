@@ -4,9 +4,12 @@ import type { Aparelho } from "@especialista-do-ar/pipeline";
 import { describe, expect, it } from "vitest";
 import {
   ATRIBUTOS_OFERTA,
+  FRASE_OFERTA_FIM,
+  FRASE_OFERTA_TOPO,
   indexarOfertas,
   MARCADOR_OFERTA,
   nomeAcessivelDoBadgeDaLoja,
+  nomeAcessivelDoBotaoDaLoja,
   type Oferta,
   ofertaExibida,
   ROTULO_OFERTA_PADRAO,
@@ -115,6 +118,19 @@ describe("constantes do link de Oferta", () => {
   });
 });
 
+describe("frases do cartão de Oferta", () => {
+  it("topo e meio usam a frase de onde encontrar; o fim lembra tensão e instalação", () => {
+    expect(FRASE_OFERTA_TOPO).toBe(
+      "Onde encontrar este modelo — a compra acontece na loja.",
+    );
+    expect(FRASE_OFERTA_FIM).toBe(
+      "Confira a tensão e a instalação antes de comprar na loja.",
+    );
+    expect(FRASE_OFERTA_TOPO).not.toMatch(/pre[çc]o|desconto|urgência/i);
+    expect(FRASE_OFERTA_FIM).not.toMatch(/pre[çc]o|desconto|urgência/i);
+  });
+});
+
 describe("indexarOfertas", () => {
   const a = oferta({ aparelhoId: "ap-a", url: "https://a" });
   const b = oferta({ aparelhoId: "ap-b", url: "https://b" });
@@ -191,6 +207,7 @@ describe("a divulgação da Oferta não promete preço", () => {
     "../src/components/OfertaCartao.astro",
     "../src/components/OfertaFaixa.astro",
     "../src/components/OfertaCta.astro",
+    "../src/components/OfertaMeio.astro",
     "../src/pages/aparelhos/[id].astro",
     "../src/pages/analises/[slug].astro",
   ];
@@ -269,7 +286,9 @@ describe("a apresentação da Oferta segue o sistema visual", () => {
     for (const seletor of [
       ".oferta-cartao",
       ".ofertas .oferta-cartao",
-      ".cta-ofertas .oferta-cartao",
+      ".oferta-analise",
+      ".oferta-analise .oferta-analise-acao",
+      ".oferta-analise .oferta-analise-botao",
       ".cta-cartao",
     ]) {
       const texto = regra(seletor);
@@ -281,7 +300,15 @@ describe("a apresentação da Oferta segue o sistema visual", () => {
   it("garante alvo de 44 px e separação por hairline", () => {
     expect(regra(".oferta-cartao")).toContain("min-height: 44px");
     expect(regra(".ofertas")).toContain("border-top: 1px solid var(--linha)");
-    expect(regra(".cta-ofertas .oferta-cartao")).toContain("min-height: 44px");
+    expect(regra(".oferta-analise")).toContain(
+      "border: 1px solid var(--linha)",
+    );
+    expect(regra(".oferta-analise .oferta-analise-acao")).toContain(
+      "min-height: 48px",
+    );
+    expect(regra(".oferta-analise .oferta-analise-botao")).toContain(
+      "min-height: 48px",
+    );
   });
 
   it("tira o marcador escrito do cartão: a divulgação vive no tooltip do logo", () => {
@@ -324,5 +351,57 @@ describe("nomeAcessivelDoBadgeDaLoja", () => {
     expect(nomeAcessivelDoBadgeDaLoja("Loja do teste")).toBe(
       `Ver oferta no Loja do teste — ${MARCADOR_OFERTA}`,
     );
+  });
+});
+
+describe("nomeAcessivelDoBotaoDaLoja", () => {
+  it("usa o rótulo canônico por padrão e aceita o rótulo resolvido", () => {
+    expect(nomeAcessivelDoBotaoDaLoja("Mercado Livre")).toBe(
+      `Ver oferta — Mercado Livre — ${MARCADOR_OFERTA}`,
+    );
+    expect(nomeAcessivelDoBotaoDaLoja("amazon", "Ver oferta na loja")).toBe(
+      `Ver oferta na loja — Amazon — ${MARCADOR_OFERTA}`,
+    );
+  });
+});
+
+/**
+ * A Oferta do meio é um componente de MDX (ticket 151): as Análises
+ * publicadas precisam trazê-lo uma única vez, com o mesmo `aparelhoId` do
+ * frontmatter, sem alterar o corpo editorial.
+ */
+describe("as Análises publicadas têm a Oferta do meio uma vez", () => {
+  const diretorio = fileURLToPath(
+    new URL("../src/content/analises/", import.meta.url),
+  );
+  const arquivos = readdirSync(diretorio).filter((nome) =>
+    nome.endsWith(".mdx"),
+  );
+
+  it("as duas Análises atuais estão publicadas", () => {
+    expect(arquivos).toEqual(
+      expect.arrayContaining([
+        "lg-dual-inverter-ai-voice-9000-analise.mdx",
+        "samsung-windfree-ai-pro-12000-analise.mdx",
+      ]),
+    );
+  });
+
+  it("cada MDX importa o OfertaMeio e o chama uma vez com o próprio aparelhoId", () => {
+    for (const nome of arquivos) {
+      const mdx = readFileSync(`${diretorio}${nome}`, "utf8");
+      const aparelhoId = mdx.match(
+        /^aparelhoId:\s*["']?([^"'\n]+)["']?\s*$/m,
+      )?.[1];
+      expect(aparelhoId, nome).toBeTruthy();
+      expect(mdx, nome).toContain(
+        'import OfertaMeio from "../../components/OfertaMeio.astro";',
+      );
+      const chamadas = [
+        ...mdx.matchAll(/<OfertaMeio\s+aparelhoId="([^"]+)"\s*\/>/g),
+      ];
+      expect(chamadas, nome).toHaveLength(1);
+      expect(chamadas[0]?.[1], nome).toBe(aparelhoId);
+    }
   });
 });

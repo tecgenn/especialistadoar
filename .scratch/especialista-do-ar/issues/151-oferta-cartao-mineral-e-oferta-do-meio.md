@@ -1,0 +1,19 @@
+# 151 — Cartão de Oferta 2 (mineral com modelo em mono) e Oferta do meio
+
+**What to build:** o cartão comercial da Análise passa a usar a variante 2 aprovada, em três linhas: (1) modelo do Aparelho em mono com peso 600, seguido do nome da marca em fonte de interface; (2) a frase da posição; (3) barra de ação em `--giz` com o selo oficial da loja à esquerda e o botão primário `Ver oferta →` à direita. O cartão usa superfície `--mineral`, hairline de 1 px e raio de 14 px. Selo e botão são links para a mesma URL, sem link aninhado, com `rel="sponsored nofollow noopener"`, `target="_blank"` e `data-astro-prefetch="false"`; o selo tem nome acessível próprio com loja e "link de afiliado", o botão mantém o nome acessível próprio, e o rótulo visível é o canônico `Ver oferta` (ADR-0023), sem preço, desconto ou urgência. O topo e o meio usam "Onde encontrar este modelo — a compra acontece na loja."; o fim mantém "Confira a tensão e a instalação antes de comprar na loja.". Cada Análise com Oferta passa a ter três cartões (topo, meio e fim); o do meio é renderizado por um componente no MDX que resolve as Ofertas do `aparelhoId` no build. As duas Análises publicadas recebem esse componente no meio do corpo uma única vez, sem alterar o texto. Sem Oferta ou com Aparelho fora da base, o estado degradado de hoje é preservado (e o componente do meio não renderiza nada). Cartões genéricos (`CtaCartao` do Assistente, ficha e "Continue a pesquisa") não mudam. `DESIGN.md` e testes são atualizados no mesmo commit.
+
+**Blocked by:** #150 — Análise individual na variante B: duas colunas com índice, dados do aparelho e aviso discreto (a mesma página recebe os cartões no fluxo da coluna principal).
+
+**Skills:** `impeccable` — `reference/polish.md`, `reference/craft-floor.md` e `reference/audit.md`. `prototype` — variante 2 aprovada em `.scratch/prototipo-fase17/` (com topo/meio e frase atual no fim). `agent-browser` — QA em navegador real nas seis larguras.
+
+**Status:** done
+
+- [x] Cartão de Oferta com superfície `--mineral`, hairline de 1 px e raio de 14 px: linha 1 com modelo em mono + marca; linha 2 com a frase da posição; linha 3 com barra `--giz`, selo oficial da loja à esquerda e botão `Ver oferta →` à direita.
+- [x] Selo e botão levam à mesma URL, sem link aninhado, com `rel="sponsored nofollow noopener"`, `target="_blank"` e `data-astro-prefetch="false"`; nomes acessíveis próprios com loja e "link de afiliado"; rótulo visível `Ver oferta`.
+- [x] Topo e meio usam "Onde encontrar este modelo — a compra acontece na loja."; o fim mantém "Confira a tensão e a instalação antes de comprar na loja.".
+- [x] Cada Análise com Oferta renderiza três cartões (topo, meio e fim); o componente do meio resolve as Ofertas do `aparelhoId` no build; as duas Análises publicadas recebem o componente no meio do corpo sem alterar o texto do artigo.
+- [x] Sem Oferta ou com Aparelho fora da base: o estado degradado é preservado, o componente do meio não renderiza nada e o CTA do topo cai no cartão de ficha/tabela como hoje; os cartões genéricos do Assistente, da ficha e de "Continue a pesquisa" ficam inalterados.
+- [x] Mais de uma Oferta para o mesmo Aparelho continua sendo exibida no cartão (cada uma com seu selo e botão); impressão troca o selo pelo nome da loja em texto; foco visível e navegação por teclado preservados.
+- [x] `DESIGN.md` atualizado no mesmo commit: cartão de Oferta 2, as três linhas, as frases por posição, os três cartões por Análise e o componente do meio; frases antigas do cartão de Oferta que ficarem contraditórias saem.
+- [x] Testes de build/Ofertas cobrindo markup, links, atributos, nomes acessíveis, frases, três cartões e degradação; `pnpm build`, `pnpm build:site`, `pnpm lint`, `pnpm typecheck` e a suíte focada verdes.
+- [x] `Ticket: 151` na última linha do commit.

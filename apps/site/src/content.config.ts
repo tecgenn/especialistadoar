@@ -35,10 +35,11 @@ const analises = defineCollection({
       .transform((valor) =>
         valor instanceof Date ? valor.toISOString().slice(0, 10) : valor,
       ),
-    // Imagem de abertura no destaque da home, relativa a `src/assets`.
+    // Imagem de abertura do artigo e do `og:image`, relativa a `src/assets`.
     imagem: z.string().optional(),
     imagemAlt: z.string().optional(),
-    // Ponto focal da imagem, no formato `object-position` (ticket 114).
+    // Ponto focal legado da abertura (formato `object-position`, ticket 114);
+    // aceito nas Análises antigas, mas os cartões não o leem (ticket 149).
     imagemFoco: z.string().optional(),
   }),
 });

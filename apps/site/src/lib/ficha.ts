@@ -331,33 +331,74 @@ export function leiturasDaFicha(resumo: ResumoFicha): LeituraDaFicha[] {
   ];
 }
 
-/** Uma seção do índice da ficha, com a âncora que a abre. */
-export interface SecaoDaFicha {
-  id: string;
+/**
+ * As abas da ficha (ticket 155): cada uma agrupa seções inteiras do datasheet
+ * na ordem de leitura da variante 3. A `ancora` é a primeira seção do grupo e
+ * vira o hash da URL ao trocar de aba; todas as seções continuam com o próprio
+ * `id` para que âncoras antigas abram a aba certa.
+ */
+export interface AbaDaFicha {
+  chave: string;
   rotulo: string;
+  ancora: string;
+  secoes: readonly string[];
 }
 
-/** A ordem de leitura da ficha (ticket 62). */
-export const SECOES_DA_FICHA: readonly SecaoDaFicha[] = [
-  { id: "resumo", rotulo: "Resumo" },
-  { id: "entenda-os-numeros", rotulo: "Entenda os números" },
-  { id: "consumo-e-custo", rotulo: "Consumo e custo" },
-  { id: "condicoes-de-ensaio", rotulo: "Condições de ensaio" },
-  { id: "especificacoes", rotulo: "Especificações" },
-  { id: "registros", rotulo: "Registros" },
-  { id: "proveniencia", rotulo: "Proveniência" },
-  { id: "ofertas", rotulo: "Ofertas" },
+/** A ordem das abas na lista; "Leia a análise" só entra quando existe. */
+export const ABAS_DA_FICHA: readonly AbaDaFicha[] = [
+  {
+    chave: "resumo",
+    rotulo: "Resumo",
+    ancora: "resumo",
+    secoes: ["resumo", "especificacoes", "entenda-os-numeros"],
+  },
+  {
+    chave: "consumo",
+    rotulo: "Consumo e custo",
+    ancora: "consumo-e-custo",
+    secoes: ["consumo-e-custo"],
+  },
+  {
+    chave: "condicoes",
+    rotulo: "Condições e registros",
+    ancora: "condicoes-de-ensaio",
+    secoes: ["condicoes-de-ensaio", "registros", "proveniencia"],
+  },
+  {
+    chave: "analise",
+    rotulo: "Leia a análise",
+    ancora: "analise",
+    secoes: ["analise"],
+  },
 ];
 
 /**
- * O índice de seções com âncoras apenas para as seções que existem na página —
- * sem Oferta publicada não há link para "Ofertas", e um Aparelho sem
- * Especificações ou sem Registros não ganha âncora vazia.
+ * A capacidade exata do Aparelho quando todas as Variantes declaram a mesma;
+ * `undefined` quando não há capacidade ou quando as Variantes divergem (a
+ * ficha não escolhe uma capacidade arbitrária para a vitrine).
  */
-export function indiceDaFicha(presentes: ReadonlySet<string>): SecaoDaFicha[] {
-  return SECOES_DA_FICHA.filter((secao) => presentes.has(secao.id)).map(
-    (secao) => ({ ...secao }),
-  );
+export function capacidadeUnicaDaFicha(
+  variantes: readonly Variante[],
+): number | undefined {
+  const capacidades = resumoDaFicha(agruparVariantes(variantes)).capacidadesBtu;
+  return capacidades.length === 1 ? capacidades[0] : undefined;
+}
+
+/**
+ * As abas que existem nesta ficha: uma aba só entra quando ao menos uma das
+ * suas seções está presente. Assim a ficha sem Análise não ganha a aba "Leia a
+ * análise", e um Aparelho sem Especificações ou sem Registros mantém as abas
+ * dos seus grupos sem seção vazia.
+ */
+export function abasDaFicha(presentes: ReadonlySet<string>): AbaDaFicha[] {
+  return ABAS_DA_FICHA.filter((aba) =>
+    aba.secoes.some((id) => presentes.has(id)),
+  ).map((aba) => ({ ...aba }));
+}
+
+/** A aba que contém uma seção; `undefined` para âncoras fora das abas. */
+export function abaDaSecao(id: string): AbaDaFicha | undefined {
+  return ABAS_DA_FICHA.find((aba) => aba.secoes.includes(id));
 }
 
 /** "12.000" · "5.500 – 5.900" · "—" quando não há valor. */

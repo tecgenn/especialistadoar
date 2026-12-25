@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartão de oferta — Protótipo Fase 17</title>
+<link rel="stylesheet" href="proto-base.css">
+<link rel="stylesheet" href="proto.css">
+<script>document.documentElement.dataset.menu = "js";</script>
+</head>
+<body data-largura="leitura">
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<header class="site-header"><div class="shell site-header-inner"><a class="marca" href="#"><svg class="marca-logo-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><linearGradient id="marca-gelo" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7DD3FC"></stop><stop offset="100%" stop-color="#38BDF8"></stop></linearGradient><mask id="marca-esquerda" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect width="48" height="48" fill="#fff"></rect><g fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"><path d="M8 16.5h7.2a2.2 2.2 0 1 0 0-4.4"></path><path d="M7.2 24h12"></path><path d="M8 31.5h8a2.2 2.2 0 1 1 0 4.4"></path></g></mask><mask id="marca-direita" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect width="48" height="48" fill="#fff"></rect><g transform="translate(34.4 24)" fill="#000"><circle r="1.4"></circle><path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(-90)"></path><path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(-30)"></path><path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(30)"></path><path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(90)"></path><path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(150)"></path><path d="M2.1 0 5-1.35 8.6 0 5 1.35Z" transform="rotate(210)"></path></g></mask></defs><path d="M23.2 4H14Q4 4 4 14V34Q4 44 14 44H23.2Z" fill="#FFFFFF" mask="url(#marca-esquerda)"></path><path d="M24.8 4H34Q44 4 44 14V34Q44 44 34 44H24.8Z" fill="url(#marca-gelo)" mask="url(#marca-direita)"></path></svg><span class="marca-nome"><span>Especialista</span> <span class="marca-do-ar">do Ar</span></span></a><button type="button" class="menu-botao" data-menu-botao aria-expanded="false" aria-controls="menu-navegacao" aria-label="Abrir menu de navegação"><svg class="icone icone-abrir" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h16"></path></svg><svg class="icone icone-fechar" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button><nav class="site-nav" id="menu-navegacao" aria-label="Navegação principal"><ul class="menu-secoes"><li><a href="#"><svg class="icone" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"></path><path d="M6 11h12"></path><path d="M7 18c0 1.5 1 2 1 3"></path><path d="M12 18c0 1.5 1 2 1 3"></path><path d="M17 18c0 1.5 1 2 1 3"></path></svg><span class="site-nav-rotulo">Aparelhos</span></a></li><li><a href="#"><svg class="icone" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 5.5h7v13h-7z"></path><path d="M13.5 5.5h7v13h-7z"></path></svg><span class="site-nav-rotulo">Comparar</span></a></li><li><a href="#"><svg class="icone" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"></path><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"></path></svg><span class="site-nav-rotulo">Assistente</span></a></li><li><a href="#" aria-current="page"><svg class="icone" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h9l4 4v14H6z"></path><path d="M15 3v4h4"></path><path d="M9 12h7"></path><path d="M9 16h5"></path></svg><span class="site-nav-rotulo">Análises</span></a></li></ul><a class="menu-busca" href="#"><svg class="icone" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z"></path><path d="m16.2 16.2 4.8 4.8"></path></svg><span>Buscar aparelhos</span></a><ul class="menu-institucional"><li><a href="#">Contato</a></li><li><a href="#">Política de Privacidade</a></li><li><a href="#">Termos de Uso</a></li></ul></nav></div></header>
+
+<main id="conteudo" tabindex="-1">
+  <div class="proto-wrap">
+    <div class="proto-cabecalho">
+      <h1>Cartão de oferta</h1>
+      <p class="intro">Três variações visuais do cartão de oferta da Análise, com o mesmo conteúdo e o mesmo tamanho aproximado. Linha 1: modelo + marca. Linha 2: frase. Linha 3: loja à esquerda e "Ver oferta" à direita.</p>
+    </div>
+    <p class="proto-aviso-proto">Protótipo descartável — o cartão aparece em três momentos da análise: topo, meio e fim. A imagem padrão dos cartões de análise não aparece aqui.</p>
+    
+<div class="proto-oferta-demo">
+  <p class="proto-oferta-demo-rotulo">1 — Faixa dividida</p>
+  
+<section class="proto-oferta proto-oferta--1" data-proto-oferta-variant="1" data-proto-oferta-nome="Faixa dividida" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section>
+  <p class="proto-oferta-demo-rotulo" style="margin-top:18px">Frase atual do fim da análise</p>
+  
+<section class="proto-oferta proto-oferta--1" data-proto-oferta-variant="1" data-proto-oferta-nome="Faixa dividida" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Confira a tensão e a instalação antes de comprar na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section>
+  <p class="proto-oferta-demo-nota">Acima: cartão com a frase do topo. Abaixo: o mesmo cartão com a frase que hoje aparece no fim. O rótulo "Ver oferta" é o texto canônico do site (ADR-0023). A área de ação mantém dois links para o mesmo destino: o selo da loja (esquerda) e o botão (direita).</p>
+</div>
+<div class="proto-oferta-demo">
+  <p class="proto-oferta-demo-rotulo">2 — Mineral com modelo em mono · ✓ escolhido</p>
+  
+<section class="proto-oferta proto-oferta--2" data-proto-oferta-variant="2" data-proto-oferta-nome="Mineral com modelo em mono" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section>
+  <p class="proto-oferta-demo-rotulo" style="margin-top:18px">Frase atual do fim da análise</p>
+  
+<section class="proto-oferta proto-oferta--2" data-proto-oferta-variant="2" data-proto-oferta-nome="Mineral com modelo em mono" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Confira a tensão e a instalação antes de comprar na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section>
+  <p class="proto-oferta-demo-nota">Acima: cartão com a frase do topo. Abaixo: o mesmo cartão com a frase que hoje aparece no fim. O rótulo "Ver oferta" é o texto canônico do site (ADR-0023). A área de ação mantém dois links para o mesmo destino: o selo da loja (esquerda) e o botão (direita).</p>
+</div>
+<div class="proto-oferta-demo">
+  <p class="proto-oferta-demo-rotulo">3 — Cartão técnico com marca em pílula</p>
+  
+<section class="proto-oferta proto-oferta--3" data-proto-oferta-variant="3" data-proto-oferta-nome="Cartão técnico com marca em pílula" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Onde encontrar este modelo — a compra acontece na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section>
+  <p class="proto-oferta-demo-rotulo" style="margin-top:18px">Frase atual do fim da análise</p>
+  
+<section class="proto-oferta proto-oferta--3" data-proto-oferta-variant="3" data-proto-oferta-nome="Cartão técnico com marca em pílula" aria-label="Oferta — Samsung F-AR60H12D1AW">
+  <div class="proto-oferta-inner">
+    <p class="proto-oferta-modelo">F-AR60H12D1AW <span class="proto-oferta-marca">Samsung</span></p>
+    <p class="proto-oferta-frase">Confira a tensão e a instalação antes de comprar na loja.</p>
+    <div class="proto-oferta-acao">
+      <a class="proto-oferta-loja" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta no Mercado Livre — link de afiliado">
+        <span class="loja-marca loja-marca--mercado-livre"><img class="loja-logo" src="assets/mercado-livre.svg" width="79" height="20" alt="Mercado Livre" title="link de afiliado"></span>
+      </a>
+      <a class="botao botao-primario proto-oferta-botao" href="#" rel="sponsored nofollow noopener" target="_blank" aria-label="Ver oferta — Mercado Livre — link de afiliado">Ver oferta <svg class="icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </div>
+  </div>
+</section>
+  <p class="proto-oferta-demo-nota">Acima: cartão com a frase do topo. Abaixo: o mesmo cartão com a frase que hoje aparece no fim. O rótulo "Ver oferta" é o texto canônico do site (ADR-0023). A área de ação mantém dois links para o mesmo destino: o selo da loja (esquerda) e o botão (direita).</p>
+</div>
+  </div>
+</main>
+<div class="proto-barra" role="region" aria-label="Navegação do protótipo">
+  <a href="index.html">Início</a>
+  <a href="analises.html">Página de análises</a>
+  <a href="analise.html">Análise individual</a>
+</div>
+
+<footer class="site-footer" data-superficie="escura"><div class="shell site-footer-grid"><div class="rodape-bloco rodape-proveniencia"><p class="rodape-rotulo">Proveniência</p><p>Base construída a partir da exportação oficial de produtos do INMETRO, sob a Portaria INMETRO 269/2021. Os cálculos de custo usam o ciclo de referência de 2.080 h/ano.</p><p class="rodape-versao">Versão da tabela: f54badb067ee · obtida em 2026-11-25 · 6169 Linhas da tabela.</p></div><nav class="rodape-bloco rodape-institucional" aria-label="Páginas institucionais"><p class="rodape-rotulo">Institucional</p><ul><li><a href="#">Contato</a></li><li><a href="#">Política de Privacidade</a></li><li><a href="#">Termos de Uso</a></li></ul></nav><div class="rodape-bloco rodape-transparencia"><p class="rodape-rotulo">Transparência</p><p>O Especialista do Ar é um projeto técnico e editorial independente. Não é filiado ao INMETRO nem ao Procel e não vende produtos diretamente.</p><p>Alguns aparelhos possuem links de afiliados, pelos quais podemos receber comissão em caso de compra, sem custo adicional ao visitante. Esses links não representam recomendação ou garantia de compra. A monetização ajuda a manter o projeto.</p></div></div></footer>
+<script>
+      (() => {
+        const raiz = document.documentElement;
+        const botao = document.querySelector("[data-menu-botao]");
+        const painel = document.getElementById("menu-navegacao");
+        if (!botao || !painel) return;
+
+        const ROTULO_ABRIR = "Abrir menu de navegação";
+        const ROTULO_FECHAR = "Fechar menu de navegação";
+        const aberto = () => raiz.dataset.menuAberto === "sim";
+
+        const definir = (estado, devolverFoco) => {
+          raiz.dataset.menuAberto = estado ? "sim" : "nao";
+          botao.setAttribute("aria-expanded", estado ? "true" : "false");
+          botao.setAttribute(
+            "aria-label",
+            estado ? ROTULO_FECHAR : ROTULO_ABRIR,
+          );
+          if (!estado && devolverFoco) botao.focus();
+        };
+
+        botao.addEventListener("click", () => {
+          if (aberto()) {
+            definir(false, true);
+            return;
+          }
+          definir(true, false);
+          const primeiro = painel.querySelector("a");
+          if (primeiro) requestAnimationFrame(() => primeiro.focus());
+        });
+
+        document.addEventListener("keydown", (evento) => {
+          if (evento.key === "Escape" && aberto()) definir(false, true);
+        });
+
+        // Toque ou clique fora do cabeçalho fecha sem roubar o foco de quem
+        // tocou. O clique no próprio botão é ignorado aqui: quem alterna é o
+        // listener de `click` acima.
+        document.addEventListener("pointerdown", (evento) => {
+          if (!aberto() || !(evento.target instanceof Element)) return;
+          const alvo = evento.target;
+          if (alvo.closest("#menu-navegacao") || alvo.closest("[data-menu-botao]")) {
+            return;
+          }
+          definir(false, false);
+        });
+
+        painel.addEventListener("click", (evento) => {
+          if (!aberto() || !(evento.target instanceof Element)) return;
+          if (evento.target.closest("a")) definir(false, false);
+        });
+
+        // Ao passar para o desktop, o painel deixa de existir no layout e o
+        // estado não pode continuar "aberto".
+        window
+          .matchMedia("(min-width: 56.25rem)")
+          .addEventListener("change", (evento) => {
+            if (evento.matches && aberto()) definir(false, false);
+          });
+      })();
+    </script>
+
+</body>
+</html>
