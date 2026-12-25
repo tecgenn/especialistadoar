@@ -123,7 +123,7 @@ export function resolverCaminhoCsv(
   if (solto) {
     const emRaw = join(rawDir, expandido);
     if (existe(emRaw)) {
-      return emRaw;
+      return resolve(emRaw);
     }
   }
   const absoluto =

@@ -1,4 +1,4 @@
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   extrairDataDoNome,
@@ -60,8 +60,12 @@ describe("atualização da base: arquivo e destino", () => {
   });
 
   it("resolve nome solto em data/raw/, relativo ao repo e caminho absoluto", () => {
-    const repo = "/repo";
+    // Caminhos absolutos de verdade no sistema atual: no Windows o `resolve`
+    // do `/repo` sem letra de unidade vira o caminho na unidade corrente.
+    const repo = resolve("/repo");
     const raw = join(repo, "data/raw");
+    const casa = resolve("/home/eu");
+    const absoluto = resolve("/tmp/base.csv");
     const existeEmRaw = (caminho: string) =>
       caminho === join(raw, "inmetro-export-2026-11-25.csv");
     expect(
@@ -69,31 +73,19 @@ describe("atualização da base: arquivo e destino", () => {
         "inmetro-export-2026-11-25.csv",
         raw,
         repo,
-        "/home/eu",
+        casa,
         existeEmRaw,
       ),
     ).toBe(join(raw, "inmetro-export-2026-11-25.csv"));
     expect(
-      resolverCaminhoCsv(
-        "Downloads/base.csv",
-        raw,
-        repo,
-        "/home/eu",
-        () => false,
-      ),
+      resolverCaminhoCsv("Downloads/base.csv", raw, repo, casa, () => false),
     ).toBe(join(repo, "Downloads/base.csv"));
+    expect(resolverCaminhoCsv(absoluto, raw, repo, casa, () => false)).toBe(
+      absoluto,
+    );
     expect(
-      resolverCaminhoCsv("/tmp/base.csv", raw, repo, "/home/eu", () => false),
-    ).toBe("/tmp/base.csv");
-    expect(
-      resolverCaminhoCsv(
-        "~/Downloads/base.csv",
-        raw,
-        repo,
-        "/home/eu",
-        () => false,
-      ),
-    ).toBe("/home/eu/Downloads/base.csv");
+      resolverCaminhoCsv("~/Downloads/base.csv", raw, repo, casa, () => false),
+    ).toBe(join(casa, "Downloads/base.csv"));
   });
 
   it("recusa nome fora do padrão em qualquer ponto dentro de data/raw/", () => {
