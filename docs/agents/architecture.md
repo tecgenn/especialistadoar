@@ -418,16 +418,20 @@ nova exportação CSV
   chama LLM/API, não faz rede, não roda o build e não commita. Documentos:
   `docs/templates/{dossie.json.template,corpo.md.template}` e o README.
 - **Excluir Análise (menu)** — o outro lado do fluxo, no mesmo `pnpm selecao`
-  (opção 7). Remove o MDX, a pasta de imagens derivada do `imagem` do frontmatter
-  (só quando nenhuma outra Análise importa imagens dela), as Ofertas do Aparelho
-  em `ofertas.json` e as posições de `selecao.json` — no hero a capacidade fica
-  monitorada e sem card, nos destaques/catálogo o id sai da lista. As regras
-  puras são `selecaoSemAparelho` (`src/lib/selecao.ts`) e
-  `pastaDeImagensDaAnalise` (`src/lib/criacao-analise.ts`); o I/O é
-  `excluirArquivosDaAnalise` em `scripts/criacao-analise.ts`, com a raiz de site
-  injetada e o caminho conferido contra `src/assets/analises/`. A confirmação
-  exige o slug digitado, porque é a única ferramenta que apaga conteúdo
-  versionado; o script não commita.
+  (opção 7). Remove o MDX, as Ofertas do Aparelho em `ofertas.json` e as
+  posições de `selecao.json` — no hero a capacidade fica monitorada e sem card,
+  nos destaques/catálogo o id sai da lista. No **passo final**, pergunta S/N se
+  apaga a pasta de imagens derivada do `imagem` do frontmatter (só quando
+  nenhuma outra Análise importa imagens dela; pasta compartilhada fica no disco
+  sem pergunta). A pasta só sai com `s`/`sim`; `n`, Enter ou Esc mantêm, e uma
+  resposta inválida repete a pergunta. As regras puras são
+  `selecaoSemAparelho` (`src/lib/selecao.ts`), `pastaDeImagensDaAnalise`
+  (`src/lib/criacao-analise.ts`) e `interpretarRespostaDePastaDeImagens`
+  (`scripts/selecao.ts`); o I/O é `excluirArquivosDaAnalise` e
+  `excluirPastaDeImagensDaAnalise` em `scripts/criacao-analise.ts`, com a raiz
+  de site injetada e o caminho conferido contra `src/assets/analises/`. A
+  confirmação exige o slug digitado, porque é a única ferramenta que apaga
+  conteúdo versionado; o script não commita.
 - **Atualizar base de aparelhos (.csv)** — ticket 158, opção 8 no `pnpm selecao`,
   sem subcomando. O wizard pergunta o CSV (fora de `data/raw/` qualquer `.csv`;
   dentro dela só `inmetro-export-YYYY-MM-DD.csv`, outro nome é recusado sem

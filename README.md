@@ -250,14 +250,15 @@ os testes e a revisão continuam sendo a porta de entrada do PR.
 site:
 
 - o MDX em `src/content/analises/<slug>.mdx`;
-- a pasta de imagens derivada do `imagem` do frontmatter
-  (`src/assets/analises/<pasta>/`), **só** quando nenhuma outra Análise importa
-  imagens dela — pasta compartilhada fica no disco;
 - as Ofertas do `aparelhoId` em `ofertas.json` (a invariante Análise ↔ Oferta
   vale nos dois sentidos);
 - as posições de `selecao.json` que apontam para o Aparelho: no hero a
   capacidade continua monitorada e sem card, nos destaques e no catálogo o id
   sai da lista, e uma lista que esvazia volta à regra automática.
+- no **passo final**, pergunta **S ou N** se apaga a pasta de imagens derivada
+  do `imagem` do frontmatter (`src/assets/analises/<pasta>/`). A pasta só sai
+  com `s`/`sim` — `n`, Enter ou Esc mantêm; uma pasta compartilhada com outra
+  Análise fica no disco sem pergunta.
 
 Antes de apagar, a tela mostra exatamente o que sai e o que fica, e exige o
 **slug digitado** como confirmação — Enter cancela. O script não commita: a

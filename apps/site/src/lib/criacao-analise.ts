@@ -45,6 +45,13 @@ const FORMATO_LINHA_OFERTA = /^\s*\{\{oferta\}\}\s*$/;
 /** A raiz das imagens de Análise, relativa a `apps/site/src`. */
 export const RAIZ_IMAGENS_ANALISES = "assets/analises";
 
+/**
+ * O prefixo do campo `imagem` do frontmatter, que é relativo a `src/assets`:
+ * `analises/<pasta>/<arquivo>.webp` (não a `src`). O import do MDX usa
+ * `../../assets/analises/...`, mas o frontmatter e a exclusão usam este prefixo.
+ */
+export const RAIZ_IMAGENS_NO_FRONTMATTER = "analises";
+
 /** A raiz das Análises publicadas, relativa a `apps/site`. */
 export const RAIZ_ANALISES = "src/content/analises";
 
@@ -915,7 +922,7 @@ export function construirPacote(
     titulo,
     descricao,
     data,
-    imagem: `${RAIZ_IMAGENS_ANALISES}/${slug}/${nomeDoArquivo(abertura.arquivo)}`,
+    imagem: `${RAIZ_IMAGENS_NO_FRONTMATTER}/${slug}/${nomeDoArquivo(abertura.arquivo)}`,
     imagemAlt: abertura.alt,
   };
   validarAnalises([frontmatter]);
@@ -1003,7 +1010,7 @@ export function pastaDeImagensDaAnalise(
 ): string | undefined {
   const caminho = imagem?.trim() ?? "";
   const partes = caminho.split("/");
-  if (partes.length !== 3 || partes[0] !== "analises") {
+  if (partes.length !== 3 || partes[0] !== RAIZ_IMAGENS_NO_FRONTMATTER) {
     return undefined;
   }
   const pasta = partes[1] ?? "";

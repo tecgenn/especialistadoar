@@ -233,12 +233,60 @@ export interface ExclusaoAnalise {
   imagensRemovidas: number;
 }
 
+/** Confere o caminho da pasta de imagens contra a raiz permitida. */
+function conferirPastaDeImagens(pastaDeImagens: string): string {
+  const pasta = pastaDeImagens.replaceAll("\\", "/");
+  const prefixo = "src/assets/analises/";
+  if (
+    !pasta.startsWith(prefixo) ||
+    pasta.slice(prefixo.length) === "" ||
+    pasta.includes("..")
+  ) {
+    throw new Error(
+      `Pasta de imagens fora de src/assets/analises/: ${pastaDeImagens}. Nada foi removido.`,
+    );
+  }
+  return pasta;
+}
+
+/** O que a remoção só da pasta de imagens fez no disco. */
+export interface ExclusaoPastaImagens {
+  /** A pasta removida, relativa à raiz do site; ausente se não existia. */
+  pastaDeImagens?: string;
+  /** Quantos arquivos havia na pasta de imagens. */
+  imagensRemovidas: number;
+}
+
 /**
- * Remove os arquivos de uma Análise: o MDX e a pasta de imagens dela. A pasta
- * só é apagada quando o chamador a informa (derivada do frontmatter e livre de
- * referência em outra Análise); o caminho é conferido contra a raiz das
- * imagens de Análise para a exclusão não alcançar nada fora dela. Devolve o que
- * foi removido; um MDX ausente é erro, para a exclusão não passar em silêncio.
+ * Remove só a pasta de imagens de uma Análise, para o passo final do menu
+ * perguntar antes de apagar. O caminho é conferido contra a raiz das imagens
+ * de Análise para a exclusão não alcançar nada fora dela; uma pasta inexistente
+ * não é erro (nada foi removido).
+ */
+export function excluirPastaDeImagensDaAnalise(entrada: {
+  /** Pasta de imagens relativa a `apps/site` (ex.: `src/assets/analises/<pasta>`). */
+  pastaDeImagens: string;
+  /** A raiz do site; nos testes, um diretório temporário. */
+  raizSite?: string;
+}): ExclusaoPastaImagens {
+  const raizSite = entrada.raizSite ?? SITE_DIR;
+  const pasta = conferirPastaDeImagens(entrada.pastaDeImagens);
+  const absoluta = resolve(raizSite, pasta);
+  if (!existsSync(absoluta)) {
+    return { imagensRemovidas: 0 };
+  }
+  const imagensRemovidas = listarArquivos(absoluta).length;
+  rmSync(absoluta, { recursive: true, force: true });
+  return { pastaDeImagens: pasta, imagensRemovidas };
+}
+
+/**
+ * Remove os arquivos de uma Análise: o MDX e, quando informada, a pasta de
+ * imagens dela. A pasta só é apagada quando o chamador a informa (derivada do
+ * frontmatter e livre de referência em outra Análise); o caminho é conferido
+ * contra a raiz das imagens de Análise para a exclusão não alcançar nada fora
+ * dela. Devolve o que foi removido; um MDX ausente é erro, para a exclusão não
+ * passar em silêncio.
  */
 export function excluirArquivosDaAnalise(entrada: {
   slug: string;
@@ -256,31 +304,21 @@ export function excluirArquivosDaAnalise(entrada: {
   }
 
   const resultado: ExclusaoAnalise = { mdx, imagensRemovidas: 0 };
-  let pasta: string | undefined;
-  if (entrada.pastaDeImagens !== undefined) {
-    pasta = entrada.pastaDeImagens.replaceAll("\\", "/");
-    const prefixo = "src/assets/analises/";
-    if (
-      !pasta.startsWith(prefixo) ||
-      pasta.slice(prefixo.length) === "" ||
-      pasta.includes("..")
-    ) {
-      throw new Error(
-        `Pasta de imagens fora de src/assets/analises/: ${entrada.pastaDeImagens}. Nada foi removido.`,
-      );
-    }
-  }
+  const pasta =
+    entrada.pastaDeImagens === undefined
+      ? undefined
+      : conferirPastaDeImagens(entrada.pastaDeImagens);
 
   // O MDX sai primeiro: se a pasta de imagens falhar, sobra lixo recuperável em
   // vez de um MDX apontando para imagens que já não existem.
   unlinkSync(resolve(raizSite, mdx));
   if (pasta !== undefined) {
-    const absoluta = resolve(raizSite, pasta);
-    if (existsSync(absoluta)) {
-      resultado.pastaDeImagens = pasta;
-      resultado.imagensRemovidas = listarArquivos(absoluta).length;
-      rmSync(absoluta, { recursive: true, force: true });
-    }
+    const removida = excluirPastaDeImagensDaAnalise({
+      pastaDeImagens: pasta,
+      raizSite,
+    });
+    resultado.pastaDeImagens = removida.pastaDeImagens;
+    resultado.imagensRemovidas = removida.imagensRemovidas;
   }
   return resultado;
 }

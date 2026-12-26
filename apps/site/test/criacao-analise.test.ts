@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   conflitosDeImagens,
   excluirArquivosDaAnalise,
+  excluirPastaDeImagensDaAnalise,
   garantirPastaTrabalho,
   gravarBriefing,
   gravarPacote,
@@ -210,7 +211,7 @@ describe("construirPacote", () => {
       titulo: TITULO,
       descricao: "Análise do modelo com os dados do INMETRO e as ressalvas.",
       data: "2026-12-09",
-      imagem: "assets/analises/marca-modelo-12000-analise/abertura.webp",
+      imagem: "analises/marca-modelo-12000-analise/abertura.webp",
       imagemAlt: "Unidade interna branca do split, vista de frente",
     });
     expect(pacote.frontmatter.imagemFoco).toBeUndefined();
@@ -912,6 +913,36 @@ describe("exclusão de uma Análise", () => {
     });
     expect(existsSync(mdx)).toBe(false);
     expect(existsSync(pasta)).toBe(false);
+  });
+
+  it("remove só a pasta de imagens e recusa caminho fora da raiz", () => {
+    const raiz = temporario();
+    const pasta = join(raiz, "src/assets/analises/analise-fixture");
+    mkdirSync(pasta, { recursive: true });
+    writeFileSync(join(pasta, "abertura.webp"), WEBP);
+    writeFileSync(join(pasta, "fluxo-de-ar.webp"), WEBP);
+
+    const removida = excluirPastaDeImagensDaAnalise({
+      pastaDeImagens: "src/assets/analises/analise-fixture",
+      raizSite: raiz,
+    });
+    expect(removida).toEqual({
+      pastaDeImagens: "src/assets/analises/analise-fixture",
+      imagensRemovidas: 2,
+    });
+    expect(existsSync(pasta)).toBe(false);
+    expect(
+      excluirPastaDeImagensDaAnalise({
+        pastaDeImagens: "src/assets/analises/analise-fixture",
+        raizSite: raiz,
+      }),
+    ).toEqual({ imagensRemovidas: 0 });
+    expect(() =>
+      excluirPastaDeImagensDaAnalise({
+        pastaDeImagens: "src/content/analises",
+        raizSite: raiz,
+      }),
+    ).toThrow(/fora de src\/assets\/analises/);
   });
 
   it("recusa MDX ausente e pasta fora da raiz das imagens, sem remover nada", () => {

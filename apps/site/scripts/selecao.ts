@@ -75,6 +75,7 @@ import {
 import {
   conflitosDeImagens,
   excluirArquivosDaAnalise,
+  excluirPastaDeImagensDaAnalise,
   garantirPastaTrabalho,
   gravarBriefing,
   gravarPacote,
@@ -308,7 +309,7 @@ export const OPCOES_PRINCIPAIS: readonly OpcaoMenu[] = [
   {
     id: "7",
     rotulo: "Excluir Análise",
-    ajuda: "remove a Análise, as imagens e a Oferta",
+    ajuda: "remove a Análise e a Oferta; no fim pergunta se apaga as imagens",
   },
   {
     id: "8",
@@ -1682,6 +1683,27 @@ export function respostaDeLimpeza(resposta: string | null): boolean {
   return resposta !== null && /^s(im)?$/i.test(resposta.trim());
 }
 
+/** O que a resposta S/N do passo final do Excluir Análise faz. */
+export type RespostaPastaImagens = "apagar" | "manter" | "invalida";
+
+/**
+ * Lê a resposta S/N do passo final do Excluir Análise: `s`/`sim` apaga a
+ * pasta de imagens, `n`/`não`/Enter mantém e qualquer outra resposta é
+ * inválida (o menu pergunta de novo).
+ */
+export function interpretarRespostaDePastaDeImagens(
+  resposta: string,
+): RespostaPastaImagens {
+  const texto = resposta.trim().toLowerCase();
+  if (texto === "" || /^n(ão|ao)?$/.test(texto)) {
+    return "manter";
+  }
+  if (/^s(im)?$/.test(texto)) {
+    return "apagar";
+  }
+  return "invalida";
+}
+
 /** O que o wizard lê do resultado do `runBuild`; o teste injeta só isto. */
 export interface ResumoDoBuild {
   versao: { hash: string; contagemLinhas: number | null };
@@ -2190,9 +2212,10 @@ function pastaCompartilhada(pasta: string, slug: string): boolean {
 }
 
 /**
- * Excluir Análise: tira o MDX, as imagens (quando são só dela), a Oferta do
- * Aparelho e as posições da seleção. A confirmação exige o slug digitado — é a
- * única operação do menu que apaga conteúdo versionado.
+ * Excluir Análise: tira o MDX, a Oferta do Aparelho e as posições da seleção e,
+ * no passo final, pergunta S/N se apaga a pasta de imagens (quando são só
+ * dela). A confirmação exige o slug digitado — é a única operação do menu que
+ * apaga conteúdo versionado.
  */
 async function menuExcluirAnalise(ambiente: AmbienteSelecao): Promise<void> {
   if (ambiente.analises.length === 0) {
@@ -2231,7 +2254,7 @@ async function menuExcluirAnalise(ambiente: AmbienteSelecao): Promise<void> {
   process.stdout.write("\x1b[2J\x1b[H");
   console.log("Excluir Análise");
   console.log(
-    "Remove o MDX, as imagens e a Oferta do Aparelho; não commita e não publica.",
+    "Remove o MDX e a Oferta do Aparelho; no fim pergunta se apaga a pasta de imagens. Não commita e não publica.",
   );
   console.log("");
   if (slug === "") {
@@ -2256,7 +2279,7 @@ async function menuExcluirAnalise(ambiente: AmbienteSelecao): Promise<void> {
       ? "  mantém  nenhuma pasta de imagens no frontmatter"
       : compartilhada
         ? `  mantém  ${pasta}/ — outra Análise usa essas imagens`
-        : `  remove  ${pasta}/`,
+        : `  pergunta no fim se apaga  ${pasta}/`,
   );
   console.log(
     ofertas.length === 0
@@ -2285,10 +2308,7 @@ async function menuExcluirAnalise(ambiente: AmbienteSelecao): Promise<void> {
 
   let exclusao: ReturnType<typeof excluirArquivosDaAnalise>;
   try {
-    exclusao = excluirArquivosDaAnalise({
-      slug,
-      pastaDeImagens: compartilhada ? undefined : pasta,
-    });
+    exclusao = excluirArquivosDaAnalise({ slug });
   } catch (causa) {
     console.error(`Nada foi removido: ${mensagemDaCausa(causa)}`);
     await pausar();
@@ -2311,15 +2331,56 @@ async function menuExcluirAnalise(ambiente: AmbienteSelecao): Promise<void> {
   console.log("");
   console.log(`Análise removida: ${exclusao.mdx}`);
   console.log(
-    exclusao.pastaDeImagens === undefined
-      ? "Pasta de imagens mantida."
-      : `Imagens removidas: ${exclusao.pastaDeImagens}/ (${exclusao.imagensRemovidas} arquivo(s)).`,
-  );
-  console.log(
     ofertas.length === 0
       ? "ofertas.json: sem Oferta do Aparelho para remover."
       : `ofertas.json: ${ofertas.length} Oferta(s) removida(s).`,
   );
+
+  // Passo final: a pasta de imagens só sai se a resposta for S.
+  if (pasta === undefined) {
+    console.log(
+      "Pasta de imagens mantida: o frontmatter não aponta uma pasta no formato analises/<pasta>/<arquivo>.",
+    );
+  } else if (compartilhada) {
+    console.log(
+      `Pasta de imagens mantida: ${pasta}/ — outra Análise usa essas imagens.`,
+    );
+  } else {
+    const total = listarArquivosDaPasta(resolve(SITE_DIR, pasta)).length;
+    if (total === 0) {
+      console.log(`Pasta de imagens não encontrada: ${pasta}/.`);
+    } else {
+      let decisao: "apagar" | "manter" | undefined;
+      while (decisao === undefined) {
+        const resposta = await perguntar(
+          `Excluir a pasta de imagens ${pasta}/ (${total} arquivo(s))? Digite s (sim) ou n (não)`,
+        );
+        const lida =
+          resposta === null
+            ? "manter"
+            : interpretarRespostaDePastaDeImagens(resposta);
+        if (lida === "invalida") {
+          console.log("Responda s para excluir a pasta ou n para mantê-la.");
+          continue;
+        }
+        decisao = lida;
+      }
+      if (decisao === "apagar") {
+        try {
+          const removida = excluirPastaDeImagensDaAnalise({
+            pastaDeImagens: pasta,
+          });
+          console.log(
+            `Imagens removidas: ${removida.pastaDeImagens}/ (${removida.imagensRemovidas} arquivo(s)).`,
+          );
+        } catch (causa) {
+          console.error(`Pasta de imagens mantida: ${mensagemDaCausa(causa)}`);
+        }
+      } else {
+        console.log("Pasta de imagens mantida.");
+      }
+    }
+  }
   if (ambiente.pendencia !== undefined) {
     console.log(`ATENÇÃO — seleção: ${ambiente.pendencia}`);
   }

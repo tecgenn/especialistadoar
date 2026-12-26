@@ -16,6 +16,7 @@ import {
   alternarMarcado,
   aparelhosElegiveis,
   executarAtualizacaoBase,
+  interpretarRespostaDePastaDeImagens,
   lerFrontmatter,
   montarResumo,
   prepararNovaAnalise,
@@ -124,7 +125,7 @@ describe("menu do script", () => {
     expect(menu.indexOf("Ofertas")).toBeLessThan(menu.indexOf("Nova Análise"));
     // Excluir Análise fecha a lista, depois de Nova Análise e antes de Sair.
     expect(menu).toContain(
-      "Excluir Análise — remove a Análise, as imagens e a Oferta",
+      "Excluir Análise — remove a Análise e a Oferta; no fim pergunta se apaga as imagens",
     );
     expect(menu.indexOf("Nova Análise")).toBeLessThan(
       menu.indexOf("Excluir Análise"),
@@ -781,6 +782,15 @@ describe("wizard da Nova Análise (ticket 124)", () => {
     expect(respostaDeLimpeza("")).toBe(false);
     expect(respostaDeLimpeza("n")).toBe(false);
     expect(respostaDeLimpeza(null)).toBe(false);
+  });
+
+  it("interpretarRespostaDePastaDeImagens lê sim/não e recusa o resto", () => {
+    expect(interpretarRespostaDePastaDeImagens("s")).toBe("apagar");
+    expect(interpretarRespostaDePastaDeImagens("SIM")).toBe("apagar");
+    expect(interpretarRespostaDePastaDeImagens("n")).toBe("manter");
+    expect(interpretarRespostaDePastaDeImagens("não")).toBe("manter");
+    expect(interpretarRespostaDePastaDeImagens("")).toBe("manter");
+    expect(interpretarRespostaDePastaDeImagens("talvez")).toBe("invalida");
   });
 });
 
