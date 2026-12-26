@@ -1,0 +1,293 @@
+---
+aparelhoId: ap-ba467a45810f
+slug: samsung-ar60f18d1aw-18000-analise
+titulo: "Samsung AR60F18D1AW 18.000 BTUs: o WindFree de 18 mil que gela sem jato direto"
+descricao: "Análise do Samsung AR60F18D1AW (18.000 BTUs, 220 V): WindFree, SmartThings, IDRS 6,40, Classe B e o que o INMETRO diz sobre consumo e eficiência."
+data: 2026-12-26
+imagem: analises/samsung-ar60f18d1aw-18000-analise/abertura.webp
+imagemAlt: "Unidade interna branca do split Samsung WindFree AI F 18.000 BTUs, na cor branca"
+---
+
+import { Image } from "astro:assets";
+import fotoAbertura from "../../assets/analises/samsung-ar60f18d1aw-18000-analise/abertura.webp";
+import foto1 from "../../assets/analises/samsung-ar60f18d1aw-18000-analise/fluxo-de-ar.webp";
+import foto2 from "../../assets/analises/samsung-ar60f18d1aw-18000-analise/conectividade.webp";
+import foto3 from "../../assets/analises/samsung-ar60f18d1aw-18000-analise/consumo.webp";
+import foto4 from "../../assets/analises/samsung-ar60f18d1aw-18000-analise/durabilidade.webp";
+import foto5 from "../../assets/analises/samsung-ar60f18d1aw-18000-analise/controle.webp";
+import OfertaMeio from "../../components/OfertaMeio.astro";
+
+<figure class="analise-figura">
+  <Image
+    src={fotoAbertura}
+    alt="Unidade interna branca do split Samsung WindFree AI F 18.000 BTUs, na cor branca"
+    widths={[480, 720, 1080, 1440]}
+    sizes="(min-width: 68rem) 60rem, 100vw"
+    loading="eager"
+    decoding="async"
+  />
+  <figcaption>
+    O AR60F18D1AW é um split hi-wall de 18.000 BTU/h, ciclo frio e 220 V.
+  </figcaption>
+</figure>
+
+## O Samsung AR60F18D1AW 18.000 BTUs faz sentido para quem?
+
+Sim, com condições. É um split hi-wall de ciclo frio, 220 V, com compressor inverter tipo BLDC, modo WindFree que espalha o ar por microfuros sem jato direto, Wi-Fi integrado e controle pelo aplicativo SmartThings. A unidade interna tem 1055 × 299 × 215 mm e pesa 6,7 kg líquidos.
+
+Esse modelo faz sentido para quem tem 220 V no ponto de instalação, quer climatizar um ambiente compatível com 18.000 BTU/h (cerca de 20 m² a 30 m², dependendo da carga térmica), se incomoda com vento frio direto no corpo e vai usar a automação no dia a dia. Não é para quem precisa de quente e frio, espera economia garantida de 30% ou 77%, ou conta com Dry Comfort e Freeze Wash — esses dois últimos não existem neste SKU.
+
+## O que os dados oficiais mostram
+
+O código comercial na loja é F-AR60F18D1AW. O registro do INMETRO usa o par AR60F18D1AWNAZ (interna) + AR60F18D1AWKAZ (externa). São o mesmo aparelho, com códigos diferentes de cada lado. Para conferir a etiqueta, vale o registro do INMETRO; para procurar o produto na loja, vale o F-AR60F18D1AW.
+
+<section class="analise-tabela" tabindex="0" aria-label="Dados oficiais e Samsung; role horizontalmente para ver todas as colunas">
+  <table>
+    <caption>Dado, INMETRO e Samsung</caption>
+    <thead>
+      <tr>
+        <th scope="col">Dado</th>
+        <th scope="col">INMETRO</th>
+        <th scope="col">Samsung</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Capacidade nominal</th>
+        <td>18.000 BTU/h (5.280 W)</td>
+        <td>18.000 BTU/h (5,28 kW)</td>
+      </tr>
+      <tr>
+        <th scope="row">Capacidade mínima</th>
+        <td>não informa</td>
+        <td>3.900 BTU/h</td>
+      </tr>
+      <tr>
+        <th scope="row">Capacidade máxima</th>
+        <td>não informa</td>
+        <td>20.500 BTU/h</td>
+      </tr>
+      <tr>
+        <th scope="row">IDRS</th>
+        <td>6,40 Wh/Wh</td>
+        <td>6,40 Wh/Wh</td>
+      </tr>
+      <tr>
+        <th scope="row">Classe energética</th>
+        <td>B</td>
+        <td>B</td>
+      </tr>
+      <tr>
+        <th scope="row">Consumo anual</th>
+        <td>681 kWh</td>
+        <td>não informa</td>
+      </tr>
+      <tr>
+        <th scope="row">Tensão</th>
+        <td>220 V (mono ou bifásico), 60 Hz</td>
+        <td>220 V, 1 fase, 60 Hz</td>
+      </tr>
+      <tr>
+        <th scope="row">Refrigerante</th>
+        <td>R32, 810 g</td>
+        <td>R32</td>
+      </tr>
+      <tr>
+        <th scope="row">Consumo em resfriamento</th>
+        <td>não informa</td>
+        <td>1.700 W</td>
+      </tr>
+      <tr>
+        <th scope="row">Ruído (interna, alta/baixa)</th>
+        <td>não informa</td>
+        <td>43 / 25 dBA</td>
+      </tr>
+      <tr>
+        <th scope="row">Ruído (externa)</th>
+        <td>não informa</td>
+        <td>52 dBA</td>
+      </tr>
+      <tr>
+        <th scope="row">Potência em espera</th>
+        <td>2 W</td>
+        <td>não informa</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+A divergência está na fase. O INMETRO registra 220 V como monofásico ou bifásico; a Samsung informa monofásico. A capacidade não muda, mas a instalação muda: a fase e o disjuntor precisam ser conferidos na etiqueta e no manual antes da compra.
+
+Na carga total a 35 °C, o aparelho consome 1.700 W para entregar 5.275 W de refrigeração. Na carga parcial a 35 °C, cai para 550 W; a 29 °C, para 401 W. Como o compressor é inverter (tipo BLDC), a maior parte do tempo ele trabalha longe do máximo. É por isso que o IDRS de 6,40 fica acima do EER nominal de 3,10: o índice sazonal pesa as condições de carga parcial.
+
+## Como o WindFree move o ar
+
+<figure class="analise-figura">
+  <Image
+    src={foto1}
+    alt="Painel frontal do split Samsung WindFree AI com as saídas sutis de ar"
+    widths={[480, 720, 1080, 1440]}
+    sizes="(min-width: 68rem) 60rem, 100vw"
+    loading="lazy"
+    decoding="async"
+  />
+  <figcaption>
+    No modo WindFree, o ar sai por microfuros do painel em vez de um jato único.
+  </figcaption>
+</figure>
+
+O WindFree espalha o ar por milhares de microfuros no painel. A ideia é tirar o jato frio da frente de quem está no ambiente, mantendo a temperatura. O ar continua circulando; o que muda é a velocidade e a direção. Quem se incomoda com vento direto tende a gostar. Quem espera um aparelho que não faça vento nenhum vai estranhar a promessa.
+
+A Samsung anuncia redução de consumo com o modo WindFree, mas o percentual depende do cenário de comparação. O dado comparável entre aparelhos é o consumo do INMETRO (681 kWh/ano), que está na tabela acima.
+
+### AI Auto Cooling
+
+A inteligência artificial analisa o padrão de uso e as condições do ambiente. O aparelho pode iniciar o Resfriamento Rápido e, depois de reduzir a temperatura, alternar para o modo WindFree. O sistema busca adaptar o funcionamento às preferências de uso ao longo do tempo.
+
+## SmartThings e automação
+
+<figure class="analise-figura">
+  <Image
+    src={foto2}
+    alt="Unidade interna do split Samsung com smartphone exibindo o app SmartThings"
+    widths={[480, 720, 1080, 1440]}
+    sizes="(min-width: 68rem) 60rem, 100vw"
+    loading="lazy"
+    decoding="async"
+  />
+  <figcaption>
+    O controle e o acompanhamento de consumo passam pelo aplicativo SmartThings.
+  </figcaption>
+</figure>
+
+O aparelho tem Wi-Fi e funciona pelo aplicativo SmartThings. Dá para ligar, desligar, mudar a temperatura e acompanhar o consumo. A Samsung também lista comandos por Bixby, Alexa e Google Assistente.
+
+Os recursos de automação são o que separam este modelo de um split comum:
+
+- **AI Auto Cooling:** programa o funcionamento com base nos padrões de uso e nas condições do ambiente, alternando entre Resfriamento Rápido e WindFree.
+- **SmartThings Energy:** acompanha o consumo de energia em tempo real, em kWh e em reais, e permite configurar limites com notificações.
+- **Controle de voz:** suportado por Bixby, Alexa e Google Assistente, depende de conta Samsung, dispositivos compatíveis e conexão.
+- **Good Sleep:** ajusta a temperatura ao longo da noite para dormir com mais conforto.
+- **Auto Restart:** retoma o funcionamento após queda de energia, nas configurações anteriores.
+
+Cada um depende de conta Samsung, dispositivos compatíveis e conexão.
+
+## Consumo e energia em números
+
+<figure class="analise-figura">
+  <Image
+    src={foto3}
+    alt="Etiqueta de eficiência energética ao lado da unidade interna do split"
+    widths={[480, 720, 1080, 1440]}
+    sizes="(min-width: 68rem) 60rem, 100vw"
+    loading="lazy"
+    decoding="async"
+  />
+</figure>
+
+O INMETRO declara 681 kWh por ano para o ciclo padrão de 2.080 horas. Com uma tarifa de R$ 0,90 por kWh, isso dá cerca de R$ 613 por ano, ou R$ 51 por mês. A conta é uma estimativa: troque a tarifa pela da sua conta para chegar ao seu número.
+
+Para comparar com modelos de outras capacidades, use o consumo por 1.000 BTU/h: 681 kWh divididos por 18 dão 37,8 kWh por 1.000 BTU/h. É uma forma melhor de comparar do que olhar só o total anual.
+
+O consumo real depende de isolamento, insolação, temperatura ajustada, tempo ligado e manutenção. O número do INMETRO serve para comparar aparelhos, não para prever a conta.
+
+A potência em espera é de 2 W. É pouco, mas soma ao longo do ano, principalmente em quem deixa o aparelho em standby fora do verão.
+
+<OfertaMeio aparelhoId="ap-ba467a45810f" />
+
+## Durabilidade e proteção
+
+<figure class="analise-figura">
+  <Image
+    src={foto4}
+    alt="Unidade externa branca do split Samsung com serpentina de cobre protegida"
+    widths={[480, 720, 1080, 1440]}
+    sizes="(min-width: 68rem) 60rem, 100vw"
+    loading="lazy"
+    decoding="async"
+  />
+  <figcaption>
+    A condensadora tem serpentina de cobre e proteção anticorrosiva.
+  </figcaption>
+</figure>
+
+A condensadora tem serpentina de cobre e proteção anticorrosiva, o que faz diferença em região litorânea, onde a corrosão costuma matar o aparelho antes da hora. A proteção contra picos de energia ajuda, mas não dispensa disjuntor dimensionado, aterramento e, onde a rede é instável, proteção elétrica adequada.
+
+O R32 tem baixo potencial de aquecimento global (GWP) em comparação com o R410A e o R22. A carga de 810 g é selada e a manutenção exige técnico.
+
+O filtro simples é removível e lavável, e o Auto Clean deixa o ventilador rodando depois do desligamento para secar o trocador, o que ajuda a reduzir mofo e odores.
+
+## Controles e modos de operação
+
+<figure class="analise-figura">
+  <Image
+    src={foto5}
+    alt="Controle remoto branco do split Samsung WindFree AI"
+    widths={[480, 720, 1080, 1440]}
+    sizes="(min-width: 68rem) 60rem, 100vw"
+    loading="lazy"
+    decoding="async"
+  />
+</figure>
+
+O controle remoto tem atalhos para as funções que mais aparecem no dia a dia. O timer programável e o modo Sleep ajudam quem dorme com ar ligado e quer desligar antes do alarme. O display de temperatura na unidade interna mostra o ajuste sem precisar pegar o controle.
+
+O Resfriamento Rápido usa a capacidade máxima para baixar a temperatura rápido e depois recua para manter o setpoint. O modo de ventilação e o modo Quiet completam as opções de operação.
+
+## Pontos de atenção antes de comprar
+
+- É um aparelho de ciclo frio. Não existe versão quente/frio com esse código.
+- A alimentação é 220 V, 60 Hz. O INMETRO lista monofásico ou bifásico; a Samsung informa monofásico. Confirme a fase na instalação.
+- 18.000 BTU/h não é uma medida universal. Área, insolação, pé-direito, número de pessoas e equipamentos mudam o cálculo. Use a capacidade como ponto de partida, não como regra por metragem.
+- Dry Comfort e Freeze Wash não são deste SKU. A Samsung restringe esses recursos a outros modelos. Não conte com eles.
+- A avaliação média de 4,3 com 13 avaliações foi a exibida na página oficial em 26 de dezembro de 2026. Ela pode agrupar avaliações de outras capacidades e muda com o tempo.
+- A disponibilidade e as condições mudam; confira na loja.
+- Confirme códigos, tensão e carga de fluido na etiqueta do aparelho e no manual antes de fechar a compra.
+
+## Perguntas rápidas
+
+### O Samsung AR60F18D1AW é quente e frio?
+
+Não. É um split de ciclo frio, com função Frio no registro do INMETRO.
+
+### Qual é a tensão do F-AR60F18D1AW?
+
+220 V, 60 Hz. O INMETRO registra monofásico ou bifásico; a Samsung informa monofásico.
+
+### Quanto o aparelho consome?
+
+681 kWh por ano no ciclo do INMETRO, com IDRS 6,40 e Classe B. Na carga total a 35 °C, a potência é de 1.700 W.
+
+### É silencioso?
+
+A evaporadora é declarada em 43 dBA no máximo e 25 dBA na condição baixa. A condensadora fica em 52 dBA.
+
+### Tem Wi-Fi?
+
+Sim. Funciona pelo SmartThings, com controle pelo celular e comandos por voz (Bixby, Alexa e Google Assistente).
+
+### Tem Dry Comfort e Freeze Wash?
+
+Não. A Samsung restringe esses recursos a outros SKUs. Não estão presentes no AR60F18D1AW.
+
+### Qual gás refrigerante utiliza?
+
+R32, com carga de 810 g no conjunto.
+
+### Qual é a garantia?
+
+Consulte o certificado vigente da Samsung. A garantia cobre condições definidas pela fabricante.
+
+### Qual área ele atende?
+
+O catálogo não declara área sugerida. A área real depende da carga térmica do ambiente, não só da metragem.
+
+## Veredito
+
+O Samsung AR60F18D1AW 18.000 BTUs faz sentido para quem tem 220 V no ponto de instalação, quer um split de ciclo frio para um ambiente compatível com 18.000 BTU/h, se incomoda com vento direto e vai usar o modo WindFree, e aproveita a automação pelo SmartThings no dia a dia.
+
+Não é a escolha para quem precisa de quente e frio, espera economia garantida de 30% ou 77%, ou precisa de Dry Comfort e Freeze Wash.
+
+Se o seu caso é o primeiro grupo, o próximo passo é conferir a [ficha técnica do modelo](/aparelhos/ap-ba467a45810f/) e comparar com [outros aparelhos de 18.000 BTUs](/aparelhos/?btu=18000). O link abaixo leva ao modelo na loja.
+
+Fontes: página oficial da Samsung consultada em 26/12/2026 e registro INMETRO 012321/2024, na Versão da tabela de 25/11/2026.
