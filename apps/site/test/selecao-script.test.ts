@@ -16,6 +16,7 @@ import {
   alternarMarcado,
   aparelhosElegiveis,
   executarAtualizacaoBase,
+  finalizarNovaAnalise,
   interpretarRespostaDePastaDeImagens,
   lerFrontmatter,
   montarResumo,
@@ -273,6 +274,43 @@ describe("wizard da Nova Análise (ticket 124)", () => {
     ofertas: [],
   };
 
+  const PROMPT_ABERTURA =
+    "Foto realista de produto da unidade interna branca do split na parede de uma sala clara, vista frontal levemente elevada, composição centralizada, iluminação difusa suave, fundo neutro desfocado, fidelidade ao aparelho real, sem texto, sem logotipo inventado e sem marca-d'água; proporção 3:2, resolução ideal 1800×1200 px, arquivo WebP.";
+  const PROMPT_FIGURA =
+    "Close fotográfico no painel frontal do split com as aletas abertas e o fluxo de ar visível saindo dos microfuros, composição diagonal limpa, iluminação de estúdio, fundo claro neutro desfocado, visual fotorrealista fiel ao produto real, sem texto, sem logotipo inventado e sem marca-d'água; proporção 4:3, resolução ideal 1600×1200 px, arquivo WebP.";
+
+  function corpoDeFixture(secaoFigura = "Vale a pena?"): string {
+    return [
+      `## ${secaoFigura}`,
+      "",
+      "Vale para quem tem 220 V no ponto e procura um split de ciclo frio para o quarto.",
+      "",
+      "{{imagem:fluxo-de-ar.webp}}",
+      "",
+      "{{oferta}}",
+      "",
+      "## O que os dados mostram",
+      "",
+      "O IDRS é 7,00 e a Classe é A no registro do INMETRO.",
+      "",
+      "## Consumo em números",
+      "",
+      "O consumo anual do INMETRO permite comparar o gasto com outros modelos da mesma capacidade.",
+      "",
+      "## Perguntas rápidas",
+      "",
+      "### O aparelho é silencioso?",
+      "",
+      "A evaporadora é declarada em 40 dBA no máximo, segundo o catálogo do fabricante.",
+      "",
+      "## Veredito",
+      "",
+      "Faz sentido para quem tem 220 V no ponto e aceita ciclo frio.",
+      "",
+      "Fontes: página oficial da fabricante consultada em 09/12/2026 e registro INMETRO 000000/0000.",
+    ].join("\n");
+  }
+
   function pastaDeDossie(sobrescrever: Record<string, unknown> = {}): string {
     const pasta = mkdtempSync(join(tmpdir(), "wizard-124-"));
     writeFileSync(
@@ -290,7 +328,7 @@ describe("wizard da Nova Análise (ticket 124)", () => {
               arquivo: "abertura.webp",
               secao: "Abertura",
               alt: "Unidade interna branca do split, vista de frente",
-              prompt: "Foto frontal do split, fundo claro.",
+              prompt: PROMPT_ABERTURA,
             },
           ],
           ...sobrescrever,
@@ -301,18 +339,7 @@ describe("wizard da Nova Análise (ticket 124)", () => {
     );
     writeFileSync(
       join(pasta, "corpo.md"),
-      [
-        "## Vale a pena?",
-        "",
-        "Vale para quem tem 220 V no ponto.",
-        "",
-        "{{oferta}}",
-        "",
-        "## O que os dados mostram",
-        "",
-        "O IDRS é 7,00.",
-        "",
-      ].join("\n"),
+      corpoDeFixture().replace("\n\n{{imagem:fluxo-de-ar.webp}}", ""),
     );
     writeFileSync(join(pasta, "abertura.webp"), "RIFF\u0000WEBP");
     return pasta;
@@ -456,14 +483,14 @@ describe("wizard da Nova Análise (ticket 124)", () => {
               arquivo: "abertura.webp",
               secao: "Abertura",
               alt: "Unidade interna branca do split, vista de frente",
-              prompt: "Foto frontal do split, fundo claro.",
+              prompt: PROMPT_ABERTURA,
             },
             {
               arquivo: "fluxo-de-ar.webp",
               secao: "Vale a pena?",
               alt: "Saídas de ar do painel do split",
               legenda: "O ar sai por microfuros do painel.",
-              prompt: "Close no painel com o fluxo de ar.",
+              prompt: PROMPT_FIGURA,
             },
           ],
         },
@@ -471,23 +498,7 @@ describe("wizard da Nova Análise (ticket 124)", () => {
         2,
       ),
     );
-    writeFileSync(
-      join(pasta, "corpo.md"),
-      [
-        "## Vale a pena?",
-        "",
-        "Vale para quem tem 220 V no ponto.",
-        "",
-        "{{imagem:fluxo-de-ar.webp}}",
-        "",
-        "{{oferta}}",
-        "",
-        "## O que os dados mostram",
-        "",
-        "O IDRS é 7,00.",
-        "",
-      ].join("\n"),
-    );
+    writeFileSync(join(pasta, "corpo.md"), corpoDeFixture());
 
     const { diario } = diarioDe([
       "", // loja (mantém a sugerida pela URL)
@@ -528,14 +539,14 @@ describe("wizard da Nova Análise (ticket 124)", () => {
               arquivo: "abertura.webp",
               secao: "Abertura",
               alt: "Unidade interna branca do split, vista de frente",
-              prompt: "Foto frontal do split, fundo claro.",
+              prompt: PROMPT_ABERTURA,
             },
             {
               arquivo: "fluxo-de-ar.webp",
               secao: "Vale a pena?",
               alt: "Saídas de ar do painel do split",
               legenda: "O ar sai por microfuros do painel.",
-              prompt: "Close no painel com o fluxo de ar.",
+              prompt: PROMPT_FIGURA,
             },
           ],
         },
@@ -543,23 +554,7 @@ describe("wizard da Nova Análise (ticket 124)", () => {
         2,
       ),
     );
-    writeFileSync(
-      join(pasta, "corpo.md"),
-      [
-        "## Vale a pena?",
-        "",
-        "Vale para quem tem 220 V no ponto.",
-        "",
-        "{{imagem:fluxo-de-ar.webp}}",
-        "",
-        "{{oferta}}",
-        "",
-        "## O que os dados mostram",
-        "",
-        "O IDRS é 7,00.",
-        "",
-      ].join("\n"),
-    );
+    writeFileSync(join(pasta, "corpo.md"), corpoDeFixture());
 
     const { diario } = diarioDe([
       "", // loja (mantém a sugerida pela URL)
@@ -627,7 +622,7 @@ describe("wizard da Nova Análise (ticket 124)", () => {
                   arquivo: "abertura.webp",
                   secao: "Abertura",
                   alt: "Unidade interna branca do split, vista de frente",
-                  prompt: "Foto frontal do split, fundo claro.",
+                  prompt: PROMPT_ABERTURA,
                 },
               ],
             },
@@ -637,18 +632,7 @@ describe("wizard da Nova Análise (ticket 124)", () => {
         );
         writeFileSync(
           join(pasta, "corpo.md"),
-          [
-            "## Vale a pena?",
-            "",
-            "Vale para quem tem 220 V no ponto.",
-            "",
-            "{{oferta}}",
-            "",
-            "## O que os dados mostram",
-            "",
-            "O IDRS é 7,00.",
-            "",
-          ].join("\n"),
+          corpoDeFixture().replace("\n\n{{imagem:fluxo-de-ar.webp}}", ""),
         );
         writeFileSync(join(pasta, "abertura.webp"), "RIFF\u0000WEBP");
       },
@@ -701,13 +685,13 @@ describe("wizard da Nova Análise (ticket 124)", () => {
               arquivo: "abertura.webp",
               secao: "Abertura",
               alt: "Unidade interna branca do split, vista de frente",
-              prompt: "Foto frontal do split, fundo claro.",
+              prompt: PROMPT_ABERTURA,
             },
             {
-              arquivo: "fluxo-de-ar.webp",
+              arquivo: "imagens/fluxo-de-ar.webp",
               secao: "Vale a pena?",
               alt: "Saídas de ar do painel do split",
-              prompt: "Close no painel com o fluxo de ar.",
+              prompt: PROMPT_FIGURA,
             },
           ],
         },
@@ -715,28 +699,12 @@ describe("wizard da Nova Análise (ticket 124)", () => {
         2,
       ),
     );
-    writeFileSync(
-      join(pasta, "corpo.md"),
-      [
-        "## Vale a pena?",
-        "",
-        "Vale para quem tem 220 V no ponto.",
-        "",
-        "{{imagem:fluxo-de-ar.webp}}",
-        "",
-        "{{oferta}}",
-        "",
-        "## O que os dados mostram",
-        "",
-        "O IDRS é 7,00.",
-        "",
-      ].join("\n"),
-    );
+    writeFileSync(join(pasta, "corpo.md"), corpoDeFixture());
 
     const { diario, avisos, informes } = diarioDe([
       "", // loja (mantém a sugerida pela URL)
       "", // data (mantém a do dossiê)
-      "p", // pula a figura do corpo ausente
+      "  P  ", // pula a figura do corpo ausente, com espaços e maiúscula
     ]);
 
     const resultado = await prepararNovaAnalise(
@@ -748,7 +716,9 @@ describe("wizard da Nova Análise (ticket 124)", () => {
     if (resultado.tipo !== "pronto") {
       return;
     }
-    expect(informes.join("\n")).toContain("Figura pulada: fluxo-de-ar.webp");
+    expect(informes.join("\n")).toContain(
+      "Figura pulada: imagens/fluxo-de-ar.webp",
+    );
     expect(resultado.pacote.copias.map((copia) => copia.destino)).toEqual([
       "abertura.webp",
     ]);
@@ -773,6 +743,116 @@ describe("wizard da Nova Análise (ticket 124)", () => {
     expect(resultado.tipo).toBe("pronto");
     expect(perguntas).toEqual([]);
     rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("ramo pós-gravação do menu: s apaga o trabalho de local/ e mantém .gitkeep", async () => {
+    const pasta = mkdtempSync(join(tmpdir(), "wizard-161-limpeza-"));
+    writeFileSync(join(pasta, ".gitkeep"), "");
+    writeFileSync(join(pasta, "dossie.json"), "{}");
+    writeFileSync(join(pasta, "corpo.md"), "## Seção\n");
+    writeFileSync(join(pasta, "briefing.md"), "# briefing\n");
+    writeFileSync(join(pasta, "abertura.webp"), "RIFF\u0000WEBP");
+    mkdirSync(join(pasta, "imagens"), { recursive: true });
+    writeFileSync(join(pasta, "imagens", "x.webp"), "RIFF\u0000WEBP");
+
+    const perguntas: string[] = [];
+    const informes: string[] = [];
+    const respostas = ["  S  ", ""];
+    const resultado = await finalizarNovaAnalise({
+      pasta,
+      pastaLocal: true,
+      perguntar: async (mensagem) => {
+        perguntas.push(mensagem);
+        return respostas.shift() ?? null;
+      },
+      informar: (mensagem) => informes.push(mensagem),
+    });
+
+    expect(perguntas[0]).toContain("Apagar os arquivos de local/");
+    expect(perguntas[1]).toContain("Colocar numa vitrine agora?");
+    expect(resultado.limpeza.perguntou).toBe(true);
+    expect(resultado.limpeza.removidos).toEqual([
+      "abertura.webp",
+      "briefing.md",
+      "corpo.md",
+      "dossie.json",
+      "imagens",
+    ]);
+    expect(readdirSync(pasta)).toEqual([".gitkeep"]);
+    expect(resultado.vitrine).toBeNull();
+    expect(informes.join("\n")).toContain("apagados");
+    expect(informes.join("\n")).toContain(".gitkeep mantido");
+    expect(informes.join("\n")).toContain("Vitrine não alterada.");
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("ramo pós-gravação: Enter, n e Esc mantêm local/; pasta explícita e --sim não oferecem limpeza", async () => {
+    for (const respostaLimpeza of ["", "n", "não", null]) {
+      const pasta = mkdtempSync(join(tmpdir(), "wizard-161-manter-"));
+      writeFileSync(join(pasta, ".gitkeep"), "");
+      writeFileSync(join(pasta, "dossie.json"), "{}");
+      writeFileSync(join(pasta, "corpo.md"), "## Seção\n");
+      const perguntas: string[] = [];
+      const fila: (string | null)[] = [respostaLimpeza, ""];
+      const resultado = await finalizarNovaAnalise({
+        pasta,
+        pastaLocal: true,
+        perguntar: async (mensagem) => {
+          perguntas.push(mensagem);
+          return fila.shift() ?? null;
+        },
+        informar: () => {},
+      });
+      expect(perguntas[0]).toContain("Apagar os arquivos de local/");
+      expect(resultado.limpeza.removidos).toEqual([]);
+      expect(readdirSync(pasta).sort()).toEqual([
+        ".gitkeep",
+        "corpo.md",
+        "dossie.json",
+      ]);
+      rmSync(pasta, { recursive: true, force: true });
+    }
+
+    const explicita = mkdtempSync(join(tmpdir(), "wizard-161-explicita-"));
+    writeFileSync(join(explicita, "dossie.json"), "{}");
+    const perguntasExplicita: string[] = [];
+    const resultadoExplicito = await finalizarNovaAnalise({
+      pasta: explicita,
+      pastaLocal: false,
+      perguntar: async (mensagem) => {
+        perguntasExplicita.push(mensagem);
+        return "";
+      },
+      informar: () => {},
+    });
+    expect(perguntasExplicita).toHaveLength(1);
+    expect(perguntasExplicita[0]).toContain("Colocar numa vitrine agora?");
+    expect(resultadoExplicito.limpeza).toEqual({
+      perguntou: false,
+      removidos: [],
+    });
+    expect(existsSync(join(explicita, "dossie.json"))).toBe(true);
+    rmSync(explicita, { recursive: true, force: true });
+
+    const comSim = mkdtempSync(join(tmpdir(), "wizard-161-sim-"));
+    writeFileSync(join(comSim, "dossie.json"), "{}");
+    const perguntasSim: string[] = [];
+    const informesSim: string[] = [];
+    const resultadoSim = await finalizarNovaAnalise({
+      pasta: comSim,
+      pastaLocal: true,
+      sim: true,
+      perguntar: async (mensagem) => {
+        perguntasSim.push(mensagem);
+        return null;
+      },
+      informar: (mensagem) => informesSim.push(mensagem),
+    });
+    expect(perguntasSim).toEqual([]);
+    expect(resultadoSim.limpeza).toEqual({ perguntou: false, removidos: [] });
+    expect(existsSync(join(comSim, "dossie.json"))).toBe(true);
+    expect(informesSim.join("\n")).toContain("Coloque numa vitrine depois");
+    rmSync(comSim, { recursive: true, force: true });
   });
 
   it("respostaDeLimpeza trata sim/s como verdadeiro e Enter/não como falso", () => {

@@ -36,6 +36,13 @@
   // Todas as imagens do dossiê, inclusive a abertura. Só os arquivos listados
   // aqui são copiados para o site; os demais ficam na pasta de trabalho.
   // Cada item declara arquivo, secao, alt, legenda (opcional) e prompt.
+  //
+  // O `prompt` é o pedido completo de geração da imagem (mínimo 80 caracteres):
+  // assunto e modelo exato, ângulo, composição, iluminação, fundo, estilo,
+  // restrições (sem texto ou logotipo inventado, sem marca-d'água) e a
+  // resolução ou proporção ideal. As Análises publicadas usam fontes entre
+  // 1376 e 2736 px de largura; prefira proporções como 3:2, 4:3, 16:9 ou 5:4
+  // e resoluções como 1800×1200 px, 1600×1200 px ou 1920×1080 px, em WebP.
   "imagens": [
     {
       "arquivo": "abertura.webp",
@@ -44,7 +51,7 @@
       "alt": "Unidade interna branca do split, vista de frente",
       // Legenda opcional: sem ela, a figura não tem <figcaption>.
       "legenda": "O modelo de 12.000 BTU/h visto de frente.",
-      "prompt": "Foto frontal da unidade interna branca do split, fundo claro."
+      "prompt": "Foto realista de produto da unidade interna branca do split Marca Modelo 12.000 BTUs instalada na parede de uma sala clara, vista frontal levemente elevada, composição centralizada, iluminação difusa suave, fundo neutro desfocado, lente 50 mm, fidelidade às proporções e ao painel do aparelho real, sem texto, sem logotipo inventado e sem marca-d'água; proporção 3:2, resolução ideal 1800×1200 px, arquivo WebP."
     },
     {
       "arquivo": "fluxo-de-ar.webp",
@@ -53,13 +60,13 @@
       "secao": "O que o split faz no quarto",
       "alt": "Saídas de ar do painel do split",
       "legenda": "O ar sai por microfuros do painel.",
-      "prompt": "Close no painel do split com setas indicando o fluxo de ar."
+      "prompt": "Close fotográfico no painel frontal do split Marca Modelo 12.000 BTUs com as aletas abertas e o fluxo de ar suave visível saindo dos microfuros, composição diagonal limpa, iluminação de estúdio controlada, fundo claro neutro desfocado, visual fotorrealista fiel ao produto real, sem texto, sem logotipo inventado e sem marca-d'água; proporção 4:3, resolução ideal 1600×1200 px, arquivo WebP."
     },
     {
       "arquivo": "consumo.webp",
       "secao": "Consumo e energia em números",
       "alt": "Etiqueta do INMETRO do split com IDRS e consumo anual",
-      "prompt": "Etiqueta de eficiência energética do INMETRO ao lado do split, fundo neutro."
+      "prompt": "Foto editorial da unidade interna branca do split Marca Modelo 12.000 BTUs ao lado da etiqueta de eficiência energética do INMETRO sobre uma bancada clara, composição em 3/4, iluminação natural difusa, fundo neutro minimalista, estilo fotorrealista de catálogo, fiel ao aparelho real, sem texto inventado além da etiqueta, sem logotipo extra e sem marca-d'água; proporção 3:2, resolução ideal 1800×1200 px, arquivo WebP."
       // Sem legenda: a figura aparece sem <figcaption>.
     }
   ]

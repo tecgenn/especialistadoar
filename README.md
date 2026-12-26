@@ -154,12 +154,17 @@ O `pnpm selecao` → **Nova Análise** monta o pacote de publicação a partir d
 3. **Pausa com Enter** enquanto você pede ao agente no chat para gerar
    `local/dossie.json` e `local/corpo.md`. O script **não chama LLM nem API**,
    não faz rede e não inventa texto, preço, dado ou imagem.
-4. Valida o contrato e as novas regras: `imagens` com `arquivo`, `secao`, `alt`,
-   `legenda?` e `prompt`; cada `{{imagem:...}}` sozinho na linha e sob o H2
-   declarado em `secao`; imagem declarada sem uso gera aviso e não é copiada.
+4. Valida o contrato e as regras de qualidade: `imagens` com `arquivo`, `secao`,
+   `alt`, `legenda?` e `prompt` completo (abaixo); cada `{{imagem:...}}` sozinho
+   na linha e sob o H2 declarado em `secao`; imagem declarada sem uso gera aviso
+   e não é copiada. Frases de instrução copiadas do template são recusadas com a
+   linha no erro; comentários HTML do `corpo.md` são ignorados. Corpo com menos
+   de 5 H2, H2/parágrafo repetido ou falta de Veredito/`Fontes:` gera aviso.
 5. Mostra a **checklist de imagens** uma por vez (nome, seção, descrição,
    prompt): presente segue, ausente espera o arquivo + Enter, `p` pula só a
-   figura do corpo (a abertura é obrigatória e não pode ser pulada).
+   figura do corpo (a abertura é obrigatória e não pode ser pulada). A figura
+   pulada sai do MDX (placeholder, figura e import), não entra em `copias` e não
+   deixa placeholder residual nem quebra a validação.
 6. Valida `{{oferta}}` no `corpo.md`: exatamente um, entre a primeira e a
    última seção; se faltar, insere no ponto médio dos H2 com aviso; mais de um
    ou fora do meio é erro. No MDX o marcador vira a chamada ao componente da
@@ -168,7 +173,8 @@ O `pnpm selecao` → **Nova Análise** monta o pacote de publicação a partir d
    com a de outra Análise publicada (nomeia o conflito).
 8. Mostra o resumo, pede confirmação explícita e grava MDX + imagens + Oferta.
 9. Pergunta se pode apagar os arquivos de `local/` — padrão **não**, só para a
-   pasta padrão, preservando o `.gitkeep`.
+   pasta padrão. `s`/`sim` apaga `dossie.json`, `corpo.md`, `briefing.md`,
+   imagens e subpastas, preservando o `.gitkeep`; Enter, `n` ou Esc mantêm.
 
 A pasta de trabalho padrão é `local/` (fora do git; só `local/.gitkeep` é
 versionado). Caminho explícito continua aceito:
@@ -202,23 +208,33 @@ local/                    # pasta de trabalho padrão (fora do git)
 de `{ arquivo, secao, alt, legenda?, prompt }`. Para a abertura, `secao` é
 `"Abertura"` e o `arquivo` deve coincidir com `imagem`. Só os arquivos listados
 em `imagens` são copiados. O `titulo` precisa de uma terminação própria: as 2+
-palavras finais não podem coincidir com as de outra Análise publicada. Modelo em
-`docs/templates/dossie.json.template`.
+palavras finais não podem coincidir com as de outra Análise publicada. O
+`prompt` é um pedido completo de geração (mínimo 80 caracteres), com assunto e
+modelo exato, ângulo, composição, iluminação, fundo, estilo, restrições (sem
+texto/logotipo inventado, sem marca-d'água) e a **resolução ou proporção ideal**
+(ex.: `proporção 3:2, resolução ideal 1800×1200 px`; as referências usam fontes
+de 1376 a 2736 px de largura); prompts curtos ou sem resolução/proporção são
+recusados. Modelo em `docs/templates/dossie.json.template`.
 
 **`corpo.md`** — a prosa da Análise. A **abertura é inserida pelo script no
 topo**; as outras figuras entram pelo placeholder `{{imagem:fluxo-de-ar.webp}}`,
 numa linha sozinha e sob o H2 declarado em `secao`. Exatamente um marcador
 `{{oferta}}` fica entre a primeira e a última seção. O placeholder com arquivo
 não declarado, inline no meio do parágrafo, apontando a abertura, ou fora de uma
-seção H2 é recusado antes de qualquer escrita.
+seção H2 é recusado antes de qualquer escrita. Escreva prosa própria no porte das
+Análises publicadas (10–15 seções H2, tabela INMETRO × fabricante, H3/FAQ,
+bullets, links para a ficha e a capacidade no Veredito e a linha `Fontes:`), sem
+copiar frases/instruções do template nem repetir H2 ou parágrafos; comentários
+HTML do template são ignorados pelo script.
 
 O wizard mostra o **Aparelho detectado** (marca, modelo, capacidade) e pergunta
 — ou confirma — o **link de afiliado**, a **loja** (Mercado Livre ou Amazon:
 reconhecida pela URL; se não der, pergunta em vez de adivinhar) e a **data**
 (padrão hoje), mais os campos que faltarem no `dossie.json`, um a um. Depois
 valida tudo **antes de escrever**: Aparelho na base, `slug` único, nenhuma
-Análise nem Oferta anterior para o mesmo `aparelhoId`, `corpo.md` e todas as
-imagens presentes, link https das duas lojas e os campos obrigatórios do
+Análise nem Oferta anterior para o mesmo `aparelhoId`, `corpo.md` e as imagens
+presentes (a abertura é obrigatória; figuras do corpo ausentes podem ser puladas
+com `p` na checklist), link https das duas lojas e os campos obrigatórios do
 frontmatter. Em erro, nada é gravado e a mensagem nomeia o campo ou arquivo e o
 que fazer; o wizard deixa corrigir um campo e tentar de novo sem perder as
 respostas já lidas.

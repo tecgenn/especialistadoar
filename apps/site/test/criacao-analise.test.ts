@@ -26,12 +26,14 @@ import {
 } from "../scripts/criacao-analise.ts";
 import { validarAnalises } from "../src/lib/analises.ts";
 import {
+  analisarQualidadeDoCorpo,
   type ContextoDossie,
   conflitoDeTerminacao,
   construirPacote,
   lojaPorUrl,
   montarBriefing,
   ofertasComNovaOferta,
+  PROMPT_MINIMO_CARACTERES,
   pastaDeImagensDaAnalise,
   reconhecerLinkDeAfiliado,
   resumirPacote,
@@ -71,6 +73,11 @@ const TITULO =
   "Marca Modelo 12.000 BTUs: o split que seca o quarto sem barulho";
 const SECAO_FIGURA = "O que o split faz no quarto";
 
+const PROMPT_ABERTURA =
+  "Foto realista de produto da unidade interna branca do split na parede de uma sala clara, vista frontal levemente elevada, composição centralizada, iluminação difusa suave, fundo neutro desfocado, fidelidade ao aparelho real, sem texto, sem logotipo inventado e sem marca-d'água; proporção 3:2, resolução ideal 1800×1200 px, arquivo WebP.";
+const PROMPT_FIGURA =
+  "Close fotográfico no painel frontal do split com as aletas abertas e o fluxo de ar visível saindo dos microfuros, composição diagonal limpa, iluminação de estúdio, fundo claro neutro desfocado, visual fotorrealista fiel ao produto real, sem texto, sem logotipo inventado e sem marca-d'água; proporção 4:3, resolução ideal 1600×1200 px, arquivo WebP.";
+
 const TITULOS_PUBLICADOS = [
   {
     slug: "lg-dual-inverter-ai-voice-9000-analise",
@@ -97,14 +104,14 @@ function dossie(sobrescrever: Record<string, unknown> = {}) {
         secao: "Abertura",
         alt: "Unidade interna branca do split, vista de frente",
         legenda: "O modelo de 12.000 BTU/h visto de frente.",
-        prompt: "Foto frontal da unidade interna branca do split, fundo claro.",
+        prompt: PROMPT_ABERTURA,
       },
       {
         arquivo: "fluxo-de-ar.webp",
         secao: SECAO_FIGURA,
         alt: "Saídas de ar do painel do split",
         legenda: "O ar sai por microfuros do painel.",
-        prompt: "Close no painel do split com setas indicando o fluxo de ar.",
+        prompt: PROMPT_FIGURA,
       },
     ],
     ...sobrescrever,
@@ -113,6 +120,10 @@ function dossie(sobrescrever: Record<string, unknown> = {}) {
 
 function corpoDeFixture(): string {
   return [
+    "## Consumo em números",
+    "",
+    "O consumo declarado pelo INMETRO serve para comparar aparelhos; troque a tarifa pela da sua conta para estimar o custo mensal.",
+    "",
     `## ${SECAO_FIGURA}`,
     "",
     "Vale para quem tem 220 V no ponto e quer um split de ciclo frio.",
@@ -126,6 +137,18 @@ function corpoDeFixture(): string {
     "## O que os dados oficiais mostram",
     "",
     "O IDRS é 7,00 e a Classe é A no INMETRO.",
+    "",
+    "## Perguntas rápidas",
+    "",
+    "### O aparelho é silencioso?",
+    "",
+    "A evaporadora é declarada em 40 dBA no máximo, segundo o catálogo.",
+    "",
+    "## Veredito",
+    "",
+    "Faz sentido para quem tem 220 V e aceita ciclo frio.",
+    "",
+    "Fontes: página oficial da fabricante consultada em 09/12/2026 e registro INMETRO 000000/0000.",
   ].join("\n");
 }
 
@@ -265,13 +288,13 @@ describe("construirPacote", () => {
             arquivo: "abertura.webp",
             secao: "Abertura",
             alt: "Unidade interna branca do split, vista de frente",
-            prompt: "Foto frontal do split.",
+            prompt: PROMPT_ABERTURA,
           },
           {
             arquivo: "imagens/fluxo-de-ar.webp",
             secao: SECAO_FIGURA,
             alt: "Saídas de ar do painel do split",
-            prompt: "Close no painel com o fluxo de ar.",
+            prompt: PROMPT_FIGURA,
           },
         ],
       }),
@@ -405,13 +428,13 @@ describe("construirPacote", () => {
               arquivo: "abertura.png",
               secao: "Abertura",
               alt: "Unidade interna branca",
-              prompt: "Foto frontal.",
+              prompt: PROMPT_ABERTURA,
             },
             {
               arquivo: "fluxo-de-ar.webp",
               secao: SECAO_FIGURA,
               alt: "Saídas de ar do painel do split",
-              prompt: "Close no painel.",
+              prompt: PROMPT_FIGURA,
             },
           ],
         }),
@@ -456,13 +479,13 @@ describe("construirPacote", () => {
               arquivo: "abertura.webp",
               secao: "Abertura",
               alt: "Unidade interna branca do split, vista de frente",
-              prompt: "Foto frontal.",
+              prompt: PROMPT_ABERTURA,
             },
             {
               arquivo: "fluxo-de-ar.webp",
               secao: SECAO_FIGURA,
               alt: "Saídas de ar do painel do split",
-              prompt: "Close no painel.",
+              prompt: PROMPT_FIGURA,
             },
           ],
         }),
@@ -492,7 +515,7 @@ describe("construirPacote", () => {
       arquivo: "abertura.webp",
       secao: "Abertura",
       alt: "Unidade interna branca do split, vista de frente",
-      prompt: "Foto frontal.",
+      prompt: PROMPT_ABERTURA,
     };
     expect(() =>
       construirPacote(
@@ -549,7 +572,7 @@ describe("construirPacote", () => {
               arquivo: "fluxo-de-ar.webp",
               secao: SECAO_FIGURA,
               alt: "Saídas de ar do painel do split",
-              prompt: "Close no painel.",
+              prompt: PROMPT_FIGURA,
             },
           ],
         }),
@@ -558,6 +581,97 @@ describe("construirPacote", () => {
         contexto(),
       ),
     ).toThrow(/precisa ter `secao` "Abertura"/);
+  });
+
+  it("recusa prompt curto ou sem resolução/proporção e aceita o prompt completo", () => {
+    const abertura = dossie().imagens[0];
+    expect(abertura).toBeDefined();
+    if (abertura === undefined) {
+      return;
+    }
+    const semMedida =
+      "Foto realista da unidade interna branca do split na parede de uma sala clara, vista frontal, composição centralizada, iluminação difusa, fundo neutro desfocado, sem texto, sem logotipo inventado e sem marca-d'água.";
+    expect(semMedida.length).toBeGreaterThanOrEqual(PROMPT_MINIMO_CARACTERES);
+    expect(() =>
+      construirPacote(
+        dossie({
+          imagens: [{ ...abertura, prompt: "Foto frontal do split." }],
+        }),
+        corpoDeFixture(),
+        link,
+        contexto(),
+      ),
+    ).toThrow(
+      new RegExp(
+        `\`prompt\` está curto.*mínimo ${PROMPT_MINIMO_CARACTERES}.*abertura\\.webp`,
+      ),
+    );
+    expect(() =>
+      construirPacote(
+        dossie({ imagens: [{ ...abertura, prompt: semMedida }] }),
+        corpoDeFixture(),
+        link,
+        contexto(),
+      ),
+    ).toThrow(/resolução ou a proporção ideal/);
+    const soProporcao = `${semMedida} Use proporção 16:9.`;
+    const pacote = construirPacote(
+      dossie({
+        imagens: dossie().imagens.map((imagem, indice) =>
+          indice === 0 ? { ...imagem, prompt: soProporcao } : imagem,
+        ),
+      }),
+      corpoDeFixture(),
+      link,
+      contexto(),
+    );
+    expect(pacote.dossie.imagens[0]?.prompt).toBe(soProporcao);
+  });
+
+  it("recusa frases de instrução do template no corpo e ignora comentários HTML", () => {
+    const copiado = corpoDeFixture().replace(
+      "O IDRS é 7,00 e a Classe é A no INMETRO.",
+      "Os números do INMETRO — consumo anual, IDRS, Classe e o Registro — e a divergência entre o código da loja e o código do registro, quando houver.",
+    );
+    expect(() => construirPacote(dossie(), copiado, link, contexto())).toThrow(
+      /corpo\.md, linha \d+: esta frase é instrução do modelo/,
+    );
+    const comentado = `<!--\nResposta direta nas primeiras linhas: instrução só para quem escreve.\n-->\n\n${corpoDeFixture()}`;
+    expect(() =>
+      construirPacote(dossie(), comentado, link, contexto()),
+    ).not.toThrow();
+  });
+
+  it("avisa sobre estrutura pobre do corpo sem bloquear a gravação", () => {
+    const paragrafo =
+      "O consumo declarado pelo INMETRO permite comparar o gasto anual com outros aparelhos da mesma capacidade e da mesma tensão.";
+    const ruim = [
+      "## O que os dados mostram",
+      "",
+      paragrafo,
+      "",
+      "{{oferta}}",
+      "",
+      "## O que os dados mostram",
+      "",
+      paragrafo,
+    ].join("\n");
+    const avisos = analisarQualidadeDoCorpo(ruim).join("\n");
+    expect(avisos).toContain("H2 repetido");
+    expect(avisos).toContain("parágrafo repetido");
+    expect(avisos).toContain("seção(ões) H2");
+    expect(avisos).toContain("Veredito");
+    expect(avisos).toContain("Fontes:");
+    expect(analisarQualidadeDoCorpo(corpoDeFixture())).toEqual([]);
+
+    const pacote = construirPacote(
+      dossie(),
+      corpoDeFixture().replace("## Veredito", "## Próximos passos"),
+      link,
+      contexto(),
+    );
+    expect(pacote.avisos.join("\n")).toContain("Veredito");
+    expect(pacote.mdx).toContain("## Próximos passos");
   });
 
   it("valida placeholder sob o H2 declarado e avisa imagem declarada sem uso", () => {
@@ -585,7 +699,7 @@ describe("construirPacote", () => {
             arquivo: "nao-usada.webp",
             secao: SECAO_FIGURA,
             alt: "Imagem que não entra no corpo",
-            prompt: "Foto de detalhe.",
+            prompt: PROMPT_FIGURA,
           },
         ],
       }),
@@ -680,6 +794,38 @@ describe("construirPacote", () => {
         pular: new Set(["abertura.webp"]),
       }),
     ).toThrow(/abertura.*não pode ser pulada/);
+  });
+
+  it("pula figura em imagens/ com placeholder pelo nome achatado sem resíduo", () => {
+    const abertura = dossie().imagens[0];
+    expect(abertura).toBeDefined();
+    if (abertura === undefined) {
+      return;
+    }
+    const pacote = construirPacote(
+      dossie({
+        imagens: [
+          abertura,
+          {
+            arquivo: "imagens/fluxo-de-ar.webp",
+            secao: SECAO_FIGURA,
+            alt: "Saídas de ar do painel do split",
+            prompt: PROMPT_FIGURA,
+          },
+        ],
+      }),
+      corpoDeFixture(),
+      link,
+      contexto({ arquivos: ["abertura.webp"] }),
+      { pular: new Set(["imagens/fluxo-de-ar.webp"]) },
+    );
+    expect(pacote.copias).toEqual([
+      { origem: "abertura.webp", destino: "abertura.webp" },
+    ]);
+    expect(pacote.figurasNoCorpo).toBe(0);
+    expect(pacote.mdx).not.toContain("fluxo-de-ar.webp");
+    expect(pacote.mdx).not.toContain("{{imagem:");
+    expect(pacote.avisos).toEqual([]);
   });
 
   it("bloqueia título com terminação repetida e nomeia a Análise em conflito", () => {
@@ -1104,7 +1250,10 @@ describe("templates de dossiê e corpo (ticket 153)", () => {
     expect(imagens.length).toBeGreaterThanOrEqual(2);
     for (const imagem of imagens) {
       expect(imagem.secao).not.toBe("");
-      expect(imagem.prompt).not.toBe("");
+      expect(imagem.prompt.length).toBeGreaterThanOrEqual(
+        PROMPT_MINIMO_CARACTERES,
+      );
+      expect(imagem.prompt).toMatch(/\d{1,2}:\d{1,2}|\d{3,4}\s*[x×]\s*\d{3,4}/);
       expect(imagem).not.toHaveProperty("foco");
     }
 

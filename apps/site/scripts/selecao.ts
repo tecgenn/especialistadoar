@@ -1683,6 +1683,81 @@ export function respostaDeLimpeza(resposta: string | null): boolean {
   return resposta !== null && /^s(im)?$/i.test(resposta.trim());
 }
 
+/**
+ * A pergunta final de limpeza da Nova Análise (ticket 152/161): só pergunta na
+ * pasta padrão e só apaga com `s`/`sim`; Enter, `n` ou Esc mantêm os arquivos.
+ * `s` remove o conteúdo de trabalho (inclusive imagens e subpastas) e preserva
+ * o `.gitkeep`. Devolve o que foi removido para o chamador mostrar.
+ */
+export async function oferecerLimpezaDaPastaTrabalho(entrada: {
+  pasta: string;
+  pastaLocal: boolean;
+  sim?: boolean;
+  perguntar: (mensagem: string) => Promise<string | null>;
+  informar?: (mensagem: string) => void;
+}): Promise<{ perguntou: boolean; removidos: string[] }> {
+  if (!entrada.pastaLocal || entrada.sim === true) {
+    return { perguntou: false, removidos: [] };
+  }
+  const limpeza = await entrada.perguntar(
+    "Apagar os arquivos de local/ agora? Digite s e Enter para apagar; Enter sem texto mantém (o .gitkeep fica)",
+  );
+  if (!respostaDeLimpeza(limpeza)) {
+    entrada.informar?.("Arquivos de local/ mantidos.");
+    return { perguntou: true, removidos: [] };
+  }
+  const removidos = limparPastaDeTrabalho(entrada.pasta);
+  entrada.informar?.(
+    removidos.length === 0
+      ? "Nada para apagar em local/."
+      : `Arquivos de local/ apagados: ${removidos.join(", ")} (.gitkeep mantido).`,
+  );
+  return { perguntou: true, removidos };
+}
+
+/**
+ * O ramo pós-gravação do menu Nova Análise (ticket 161): oferece apagar os
+ * arquivos de trabalho de `local/` (só na pasta padrão e fora do `--sim`) e,
+ * quando o wizard está interativo, pergunta se o Aparelho entra numa vitrine
+ * agora. Extraído do menu para o teste de regressão cobrir o ramo real, sem
+ * terminal nem gravar no site.
+ */
+export async function finalizarNovaAnalise(entrada: {
+  pasta: string;
+  pastaLocal: boolean;
+  sim?: boolean;
+  perguntar: (mensagem: string) => Promise<string | null>;
+  informar: (mensagem: string) => void;
+  abrirVitrine?: (escolha: "h" | "d" | "c") => Promise<void>;
+}): Promise<{
+  limpeza: { perguntou: boolean; removidos: string[] };
+  vitrine: "h" | "d" | "c" | null;
+}> {
+  const limpeza = await oferecerLimpezaDaPastaTrabalho({
+    pasta: entrada.pasta,
+    pastaLocal: entrada.pastaLocal,
+    sim: entrada.sim,
+    perguntar: entrada.perguntar,
+    informar: entrada.informar,
+  });
+  if (entrada.sim === true) {
+    entrada.informar(
+      "Coloque numa vitrine depois com: pnpm selecao (Hero, Aparelhos em destaque ou Catálogo).",
+    );
+    return { limpeza, vitrine: null };
+  }
+  const resposta = await entrada.perguntar(
+    "Colocar numa vitrine agora? h = hero · d = Aparelhos em destaque · c = catálogo · Enter pula",
+  );
+  const escolha = (resposta ?? "").trim().toLowerCase();
+  if (escolha === "h" || escolha === "d" || escolha === "c") {
+    await entrada.abrirVitrine?.(escolha);
+    return { limpeza, vitrine: escolha };
+  }
+  entrada.informar("Vitrine não alterada.");
+  return { limpeza, vitrine: null };
+}
+
 /** O que a resposta S/N do passo final do Excluir Análise faz. */
 export type RespostaPastaImagens = "apagar" | "manter" | "invalida";
 
@@ -2139,42 +2214,22 @@ async function menuNovaAnalise(
   console.log(validacao);
   console.log(LEMBRETE_DE_CHECKS);
 
-  if (pastaLocal && opcoes.sim !== true) {
-    const limpeza = await perguntar(
-      "Apagar os arquivos de local/ agora? Digite s para apagar; Enter mantém (o .gitkeep fica)",
-    );
-    if (respostaDeLimpeza(limpeza)) {
-      const removidos = limparPastaDeTrabalho(pasta);
-      console.log(
-        removidos.length === 0
-          ? "Nada para apagar em local/."
-          : `Arquivos de local/ apagados: ${removidos.join(", ")} (.gitkeep mantido).`,
-      );
-    } else {
-      console.log("Arquivos de local/ mantidos.");
-    }
-  }
-
-  if (opcoes.sim === true) {
-    console.log(
-      "Coloque numa vitrine depois com: pnpm selecao (Hero, Aparelhos em destaque ou Catálogo).",
-    );
-    return;
-  }
-
-  const vitrine = await perguntar(
-    "Colocar numa vitrine agora? h = hero · d = Aparelhos em destaque · c = catálogo · Enter pula",
-  );
-  const escolha = (vitrine ?? "").trim().toLowerCase();
-  if (escolha === "h") {
-    await menuHero(ambiente);
-  } else if (escolha === "d") {
-    await menuDestaques(ambiente);
-  } else if (escolha === "c") {
-    await menuCatalogo(ambiente);
-  } else {
-    console.log("Vitrine não alterada.");
-  }
+  await finalizarNovaAnalise({
+    pasta,
+    pastaLocal,
+    sim: opcoes.sim,
+    perguntar: (mensagem) => perguntar(mensagem),
+    informar: (mensagem) => console.log(mensagem),
+    abrirVitrine: async (escolha) => {
+      if (escolha === "h") {
+        await menuHero(ambiente);
+      } else if (escolha === "d") {
+        await menuDestaques(ambiente);
+      } else {
+        await menuCatalogo(ambiente);
+      }
+    },
+  });
 }
 
 /** As posições de `selecao.json` que apontam para o Aparelho, para o aviso. */

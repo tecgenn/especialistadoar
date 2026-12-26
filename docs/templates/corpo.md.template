@@ -1,8 +1,20 @@
 <!--
   Corpo de uma Análise — a prosa que vira o .mdx pelo `pnpm selecao` → "Nova Análise".
   Este arquivo é `corpo.md`, ao lado de `dossie.json` e das imagens .webp.
-  Apague este bloco de comentário ao copiar o modelo.
 
+  COMO USAR (comentários HTML são ignorados pelo script; ainda assim, apague-os
+  do corpo final):
+  - NÃO copie estas instruções nem transforme os títulos abaixo em texto pronto:
+    escreva prosa nova, específica deste aparelho e dos dados oficiais reais.
+  - Núcleo fixo: resposta direta no lead, "O que os dados oficiais mostram",
+    Veredito e a linha "Fontes:" no fim. Some 3 a 6 seções variáveis conforme o
+    aparelho (recurso principal, consumo, conectividade, instalação, pontos de
+    atenção, perguntas rápidas etc.).
+  - Padrão das Análises publicadas: 10–15 seções H2 no total, prosa editorial
+    própria (~2.300–3.500 palavras), tabela comparativa INMETRO × fabricante,
+    H3 em FAQ ou detalhe de recurso, bullets nos recursos, links para a ficha
+    (`/aparelhos/<aparelhoId>/`) e para a lista da capacidade
+    (`/aparelhos/?btu=<capacidade>`). Não repita H2 nem parágrafos entre seções.
   - A imagem de abertura NÃO entra aqui: o script a coloca no topo do artigo.
   - As outras figuras entram pelo placeholder {{imagem:arquivo.webp}}, numa
     linha sozinha (sem texto antes ou depois), sob o H2 declarado em `secao`
@@ -10,56 +22,50 @@
     caminho da pasta (`imagens/fluxo-de-ar.webp`).
   - Exatamente um marcador {{oferta}}, sozinho na linha, entre a primeira e a
     última seção: o script o troca pelo componente da Oferta do meio.
-  - Estrutura variável: o núcleo fixo (resposta direta no lead, dados oficiais
-    do INMETRO, veredito e fontes) mais 3 a 6 seções conforme o aparelho, sem
-    repetir a sequência de H2 de outra Análise publicada.
   - Título e H2 de abertura sem a fórmula "vale a pena?".
-  - A prosa é escrita a partir dos dados oficiais: o script não chama LLM/API,
-    não inventa texto, preço, dado nem imagem. Ele só copia e monta.
+  - O script não chama LLM/API, não inventa texto, preço, dado nem imagem. Ele
+    valida, copia e monta o que você escrever: frases de instrução copiadas do
+    template são recusadas, e corpo curto, H2/parágrafo repetido ou falta de
+    Veredito/Fontes geram aviso antes de gravar.
 -->
 
+<!-- Lead (núcleo fixo): responda em linguagem direta para quem o aparelho faz
+     sentido, para quem não faz e quais condições pesam (tensão, ciclo,
+     capacidade, consumo). Escreva em parágrafos próprios; não copie esta nota. -->
 ## Para quem o Marca Modelo 12.000 BTUs faz sentido
-
-Resposta direta nas primeiras linhas: o split faz sentido para quem tem 220 V
-no ponto, quer um quarto de 12 m² a 18 m² climatizado e aceita ciclo frio. Não
-faz sentido para quem precisa de quente e frio ou espera economia garantida. O
-consumo oficial do INMETRO é o ponto de partida da conta.
-
-## O que os dados oficiais mostram
-
-Os números do INMETRO — consumo anual, IDRS, Classe e o Registro — e a
-divergência entre o código da loja e o código do registro, quando houver.
-
-## O que o split faz no quarto
-
-Uma seção sobre o que mais pesa neste aparelho: aqui, o fluxo de ar e o efeito
-dele no quarto. Separe o dado verificável da alegação da fabricante.
-
-{{imagem:fluxo-de-ar.webp}}
-
-### Um detalhe do recurso principal
-
-Subseção (H3) quando um recurso precisa de mais espaço.
 
 {{oferta}}
 
-## Consumo e energia em números
+<!-- Dados oficiais (núcleo fixo): consumo anual, IDRS, Classe, Registro,
+     código do modelo e divergências entre loja e registro. Traga a tabela
+     INMETRO × fabricante quando houver dado dos dois lados e separe dado
+     oficial de alegação da fabricante. -->
+## O que os dados oficiais mostram
 
-A conta aberta: consumo anual do INMETRO, consumo por 1.000 BTU/h e a
-estimativa em reais com a tarifa da própria conta. Deixe claro que é uma
-estimativa, não promessa de economia.
+<!-- Seção variável: o recurso que mais pesa neste aparelho (fluxo de ar,
+     filtro, modo de energia, compressor). Use H3 e bullets se precisar. -->
+## O que o split faz no quarto
+
+{{imagem:fluxo-de-ar.webp}}
+
+<!-- Seção variável: a conta de energia aberta (kWh/ano, consumo por 1.000
+     BTU/h, estimativa em reais com tarifa da própria conta). Deixe claro que
+     é estimativa, não promessa de economia. -->
+## Consumo e energia em números
 
 {{imagem:consumo.webp}}
 
+<!-- Seções variáveis: recursos reais do SKU, conectividade, instalação,
+     pontos de atenção, perguntas rápidas (FAQ) com H3, na ordem que a leitura
+     pede. Não repita a sequência de H2 de outra Análise. -->
 ## Recursos que pesam no dia a dia
 
-Conectividade, filtro ou modo de energia, só quando existirem no SKU analisado;
-listados com ressalvas de conta, permissões e compatibilidade.
+## Perguntas rápidas
 
+<!-- Veredito (núcleo fixo): para quem faz sentido, para quem não faz e o
+     próximo passo com links para a ficha e para a lista da capacidade. -->
 ## Veredito
 
-Para quem o aparelho faz sentido, para quem não faz e o que ficou de fora.
-
-## Fontes
-
-INMETRO (Registro e tabela), ficha técnica da fabricante e a data das consultas.
+<!-- Troque por fontes reais: páginas oficiais consultadas com data, registro
+     INMETRO e Versão da tabela. -->
+Fontes: página oficial da fabricante consultada em 09/12/2026 e registro INMETRO 000000/0000.

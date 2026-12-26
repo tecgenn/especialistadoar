@@ -23,9 +23,10 @@ O caminho recomendado é o **Nova Análise** do `pnpm selecao`, que roda em `loc
 
 1. O script pergunta os links do produto e grava `local/briefing.md` com links, data e orientação ao agente.
 2. O agente (humano ou IA) lê o briefing e gera `local/dossie.json` e `local/corpo.md` seguindo este guia e os dois templates.
-3. O script valida o contrato antes de gravar: `imagens` com `arquivo`, `secao`, `alt`, `legenda?` e `prompt`; abertura em `secao: "Abertura"`; cada `{{imagem:arquivo.webp}}` sozinho na linha e sob o H2 declarado em `secao`; exatamente um `{{oferta}}` entre a primeira e a última seção; título com terminação própria (regra abaixo).
-4. Roda a checklist de imagens uma por vez: presente segue; ausente espera o arquivo + Enter; `p` pula só a figura do corpo (a abertura não pode ser pulada).
-5. Mostra o resumo, confirma, grava MDX + imagens + Oferta em `ofertas.json`, valida o contrato local e pergunta se apaga os arquivos de `local/` (padrão **não**).
+3. O script valida o contrato antes de gravar: `imagens` com `arquivo`, `secao`, `alt`, `legenda?` e `prompt` completo (mínimo e resolução/proporção abaixo); abertura em `secao: "Abertura"`; cada `{{imagem:arquivo.webp}}` sozinho na linha e sob o H2 declarado em `secao`; exatamente um `{{oferta}}` entre a primeira e a última seção; título com terminação própria (regra abaixo). Frases de instrução copiadas do template são recusadas com a linha no erro; comentários HTML são ignorados.
+4. Depois de montar o corpo, o script emite avisos de qualidade estrutural (sem bloquear a gravação, mas para revisar antes de publicar): menos de 5 seções H2, H2 repetido, parágrafo repetido entre seções e falta de Veredito ou da linha `Fontes:`.
+5. Roda a checklist de imagens uma por vez: presente segue; ausente espera o arquivo + Enter; `p` pula só a figura do corpo (a abertura não pode ser pulada) e remove o placeholder, a figura, o import e a cópia, sem deixar resíduo no MDX.
+6. Mostra o resumo, confirma, grava MDX + imagens + Oferta em `ofertas.json`, valida o contrato local e pergunta se apaga os arquivos de `local/` (padrão **não**; `s`/`sim` apaga tudo, menos o `.gitkeep`).
 
 O script **não chama LLM nem API**, não faz rede e não inventa texto, preço, dado ou imagem: ele valida, copia e monta o que o agente escreveu. A gravação só acontece depois da confirmação.
 
@@ -53,9 +54,11 @@ Regras:
 ## Imagens
 
 - No dossiê (`local/` ou pasta explícita), cada imagem é `.webp` e entra em `imagens` no `dossie.json` com `arquivo`, `secao`, `alt`, `legenda?` e `prompt`. A abertura usa `secao: "Abertura"` e o mesmo `arquivo` de `imagem`; o `alt` da abertura é igual ao `imagemAlt`.
+- **`prompt` é um pedido completo de geração**, não uma legenda curta: mínimo de **80 caracteres** e obrigatório informar a **resolução ou a proporção ideal**. Descreva assunto e modelo exato, ângulo, composição, iluminação, fundo, estilo e restrições (sem texto ou logotipo inventado, sem marca-d'água). Exemplos: “proporção 3:2, resolução ideal 1800×1200 px, arquivo WebP” ou “16:9, 1920×1080 px”. As Análises publicadas usam imagens entre 1376 e 2736 px de largura, com proporções variadas (~1,5–2,2:1); prompts curtos ou sem resolução/proporção são recusados antes da checklist.
 - Só os arquivos listados em `imagens` são copiados para `src/assets/analises/<slug>/`; imagem declarada e não usada no corpo gera aviso e não é copiada. Arquivo fora da lista é ignorado.
 - A abertura **não** entra no `corpo.md`: o script a coloca no topo do artigo.
 - As outras figuras entram no `corpo.md` pelo placeholder `{{imagem:arquivo.webp}}`, numa linha sozinha, sob o H2 cujo texto está em `secao`. O placeholder inline no meio do parágrafo, apontando a abertura, fora de uma seção H2 ou em seção diferente da declarada é recusado.
+- Se a figura do corpo estiver ausente na checklist, `p` a pula: o placeholder sai do corpo, a figura e o import não são montados, o arquivo não entra em `copias` e a validação final passa sem ele. A abertura é obrigatória e não pode ser pulada.
 - No MDX gerado, cada figura vira `<figure class="analise-figura">` com o componente `Image` do Astro (`astro:assets`), `widths={[480, 720, 1080, 1440]}`, `sizes="(min-width: 68rem) 60rem, 100vw"`, `loading="eager"` na abertura e `lazy` nas demais, e `<figcaption>` quando houver `legenda`.
 - A checklist do wizard mostra nome, seção, descrição e prompt, uma imagem por vez.
 
@@ -76,12 +79,18 @@ O título é o H1 da Análise e também a chave social. Ele deve ter personalida
 
 Toda Análise tem um **núcleo fixo** (o que o leitor sempre encontra) e **3 a 6 seções variáveis** escolhidas conforme o aparelho e o que a decisão de compra pede. Não copie a sequência de H2 de outra Análise publicada: cada aparelho tem seu próprio ângulo e suas próprias seções.
 
+### Padrão de qualidade (as duas referências publicadas)
+
+As Análises `lg-dual-inverter-ai-voice-9000-analise` e `samsung-windfree-ai-pro-12000-analise` são o piso de porte e estrutura: cerca de **2.300 a 3.500 palavras** de prosa editorial própria, **10 a 15 seções H2** (incluindo “Perguntas rápidas” com H3 e “Veredito”), **tabela comparativa INMETRO × fabricante** em HTML dentro de `<section class="analise-tabela" tabindex="0" aria-label="...">`, bullets para recursos, links para a ficha (`/aparelhos/<aparelhoId>/`) e para a lista da capacidade (`/aparelhos/?btu=<capacidade>`) no veredito, e a linha `Fontes:` com página oficial, registro INMETRO e data ao final. Use H3 quando um recurso ou pergunta precisa de mais espaço.
+
+O corpo é escrito do zero para **este** aparelho, com os dados reais consultados. É proibido copiar frases, exemplos ou instruções de `docs/templates/corpo.md.template` (o texto do template é só orientação em comentário HTML; comentários são ignorados pelo script, mas não devem virar prosa). Não repita H2, nem a mesma prosa em duas seções. O wizard recusa frases de instrução do template e avisa sobre H2/parágrafo repetido, menos de 5 seções H2 e falta de Veredito ou `Fontes:`.
+
 ### Núcleo fixo
 
 1. **Resposta direta no lead** — o primeiro H2 responde à pergunta de compra em linguagem direta: para quem faz sentido, para quem não faz e quais condições pesam (tensão, ciclo, capacidade, consumo). Sem a fórmula "vale a pena?" no título nem no H2.
-2. **O que os dados oficiais mostram** — os números do INMETRO: consumo anual, IDRS, Classe, Registro, código do modelo e divergências relevantes entre loja e registro (fase, tensão, capacidade). Dado oficial, alegação de fabricante e estimativa editorial ficam separados.
-3. **Veredito** — para quem faz sentido, para quem não faz e o próximo passo (ficha técnica e recorte de capacidade).
-4. **Fontes** — página oficial consultada com data, Registro INMETRO e Versão da tabela.
+2. **O que os dados oficiais mostram** — os números do INMETRO: consumo anual, IDRS, Classe, Registro, código do modelo e divergências relevantes entre loja e registro (fase, tensão, capacidade). Dado oficial, alegação de fabricante e estimativa editorial ficam separados; compare INMETRO × fabricante numa tabela quando houver os dois lados.
+3. **Veredito** — para quem faz sentido, para quem não faz e o próximo passo, com links markdown para a ficha técnica do modelo e para a lista de aparelhos da capacidade.
+4. **Fontes** — linha final `Fontes:` com a página oficial consultada e a data, o Registro INMETRO e a Versão da tabela. Pode ficar no fim do Veredito, como nas referências.
 
 ### Seções variáveis (3 a 6)
 
@@ -92,9 +101,9 @@ Escolha de 3 a 6 entre os temas que realmente pesam para aquele aparelho, na ord
 - conectividade e automação, com ressalvas de conta e compatibilidade;
 - durabilidade, proteção e qualidade do ar;
 - pontos de atenção antes de comprar;
-- perguntas rápidas (FAQ) com respostas diretas.
+- perguntas rápidas (FAQ) com respostas diretas em H3.
 
-Escreva uma seção por ideia que pesa na decisão, com figura e legenda quando houver imagem. Não repita a sequência de H2 de outra Análise: se uma Análise já segue "WindFree → conectividade → durabilidade", a próxima pode seguir "dados oficiais → consumo → instalação 220 V → pontos de atenção", por exemplo.
+Escreva uma seção por ideia que pesa na decisão, com figura e legenda quando houver imagem. Não repita a sequência de H2 de outra Análise e não repita parágrafos entre seções: se uma Análise já segue "WindFree → conectividade → durabilidade", a próxima pode seguir "dados oficiais → consumo → instalação 220 V → pontos de atenção", por exemplo.
 
 ### Marcador da Oferta do meio (`{{oferta}}`)
 

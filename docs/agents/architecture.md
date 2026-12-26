@@ -405,15 +405,21 @@ nova exportação CSV
   produto, data e orientação para o agente, pausa com Enter para o agente gerar
   `local/dossie.json` e `local/corpo.md` (sem LLM/API/rede), depois valida o
   contrato: `dossie.json` com `imagens` de `{ arquivo, secao, alt, legenda?,
-  prompt }` (abertura com `secao: "Abertura"`, sem `foco`), `corpo.md` com
-  `{{imagem:arquivo.webp}}` sozinho na linha sob o H2 declarado em `secao` e
-  exatamente um `{{oferta}}` entre a primeira e a última seção, título sem
-  terminação repetida de Análise publicada. A checklist de imagens roda uma por
-  vez (`p` pula só figura do corpo; abertura é obrigatória). A gravação só
+  prompt }` (abertura com `secao: "Abertura"`, sem `foco`; `prompt` com mínimo
+  de 80 caracteres e resolução ou proporção ideal, ticket 161), `corpo.md` com
+  `{{imagem:arquivo.webp}}` sozinho na linha sob o H2 declarado em `secao`,
+  exatamente um `{{oferta}}` entre a primeira e a última seção e sem frases de
+  instrução do template (recusadas com a linha), título sem terminação repetida
+  de Análise publicada. Avisos de qualidade estrutural (H2/parágrafo repetido,
+  menos de 5 seções, falta de Veredito ou `Fontes:`) não bloqueiam a gravação,
+  mas aparecem no resumo. A checklist de imagens roda uma por vez (`p` pula só
+  figura do corpo; abertura é obrigatória) e remove placeholder, figura, import
+  e cópia da figura pulada, inclusive com `imagens/x.webp`. A gravação só
   acontece após resumo e confirmação explícita, produz MDX +
   imagens sob `src/assets/analises/<slug>/` e Oferta em `ofertas.json`, valida
   o contrato local, e pergunta se apaga os arquivos de `local/` (padrão não,
-  `.gitkeep` fica). A parte pura fica em `src/lib/criacao-analise.ts`; o I/O em
+  `.gitkeep` fica; ramo `finalizarNovaAnalise`). A parte pura fica em
+  `src/lib/criacao-analise.ts`; o I/O em
   `scripts/criacao-analise.ts` e o wizard em `scripts/selecao.ts`. O script não
   chama LLM/API, não faz rede, não roda o build e não commita. Documentos:
   `docs/templates/{dossie.json.template,corpo.md.template}` e o README.

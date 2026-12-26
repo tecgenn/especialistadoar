@@ -42,6 +42,53 @@ const FORMATO_PLACEHOLDER = /^\s*\{\{imagem:(.+?)\}\}\s*$/;
 
 const FORMATO_LINHA_OFERTA = /^\s*\{\{oferta\}\}\s*$/;
 
+/**
+ * O mínimo de um `prompt` de imagem (ticket 161): texto completo para gerar a
+ * figura com fidelidade ao aparelho real, e não uma legenda curta. A resolução
+ * ou a proporção ideal também é obrigatória — as Análises publicadas usam
+ * fontes entre 1376 e 2736 px de largura, com proporções variadas (~1,5–2,2:1).
+ */
+export const PROMPT_MINIMO_CARACTERES = 80;
+
+const RESOLUCAO_NO_PROMPT = /\b\d{3,4}\s*[x×]\s*\d{3,4}\b/i;
+const PROPORCAO_NO_PROMPT = /\b\d{1,2}\s*:\s*\d{1,2}\b/;
+
+/**
+ * O alerta de estrutura curta: as Análises publicadas têm 10 e 15 H2
+ * (núcleo fixo + seções variáveis). Abaixo de 5 H2 o wizard avisa que o corpo
+ * está muito curto, sem bloquear quem tem um produto simples.
+ */
+export const MINIMO_SECOES_ALERTA = 5;
+
+/**
+ * Frases que o template antigo de `corpo.md` trazia como instrução e que não
+ * são prosa de Análise. O wizard recusa esse texto copiado para o arquivo
+ * publicado não herdar instruções de modelo.
+ */
+const FRASES_DE_INSTRUCAO_DO_MODELO: readonly RegExp[] = [
+  /Resposta direta nas primeiras linhas:/i,
+  /Dado oficial, alegação de fabricante e estimativa editorial ficam separados/i,
+  /Os números do INMETRO — consumo anual, IDRS, Classe/i,
+  /Uma seção sobre o que mais pesa neste aparelho/i,
+  /Subseção \(H3\) quando um recurso precisa de mais espaço/i,
+  /A conta aberta: consumo anual do INMETRO/i,
+  /Deixe claro que é uma estimativa/i,
+  /Conectividade, filtro ou modo de energia, só quando existirem no SKU analisado/i,
+  /Para quem o aparelho faz sentido, para quem não faz e o que ficou de fora/i,
+  /INMETRO \(Registro e tabela\), ficha técnica da fabricante e a data das consultas/i,
+];
+
+/**
+ * Remove comentários HTML preservando as quebras de linha, para que os
+ * números de linha das mensagens continuem os do arquivo original. O
+ * template de `corpo.md` usa comentários só para orientar quem escreve.
+ */
+function semComentariosHtml(texto: string): string {
+  return texto.replace(/<!--[\s\S]*?-->/g, (bloco) =>
+    bloco.replace(/[^\n]/g, ""),
+  );
+}
+
 /** A raiz das imagens de Análise, relativa a `apps/site/src`. */
 export const RAIZ_IMAGENS_ANALISES = "assets/analises";
 
@@ -462,6 +509,19 @@ function lerImagens(
         `Dossiê: ${onde}: \`prompt\` é obrigatório — descreva a imagem para gerar ${arquivo}.`,
       );
     }
+    if (prompt.length < PROMPT_MINIMO_CARACTERES) {
+      throw new Error(
+        `Dossiê: ${onde}: \`prompt\` está curto (${prompt.length} caracteres; mínimo ${PROMPT_MINIMO_CARACTERES}) — escreva o pedido completo para gerar ${arquivo} com fidelidade: assunto e modelo exato, ângulo, composição, iluminação, fundo, estilo e restrições (sem texto ou logotipo inventado, sem marca-d'água), além da resolução ou proporção ideal.`,
+      );
+    }
+    if (
+      !RESOLUCAO_NO_PROMPT.test(prompt) &&
+      !PROPORCAO_NO_PROMPT.test(prompt)
+    ) {
+      throw new Error(
+        `Dossiê: ${onde}: \`prompt\` precisa informar a resolução ou a proporção ideal da imagem para gerar ${arquivo} (ex.: "proporção 3:2, 1800×1200 px" ou "16:9, 1920×1080 px").`,
+      );
+    }
     const imagem: ImagemDossie = { arquivo, secao, alt, prompt };
     const legenda = texto(bruto.legenda);
     if (legenda !== "") {
@@ -717,6 +777,115 @@ function montarCorpo(
   return { corpoMontado, usadas, variaveis, avisos };
 }
 
+function normalizarParagrafo(valor: string): string {
+  return valor
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[`*_~]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function linhaDeBlocoEspecial(linha: string): boolean {
+  const aparada = linha.trim();
+  return (
+    aparada === "" ||
+    /^#{1,6}\s/.test(aparada) ||
+    /^<(?:section|table|thead|tbody|tr|td|th|figure|div|p|ul|ol|li|blockquote)/i.test(
+      aparada,
+    ) ||
+    /^\{\{(?:imagem:|oferta)/.test(aparada) ||
+    /^[-*+]\s/.test(aparada) ||
+    /^\d+\.\s/.test(aparada) ||
+    aparada.startsWith("|") ||
+    aparada.startsWith(">") ||
+    aparada.startsWith("![")
+  );
+}
+
+/**
+ * Avisos de qualidade estrutural do corpo (ticket 161), sem bloquear:
+ * H2 repetido, parágrafo repetido entre seções, poucas seções H2, falta de
+ * Veredito ou da linha "Fontes:". As referências publicadas servem de piso.
+ */
+export function analisarQualidadeDoCorpo(corpo: string): string[] {
+  const linhas = semComentariosHtml(corpo).split(/\r?\n/);
+  const avisos: string[] = [];
+  const h2s: { linha: number; titulo: string }[] = [];
+  const vistosH2 = new Map<string, number>();
+  const paragrafos = new Map<string, number>();
+  let bloco: string[] = [];
+  let inicioBloco = 0;
+
+  const fecharParagrafo = (): void => {
+    const paragrafo = bloco.join(" ").trim();
+    bloco = [];
+    if (paragrafo === "") {
+      return;
+    }
+    const chave = normalizarParagrafo(paragrafo);
+    if (chave.length < 80) {
+      return;
+    }
+    const anterior = paragrafos.get(chave);
+    if (anterior !== undefined) {
+      avisos.push(
+        `corpo.md, linha ${inicioBloco + 1}: parágrafo repetido (já aparece na linha ${anterior}); consolide ou reescreva para não repetir a mesma prosa em seções diferentes.`,
+      );
+      return;
+    }
+    paragrafos.set(chave, inicioBloco + 1);
+  };
+
+  linhas.forEach((linha, indice) => {
+    const h2 = tituloDoH2(linha);
+    if (h2 !== undefined) {
+      fecharParagrafo();
+      h2s.push({ linha: indice + 1, titulo: h2 });
+      const chave = normalizarPalavras(h2).join(" ");
+      const anterior = vistosH2.get(chave);
+      if (anterior !== undefined) {
+        avisos.push(
+          `corpo.md, linha ${indice + 1}: H2 repetido ("${h2}") — já aparece na linha ${anterior}; cada seção deve ter um título próprio.`,
+        );
+      } else {
+        vistosH2.set(chave, indice + 1);
+      }
+      return;
+    }
+    if (linhaDeBlocoEspecial(linha)) {
+      fecharParagrafo();
+      return;
+    }
+    if (bloco.length === 0) {
+      inicioBloco = indice;
+    }
+    bloco.push(linha.trim());
+  });
+  fecharParagrafo();
+
+  if (h2s.length < MINIMO_SECOES_ALERTA) {
+    avisos.push(
+      `corpo.md: só ${h2s.length} seção(ões) H2; o padrão das Análises publicadas tem 10–15 (núcleo fixo + 3 a 6 seções variáveis). Amplie o texto se o aparelho tiver recursos, consumo e pontos de atenção a contar.`,
+    );
+  }
+  const temVeredito = h2s.some(({ titulo }) =>
+    normalizarPalavras(titulo).includes("veredito"),
+  );
+  if (!temVeredito) {
+    avisos.push(
+      "corpo.md: falta uma seção H2 de Veredito com para quem faz sentido, para quem não faz e os links da ficha técnica e da capacidade.",
+    );
+  }
+  if (!/\bFontes\s*:/i.test(semComentariosHtml(corpo))) {
+    avisos.push(
+      'corpo.md: falta a linha "Fontes:" com as páginas oficiais consultadas, o registro INMETRO e a data.',
+    );
+  }
+  return avisos;
+}
+
 function serializarFrontmatter(frontmatter: AnaliseFrontmatter): string {
   return [
     "---",
@@ -767,10 +936,14 @@ export function montarBriefing(entrada: {
     "",
     `Leia este briefing, identifique o Aparelho e o \`aparelhoId\` na base publicada (\`pnpm aparelho:buscar "<marca ou modelo>"\`), busque a ficha técnica oficial e o registro no INMETRO e gere em ${pasta} os arquivos \`dossie.json\` e \`corpo.md\`, seguindo \`docs/templates/dossie.json.template\`, \`docs/templates/corpo.md.template\` e \`docs/agents/como-escrever-uma-analise.md\`.`,
     "",
-    '- `dossie.json`: `aparelhoId`, `slug`, `titulo`, `descricao`, `data`, `imagem` e `imagemAlt`, mais `imagens`; cada item declara `arquivo`, `secao` (o texto do H2 onde a figura aparece; a abertura usa "Abertura"), `alt`, `legenda` (opcional) e `prompt` (texto para gerar a imagem). Não use `foco`.',
-    "- `corpo.md`: a prosa da Análise, com os placeholders `{{imagem:arquivo.webp}}` sozinhos na linha e sob o H2 declarado em `secao`, e exatamente um marcador `{{oferta}}` entre a primeira e a última seção.",
+    "- **Qualidade e porte:** siga o nível das Análises publicadas (LG Dual Inverter AI Voice 9.000 e Samsung WindFree AI Pro 12.000): prosa editorial própria, 10–15 seções H2 (núcleo fixo + 3 a 6 seções variáveis conforme o aparelho), tabela comparativa INMETRO × fabricante, H3 para detalhes ou perguntas rápidas (FAQ), bullets nos recursos, pontos de atenção antes de comprar e Veredito com links para a ficha (`/aparelhos/<aparelhoId>/`) e para a lista da capacidade (`/aparelhos/?btu=<capacidade>`), terminando com a linha `Fontes:` (páginas oficiais, registro INMETRO e data). Não repita H2 nem parágrafos entre seções e não copie a sequência de outra Análise.",
     "",
-    "As imagens são `.webp` e ficam na pasta de trabalho; só as declaradas em `imagens` são copiadas. O título novo precisa de uma terminação própria, sem repetir as 2+ palavras finais de outra Análise publicada. O script não chama LLM/API nem faz rede: ele valida, guia, copia e grava o que você escrever.",
+    "- **Não copie o template:** as frases e comentários de `corpo.md.template` são instruções, não prosa. O wizard recusa frases de instrução do modelo e avisa sobre H2 ou parágrafo repetido, corpo com poucas seções e falta de Veredito ou `Fontes:`; escreva o texto específico deste aparelho e dos dados reais consultados.",
+    "",
+    '- `dossie.json`: `aparelhoId`, `slug`, `titulo`, `descricao`, `data`, `imagem` e `imagemAlt`, mais `imagens`; cada item declara `arquivo`, `secao` (o texto do H2 onde a figura aparece; a abertura usa "Abertura"), `alt`, `legenda` (opcional) e `prompt`. O `prompt` precisa ser um pedido completo para gerar a imagem com fidelidade ao aparelho real: assunto e modelo exato, ângulo, composição, iluminação, fundo, estilo, restrições (sem texto ou logotipo inventado, sem marca-d\'água) e a resolução ou proporção ideal (ex.: "proporção 3:2, resolução ideal 1800×1200 px" ou "16:9, 1920×1080 px"); mínimo de 80 caracteres. Não use `foco`.',
+    "- `corpo.md`: a prosa completa da Análise, com os placeholders `{{imagem:arquivo.webp}}` sozinhos na linha e sob o H2 declarado em `secao`, e exatamente um marcador `{{oferta}}` entre a primeira e a última seção. Escreva o corpo inteiro substituindo cada comentário e cada frase do template por texto real; comentários HTML são ignorados pelo script, mas não deixe instruções no corpo.",
+    "",
+    "As imagens são `.webp` e ficam na pasta de trabalho; só as declaradas em `imagens` são copiadas. O título novo precisa de uma terminação própria, sem repetir as 2+ palavras finais de outra Análise publicada. O script não chama LLM/API nem faz rede: ele valida, guia, copia e grava o que você escrever; prompts fracos (curtos ou sem resolução/proporção) e frases de instrução do modelo são recusados antes de gravar.",
     "",
   );
   return linhas.join("\n");
@@ -891,14 +1064,26 @@ export function construirPacote(
     );
   }
 
-  const corpoLimpo = corpo.trim();
-  if (corpoLimpo === "") {
+  const corpoSemComentarios = semComentariosHtml(corpo);
+  if (corpoSemComentarios.trim() === "") {
     throw new Error(
       `corpo.md está vazio. Escreva a prosa da Análise — o script não inventa texto.`,
     );
   }
+  const linhasDoCorpo = corpoSemComentarios.split(/\r?\n/);
+  linhasDoCorpo.forEach((linha, indice) => {
+    const instrucao = FRASES_DE_INSTRUCAO_DO_MODELO.some((padrao) =>
+      padrao.test(linha),
+    );
+    if (instrucao) {
+      throw new Error(
+        `corpo.md, linha ${indice + 1}: esta frase é instrução do modelo, não prosa da Análise ("${linha.trim()}"). Escreva o texto real sobre o aparelho com os dados oficiais e apague as instruções do template.`,
+      );
+    }
+  });
+  const avisosDeQualidade = analisarQualidadeDoCorpo(corpoSemComentarios);
 
-  const preparado = prepararMarcadorDeOferta(corpoLimpo.split(/\r?\n/));
+  const preparado = prepararMarcadorDeOferta(linhasDoCorpo);
   const {
     corpoMontado,
     usadas,
@@ -976,7 +1161,7 @@ export function construirPacote(
     caminhoMdx: `${RAIZ_ANALISES}/${slug}.mdx`,
     caminhoImagens: dirImagens,
     figurasNoCorpo: usadas.length,
-    avisos: [...preparado.avisos, ...avisosDoCorpo],
+    avisos: [...preparado.avisos, ...avisosDoCorpo, ...avisosDeQualidade],
   };
 }
 
