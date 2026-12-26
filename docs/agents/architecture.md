@@ -403,9 +403,11 @@ nova exportação CSV
   repositório (gitignored, exceto o versionado `local/.gitkeep`) ou um caminho
   explícito. O wizard garante a pasta, pergunta em etapas separadas os links
   do produto para a pesquisa e o link de afiliado (que costuma ser diferente
-  do link da loja; Enter reusa um reconhecido entre os links, ticket 162),
-  grava `local/briefing.md` com links, data e orientação para o agente, pausa
-  com Enter para o agente gerar
+  do link da loja; sem tentativa de reconhecê-lo entre os links — é informado
+  na pergunta própria, ticket 163), grava `local/briefing.md` com links, data
+  e orientação para o agente (que inclui analisar cada link a fundo,
+  vasculhando a página atrás das especificações), pausa com Enter para o
+  agente gerar
   `local/dossie.json` e `local/corpo.md` (sem LLM/API/rede), depois valida o
   contrato: `dossie.json` com `imagens` de `{ arquivo, secao, alt, legenda?,
   prompt }` (abertura com `secao: "Abertura"`, sem `foco`; `prompt` com mínimo

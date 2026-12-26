@@ -35,7 +35,6 @@ import {
   ofertasComNovaOferta,
   PROMPT_MINIMO_CARACTERES,
   pastaDeImagensDaAnalise,
-  reconhecerLinkDeAfiliado,
   resumirPacote,
   separarLinks,
   validarLink,
@@ -1179,40 +1178,6 @@ describe("briefing e pasta de trabalho (ticket 152)", () => {
     expect(separarLinks("  \n ")).toEqual([]);
   });
 
-  it("reconhece o primeiro link de afiliado válido entre os informados", () => {
-    expect(
-      reconhecerLinkDeAfiliado([
-        "https://loja-qualquer.com.br/p",
-        "https://meli.la/1xcRzDb",
-      ]),
-    ).toEqual({ url: "https://meli.la/1xcRzDb", loja: "Mercado Livre" });
-    expect(reconhecerLinkDeAfiliado(["https://amzn.to/45abcde"])).toEqual({
-      url: "https://amzn.to/45abcde",
-      loja: "Amazon",
-    });
-    expect(
-      reconhecerLinkDeAfiliado([
-        "www.samsung.com.br/aparelholink",
-        "www.mercadolivre.com.br/aparelholink",
-      ]),
-    ).toEqual({
-      url: "https://www.mercadolivre.com.br/aparelholink",
-      loja: "Mercado Livre",
-    });
-    expect(reconhecerLinkDeAfiliado(["amzn.to/45abcde"])).toEqual({
-      url: "https://amzn.to/45abcde",
-      loja: "Amazon",
-    });
-    expect(
-      reconhecerLinkDeAfiliado(["https://loja-qualquer.com.br/p"]),
-    ).toBeUndefined();
-    expect(reconhecerLinkDeAfiliado([])).toBeUndefined();
-    // Link que se diz Mercado Livre mas aponta para outro host é ignorado.
-    expect(
-      reconhecerLinkDeAfiliado(["http://meli.la/1xcRzDb"]),
-    ).toBeUndefined();
-  });
-
   it("monta o briefing com links, data, instruções e sem conteúdo do agente", () => {
     const briefing = montarBriefing({
       links: ["https://loja.com/p", "https://meli.la/1xcRzDb"],
@@ -1229,6 +1194,10 @@ describe("briefing e pasta de trabalho (ticket 152)", () => {
     expect(briefing).toContain("{{imagem:arquivo.webp}}");
     expect(briefing).toContain('"Abertura"');
     expect(briefing).toContain("/tmp/pasta-de-trabalho");
+    expect(briefing).toContain("Analise os links a fundo");
+    expect(briefing).toContain("vasculhe a página inteira");
+    expect(briefing).toContain("JSON-LD/microdata");
+    expect(briefing).toContain("confirme cada número na ficha técnica oficial");
   });
 
   it("cria a pasta de trabalho, detecta o par dossiê/corpo e limpa preservando o .gitkeep", () => {

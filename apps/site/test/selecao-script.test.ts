@@ -675,12 +675,13 @@ describe("wizard da Nova Análise (ticket 124)", () => {
     rmSync(pasta, { recursive: true, force: true });
   });
 
-  it("briefing: Enter no link de afiliado reusa um reconhecido entre os links do produto", async () => {
-    const pasta = mkdtempSync(join(tmpdir(), "wizard-162-reconhecido-"));
-    const { diario, perguntas, informes } = diarioDe(
+  it("briefing: link de loja entre os links de pesquisa não vira a Oferta; o afiliado é o informado", async () => {
+    const pasta = mkdtempSync(join(tmpdir(), "wizard-163-sem-reconhecimento-"));
+    const { diario, perguntas } = diarioDe(
       [
-        "https://www.amazon.com.br/dp/B0GQJP852H, https://loja-qualquer.com.br/p", // links do produto
-        "", // link de afiliado: Enter reusa o reconhecido
+        "https://www.amazon.com.br/dp/B0GQJP852H, https://loja-qualquer.com.br/p", // links do produto (um deles é da Amazon, mas é pesquisa)
+        "https://www.mercadolivre.com.br/afiliado/xyz", // link de afiliado informado na pergunta própria
+        "", // loja: mantém a sugerida pela URL do afiliado
         "", // data: mantém a do dossiê
       ],
       () => {
@@ -726,16 +727,16 @@ describe("wizard da Nova Análise (ticket 124)", () => {
       return;
     }
     expect(perguntas[1]).toContain("Link de afiliado");
-    expect(perguntas[1]).toContain("[https://www.amazon.com.br/dp/B0GQJP852H]");
-    expect(informes.join("\n")).toContain(
-      "Link de afiliado reconhecido nos links do produto: Amazon — https://www.amazon.com.br/dp/B0GQJP852H",
-    );
+    expect(perguntas[1]).not.toContain("[https://");
     const briefing = readFileSync(join(pasta, "briefing.md"), "utf8");
     expect(briefing).toContain("- https://www.amazon.com.br/dp/B0GQJP852H");
-    expect(briefing).not.toContain("Link de afiliado (");
+    expect(briefing).toContain("Analise os links a fundo");
+    expect(briefing).toContain(
+      "- Link de afiliado (Mercado Livre): https://www.mercadolivre.com.br/afiliado/xyz",
+    );
     expect(resultado.pacote.oferta).toMatchObject({
-      loja: "Amazon",
-      url: "https://www.amazon.com.br/dp/B0GQJP852H",
+      loja: "Mercado Livre",
+      url: "https://www.mercadolivre.com.br/afiliado/xyz",
     });
     rmSync(pasta, { recursive: true, force: true });
   });
@@ -793,7 +794,7 @@ describe("wizard da Nova Análise (ticket 124)", () => {
       return;
     }
     expect(avisos.join("\n")).toContain(
-      "Nenhum link de afiliado do Mercado Livre ou da Amazon foi reconhecido",
+      "O link de afiliado é obrigatório para criar a Oferta",
     );
     const briefing = readFileSync(join(pasta, "briefing.md"), "utf8");
     expect(briefing).toContain("- https://loja-qualquer.com.br/p");

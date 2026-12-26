@@ -152,9 +152,11 @@ O `pnpm selecao` → **Nova Análise** monta o pacote de publicação a partir d
    ou mais, separados por vírgula, ponto e vírgula, espaço ou quebra de linha;
    com ou sem `https://`) e o **link de afiliado** do Mercado Livre ou da
    Amazon — que costuma ser diferente do link da loja do mesmo produto; com ou
-   sem `https://`; Enter reusa um link de afiliado reconhecido entre os links
-   informados — e grava `local/briefing.md` com os links normalizados, data e
-   orientação para o agente.
+   sem `https://`; o script não tenta reconhecer o link de afiliado entre os
+   links de pesquisa: ele é informado na própria pergunta — e grava
+   `local/briefing.md` com os links normalizados, data e orientação para o
+   agente, incluindo **analisar cada link a fundo** (vasculhar a página atrás
+   das especificações e confirmar cada número com a fabricante e o INMETRO).
 3. **Pausa com Enter** enquanto você pede ao agente no chat para gerar
    `local/dossie.json` e `local/corpo.md`. O script **não chama LLM nem API**,
    não faz rede e não inventa texto, preço, dado ou imagem.

@@ -54,9 +54,13 @@ largo que o cabeçalho) e passa à largura de shell de 90 rem como as demais
 rotas, com a variante `ampla` removida de `Base.astro`, `global.css`, testes e
 documentação.
 
-Em 2026-12-25, o ticket **#162** (`done`) separou no wizard da Nova Análise os
-links de pesquisa do produto do link de afiliado (etapas separadas, Enter
-reusa um reconhecido, links colados sem `https://` são normalizados) e o
+Em 2026-12-25, o ticket **#163** (`done`) removeu a tentativa de reconhecer o
+link de afiliado entre os links de pesquisa (ele é sempre informado na
+pergunta própria) e o briefing passou a instruir o agente a analisar cada
+link a fundo, vasculhando a página atrás das especificações. No mesmo dia, o
+ticket **#162** (`done`) separou no wizard da Nova Análise os
+links de pesquisa do produto do link de afiliado em etapas separadas, com
+links colados sem `https://` normalizados, e o
 ticket **#161** (`done`) elevou a qualidade da Nova Análise
 (contrato de prompt de imagem, anti-cópia do template, avisos estruturais),
 cobriu a checklist `p` com `imagens/x.webp` e extraiu/testou o ramo de limpeza
@@ -184,6 +188,7 @@ Pipeline e contrato (01–10): ingest do CSV do INMETRO com snapshot imutável p
 - **160** (2026-12-24) — Aparelhos: corpo da página na largura do shell: a página `/aparelhos/` sai da variante `ampla` (main sem teto) e passa à largura de shell de 90 rem com cabeçalho e rodapé alinhados, com a variante removida do código, dos testes e da documentação.
 - **161** (2026-12-25) — Nova Análise: qualidade editorial, prompts completos, checklist `p` e limpeza `s`: templates de `corpo.md` (só comentários de orientação, sem prosa de instrução copiável) e `dossie.json` (prompts completos com proporção/resolução), guia, briefing e README alinhados ao porte das Análises publicadas; o wizard passa a exigir `prompt` com mínimo de 80 caracteres e resolução/proporção ideal, recusa frases de instrução do template no `corpo.md` indicando a linha, e avisa sobre H2/parágrafo repetido, menos de 5 seções e falta de Veredito ou `Fontes:`; `p` cobre figura em `imagens/x.webp` com nome achatado e sem resíduo, e o ramo pós-gravação do menu (`finalizarNovaAnalise`) é testado apagando `local/` com `s`/`sim` (maiúsculas/espaços, imagens e subpastas) e preservando `.gitkeep`, sem oferecer limpeza em `--sim` ou pasta explícita.
 - **162** (2026-12-25) — Nova Análise: links de pesquisa e link de afiliado separados: o wizard pergunta primeiro os links do produto para a pesquisa e depois o link de afiliado em etapa própria (costuma ser diferente do link da loja do mesmo produto); Enter reusa um link de afiliado reconhecido entre os links e, sem reconhecido, avisa e pergunta de novo; links colados sem `https://` (ex.: `www.samsung.com.br/...`) são normalizados em `separarLinks`/`lojaPorUrl`/`validarLink`/`reconhecerLinkDeAfiliado`, enquanto `http://` explícito continua recusado; o briefing lista os links de pesquisa e o afiliado em linha própria e a Oferta usa o link normalizado.
+- **163** (2026-12-25) — Nova Análise: afiliado sempre manual e análise profunda dos links: a função `reconhecerLinkDeAfiliado` sai da lib e do wizard — nenhum link de pesquisa é usado como Oferta; a pergunta do afiliado é sempre respondida pelo usuário (vazio avisa "O link de afiliado é obrigatório para criar a Oferta" e pergunta de novo) — e o briefing ganha a orientação de abrir cada link do produto e vasculhar a página inteira (texto, tabelas de especificações, JSON-LD/microdata, `alt` das imagens) extraindo SKU, voltagem, capacidade, recursos e consumo, com cada número confirmado na ficha técnica oficial e no INMETRO antes de escrever.
 
 ## Out of ticket
 

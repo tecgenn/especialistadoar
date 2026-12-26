@@ -42,7 +42,6 @@ import {
   PASTA_TRABALHO_LOCAL,
   type PacoteAnalise,
   pastaDeImagensDaAnalise,
-  reconhecerLinkDeAfiliado,
   resumirPacote,
   separarLinks,
   validarLink,
@@ -1392,48 +1391,33 @@ async function conduzirNovaAnalise(
     }
     const links = separarLinks(respostaLinks);
     if (opcoes.url === undefined) {
-      // O link de afiliado costuma ser diferente do link da loja do mesmo
-      // produto (ticket 162): perguntado à parte. Enter reusa um link de
-      // afiliado reconhecido entre os links do produto (o comportamento
-      // antigo); sem nenhum reconhecido, avisa e pergunta de novo.
-      const reconhecido = reconhecerLinkDeAfiliado(links);
+      // O link de afiliado é sempre informado pelo usuário na própria
+      // pergunta (ticket 163): pode ser diferente do link da loja do mesmo
+      // produto e o script não tenta reconhecê-lo entre os links de
+      // pesquisa. Resposta vazia avisa e pergunta de novo.
       let respostaAfiliado = "";
       for (;;) {
         respostaAfiliado = (
           await pedir(
-            "Link de afiliado (Mercado Livre ou Amazon; costuma ser diferente do link da loja; com ou sem https://; Enter usa um reconhecido nos links do produto)",
-            reconhecido === undefined ? undefined : reconhecido.url,
+            "Link de afiliado (Mercado Livre ou Amazon; costuma ser diferente do link da loja; com ou sem https://)",
           )
         ).trim();
-        if (respostaAfiliado !== "" || reconhecido !== undefined) {
+        if (respostaAfiliado !== "") {
           break;
         }
         diario.avisar(
-          "Nenhum link de afiliado do Mercado Livre ou da Amazon foi reconhecido nos links do produto; informe o link de afiliado.",
+          "O link de afiliado é obrigatório para criar a Oferta; informe o link de afiliado do Mercado Livre ou da Amazon.",
         );
       }
-      if (respostaAfiliado === "") {
-        const escolhido = reconhecido;
-        if (escolhido === undefined) {
-          throw new Error(
-            "Informe o link de afiliado (Mercado Livre ou Amazon) para o script criar a Oferta.",
-          );
-        }
-        linkDetectado = escolhido;
-        diario.informar(
-          `Link de afiliado reconhecido nos links do produto: ${escolhido.loja} — ${escolhido.url}`,
-        );
-      } else {
-        const sugestao = lojaPorUrl(respostaAfiliado) ?? "";
-        const respostaLoja = (
-          await pedir(
-            "Loja (Mercado Livre ou Amazon)",
-            sugestao === "" ? undefined : sugestao,
-          )
-        ).trim();
-        const loja = respostaLoja === "" ? sugestao : respostaLoja;
-        linkDetectado = validarLink({ url: respostaAfiliado, loja });
-      }
+      const sugestao = lojaPorUrl(respostaAfiliado) ?? "";
+      const respostaLoja = (
+        await pedir(
+          "Loja (Mercado Livre ou Amazon)",
+          sugestao === "" ? undefined : sugestao,
+        )
+      ).trim();
+      const loja = respostaLoja === "" ? sugestao : respostaLoja;
+      linkDetectado = validarLink({ url: respostaAfiliado, loja });
     }
     const caminhoBriefing = gravarBriefing(
       pasta,

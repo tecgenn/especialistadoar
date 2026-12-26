@@ -439,28 +439,6 @@ export function separarLinks(resposta: string): string[] {
     .filter((item) => item !== "");
 }
 
-/**
- * Reconhece o primeiro link de afiliado válido do Mercado Livre ou da Amazon
- * entre os links informados (ticket 152), com ou sem `https://` explícito.
- * Sem nenhum reconhecido, devolve `undefined` e o wizard pergunta link e loja
- * como antes.
- */
-export function reconhecerLinkDeAfiliado(
-  links: readonly string[],
-): { url: string; loja: LojaAfiliado } | undefined {
-  for (const bruto of links) {
-    const url = urlComEsquema(bruto);
-    const loja = lojaPorUrl(url);
-    if (loja === null) {
-      continue;
-    }
-    try {
-      return validarLink({ url, loja });
-    } catch {}
-  }
-  return undefined;
-}
-
 function lerImagens(
   valor: unknown,
   arquivos: ReadonlySet<string>,
@@ -951,6 +929,8 @@ export function montarBriefing(entrada: {
     "## Orientação para o agente",
     "",
     `Leia este briefing, identifique o Aparelho e o \`aparelhoId\` na base publicada (\`pnpm aparelho:buscar "<marca ou modelo>"\`), busque a ficha técnica oficial e o registro no INMETRO e gere em ${pasta} os arquivos \`dossie.json\` e \`corpo.md\`, seguindo \`docs/templates/dossie.json.template\`, \`docs/templates/corpo.md.template\` e \`docs/agents/como-escrever-uma-analise.md\`.`,
+    "",
+    "- **Analise os links a fundo:** abra cada link do produto listado acima e vasculhe a página inteira atrás da informação — texto visível, tabelas de especificações, dados estruturados (JSON-LD/microdata), títulos e atributos `alt` das imagens — e extraia tudo o que a loja informa sobre o aparelho: modelo e código exato do SKU, voltagem, capacidade, recursos, consumo declarado e fotos. O que a página da loja diz é pista comercial: confirme cada número na ficha técnica oficial da fabricante e no registro do INMETRO antes de escrever e nunca invente informação que não apareceu em nenhuma fonte.",
     "",
     "- **Qualidade e porte:** siga o nível das Análises publicadas (LG Dual Inverter AI Voice 9.000 e Samsung WindFree AI Pro 12.000): prosa editorial própria, 10–15 seções H2 (núcleo fixo + 3 a 6 seções variáveis conforme o aparelho), tabela comparativa INMETRO × fabricante, H3 para detalhes ou perguntas rápidas (FAQ), bullets nos recursos, pontos de atenção antes de comprar e Veredito com links para a ficha (`/aparelhos/<aparelhoId>/`) e para a lista da capacidade (`/aparelhos/?btu=<capacidade>`), terminando com a linha `Fontes:` (páginas oficiais, registro INMETRO e data). Não repita H2 nem parágrafos entre seções e não copie a sequência de outra Análise.",
     "",
