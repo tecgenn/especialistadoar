@@ -321,13 +321,27 @@ function dataValida(valor: string): boolean {
 }
 
 /**
+ * Completa com `https://` um link colado sem esquema (`www.loja.com.br/...`),
+ * mantendo intactos os que já trazem protocolo. A validação continua recusando
+ * `http://` explícito; o esquema só é inferido quando o usuário o omitiu.
+ */
+function urlComEsquema(bruto: string): string {
+  const url = texto(bruto);
+  if (url === "" || /^[a-z][a-z0-9+.-]*:\/\//i.test(url)) {
+    return url;
+  }
+  return `https://${url}`;
+}
+
+/**
  * A loja reconhecida pela URL do link de afiliado — `null` quando não dá para
- * afirmar qual é. O wizard pergunta em vez de adivinhar (ticket 124).
+ * afirmar qual é. Aceita o link com ou sem `https://`; o wizard pergunta em
+ * vez de adivinhar (ticket 124).
  */
 export function lojaPorUrl(url: string): LojaAfiliado | null {
   let endereco: URL;
   try {
-    endereco = new URL(url);
+    endereco = new URL(urlComEsquema(url));
   } catch {
     return null;
   }
@@ -378,7 +392,7 @@ export function validarLink(link: LinkAfiliado): {
   url: string;
   loja: LojaAfiliado;
 } {
-  const url = texto(link.url);
+  const url = urlComEsquema(texto(link.url));
   if (url === "") {
     throw new Error(
       "Link de afiliado: informe a URL https do produto no Mercado Livre ou na Amazon.",
@@ -389,7 +403,7 @@ export function validarLink(link: LinkAfiliado): {
     endereco = new URL(url);
   } catch {
     throw new Error(
-      `Link de afiliado: a URL não é válida: ${url}. Copie o link completo, começando em https://.`,
+      `Link de afiliado: a URL não é válida: ${url}. Copie o link completo, começando por www. ou https://.`,
     );
   }
   if (endereco.protocol !== "https:") {
@@ -415,28 +429,27 @@ export function validarLink(link: LinkAfiliado): {
 
 /**
  * Separa os links digitados no briefing (vírgula, ponto e vírgula, espaço ou
- * quebra de linha) em uma lista, sem rede nem acesso ao disco.
+ * quebra de linha) em uma lista e completa com `https://` os que vieram sem
+ * esquema (`www.loja.com.br/...`), sem rede nem acesso ao disco.
  */
 export function separarLinks(resposta: string): string[] {
   return resposta
     .split(/[\s,;]+/)
-    .map((item) => item.trim())
+    .map((item) => urlComEsquema(item))
     .filter((item) => item !== "");
 }
 
 /**
  * Reconhece o primeiro link de afiliado válido do Mercado Livre ou da Amazon
- * entre os links informados (ticket 152). Sem nenhum reconhecido, devolve
- * `undefined` e o wizard pergunta link e loja como antes.
+ * entre os links informados (ticket 152), com ou sem `https://` explícito.
+ * Sem nenhum reconhecido, devolve `undefined` e o wizard pergunta link e loja
+ * como antes.
  */
 export function reconhecerLinkDeAfiliado(
   links: readonly string[],
 ): { url: string; loja: LojaAfiliado } | undefined {
   for (const bruto of links) {
-    const url = bruto.trim();
-    if (!url.startsWith("https://")) {
-      continue;
-    }
+    const url = urlComEsquema(bruto);
     const loja = lojaPorUrl(url);
     if (loja === null) {
       continue;
@@ -918,12 +931,15 @@ export function montarBriefing(entrada: {
     "",
     ...entrada.links.map((link) => `- ${link}`),
   ];
+  const linkAfiliado = entrada.linkAfiliado;
   if (
-    entrada.linkAfiliado !== undefined &&
-    !entrada.links.includes(entrada.linkAfiliado.url)
+    linkAfiliado !== undefined &&
+    !entrada.links.some(
+      (link) => urlComEsquema(link) === urlComEsquema(linkAfiliado.url),
+    )
   ) {
     linhas.push(
-      `- Link de afiliado (${entrada.linkAfiliado.loja}): ${entrada.linkAfiliado.url}`,
+      `- Link de afiliado (${linkAfiliado.loja}): ${linkAfiliado.url}`,
     );
   }
   const pasta =

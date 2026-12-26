@@ -148,9 +148,13 @@ O `pnpm selecao` → **Nova Análise** monta o pacote de publicação a partir d
 
 1. Garante a pasta de trabalho; se `dossie.json` + `corpo.md` já existem, pula
    o briefing.
-2. Pergunta os **links do produto** (um ou mais, separados por vírgula, ponto e
-   vírgula, espaço ou quebra de linha; inclua o link de afiliado) e grava
-   `local/briefing.md` com links, data e orientação para o agente.
+2. Pergunta, em etapas separadas, os **links do produto** para a pesquisa (um
+   ou mais, separados por vírgula, ponto e vírgula, espaço ou quebra de linha;
+   com ou sem `https://`) e o **link de afiliado** do Mercado Livre ou da
+   Amazon — que costuma ser diferente do link da loja do mesmo produto; com ou
+   sem `https://`; Enter reusa um link de afiliado reconhecido entre os links
+   informados — e grava `local/briefing.md` com os links normalizados, data e
+   orientação para o agente.
 3. **Pausa com Enter** enquanto você pede ao agente no chat para gerar
    `local/dossie.json` e `local/corpo.md`. O script **não chama LLM nem API**,
    não faz rede e não inventa texto, preço, dado ou imagem.
@@ -188,8 +192,9 @@ pnpm selecao nova-analise ~/dossies/springer-12000 --url https://… [--loja "Am
 
 Com `--sim` o wizard não pergunta nada: exige pasta pronta com dossie+corpo+imagens,
 valida e grava. Sem link de afiliado reconhecido entre os links, o script pergunta
-link e loja como antes. `--url` e `--loja` continuam funcionando no caminho
-explícito.
+link e loja como antes. Links colados sem esquema (`www.samsung.com.br/...`,
+`www.mercadolivre.com.br/...`) ganham `https://` automaticamente; `--url` e
+`--loja` continuam funcionando no caminho explícito.
 
 `local/` na raiz do repositório:
 

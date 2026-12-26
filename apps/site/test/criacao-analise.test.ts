@@ -198,6 +198,23 @@ describe("loja do link de afiliado", () => {
     );
     expect(lojaPorUrl("https://amzn.to/45abcde")).toBe("Amazon");
     expect(lojaPorUrl("https://loja-qualquer.com.br/produto")).toBeNull();
+    expect(lojaPorUrl("www.mercadolivre.com.br/produto")).toBe("Mercado Livre");
+    expect(lojaPorUrl("amzn.to/45abcde")).toBe("Amazon");
+  });
+
+  it("completa https em link colado sem esquema, mas ainda recusa http explícito", () => {
+    expect(
+      validarLink({
+        url: "www.mercadolivre.com.br/aparelholink",
+        loja: "",
+      }),
+    ).toEqual({
+      url: "https://www.mercadolivre.com.br/aparelholink",
+      loja: "Mercado Livre",
+    });
+    expect(() =>
+      validarLink({ url: "http://www.amazon.com.br/dp/B0", loja: "Amazon" }),
+    ).toThrow(/https/);
   });
 
   it("recusa link não-https e loja desconhecida sem adivinhar", () => {
@@ -1150,6 +1167,15 @@ describe("briefing e pasta de trabalho (ticket 152)", () => {
       "https://c.com/3",
       "https://d.com/4",
     ]);
+    expect(
+      separarLinks(
+        "www.samsung.com.br/aparelholink , www.mercadolivre.com.br/aparelholink ; www.mercadolivre.com.br/afiliadoid/123",
+      ),
+    ).toEqual([
+      "https://www.samsung.com.br/aparelholink",
+      "https://www.mercadolivre.com.br/aparelholink",
+      "https://www.mercadolivre.com.br/afiliadoid/123",
+    ]);
     expect(separarLinks("  \n ")).toEqual([]);
   });
 
@@ -1161,6 +1187,19 @@ describe("briefing e pasta de trabalho (ticket 152)", () => {
       ]),
     ).toEqual({ url: "https://meli.la/1xcRzDb", loja: "Mercado Livre" });
     expect(reconhecerLinkDeAfiliado(["https://amzn.to/45abcde"])).toEqual({
+      url: "https://amzn.to/45abcde",
+      loja: "Amazon",
+    });
+    expect(
+      reconhecerLinkDeAfiliado([
+        "www.samsung.com.br/aparelholink",
+        "www.mercadolivre.com.br/aparelholink",
+      ]),
+    ).toEqual({
+      url: "https://www.mercadolivre.com.br/aparelholink",
+      loja: "Mercado Livre",
+    });
+    expect(reconhecerLinkDeAfiliado(["amzn.to/45abcde"])).toEqual({
       url: "https://amzn.to/45abcde",
       loja: "Amazon",
     });

@@ -598,11 +598,13 @@ describe("wizard da Nova Análise (ticket 124)", () => {
     rmSync(pasta, { recursive: true, force: true });
   });
 
-  it("fluxo com briefing: grava links, data e orientação, pausa e segue após o agente gerar os arquivos", async () => {
-    const pasta = mkdtempSync(join(tmpdir(), "wizard-152-briefing-"));
+  it("fluxo com briefing: pergunta links de pesquisa e afiliado separados, grava e segue após o agente gerar os arquivos", async () => {
+    const pasta = mkdtempSync(join(tmpdir(), "wizard-162-briefing-"));
     const { diario, perguntas, pausas, informes } = diarioDe(
       [
-        "https://www.amazon.com.br/dp/B0GQJP852H, https://loja-qualquer.com.br/p", // links
+        "www.samsung.com.br/aparelholink , www.mercadolivre.com.br/aparelholink", // links do produto para a pesquisa
+        "www.mercadolivre.com.br/afiliadoid/123", // link de afiliado (diferente do link da loja)
+        "", // loja: mantém a sugerida pela URL do afiliado
         "", // data: mantém a do dossiê
       ],
       () => {
@@ -647,21 +649,160 @@ describe("wizard da Nova Análise (ticket 124)", () => {
     if (resultado.tipo !== "pronto") {
       return;
     }
-    expect(perguntas[0]).toContain("Links do produto");
+    expect(perguntas[0]).toContain("Links do produto para a pesquisa");
+    expect(perguntas[0]).toContain("vírgula ou ponto e vírgula");
+    expect(perguntas[0]).toContain("com ou sem https://");
+    expect(perguntas[1]).toContain("Link de afiliado");
+    expect(perguntas[1]).toContain("diferente do link da loja");
     expect(pausas).toHaveLength(1);
     expect(pausas[0]).toContain("dossie.json");
     const briefing = readFileSync(join(pasta, "briefing.md"), "utf8");
-    expect(briefing).toContain("https://www.amazon.com.br/dp/B0GQJP852H");
-    expect(briefing).toContain("https://loja-qualquer.com.br/p");
+    expect(briefing).toContain("- https://www.samsung.com.br/aparelholink");
+    expect(briefing).toContain(
+      "- https://www.mercadolivre.com.br/aparelholink",
+    );
+    expect(briefing).toContain(
+      "- Link de afiliado (Mercado Livre): https://www.mercadolivre.com.br/afiliadoid/123",
+    );
     expect(briefing).toContain("Orientação para o agente");
     expect(briefing).toContain("{{oferta}}");
-    expect(informes.join("\n")).toContain(
-      "Link de afiliado reconhecido: Amazon",
-    );
+    expect(informes.join("\n")).toContain("Briefing gravado");
     expect(existsSync(join(pasta, ".gitkeep"))).toBe(true);
+    expect(resultado.pacote.oferta).toMatchObject({
+      loja: "Mercado Livre",
+      url: "https://www.mercadolivre.com.br/afiliadoid/123",
+    });
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("briefing: Enter no link de afiliado reusa um reconhecido entre os links do produto", async () => {
+    const pasta = mkdtempSync(join(tmpdir(), "wizard-162-reconhecido-"));
+    const { diario, perguntas, informes } = diarioDe(
+      [
+        "https://www.amazon.com.br/dp/B0GQJP852H, https://loja-qualquer.com.br/p", // links do produto
+        "", // link de afiliado: Enter reusa o reconhecido
+        "", // data: mantém a do dossiê
+      ],
+      () => {
+        writeFileSync(
+          join(pasta, "dossie.json"),
+          JSON.stringify(
+            {
+              aparelhoId: A,
+              slug: "marca-modelo-12000-analise",
+              titulo: "Marca Modelo 12.000 BTUs: o que muda no dia a dia",
+              descricao: "Análise com os dados do INMETRO.",
+              data: "2026-12-09",
+              imagem: "abertura.webp",
+              imagemAlt: "Unidade interna branca do split, vista de frente",
+              imagens: [
+                {
+                  arquivo: "abertura.webp",
+                  secao: "Abertura",
+                  alt: "Unidade interna branca do split, vista de frente",
+                  prompt: PROMPT_ABERTURA,
+                },
+              ],
+            },
+            null,
+            2,
+          ),
+        );
+        writeFileSync(
+          join(pasta, "corpo.md"),
+          corpoDeFixture().replace("\n\n{{imagem:fluxo-de-ar.webp}}", ""),
+        );
+        writeFileSync(join(pasta, "abertura.webp"), "RIFF\u0000WEBP");
+      },
+    );
+
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, pastaLocal: pasta },
+      diario,
+    );
+    expect(resultado.tipo).toBe("pronto");
+    if (resultado.tipo !== "pronto") {
+      return;
+    }
+    expect(perguntas[1]).toContain("Link de afiliado");
+    expect(perguntas[1]).toContain("[https://www.amazon.com.br/dp/B0GQJP852H]");
+    expect(informes.join("\n")).toContain(
+      "Link de afiliado reconhecido nos links do produto: Amazon — https://www.amazon.com.br/dp/B0GQJP852H",
+    );
+    const briefing = readFileSync(join(pasta, "briefing.md"), "utf8");
+    expect(briefing).toContain("- https://www.amazon.com.br/dp/B0GQJP852H");
+    expect(briefing).not.toContain("Link de afiliado (");
     expect(resultado.pacote.oferta).toMatchObject({
       loja: "Amazon",
       url: "https://www.amazon.com.br/dp/B0GQJP852H",
+    });
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("briefing: link de afiliado vazio sem reconhecido avisa e pergunta de novo", async () => {
+    const pasta = mkdtempSync(join(tmpdir(), "wizard-162-repedir-"));
+    const { diario, avisos } = diarioDe(
+      [
+        "https://loja-qualquer.com.br/p", // links do produto (nenhum de afiliado)
+        "", // link de afiliado: vazio, sem reconhecido
+        "www.mercadolivre.com.br/afiliado/xyz", // pergunta de novo
+        "", // loja: mantém a sugerida pela URL do afiliado
+        "", // data: mantém a do dossiê
+      ],
+      () => {
+        writeFileSync(
+          join(pasta, "dossie.json"),
+          JSON.stringify(
+            {
+              aparelhoId: A,
+              slug: "marca-modelo-12000-analise",
+              titulo: "Marca Modelo 12.000 BTUs: o que muda no dia a dia",
+              descricao: "Análise com os dados do INMETRO.",
+              data: "2026-12-09",
+              imagem: "abertura.webp",
+              imagemAlt: "Unidade interna branca do split, vista de frente",
+              imagens: [
+                {
+                  arquivo: "abertura.webp",
+                  secao: "Abertura",
+                  alt: "Unidade interna branca do split, vista de frente",
+                  prompt: PROMPT_ABERTURA,
+                },
+              ],
+            },
+            null,
+            2,
+          ),
+        );
+        writeFileSync(
+          join(pasta, "corpo.md"),
+          corpoDeFixture().replace("\n\n{{imagem:fluxo-de-ar.webp}}", ""),
+        );
+        writeFileSync(join(pasta, "abertura.webp"), "RIFF\u0000WEBP");
+      },
+    );
+
+    const resultado = await prepararNovaAnalise(
+      ambienteLimpo,
+      { pasta, pastaLocal: pasta },
+      diario,
+    );
+    expect(resultado.tipo).toBe("pronto");
+    if (resultado.tipo !== "pronto") {
+      return;
+    }
+    expect(avisos.join("\n")).toContain(
+      "Nenhum link de afiliado do Mercado Livre ou da Amazon foi reconhecido",
+    );
+    const briefing = readFileSync(join(pasta, "briefing.md"), "utf8");
+    expect(briefing).toContain("- https://loja-qualquer.com.br/p");
+    expect(briefing).toContain(
+      "- Link de afiliado (Mercado Livre): https://www.mercadolivre.com.br/afiliado/xyz",
+    );
+    expect(resultado.pacote.oferta).toMatchObject({
+      loja: "Mercado Livre",
+      url: "https://www.mercadolivre.com.br/afiliado/xyz",
     });
     rmSync(pasta, { recursive: true, force: true });
   });

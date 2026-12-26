@@ -1382,7 +1382,7 @@ async function conduzirNovaAnalise(
     }
     const respostaLinks = (
       await pedir(
-        "Links do produto (um ou mais, separados por vírgula; inclua o link de afiliado do Mercado Livre ou da Amazon)",
+        "Links do produto para a pesquisa (um ou mais, separados por vírgula ou ponto e vírgula; com ou sem https://)",
       )
     ).trim();
     if (respostaLinks === "") {
@@ -1392,17 +1392,39 @@ async function conduzirNovaAnalise(
     }
     const links = separarLinks(respostaLinks);
     if (opcoes.url === undefined) {
+      // O link de afiliado costuma ser diferente do link da loja do mesmo
+      // produto (ticket 162): perguntado à parte. Enter reusa um link de
+      // afiliado reconhecido entre os links do produto (o comportamento
+      // antigo); sem nenhum reconhecido, avisa e pergunta de novo.
       const reconhecido = reconhecerLinkDeAfiliado(links);
-      if (reconhecido !== undefined) {
-        linkDetectado = reconhecido;
+      let respostaAfiliado = "";
+      for (;;) {
+        respostaAfiliado = (
+          await pedir(
+            "Link de afiliado (Mercado Livre ou Amazon; costuma ser diferente do link da loja; com ou sem https://; Enter usa um reconhecido nos links do produto)",
+            reconhecido === undefined ? undefined : reconhecido.url,
+          )
+        ).trim();
+        if (respostaAfiliado !== "" || reconhecido !== undefined) {
+          break;
+        }
+        diario.avisar(
+          "Nenhum link de afiliado do Mercado Livre ou da Amazon foi reconhecido nos links do produto; informe o link de afiliado.",
+        );
+      }
+      if (respostaAfiliado === "") {
+        const escolhido = reconhecido;
+        if (escolhido === undefined) {
+          throw new Error(
+            "Informe o link de afiliado (Mercado Livre ou Amazon) para o script criar a Oferta.",
+          );
+        }
+        linkDetectado = escolhido;
         diario.informar(
-          `Link de afiliado reconhecido: ${reconhecido.loja} — ${reconhecido.url}`,
+          `Link de afiliado reconhecido nos links do produto: ${escolhido.loja} — ${escolhido.url}`,
         );
       } else {
-        const url = (
-          await pedir("Link de afiliado (https do Mercado Livre ou da Amazon)")
-        ).trim();
-        const sugestao = lojaPorUrl(url) ?? "";
+        const sugestao = lojaPorUrl(respostaAfiliado) ?? "";
         const respostaLoja = (
           await pedir(
             "Loja (Mercado Livre ou Amazon)",
@@ -1410,7 +1432,7 @@ async function conduzirNovaAnalise(
           )
         ).trim();
         const loja = respostaLoja === "" ? sugestao : respostaLoja;
-        linkDetectado = validarLink({ url, loja });
+        linkDetectado = validarLink({ url: respostaAfiliado, loja });
       }
     }
     const caminhoBriefing = gravarBriefing(
@@ -1462,21 +1484,27 @@ async function conduzirNovaAnalise(
       await pedir("Loja (Mercado Livre ou Amazon)", sugestaoDeLoja)
     ).trim();
     loja = respostaLoja === "" ? sugestaoDeLoja : respostaLoja;
-    validarLink({ url, loja });
+    const validado = validarLink({ url, loja });
+    url = validado.url;
+    loja = validado.loja;
   } else if (linkDetectado !== undefined) {
-    url = linkDetectado.url;
-    loja = linkDetectado.loja;
-    validarLink({ url, loja });
+    const validado = validarLink(linkDetectado);
+    url = validado.url;
+    loja = validado.loja;
   } else {
     url = (
-      await pedir("Link de afiliado (https do Mercado Livre ou da Amazon)")
+      await pedir(
+        "Link de afiliado (Mercado Livre ou Amazon, com ou sem https://)",
+      )
     ).trim();
     const sugestaoDeLoja = normalizarLoja(opcoes.loja) ?? lojaPorUrl(url) ?? "";
     const respostaLoja = (
       await pedir("Loja (Mercado Livre ou Amazon)", sugestaoDeLoja)
     ).trim();
     loja = respostaLoja === "" ? sugestaoDeLoja : respostaLoja;
-    validarLink({ url, loja });
+    const validado = validarLink({ url, loja });
+    url = validado.url;
+    loja = validado.loja;
   }
 
   const dataNoDossie =
@@ -1551,7 +1579,10 @@ async function conduzirNovaAnalise(
       }
       if (campo === "link") {
         const valor = (
-          await pedir("Novo link de afiliado (https)", url)
+          await pedir(
+            "Novo link de afiliado (Mercado Livre ou Amazon, com ou sem https://)",
+            url,
+          )
         ).trim();
         if (valor === "") {
           return { tipo: "cancelado" };

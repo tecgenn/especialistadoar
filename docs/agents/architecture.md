@@ -401,8 +401,11 @@ nova exportação CSV
   de conteúdo num passo só, dentro do mesmo `pnpm selecao` (opção 6 no menu
   principal, antes de Sair). O insumo é a pasta de trabalho `local/` na raiz do
   repositório (gitignored, exceto o versionado `local/.gitkeep`) ou um caminho
-  explícito. O wizard garante a pasta, grava `local/briefing.md` com links de
-  produto, data e orientação para o agente, pausa com Enter para o agente gerar
+  explícito. O wizard garante a pasta, pergunta em etapas separadas os links
+  do produto para a pesquisa e o link de afiliado (que costuma ser diferente
+  do link da loja; Enter reusa um reconhecido entre os links, ticket 162),
+  grava `local/briefing.md` com links, data e orientação para o agente, pausa
+  com Enter para o agente gerar
   `local/dossie.json` e `local/corpo.md` (sem LLM/API/rede), depois valida o
   contrato: `dossie.json` com `imagens` de `{ arquivo, secao, alt, legenda?,
   prompt }` (abertura com `secao: "Abertura"`, sem `foco`; `prompt` com mínimo
